@@ -33,7 +33,7 @@
               "src/assets"
             ],
             "styles": [
-              "node_modules/bootstrap/scss/bootstrap.scss",
+              "src/bootstrap.scss",
               "src/styles.scss"
             ],
             "scripts": [],

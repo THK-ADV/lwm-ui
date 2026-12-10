@@ -1,0 +1,3 @@
+// Bootstrap is loaded as a dependency module, so its Sass deprecation warnings
+// (Bootstrap 5 still uses @import and the global color functions) stay quiet.
+@use 'bootstrap/scss/bootstrap';

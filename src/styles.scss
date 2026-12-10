@@ -1,3 +1,4 @@
+@use "sass:color";
 @use "lwm.vars" as *;
 @use "lwm.theme";
 @import "../assets/font/font.css";
@@ -17,10 +18,10 @@ body {
   --fc-button-text-color: white;
   --fc-button-bg-color: #{$th-magenta};
   --fc-button-border-color: #{$th-magenta};
-  --fc-button-hover-bg-color: #{darken($th-magenta, 5%)};
-  --fc-button-hover-border-color: #{darken($th-magenta, 5%)};
-  --fc-button-active-bg-color: #{darken($th-magenta, 10%)};
-  --fc-button-active-border-color: #{darken($th-magenta, 10%)};
+  --fc-button-hover-bg-color: #{color.adjust($th-magenta, $lightness: -5%)};
+  --fc-button-hover-border-color: #{color.adjust($th-magenta, $lightness: -5%)};
+  --fc-button-active-bg-color: #{color.adjust($th-magenta, $lightness: -10%)};
+  --fc-button-active-border-color: #{color.adjust($th-magenta, $lightness: -10%)};
 }
 
 .strikethroughText {

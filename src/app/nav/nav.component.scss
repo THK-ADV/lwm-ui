@@ -1,3 +1,4 @@
+@use "sass:color";
 @use "../../lwm.vars" as *;
 
 //VARS
@@ -33,7 +34,7 @@ $sidebarColor: #262429;
       }
       
       #sidebar-nickname {
-        color: lighten($sidebarColor, 20);
+        color: color.adjust($sidebarColor, $lightness: 20%);
         font-style: italic;
         font-size: 11px;
       }
@@ -43,7 +44,7 @@ $sidebarColor: #262429;
         display: inline-block;
         width: 60px;
         height: 60px;
-        background-color: lighten($sidebarColor, 20);
+        background-color: color.adjust($sidebarColor, $lightness: 20%);
         color: $sidebarColor;
         border-radius: 30px;
         line-height: 60px !important;
@@ -67,7 +68,7 @@ $sidebarColor: #262429;
         transition: max-height 0.5s;
 
       .sidebarHeader {
-        background: darken(#262429,1);
+        background: color.adjust(#262429, $lightness: -1%);
         // metrics of the former (legacy) mat-subheader; the MDC subheader uses margins and subtitle-1
         margin: 0;
         height: 48px;
@@ -118,7 +119,7 @@ $sidebarColor: #262429;
       }
       a.list-item-active {
         color: #F8F8F8;
-        background: lighten(#262429, 20);
+        background: color.adjust(#262429, $lightness: 20%);
       }
     
     }
@@ -157,7 +158,7 @@ h1.lwm-app-name {
 }
 
 .mat-toolbar {
-  background-color: darken($sidebarColor, 10);
+  background-color: color.adjust($sidebarColor, $lightness: -10%);
   a.lwm-app-name, a.lwm-app-name:hover, a.lwm-app-name:active, a.lwm-app-name:visited, a.lwm-app-name:link {
       color: #ABABAB;
       text-decoration: none;

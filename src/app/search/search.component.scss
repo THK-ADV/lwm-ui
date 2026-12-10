@@ -1,3 +1,4 @@
+@use "sass:color";
 $ft-color: #ababab;
 $border-color: #262429;
 $bg-color: #333333;
@@ -22,17 +23,17 @@ $boder-color: #b43092;
 
     ::placeholder {
         /* Chrome, Firefox, Opera, Safari 10.1+ */
-        color: darken($ft-color, 10);
+        color: color.adjust($ft-color, $lightness: -10%);
         opacity: 1; /* Firefox */
     }
 
     :-ms-input-placeholder {
         /* Internet Explorer 10-11 */
-        color: darken($ft-color, 10);
+        color: color.adjust($ft-color, $lightness: -10%);
     }
 
     ::-ms-input-placeholder {
         /* Microsoft Edge */
-        color: darken($ft-color, 10);
+        color: color.adjust($ft-color, $lightness: -10%);
     }
 }
