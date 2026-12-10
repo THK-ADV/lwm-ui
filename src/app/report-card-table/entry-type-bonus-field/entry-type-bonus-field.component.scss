@@ -1,6 +1,7 @@
-@import "../../../lwm.vars.scss";
+@use "../../../lwm.vars" as *;
 
 .reportcard-bonus {
+    max-width: 100px;
     margin: auto $med-spacing;
 
     input:disabled {

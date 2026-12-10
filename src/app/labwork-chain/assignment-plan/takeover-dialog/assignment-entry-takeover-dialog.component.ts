@@ -48,8 +48,7 @@ export class AssignmentEntryTakeoverDialogComponent implements OnInit, OnDestroy
         return dialog.open<AssignmentEntryTakeoverDialogComponent, LabworkAtom, Readonly<string>>(
             AssignmentEntryTakeoverDialogComponent,
             {
-                data: labwork,
-                panelClass: 'lwmAssignmentEntryTakeoverDialog'
+                data: labwork
             })
     }
 

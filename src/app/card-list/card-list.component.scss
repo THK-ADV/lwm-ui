@@ -1,4 +1,4 @@
-@import "../../lwm.vars";
+@use "../../lwm.vars" as *;
 
 .lwm-card-list {
   display: -webkit-box;
@@ -40,7 +40,13 @@
     }
 
     .lwm-card-content {
-      .mat-list-item p{
+      // MDC list: restore the legacy layout (no bottom list padding)
+      .mat-mdc-list-base {
+        padding-bottom: 0;
+      }
+
+      .mat-mdc-list-item p{
+        margin: 0; // legacy [mat-line] reset bootstrap's p margin, the MDC list does not
         display: -webkit-box;
         display: -ms-flexbox;
         display: flex;
@@ -49,7 +55,7 @@
         justify-content: space-between;
       }
 
-      .mat-list-item:hover {
+      .mat-mdc-list-item:hover {
         background-color: $hover-color;
       }
     }

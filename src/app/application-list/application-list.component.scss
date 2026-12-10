@@ -1,4 +1,4 @@
-@import "../../lwm.vars";
+@use "../../lwm.vars" as *;
 $card-color: #e9ecef; 
 
 .application-card-list {

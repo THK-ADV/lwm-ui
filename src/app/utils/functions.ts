@@ -12,7 +12,7 @@ export const exists = <T>(array: Readonly<T[]>, p: (t: T) => boolean): boolean =
     return false
 }
 
-export function zip<A, B>(first: Array<A>, second: Array<B>): Array<A & B> {
+export function zip<A extends {}, B>(first: Array<A>, second: Array<B>): Array<A & B> {
     if (first.length !== second.length) {
         return []
     }

@@ -1,5 +1,7 @@
 import { Component, Input, OnInit, ViewChild } from "@angular/core";
-import { CalendarOptions, FullCalendarComponent } from "@fullcalendar/angular";
+import { FullCalendarComponent } from "@fullcalendar/angular";
+import { CalendarOptions } from "@fullcalendar/core";
+import { calendarPlugins } from "../../utils/calendar-plugins";
 import { LabworkAtom } from "../../models/labwork.model";
 import { TimetableAtom } from "../../models/timetable";
 import {
@@ -31,6 +33,7 @@ export class AbstractScheduleViewComponent implements OnInit {
   allDates: ScheduleEntryEvent<ScheduleEntryProps>[] = [];
 
   calendarOptions: CalendarOptions = {
+    plugins: calendarPlugins,
     initialView: "dayGridMonth",
     locale: "de",
     nowIndicator: true,

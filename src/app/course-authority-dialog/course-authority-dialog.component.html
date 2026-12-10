@@ -2,27 +2,30 @@
 
 <div class="modalContainer">
 
-    <mat-card [formGroup]="authGroup">
-        <mat-card-content>
+    <mat-dialog-content>
+        <mat-card [formGroup]="authGroup">
+            <mat-card-content>
 
-            <mat-form-field color="primary" *ngFor="let d of inputs">
-                <input type="text" [placeholder]="d.displayTitle" matInput
-                       [formControlName]="d.formControlName" [matAutocomplete]="auto">
-                <mat-autocomplete #auto="matAutocomplete" [displayWith]="d.data.displayFn">
-                    <mat-option *ngFor="let option of d.data.filteredOptions | async" [value]="option">
-                        {{d.data.displayFn(option)}}
-                    </mat-option>
-                </mat-autocomplete>
-                <mat-error *ngIf="d.data.hasError()">{{d.data.getErrorMessage()}}
-                </mat-error>
-            </mat-form-field>
-        </mat-card-content>
-        <mat-card-actions>
-            <button mat-flat-button color="primary" [disabled]="!authGroup.valid" (click)="addAuthority()">
-                Rolle zuweisen
-            </button>
-        </mat-card-actions>
-    </mat-card>
+                <mat-form-field color="primary" *ngFor="let d of inputs">
+                    <mat-label>{{d.displayTitle}}</mat-label>
+                    <input type="text" matInput
+                           [formControlName]="d.formControlName" [matAutocomplete]="auto">
+                    <mat-autocomplete #auto="matAutocomplete" [displayWith]="d.data.displayFn">
+                        <mat-option *ngFor="let option of d.data.filteredOptions | async" [value]="option">
+                            {{d.data.displayFn(option)}}
+                        </mat-option>
+                    </mat-autocomplete>
+                    <mat-error *ngIf="d.data.hasError()">{{d.data.getErrorMessage()}}
+                    </mat-error>
+                </mat-form-field>
+            </mat-card-content>
+            <mat-card-actions>
+                <button mat-flat-button color="primary" [disabled]="!authGroup.valid" (click)="addAuthority()">
+                    Rolle zuweisen
+                </button>
+            </mat-card-actions>
+        </mat-card>
+    </mat-dialog-content>
 
     <ng-container *ngIf="!emptyData()">
         <h2 mat-dialog-title>Mitarbeiter ({{employeeCount()}}) und Hilfskräfte ({{studentCount()}})</h2>

@@ -8,7 +8,7 @@
                 [matTooltip]="action.action.tooltipName"
                 matTooltipPosition="below">
             <mat-icon>{{action.action.iconName}}</mat-icon>
-            {{action.label}}
+            <ng-container *ngIf="action.label">{{action.label}}</ng-container>
         </button>
     </span>
 </div>

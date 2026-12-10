@@ -34,8 +34,7 @@ export class StudentCreateApplicationComponent implements OnInit, OnDestroy {
     ): MatDialogRef<StudentCreateApplicationComponent, LabworkApplicationProtocol> {
         return dialog.open<StudentCreateApplicationComponent, any, LabworkApplicationProtocol>(StudentCreateApplicationComponent, {
             minWidth: '600px',
-            data: [labwork, app, applicantId],
-            panelClass: 'studentApplicationDialog'
+            data: [labwork, app, applicantId]
         })
     }
 

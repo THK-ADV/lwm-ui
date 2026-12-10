@@ -37,8 +37,7 @@ export class DecisionDialogComponent {
         second: string
     ): MatDialogRef<DecisionDialogComponent, Decision> {
         return dialog.open<DecisionDialogComponent, DecisionPayload, Decision>(DecisionDialogComponent, {
-            data: {first: first, second: second},
-            panelClass: 'lwmDecisionDialog'
+            data: {first: first, second: second}
         })
     }
 

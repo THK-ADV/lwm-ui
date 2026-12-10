@@ -55,8 +55,7 @@ export class CourseAuthorityUpdateDialogComponent implements OnInit, OnDestroy {
 
     static instance(dialog: MatDialog, course: CourseAtom): MatDialogRef<CourseAuthorityUpdateDialogComponent> {
         return dialog.open(CourseAuthorityUpdateDialogComponent, {
-            data: course,
-            panelClass: 'lwmCourseAuthorityUpdateDialog'
+            data: course
         })
     }
 

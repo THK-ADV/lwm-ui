@@ -35,7 +35,8 @@
 
                     <!-- this has to be split up, because there is a weird bug with ngAfterInitView -->
                     <mat-form-field *ngIf="entryTypeFc.valid && !entryTypeIsBool()" color="primary">
-                        <input matInput [placeholder]="'Punkte'" [type]="'number'" [formControl]="entryTypeValueFc">
+                        <mat-label>Punkte</mat-label>
+                        <input matInput [type]="'number'" [formControl]="entryTypeValueFc">
                     </mat-form-field>
 
                     <mat-form-field color="primary">

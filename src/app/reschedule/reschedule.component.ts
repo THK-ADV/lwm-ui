@@ -61,8 +61,7 @@ export class RescheduleComponent implements OnInit, OnDestroy {
     ): MatDialogRef<RescheduleComponent, ReportCardRescheduledAtom> {
         return dialog.open<RescheduleComponent>(RescheduleComponent, {
             minWidth: DIALOG_WIDTH,
-            data: [e, rs],
-            panelClass: 'lwmRescheduleDialog'
+            data: [e, rs]
         })
     }
 

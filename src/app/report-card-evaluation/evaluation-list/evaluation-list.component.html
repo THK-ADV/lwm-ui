@@ -4,15 +4,16 @@
 </lwm-abstract-header>
 
 <ng-container *ngIf="summary">
-    <mat-chip-list>
-        <mat-chip *ngFor="let summary of summary" [color]="summary.color" [selectable]="false">
+    <mat-chip-set>
+        <mat-chip *ngFor="let summary of summary" [color]="summary.color">
             {{summary.text}}
         </mat-chip>
-    </mat-chip-list>
+    </mat-chip-set>
 </ng-container>
 
 <mat-form-field>
-    <input matInput (keyup)="applyFilter($event.target.value)" placeholder="Filter">
+    <mat-label>Filter</mat-label>
+    <input matInput (keyup)="applyFilter($event.target.value)">
 </mat-form-field>
 
 <div class="mat-elevation-z2">
