@@ -1,4 +1,4 @@
-import {Component, OnDestroy, OnInit} from '@angular/core'
+import {Component, OnDestroy, OnInit, inject} from '@angular/core'
 import {DashboardService} from '../../services/dashboard.service'
 import {Subscription} from 'rxjs'
 import {ActivatedRoute, Router} from '@angular/router'
@@ -44,6 +44,9 @@ export const employeeDashboardScheduleEntryEvents = (scheduleEntries: ScheduleEn
     imports: [DashboardCalendarSettingsComponent, DashboardCalLegendComponent, DashboardCalendarComponent]
 })
 export class EmployeeDashboardComponent implements OnInit, OnDestroy {
+    private readonly dashboardService = inject(DashboardService)
+    private readonly route = inject(ActivatedRoute)
+    private readonly router = inject(Router)
 
     semester: Semester
     entries: ScheduleEntryEvent<ScheduleEntryAtom>[] = []
@@ -51,11 +54,7 @@ export class EmployeeDashboardComponent implements OnInit, OnDestroy {
 
     private subs: Subscription[]
 
-    constructor(
-        private readonly dashboardService: DashboardService,
-        private readonly route: ActivatedRoute,
-        private readonly router: Router
-    ) {
+    constructor() {
         this.subs = []
     }
 

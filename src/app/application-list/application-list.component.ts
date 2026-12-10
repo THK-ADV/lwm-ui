@@ -1,4 +1,4 @@
-import {Component, EventEmitter, Input, OnDestroy, OnInit, Output} from '@angular/core'
+import {Component, EventEmitter, Input, OnDestroy, OnInit, Output, inject} from '@angular/core'
 import {LabworkAtom} from '../models/labwork.model'
 import {LabworkApplicationAtom} from '../models/labwork.application.model'
 import {mapUndefined, subscribe, voidF} from '../utils/functions'
@@ -21,6 +21,9 @@ import {MatButton} from '@angular/material/button'
     imports: [MatButton]
 })
 export class ApplicationListComponent implements OnInit, OnDestroy {
+    private readonly labworkApplicationService = inject(LabworkApplicationService)
+    private readonly alert = inject(AlertService)
+    private readonly dialog = inject(MatDialog)
 
     @Input() labworks: LabworkAtom[]
     @Input() apps: LabworkApplicationAtom[]
@@ -36,11 +39,7 @@ export class ApplicationListComponent implements OnInit, OnDestroy {
 
     // !subscribable && published no view
 
-    constructor(
-        private readonly labworkApplicationService: LabworkApplicationService,
-        private readonly alert: AlertService,
-        private readonly dialog: MatDialog
-    ) {
+    constructor() {
         this.applicationEmitter = new EventEmitter()
         this.subs = []
     }

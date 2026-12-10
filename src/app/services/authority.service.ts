@@ -1,4 +1,4 @@
-import {Injectable} from '@angular/core'
+import {Injectable, inject} from '@angular/core'
 import {AuthorityAtom, AuthorityProtocol} from '../models/authority.model'
 import {Observable} from 'rxjs'
 import {atomicParams, HttpService} from './http.service'
@@ -14,11 +14,9 @@ interface Filter {
     providedIn: 'root'
 })
 export class AuthorityService {
+    private http = inject(HttpService)
 
     private readonly path = 'authorities'
-
-    constructor(private http: HttpService) {
-    }
 
     private systemIdFilter = (systemId: string): Filter =>
         ({attribute: 'systemId', value: systemId})

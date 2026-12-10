@@ -1,4 +1,4 @@
-import {Component, Input, OnDestroy, OnInit} from '@angular/core'
+import {Component, Input, OnDestroy, OnInit, inject} from '@angular/core'
 import {ReportCardEntryAtom, ReportCardEntryType} from '../../models/report-card-entry.model'
 import {FormControl, ReactiveFormsModule} from '@angular/forms'
 import {ReportCardEntryTypeService} from '../../services/report-card-entry-type.service'
@@ -18,6 +18,7 @@ import {MatFormField} from '@angular/material/form-field'
     imports: [MatFormField, MatInput, ReactiveFormsModule]
 })
 export class EntryTypeBonusFieldComponent implements OnInit, OnDestroy {
+    private readonly service = inject(ReportCardEntryTypeService)
 
     fc?: FormControl
     private subs: Subscription[]
@@ -26,9 +27,7 @@ export class EntryTypeBonusFieldComponent implements OnInit, OnDestroy {
     @Input() attr: string
     @Input() canApprove: boolean
 
-    constructor(
-        private readonly service: ReportCardEntryTypeService
-    ) {
+    constructor() {
         this.subs = []
     }
 

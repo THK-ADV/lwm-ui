@@ -1,4 +1,4 @@
-import {Component, Input, OnDestroy, OnInit} from '@angular/core'
+import {Component, Input, OnDestroy, OnInit, inject} from '@angular/core'
 import {ReportCardEntryAtom} from '../models/report-card-entry.model'
 import {MatDialog} from '@angular/material/dialog'
 import {MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow} from '@angular/material/table'
@@ -43,11 +43,10 @@ export interface ReportCardTableModel {
     imports: [MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, TernaryEntryTypeToggleComponent, EntryTypeBonusFieldComponent, ReportCardEntryRowRescheduleComponent, MatButton, MatTooltip, MatIcon, MatBadge, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow]
 })
 export class ReportCardTableComponent implements OnInit, OnDestroy {
+    private readonly dialog = inject(MatDialog)
+    private readonly alertService = inject(AlertService)
 
-    constructor(
-        private readonly dialog: MatDialog,
-        private readonly alertService: AlertService,
-    ) {
+    constructor() {
         this.displayedColumns = []
         this.subs = []
         this.tableContentFor = (e, attr) => e[attr]

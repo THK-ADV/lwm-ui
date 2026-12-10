@@ -1,4 +1,4 @@
-import {Component, EventEmitter, Input, OnInit} from '@angular/core'
+import {Component, EventEmitter, Input, OnInit, inject} from '@angular/core'
 import {LabworkAtom} from '../../models/labwork.model'
 import {Subscription} from 'rxjs'
 import {LabworkService} from '../../services/labwork.service'
@@ -15,6 +15,7 @@ import {AbstractHeaderComponent} from '../../abstract-header/abstract-header.com
     imports: [AbstractHeaderComponent, MatButton]
 })
 export class AbstractClosingViewComponent implements OnInit {
+    private readonly labworkService = inject(LabworkService)
 
     @Input() labwork: Readonly<LabworkAtom>
     @Input() titlePrefix: Readonly<string>
@@ -25,9 +26,7 @@ export class AbstractClosingViewComponent implements OnInit {
     headerTitle: string
     private subs: Subscription[]
 
-    constructor(
-        private readonly labworkService: LabworkService
-    ) {
+    constructor() {
         this.subs = []
     }
 

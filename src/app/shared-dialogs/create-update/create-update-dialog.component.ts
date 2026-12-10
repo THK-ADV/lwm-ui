@@ -1,4 +1,4 @@
-import {Component, Inject, OnDestroy, OnInit} from '@angular/core'
+import {Component, OnDestroy, OnInit, inject} from '@angular/core'
 import {MAT_DIALOG_DATA, MatDialog, MatDialogRef, MatDialogTitle, MatDialogContent, MatDialogActions} from '@angular/material/dialog'
 import {FormControl, FormGroup, ValidatorFn, ReactiveFormsModule, FormsModule} from '@angular/forms'
 import {DIALOG_WIDTH} from '../dialog-constants'
@@ -39,6 +39,8 @@ export interface FormPayload<Protocol> {
     imports: [MatDialogTitle, ReactiveFormsModule, FormsModule, MatDialogContent, MatSlideToggle, MatFormField, MatLabel, MatInput, MatDatepickerInput, MatDatepickerToggle, MatSuffix, MatDatepicker, MatAutocompleteTrigger, MatAutocomplete, MatOption, MatSelect, MatError, MatDialogActions, MatButton, AsyncPipe]
 })
 export class CreateUpdateDialogComponent<Protocol, Model> implements OnInit, OnDestroy {
+    private dialogRef = inject<MatDialogRef<CreateUpdateDialogComponent<Protocol, Model>, Protocol>>(MatDialogRef)
+    payload = inject<FormPayload<Protocol>>(MAT_DIALOG_DATA)
 
     formGroup: FormGroup
 
@@ -52,13 +54,10 @@ export class CreateUpdateDialogComponent<Protocol, Model> implements OnInit, OnD
         })
     }
 
-    constructor(
-        private dialogRef: MatDialogRef<CreateUpdateDialogComponent<Protocol, Model>, Protocol>,
-        @Inject(MAT_DIALOG_DATA) public payload: FormPayload<Protocol>
-    ) {
+    constructor() {
         this.formGroup = new FormGroup({})
 
-        payload.data.forEach(d => {
+        this.payload.data.forEach(d => {
             const fc = new FormControl(d.data.value, d.data.validator)
 
             if (d.isDisabled) {
@@ -68,7 +67,7 @@ export class CreateUpdateDialogComponent<Protocol, Model> implements OnInit, OnD
             this.formGroup.addControl(d.formControlName, fc)
         })
 
-        mapUndefined(payload.composedFromGroupValidator, v => this.formGroup.setValidators(v))
+        mapUndefined(this.payload.composedFromGroupValidator, v => this.formGroup.setValidators(v))
     }
 
     ngOnInit(): void {

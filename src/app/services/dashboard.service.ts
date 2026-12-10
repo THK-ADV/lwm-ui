@@ -1,4 +1,4 @@
-import {Injectable} from '@angular/core'
+import {Injectable, inject} from '@angular/core'
 import {DashboardEvaluationResult, DashboardGroupLabel, EmployeeDashboard, StudentDashboard} from '../models/dashboard.model'
 import {Observable} from 'rxjs'
 import {atomicParams, HttpService} from './http.service'
@@ -50,9 +50,7 @@ interface DashboardHttpFilter {
     providedIn: 'root'
 })
 export class DashboardService {
-
-    constructor(private http: HttpService) {
-    }
+    private http = inject(HttpService)
 
     private readonly path = 'dashboard'
 

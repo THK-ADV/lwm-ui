@@ -1,4 +1,4 @@
-import {Component, Input, OnInit} from '@angular/core'
+import {Component, Input, OnInit, inject} from '@angular/core'
 import {ReportCardEntryAtom, ReportCardEntryType} from '../../models/report-card-entry.model'
 import {distinctEntryTypeColumns} from '../../report-card-table/report-card-table-utils'
 import {MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow} from '@angular/material/table'
@@ -34,11 +34,7 @@ interface TableEntry {
     imports: [MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, TernaryEntryTypeToggleComponent, EntryTypeBonusFieldComponent, MatIcon, MatTooltip, MatBadge, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow]
 })
 export class ScheduleEntryTableComponent implements OnInit {
-
-    constructor(
-        private readonly router: Router,
-    ) {
-    }
+    private readonly router = inject(Router)
 
     @Input() reportCardEntries: [ReportCardEntryAtom, number, ReportCardRescheduledAtom[]][]
     @Input() scheduleEntry: Readonly<ScheduleEntryAtom>

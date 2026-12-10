@@ -1,4 +1,4 @@
-import {Component, Input, OnDestroy, OnInit, ViewChild} from '@angular/core'
+import {Component, Input, OnDestroy, OnInit, ViewChild, inject} from '@angular/core'
 import {TableHeaderColumn} from '../../abstract-crud/abstract-crud.component'
 import {Observable, Subscription} from 'rxjs'
 import {explicitEvaluationKind, ReportCardEvaluationAtom} from '../../models/report-card-evaluation'
@@ -49,6 +49,10 @@ interface Summary {
     imports: [AbstractHeaderComponent, MatChipSet, MatChip, MatFormField, MatLabel, MatInput, MatTable, MatSort, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatSortHeader, MatCellDef, MatCell, MatIcon, MatTooltip, MatButton, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatPaginator]
 })
 export class EvaluationListComponent implements OnInit, OnDestroy {
+    private readonly evalService = inject(ReportCardEvaluationService)
+    private readonly reportCardService = inject(ReportCardEntryService)
+    private readonly loadingService = inject(LoadingService)
+    private readonly router = inject(Router)
 
     private static readonly evalLabel = 'Evaluieren'
 
@@ -73,12 +77,7 @@ export class EvaluationListComponent implements OnInit, OnDestroy {
 
     private subs: Subscription[] = []
 
-    constructor(
-        private readonly evalService: ReportCardEvaluationService,
-        private readonly reportCardService: ReportCardEntryService,
-        private readonly loadingService: LoadingService,
-        private readonly router: Router,
-    ) {
+    constructor() {
         this.summary = []
         this.columns = [
             {title: 'GMID', attr: 'systemId'},

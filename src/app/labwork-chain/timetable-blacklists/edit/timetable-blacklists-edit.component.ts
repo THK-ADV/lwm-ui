@@ -1,4 +1,4 @@
-import {Component, EventEmitter, Input, Output} from '@angular/core'
+import {Component, EventEmitter, Input, Output, inject} from '@angular/core'
 import {LabworkAtom} from '../../../models/labwork.model'
 import {Observable, Subscription} from 'rxjs'
 import {MatDialog} from '@angular/material/dialog'
@@ -34,6 +34,9 @@ import {AbstractBlacklistTimetableViewComponent} from '../../abstract-blacklist-
     imports: [AbstractBlacklistTimetableViewComponent]
 })
 export class TimetableBlacklistsEditComponent {
+    private readonly dialog = inject(MatDialog)
+    private readonly blacklistService = inject(BlacklistService)
+    private readonly timetableService = inject(TimetableService)
 
     @Input() labwork: Readonly<LabworkAtom>
     @Input() timetable: Readonly<TimetableAtom>
@@ -43,11 +46,7 @@ export class TimetableBlacklistsEditComponent {
 
     private readonly subs: Subscription[]
 
-    constructor(
-        private readonly dialog: MatDialog,
-        private readonly blacklistService: BlacklistService,
-        private readonly timetableService: TimetableService
-    ) {
+    constructor() {
         this.timetableUpdate = new EventEmitter<TimetableAtom>()
         this.subs = []
     }

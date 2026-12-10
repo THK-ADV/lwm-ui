@@ -1,4 +1,4 @@
-import {Component, OnInit} from '@angular/core'
+import {Component, OnInit, inject} from '@angular/core'
 import {fetchStudentSearchDashboard, LabworkContent, StudentSearchDashboard} from './students-view-model'
 import {HttpService} from '../services/http.service'
 import {ActivatedRoute} from '@angular/router'
@@ -51,6 +51,8 @@ class DataSource {
     imports: [StudentMetadataComponent, MatAccordion, MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, MatExpansionPanelDescription, MatExpansionPanelContent, ReportCardTableComponent, AsyncPipe]
 })
 export class StudentSearchComponent implements OnInit {
+    private readonly http = inject(HttpService)
+    private readonly route = inject(ActivatedRoute)
 
     dashboard$: Observable<StudentSearchDashboard>
     dataSources: DataSource = new DataSource()
@@ -65,11 +67,8 @@ export class StudentSearchComponent implements OnInit {
         {attr: 'label', title: 'Bezeichnung'},
     ]
 
-    constructor(
-        private readonly http: HttpService,
-        private readonly route: ActivatedRoute,
-    ) {
-        this.auths = userAuths(route)
+    constructor() {
+        this.auths = userAuths(this.route)
     }
 
     ngOnInit(): void {

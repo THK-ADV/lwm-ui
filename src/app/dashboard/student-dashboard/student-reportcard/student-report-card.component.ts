@@ -1,4 +1,4 @@
-import {Component, OnDestroy, OnInit} from '@angular/core'
+import {Component, OnDestroy, OnInit, inject} from '@angular/core'
 import {ActivatedRoute} from '@angular/router'
 import {ReportCardEntryService} from '../../../services/report-card-entry.service'
 import {EMPTY, of, Subscription, zip} from 'rxjs'
@@ -36,6 +36,10 @@ interface AnnotationView {
     imports: [AbstractHeaderComponent, ReportCardTableComponent, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow]
 })
 export class StudentReportCardComponent implements OnInit, OnDestroy {
+    private readonly route = inject(ActivatedRoute)
+    private readonly reportCardEntryService = inject(ReportCardEntryService)
+    private readonly annotationService = inject(AnnotationService)
+    private readonly rescheduledService = inject(RescheduleService)
 
     tableModel: ReportCardTableModel
     annotationDataSource: MatTableDataSource<AnnotationView>
@@ -43,14 +47,6 @@ export class StudentReportCardComponent implements OnInit, OnDestroy {
     displayedColumns: string[] = ['index', 'label', 'content']
 
     private subs: Subscription[] = []
-
-    constructor(
-        private readonly route: ActivatedRoute,
-        private readonly reportCardEntryService: ReportCardEntryService,
-        private readonly annotationService: AnnotationService,
-        private readonly rescheduledService: RescheduleService,
-    ) {
-    }
 
     ngOnInit(): void {
         this.fetchReportCards(cards => {

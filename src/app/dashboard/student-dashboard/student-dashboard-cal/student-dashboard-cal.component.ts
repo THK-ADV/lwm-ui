@@ -1,4 +1,4 @@
-import {Component, Input, OnInit} from '@angular/core'
+import {Component, Input, OnInit, inject} from '@angular/core'
 import {ReportCardEntryAtom} from '../../../models/report-card-entry.model'
 import {CalendarView, ScheduleEntryEvent, scheduleEntryEventTitleLong} from '../../../labwork-chain/schedule/view/schedule-view-model'
 import {colorForCourse} from '../../../utils/course-colors'
@@ -25,6 +25,8 @@ type StudentDashboardCalEntry = StudentDashboardReportCardEntry | ScheduleEntryA
     imports: [DashboardCalendarComponent]
 })
 export class StudentDashboardCalComponent implements OnInit {
+    private readonly router = inject(Router)
+    private readonly route = inject(ActivatedRoute)
 
     @Input() reportCardEntries: [ReportCardEntryAtom, ReportCardRescheduledAtom[]][]
     @Input() scheduleEntries: ScheduleEntryAtom[]
@@ -33,12 +35,6 @@ export class StudentDashboardCalComponent implements OnInit {
 
     scheduleEntryEvents: ScheduleEntryEvent<StudentDashboardCalEntry>[]
     hasCalendarEntries: boolean
-
-    constructor(
-        private readonly router: Router,
-        private readonly route: ActivatedRoute
-    ) {
-    }
 
     ngOnInit(): void {
         this.hasCalendarEntries = this.reportCardEntries.length > 0 || this.scheduleEntries.length > 0

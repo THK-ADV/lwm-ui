@@ -1,4 +1,4 @@
-import {Injectable} from '@angular/core'
+import {Injectable, inject} from '@angular/core'
 import {HttpService} from './http.service'
 import {Observable} from 'rxjs'
 import {makePath} from '../utils/component.utils'
@@ -23,9 +23,7 @@ interface BatchUpdateProtocol {
     providedIn: 'root'
 })
 export class ReportCardEntryTypeService {
-
-    constructor(private readonly http: HttpService) {
-    }
+    private readonly http = inject(HttpService)
 
     private readonly path = 'reportCardEntryTypes'
 

@@ -1,4 +1,4 @@
-import {Injectable} from '@angular/core'
+import {Injectable, inject} from '@angular/core'
 import {KeycloakService} from 'keycloak-angular'
 import {mapUndefined} from '../utils/functions'
 
@@ -10,9 +10,7 @@ export type KeycloakUserStatus = 'employee' | 'student' | 'lecturer'
     providedIn: 'root'
 })
 export class KeycloakTokenService {
-
-    constructor(private keycloak: KeycloakService) {
-    }
+    private keycloak = inject(KeycloakService)
 
     get = (key: KeycloakTokenKey): string | undefined =>
         mapUndefined(this.keycloak.getKeycloakInstance().tokenParsed, t => t[key])

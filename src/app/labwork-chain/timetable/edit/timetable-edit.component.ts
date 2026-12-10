@@ -1,4 +1,4 @@
-import {AfterViewInit, Component, EventEmitter, Input, OnDestroy, Output, ViewChild} from '@angular/core'
+import {AfterViewInit, Component, EventEmitter, Input, OnDestroy, Output, ViewChild, inject} from '@angular/core'
 import {LabworkAtom} from '../../../models/labwork.model'
 import {MatDialog} from '@angular/material/dialog'
 import {TimetableService} from '../../../services/timetable.service'
@@ -34,6 +34,10 @@ import {AbstractTimetableViewComponent} from '../../abstract-timetable-view/abst
     imports: [AbstractTimetableViewComponent]
 })
 export class TimetableEditComponent implements AfterViewInit, OnDestroy {
+    private readonly dialog = inject(MatDialog)
+    private readonly timetableService = inject(TimetableService)
+    private readonly authorityService = inject(AuthorityService)
+    private readonly roomService = inject(RoomService)
 
     @Input() labwork: Readonly<LabworkAtom>
     @Input() timetable: Readonly<TimetableAtom>
@@ -45,12 +49,7 @@ export class TimetableEditComponent implements AfterViewInit, OnDestroy {
 
     private subs: Subscription[]
 
-    constructor(
-        private readonly dialog: MatDialog,
-        private readonly timetableService: TimetableService,
-        private readonly authorityService: AuthorityService,
-        private readonly roomService: RoomService
-    ) {
+    constructor() {
         this.timetableUpdate = new EventEmitter<TimetableAtom>()
         this.subs = []
     }

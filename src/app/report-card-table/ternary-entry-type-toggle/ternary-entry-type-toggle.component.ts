@@ -1,4 +1,4 @@
-import {Component, Input, OnDestroy, OnInit} from '@angular/core'
+import {Component, Input, OnDestroy, OnInit, inject} from '@angular/core'
 import {ReportCardEntryAtom, ReportCardEntryType} from '../../models/report-card-entry.model'
 import {ReportCardEntryTypeService} from '../../services/report-card-entry-type.service'
 import {identity, Subscription} from 'rxjs'
@@ -19,11 +19,9 @@ enum TernaryState {
     imports: [MatButtonToggleGroup, MatButtonToggle]
 })
 export class TernaryEntryTypeToggleComponent implements OnInit, OnDestroy {
+    private readonly service = inject(ReportCardEntryTypeService)
 
     private subs: Subscription[] = []
-
-    constructor(private readonly service: ReportCardEntryTypeService) {
-    }
 
     @Input() entry: ReportCardEntryAtom
     @Input() attr: string

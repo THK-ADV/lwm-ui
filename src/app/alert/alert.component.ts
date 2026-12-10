@@ -1,4 +1,4 @@
-import {Component, OnDestroy, OnInit} from '@angular/core'
+import {Component, OnDestroy, OnInit, inject} from '@angular/core'
 import {Alert, AlertService} from '../services/alert.service'
 import {Subscription} from 'rxjs'
 import {subscribe} from '../utils/functions'
@@ -14,12 +14,10 @@ import {NgbAlert} from '@ng-bootstrap/ng-bootstrap'
     imports: [NgbAlert, SafeHtmlPipe]
 })
 export class AlertComponent implements OnInit, OnDestroy {
+    private alertService = inject(AlertService)
 
     private subs: Subscription[] = []
     alerts: Alert[] = []
-
-    constructor(private alertService: AlertService) {
-    }
 
     close = (alert: Alert) =>
         this.alerts.splice(this.alerts.indexOf(alert), 1)

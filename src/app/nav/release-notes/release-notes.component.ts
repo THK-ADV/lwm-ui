@@ -1,4 +1,4 @@
-import {Component, OnDestroy, OnInit} from '@angular/core'
+import {Component, OnDestroy, OnInit, inject} from '@angular/core'
 import {dateOrderingDESC} from '../../utils/functions'
 import {EMPTY, Subscription} from 'rxjs'
 import {HttpBackend, HttpClient} from '@angular/common/http'
@@ -22,15 +22,10 @@ interface ReleaseNote {
 })
 export class ReleaseNotesComponent implements OnInit, OnDestroy {
     private sub: Subscription
-    private readonly http: HttpClient
+    // bypasses the interceptors (auth header, backend url) because the release notes are a local asset
+    private readonly http = new HttpClient(inject(HttpBackend))
 
     notes: ReleaseNote[] = []
-
-    constructor(
-        private readonly handler: HttpBackend
-    ) {
-        this.http = new HttpClient(handler)
-    }
 
     ngOnInit(): void {
         this.sub = this.http.get('assets/release.json')

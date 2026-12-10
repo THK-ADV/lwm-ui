@@ -1,4 +1,4 @@
-import {Injectable} from '@angular/core'
+import {Injectable, inject} from '@angular/core'
 import {HttpService, nonAtomicParams} from './http.service'
 import {Role} from '../models/role.model'
 import {Observable} from 'rxjs'
@@ -9,9 +9,7 @@ import {makePath} from '../utils/component.utils'
     providedIn: 'root'
 })
 export class RoleService {
-
-    constructor(private http: HttpService) {
-    }
+    private http = inject(HttpService)
 
     private readonly path = 'roles'
 

@@ -1,4 +1,4 @@
-import {Injectable} from '@angular/core'
+import {Injectable, inject} from '@angular/core'
 import {Observable} from 'rxjs'
 import {Employee, Lecturer, StudentAtom, User} from '../models/user.model'
 import {atomicParams, HttpService, nonAtomicParams} from './http.service'
@@ -49,9 +49,7 @@ export const isBuddy = (any: any): any is Buddy => {
     providedIn: 'root'
 })
 export class UserService {
-
-    constructor(private http: HttpService) {
-    }
+    private http = inject(HttpService)
 
     private path = 'users'
 

@@ -1,4 +1,4 @@
-import {Component, EventEmitter, Input, OnDestroy, Output} from '@angular/core'
+import {Component, EventEmitter, Input, OnDestroy, Output, inject} from '@angular/core'
 import {LabworkAtom} from '../../../models/labwork.model'
 import {AssignmentEntry} from '../../../models/assignment-plan.model'
 import {of, Subscription} from 'rxjs'
@@ -29,6 +29,8 @@ import {AbstractAssignmentPlanViewComponent} from '../../abstract-assignment-pla
     imports: [AbstractAssignmentPlanViewComponent]
 })
 export class AssignmentPlanEditComponent implements OnDestroy {
+    private readonly assignmentPlanService = inject(AssignmentEntriesService)
+    private readonly dialog = inject(MatDialog)
 
     @Input() labwork: Readonly<LabworkAtom>
     @Input() assignmentEntries: Readonly<AssignmentEntry[]>
@@ -38,10 +40,7 @@ export class AssignmentPlanEditComponent implements OnDestroy {
 
     private subs: Subscription[]
 
-    constructor(
-        private readonly assignmentPlanService: AssignmentEntriesService,
-        private readonly dialog: MatDialog
-    ) {
+    constructor() {
         this.assignmentEntriesUpdate = new EventEmitter<Readonly<AssignmentEntry[]>>()
         this.subs = []
     }

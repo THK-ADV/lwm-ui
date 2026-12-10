@@ -1,4 +1,4 @@
-import {Injectable} from '@angular/core'
+import {Injectable, inject} from '@angular/core'
 import {HttpService, nonAtomicParams} from './http.service'
 import {Observable} from 'rxjs'
 import {ReportCardEvaluationPattern, ReportCardEvaluationPatternProtocol} from '../models/report-card-evaluation'
@@ -10,9 +10,7 @@ import {applyFilter} from './http.filter'
     providedIn: 'root'
 })
 export class ReportCardEvaluationPatternService {
-
-    constructor(private readonly http: HttpService) {
-    }
+    private readonly http = inject(HttpService)
 
     private path = 'reportCardEvaluationPatterns'
 

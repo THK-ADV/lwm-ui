@@ -1,4 +1,4 @@
-import {Injectable} from '@angular/core'
+import {Injectable, inject} from '@angular/core'
 import {atomicParams, HttpService, nonAtomicParams} from './http.service'
 import {Observable} from 'rxjs'
 import {ReportCardEvaluationAtom, ReportCardEvaluationAtomJSON, ReportCardEvaluationJSON} from '../models/report-card-evaluation'
@@ -10,11 +10,7 @@ import {convertManyReportCardEvaluations} from '../utils/http-utils'
     providedIn: 'root'
 })
 export class ReportCardEvaluationService {
-
-    constructor(
-        private readonly http: HttpService
-    ) {
-    }
+    private readonly http = inject(HttpService)
 
     private path = 'reportCardEvaluations'
 

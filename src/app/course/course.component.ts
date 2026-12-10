@@ -1,4 +1,4 @@
-import {Component} from '@angular/core'
+import {Component, inject} from '@angular/core'
 import {Creatable, TableHeaderColumn, AbstractCrudComponent} from '../abstract-crud/abstract-crud.component'
 import {Observable} from 'rxjs'
 import {CourseAtom} from '../models/course.model'
@@ -14,16 +14,15 @@ import {UserService} from '../services/user.service'
     imports: [AbstractCrudComponent]
 })
 export class CourseComponent {
+    private readonly courseService = inject(CourseService)
+    private readonly userService = inject(UserService)
 
     columns: TableHeaderColumn[]
     tableContent: (model: Readonly<CourseAtom>, attr: string) => string
     courses$: Observable<CourseAtom[]>
     creatable: Creatable<CourseProtocol, CourseAtom>
 
-    constructor(
-        private readonly courseService: CourseService,
-        private readonly userService: UserService
-    ) {
+    constructor() {
         this.columns = [
             {attr: 'label', title: 'Bezeichnung'},
             {attr: 'description', title: 'Beschreibung'},
@@ -41,18 +40,18 @@ export class CourseComponent {
             }
         }
 
-        this.courses$ = courseService.getAll()
+        this.courses$ = this.courseService.getAll()
         this.creatable = {
             dialogTitle: 'Modul',
             emptyProtocol: emptyCourseProtocol,
-            makeInput: partialCourseFormInputData(userService),
+            makeInput: partialCourseFormInputData(this.userService),
             commitProtocol: (p, s) => ({
                 ...p,
                 label: s?.label ?? p.label,
                 lecturer: s?.lecturer?.id ?? p.lecturer
             }),
-            create: courseService.create,
-            update: courseService.update
+            create: this.courseService.create,
+            update: this.courseService.update
         }
     }
 }

@@ -1,4 +1,4 @@
-import {Component, Inject, OnDestroy, OnInit} from '@angular/core'
+import {Component, OnDestroy, OnInit, inject} from '@angular/core'
 import {MAT_DIALOG_DATA, MatDialog, MatDialogRef, MatDialogTitle, MatDialogContent, MatDialogActions} from '@angular/material/dialog'
 import {MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow} from '@angular/material/table'
 import {Observable} from 'rxjs'
@@ -41,6 +41,14 @@ export interface Update {
 
 export type TimetableEntryDialogResult = Delete | Cancel | Update
 
+interface TimetableEntryDialogData {
+    currentRoom?: Room,
+    allRooms$: Readonly<Observable<Room[]>>,
+    currentSupervisors: User[],
+    allCourseMembers$: Readonly<Observable<User[]>>,
+    mode: DialogMode
+}
+
 @Component({
     selector: 'lwm-timetable-entry',
     templateUrl: './timetable-entry.component.html',
@@ -49,23 +57,16 @@ export type TimetableEntryDialogResult = Delete | Cancel | Update
     imports: [MatDialogTitle, MatDialogContent, ReactiveFormsModule, MatFormField, MatLabel, MatInput, MatAutocompleteTrigger, MatAutocomplete, MatOption, MatButton, MatIconButton, MatSuffix, MatIcon, MatError, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, TableActionButtonComponent, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatDialogActions, AsyncPipe]
 })
 export class TimetableEntryComponent implements OnInit, OnDestroy {
+    private dialogRef = inject<MatDialogRef<TimetableEntryComponent, TimetableEntryDialogResult>>(MatDialogRef)
+    payload = inject<TimetableEntryDialogData>(MAT_DIALOG_DATA)
 
-    constructor(
-        private dialogRef: MatDialogRef<TimetableEntryComponent, TimetableEntryDialogResult>,
-        @Inject(MAT_DIALOG_DATA) public payload: {
-            currentRoom?: Room,
-            allRooms$: Readonly<Observable<Room[]>>,
-            currentSupervisors: User[],
-            allCourseMembers$: Readonly<Observable<User[]>>,
-            mode: DialogMode
-        }
-    ) {
-        this.headerTitle = dialogTitle(payload.mode, 'Eintrag')
-        this.submitTitle = dialogSubmitTitle(payload.mode)
+    constructor() {
+        this.headerTitle = dialogTitle(this.payload.mode, 'Eintrag')
+        this.submitTitle = dialogSubmitTitle(this.payload.mode)
         this.deleteTitle = 'Entfernen'
         this.columns = [{attr: 'name', title: 'Name, Vorname'}, {attr: 'systemId', title: 'GMID'}]
         this.displayedColumns = this.columns.map(c => c.attr).concat('action') // TODO add permission check
-        this.dataSource.data = payload.currentSupervisors
+        this.dataSource.data = this.payload.currentSupervisors
 
         this.addAction = createAction()
         this.deleteAction = deleteAction()

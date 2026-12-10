@@ -1,4 +1,4 @@
-import {Injectable} from '@angular/core'
+import {Injectable, inject} from '@angular/core'
 import {HttpClient, HttpErrorResponse, HttpParams} from '@angular/common/http'
 import {Observable, throwError} from 'rxjs'
 import {catchError, map, tap} from 'rxjs/operators'
@@ -47,9 +47,8 @@ export const makeErrorMessage = (
     providedIn: 'root'
 })
 export class HttpService {
-
-    constructor(private http: HttpClient, private alertService: AlertService) {
-    }
+    private http = inject(HttpClient)
+    private alertService = inject(AlertService)
 
     private handleError = (error: HttpErrorResponse): Observable<never> =>
         throwError(makeErrorMessage(error, true, this.alertService))

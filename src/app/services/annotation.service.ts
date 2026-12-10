@@ -1,4 +1,4 @@
-import {Injectable} from '@angular/core'
+import {Injectable, inject} from '@angular/core'
 import {atomicParams, HttpService, nonAtomicParams} from './http.service'
 import {Observable} from 'rxjs'
 import {Annotation, AnnotationAtom} from '../models/annotation'
@@ -39,11 +39,9 @@ export interface AnnotationAtomJSON {
     providedIn: 'root'
 })
 export class AnnotationService {
+    private readonly http = inject(HttpService)
 
     private readonly resource = 'annotations'
-
-    constructor(private readonly http: HttpService) {
-    }
 
     create = (courseId: string, protocol: AnnotationProtocol): Observable<Annotation> =>
         this.http
