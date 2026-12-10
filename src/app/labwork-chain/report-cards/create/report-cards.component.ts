@@ -4,11 +4,15 @@ import {ReportCardEntryService} from '../../../services/report-card-entry.servic
 import {Subscription} from 'rxjs'
 import {subscribe} from '../../../utils/functions'
 import {LoadingService, withSpinning} from '../../../services/loading.service'
+import {MatButton} from '@angular/material/button'
+import {AbstractClosingViewComponent} from '../../abstract-closing-view/abstract-closing-view.component'
 
 @Component({
     selector: 'lwm-report-cards',
     templateUrl: './report-cards.component.html',
-    styleUrls: ['./report-cards.component.scss']
+    styleUrls: ['./report-cards.component.scss'],
+    standalone: true,
+    imports: [AbstractClosingViewComponent, MatButton]
 })
 export class ReportCardsComponent {
 

@@ -12,6 +12,9 @@ import {whiteColor} from '../../utils/colors'
 import {Time} from '../../models/time.model'
 import {forEachMap, groupBy} from '../../utils/group-by'
 import {Semester} from '../../models/semester.model'
+import {DashboardCalendarComponent} from '../dashboard-calendar/dashboard-calendar.component'
+import {DashboardCalLegendComponent} from '../dashboard-cal-legend/dashboard-cal-legend.component'
+import {DashboardCalendarSettingsComponent} from '../dashboard-calendar-settings/dashboard-calendar-settings.component'
 
 export const employeeDashboardScheduleEntryEvents = (scheduleEntries: ScheduleEntryAtom[]): ScheduleEntryEvent<ScheduleEntryAtom>[] => {
     const go = (e: ScheduleEntryAtom): ScheduleEntryEvent<ScheduleEntryAtom> => {
@@ -36,7 +39,9 @@ export const employeeDashboardScheduleEntryEvents = (scheduleEntries: ScheduleEn
 @Component({
     selector: 'app-employee-dashboard',
     templateUrl: './employee-dashboard.component.html',
-    styleUrls: ['./employee-dashboard.component.scss']
+    styleUrls: ['./employee-dashboard.component.scss'],
+    standalone: true,
+    imports: [DashboardCalendarSettingsComponent, DashboardCalLegendComponent, DashboardCalendarComponent]
 })
 export class EmployeeDashboardComponent implements OnInit, OnDestroy {
 

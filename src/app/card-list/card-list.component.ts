@@ -1,4 +1,8 @@
 import {Component, EventEmitter, Input, Output} from '@angular/core'
+import {MatList, MatListItem} from '@angular/material/list'
+import {MatIcon} from '@angular/material/icon'
+import {MatTooltip} from '@angular/material/tooltip'
+import {MatButton} from '@angular/material/button'
 
 export interface Card<Value, Entry> {
     value: Value
@@ -8,7 +12,9 @@ export interface Card<Value, Entry> {
 @Component({
     selector: 'lwm-card-list',
     templateUrl: './card-list.component.html',
-    styleUrls: ['./card-list.component.scss']
+    styleUrls: ['./card-list.component.scss'],
+    standalone: true,
+    imports: [MatButton, MatTooltip, MatIcon, MatList, MatListItem]
 })
 export class CardListComponent<Value, Entry> {
 

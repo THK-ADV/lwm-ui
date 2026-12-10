@@ -1,15 +1,18 @@
 import {Component, Inject, OnDestroy, OnInit} from '@angular/core'
-import {MAT_DIALOG_DATA, MatDialog, MatDialogRef} from '@angular/material/dialog'
+import {MAT_DIALOG_DATA, MatDialog, MatDialogRef, MatDialogTitle, MatDialogContent, MatDialogActions} from '@angular/material/dialog'
 import {ReportCardEntryAtom} from '../models/report-card-entry.model'
 import {DIALOG_WIDTH} from '../shared-dialogs/dialog-constants'
 import {Annotation, AnnotationAtom} from '../models/annotation'
-import {FormControl, FormGroup, Validators} from '@angular/forms'
+import {FormControl, FormGroup, Validators, ReactiveFormsModule} from '@angular/forms'
 import {Observable, Subscription} from 'rxjs'
 import {fullUserName} from '../utils/component.utils'
 import {AnnotationService} from '../services/annotation.service'
 import {dateOrderingASC, first, partitionWith, subscribe} from '../utils/functions'
 import {format} from '../utils/lwmdate-adapter'
 import {User} from '../models/user.model'
+import {MatButton} from '@angular/material/button'
+import {MatInput} from '@angular/material/input'
+import {MatFormField, MatLabel} from '@angular/material/form-field'
 
 export enum AnnotationDialogAction {
     create, update, delete
@@ -18,7 +21,9 @@ export enum AnnotationDialogAction {
 @Component({
     selector: 'lwm-annotation',
     templateUrl: './annotation.component.html',
-    styleUrls: ['./annotation.component.scss']
+    styleUrls: ['./annotation.component.scss'],
+    standalone: true,
+    imports: [MatDialogTitle, MatDialogContent, ReactiveFormsModule, MatFormField, MatLabel, MatInput, MatDialogActions, MatButton]
 })
 export class AnnotationComponent implements OnInit, OnDestroy {
 

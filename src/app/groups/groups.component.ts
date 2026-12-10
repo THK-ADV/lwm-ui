@@ -10,16 +10,18 @@ import {User} from '../models/user.model'
 import {subscribe} from '../utils/functions'
 import {LabworkAtom} from '../models/labwork.model'
 import {MatDialog} from '@angular/material/dialog'
-import {Card} from '../card-list/card-list.component'
+import {Card, CardListComponent} from '../card-list/card-list.component'
 import {hasCourseManagerPermission} from '../security/user-authority-resolver'
 import {LWMActionType} from '../table-action-button/lwm-actions'
 import {initiateDownloadWithDefaultFilenameSuffix} from '../xls-download/xls-download'
-import {ActionType} from '../abstract-header/abstract-header.component'
+import {ActionType, AbstractHeaderComponent} from '../abstract-header/abstract-header.component'
 
 @Component({
     selector: 'lwm-groups',
     templateUrl: './groups.component.html',
-    styleUrls: ['./groups.component.scss']
+    styleUrls: ['./groups.component.scss'],
+    standalone: true,
+    imports: [AbstractHeaderComponent, CardListComponent]
 })
 export class GroupsComponent implements OnInit {
 

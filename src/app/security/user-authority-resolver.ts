@@ -1,6 +1,5 @@
-import {Injectable} from '@angular/core'
-import {ActivatedRoute} from '@angular/router'
-import {Observable} from 'rxjs'
+import {inject} from '@angular/core'
+import {ActivatedRoute, ResolveFn} from '@angular/router'
 import {AuthorityAtom} from '../models/authority.model'
 import {fetchCurrentUserAuthorities$, isAdmin, isCourseManager} from '../utils/role-checker'
 import {AuthorityService} from '../services/authority.service'
@@ -13,16 +12,5 @@ export const hasCourseManagerPermission = (route: ActivatedRoute, courseId: stri
     return isCourseManager(auths, courseId) || isAdmin(auths)
 }
 
-@Injectable()
-export class UserAuthorityResolver {
-
-    constructor(
-        private readonly authorityService: AuthorityService,
-        private readonly tokenService: KeycloakTokenService
-    ) {
-    }
-
-    resolve(): Observable<AuthorityAtom[]> {
-        return fetchCurrentUserAuthorities$(this.authorityService, this.tokenService)
-    }
-}
+export const userAuthorityResolver: ResolveFn<AuthorityAtom[]> = () =>
+    fetchCurrentUserAuthorities$(inject(AuthorityService), inject(KeycloakTokenService))

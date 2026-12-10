@@ -5,10 +5,10 @@ import {EMPTY, of, Subscription, zip} from 'rxjs'
 import {ReportCardEntryAtom} from '../../../models/report-card-entry.model'
 import {mergeAll, switchMap, toArray} from 'rxjs/operators'
 import {TableHeaderColumn} from '../../../abstract-crud/abstract-crud.component'
-import {MatTableDataSource} from '@angular/material/table'
+import {MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow} from '@angular/material/table'
 import {distinctEntryTypeColumns} from '../../../report-card-table/report-card-table-utils'
 import {format, formatTime} from '../../../utils/lwmdate-adapter'
-import {ReportCardTableModel} from '../../../report-card-table/report-card-table.component'
+import {ReportCardTableModel, ReportCardTableComponent} from '../../../report-card-table/report-card-table.component'
 import {dateOrderingASC, subscribe} from '../../../utils/functions'
 import {AnnotationService} from '../../../services/annotation.service'
 import {AnnotationAtom} from '../../../models/annotation'
@@ -16,6 +16,7 @@ import {groupBy, mapMap} from '../../../utils/group-by'
 import {fullUserName} from '../../../utils/component.utils'
 import {RescheduleService} from '../../../services/reschedule.service'
 import {ReportCardRescheduledAtom} from '../../../models/report-card-rescheduled.model'
+import {AbstractHeaderComponent} from '../../../abstract-header/abstract-header.component'
 
 interface LabworkView {
     title: string
@@ -30,7 +31,9 @@ interface AnnotationView {
 @Component({
     selector: 'lwm-student-report-card',
     templateUrl: './student-report-card.component.html',
-    styleUrls: ['./student-report-card.component.scss']
+    styleUrls: ['./student-report-card.component.scss'],
+    standalone: true,
+    imports: [AbstractHeaderComponent, ReportCardTableComponent, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow]
 })
 export class StudentReportCardComponent implements OnInit, OnDestroy {
 

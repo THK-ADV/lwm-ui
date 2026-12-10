@@ -4,11 +4,15 @@ import {Subscription} from 'rxjs'
 import {LabworkService} from '../../services/labwork.service'
 import {subscribe} from '../../utils/functions'
 import {updateLabwork$} from '../../labworks/labwork-view-model'
+import {MatButton} from '@angular/material/button'
+import {AbstractHeaderComponent} from '../../abstract-header/abstract-header.component'
 
 @Component({
     selector: 'lwm-abstract-closing-view',
     templateUrl: './abstract-closing-view.component.html',
-    styleUrls: ['./abstract-closing-view.component.scss']
+    styleUrls: ['./abstract-closing-view.component.scss'],
+    standalone: true,
+    imports: [AbstractHeaderComponent, MatButton]
 })
 export class AbstractClosingViewComponent implements OnInit {
 

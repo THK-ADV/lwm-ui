@@ -1,14 +1,21 @@
 import {Component, Input, OnInit} from '@angular/core'
-import {FormControl, FormGroup, Validators} from '@angular/forms'
+import {FormControl, FormGroup, Validators, ReactiveFormsModule} from '@angular/forms'
 import {RoomService} from '../../services/room.service'
 import {Observable} from 'rxjs'
 import {Room} from '../../models/room.model'
 import {resetControl, resetControls} from '../../utils/form-control-utils'
+import {AsyncPipe} from '@angular/common'
+import {MatOption} from '@angular/material/core'
+import {MatSelect} from '@angular/material/select'
+import {MatInput} from '@angular/material/input'
+import {MatFormField, MatLabel, MatError} from '@angular/material/form-field'
 
 @Component({
     selector: 'lwm-reschedule-create-own',
     templateUrl: './reschedule-create-own.component.html',
-    styleUrls: ['./reschedule-create-own.component.scss']
+    styleUrls: ['./reschedule-create-own.component.scss'],
+    standalone: true,
+    imports: [MatFormField, MatLabel, MatInput, ReactiveFormsModule, MatError, MatSelect, MatOption, AsyncPipe]
 })
 export class RescheduleCreateOwnComponent implements OnInit {
 

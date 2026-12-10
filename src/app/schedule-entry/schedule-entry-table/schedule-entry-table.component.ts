@@ -1,7 +1,7 @@
 import {Component, Input, OnInit} from '@angular/core'
 import {ReportCardEntryAtom, ReportCardEntryType} from '../../models/report-card-entry.model'
 import {distinctEntryTypeColumns} from '../../report-card-table/report-card-table-utils'
-import {MatTableDataSource} from '@angular/material/table'
+import {MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow} from '@angular/material/table'
 import {compareUsers} from '../../utils/sort'
 import {fullUserName} from '../../utils/component.utils'
 import {Router} from '@angular/router'
@@ -11,6 +11,11 @@ import {isRescheduledInto} from '../schedule-entry.component'
 import {Subscription} from 'rxjs'
 import {latestReportCardReschedule} from '../../models/report-card-entry-reschedules.model'
 import {ReportCardRescheduledAtom} from '../../models/report-card-rescheduled.model'
+import {MatBadge} from '@angular/material/badge'
+import {MatTooltip} from '@angular/material/tooltip'
+import {MatIcon} from '@angular/material/icon'
+import {EntryTypeBonusFieldComponent} from '../../report-card-table/entry-type-bonus-field/entry-type-bonus-field.component'
+import {TernaryEntryTypeToggleComponent} from '../../report-card-table/ternary-entry-type-toggle/ternary-entry-type-toggle.component'
 
 interface TableEntry {
     entry: ReportCardEntryAtom
@@ -24,7 +29,9 @@ interface TableEntry {
 @Component({
     selector: 'lwm-schedule-entry-table',
     templateUrl: './schedule-entry-table.component.html',
-    styleUrls: ['./schedule-entry-table.component.scss']
+    styleUrls: ['./schedule-entry-table.component.scss'],
+    standalone: true,
+    imports: [MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, TernaryEntryTypeToggleComponent, EntryTypeBonusFieldComponent, MatIcon, MatTooltip, MatBadge, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow]
 })
 export class ScheduleEntryTableComponent implements OnInit {
 

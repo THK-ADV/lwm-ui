@@ -1,6 +1,8 @@
 import {Component, Inject} from '@angular/core'
-import {MAT_DIALOG_DATA, MatDialog, MatDialogRef} from '@angular/material/dialog'
+import {MAT_DIALOG_DATA, MatDialog, MatDialogRef, MatDialogTitle, MatDialogContent, MatDialogActions} from '@angular/material/dialog'
 import {Html} from '../../html-builder/html-builder'
+import {SafeHtmlPipe} from '../../pipe/safe-html.pipe'
+import {MatButton} from '@angular/material/button'
 
 interface Text {
     kind: 'text'
@@ -21,7 +23,9 @@ export enum ConfirmationResult {
 @Component({
     selector: 'lwm-confirm-dialog',
     templateUrl: './confirm-dialog.component.html',
-    styleUrls: ['./confirm-dialog.component.scss']
+    styleUrls: ['./confirm-dialog.component.scss'],
+    standalone: true,
+    imports: [MatDialogTitle, MatDialogContent, MatDialogActions, MatButton, SafeHtmlPipe]
 })
 export class ConfirmDialogComponent {
 

@@ -29,12 +29,15 @@ import {ConfirmDialogComponent} from '../shared-dialogs/confirm-dialog/confirm-d
 import {switchMap} from 'rxjs/operators'
 import {PartialResult} from '../services/http.service'
 import {makeHtmlParagraphs} from '../html-builder/html-builder'
-import {ActionType} from '../abstract-header/abstract-header.component'
+import {ActionType, AbstractHeaderComponent} from '../abstract-header/abstract-header.component'
+import {AbstractTableComponent} from '../abstract-table/abstract-table.component'
 
 @Component({
     selector: 'lwm-blacklist',
     templateUrl: './blacklist.component.html',
-    styleUrls: ['./blacklist.component.scss']
+    styleUrls: ['./blacklist.component.scss'],
+    standalone: true,
+    imports: [AbstractHeaderComponent, AbstractTableComponent]
 })
 export class BlacklistComponent implements OnDestroy {
 

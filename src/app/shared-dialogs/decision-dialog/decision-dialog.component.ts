@@ -1,5 +1,6 @@
 import {Component, Inject} from '@angular/core'
-import {MAT_DIALOG_DATA, MatDialog, MatDialogRef} from '@angular/material/dialog'
+import {MAT_DIALOG_DATA, MatDialog, MatDialogRef, MatDialogTitle, MatDialogActions} from '@angular/material/dialog'
+import {MatButton} from '@angular/material/button'
 
 export interface First {
     kind: 'first'
@@ -21,7 +22,9 @@ interface DecisionPayload {
 @Component({
     selector: 'lwm-decision-dialog',
     templateUrl: './decision-dialog.component.html',
-    styleUrls: ['./decision-dialog.component.scss']
+    styleUrls: ['./decision-dialog.component.scss'],
+    standalone: true,
+    imports: [MatDialogTitle, MatDialogActions, MatButton]
 })
 export class DecisionDialogComponent {
 

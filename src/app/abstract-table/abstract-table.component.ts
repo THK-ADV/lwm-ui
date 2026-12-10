@@ -1,16 +1,23 @@
 import {Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild} from '@angular/core'
 import {Observable, Subscription} from 'rxjs'
 import {MatPaginator} from '@angular/material/paginator'
-import {MatSort, Sort} from '@angular/material/sort'
-import {MatTableDataSource} from '@angular/material/table'
+import {MatSort, Sort, MatSortHeader} from '@angular/material/sort'
+import {MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow} from '@angular/material/table'
 import {TableHeaderColumn} from '../abstract-crud/abstract-crud.component'
 import {nestedObjectSortingDataAccessor} from '../utils/sort'
 import {mapUndefined, subscribe} from '../utils/functions'
+import {MatIcon} from '@angular/material/icon'
+import {MatTooltip} from '@angular/material/tooltip'
+import {MatButton} from '@angular/material/button'
+import {MatInput} from '@angular/material/input'
+import {MatFormField, MatLabel} from '@angular/material/form-field'
 
 @Component({
     selector: 'lwm-abstract-table',
     templateUrl: './abstract-table.component.html',
-    styleUrls: ['./abstract-table.component.scss']
+    styleUrls: ['./abstract-table.component.scss'],
+    standalone: true,
+    imports: [MatFormField, MatLabel, MatInput, MatTable, MatSort, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatSortHeader, MatCellDef, MatCell, MatButton, MatTooltip, MatIcon, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatPaginator]
 })
 export class AbstractTableComponent<Model> implements OnInit, OnDestroy {
 

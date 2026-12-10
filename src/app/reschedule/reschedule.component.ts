@@ -1,6 +1,6 @@
 import {Component, Inject, OnDestroy, OnInit, ViewEncapsulation} from '@angular/core'
-import {MAT_DIALOG_DATA, MatDialog, MatDialogRef} from '@angular/material/dialog'
-import {MatCalendarCellCssClasses} from '@angular/material/datepicker'
+import {MAT_DIALOG_DATA, MatDialog, MatDialogRef, MatDialogTitle, MatDialogContent, MatDialogActions} from '@angular/material/dialog'
+import {MatCalendarCellCssClasses, MatDatepickerInput, MatDatepickerToggle, MatDatepicker} from '@angular/material/datepicker'
 import {MatDatepickerInputEvent} from '@angular/material/datepicker'
 import {ReportCardEntryAtom} from '../models/report-card-entry.model'
 import {fullUserName} from '../utils/component.utils'
@@ -8,7 +8,7 @@ import {ReportCardEntryService, RescheduleCandidate} from '../services/report-ca
 import {Subscription} from 'rxjs'
 import {isInThePast, subscribe} from '../utils/functions'
 import {DIALOG_WIDTH} from '../shared-dialogs/dialog-constants'
-import {FormControl, FormGroup, Validators} from '@angular/forms'
+import {FormControl, FormGroup, Validators, ReactiveFormsModule, FormsModule} from '@angular/forms'
 import {isDate} from '../utils/type.check.utils'
 import {format, formatTime, LWMDateAdapter} from '../utils/lwmdate-adapter'
 import {resetControl} from '../utils/form-control-utils'
@@ -16,6 +16,13 @@ import {ReportCardRescheduledAtom, ReportCardRescheduledProtocol, RescheduleReas
 import {RescheduleService} from '../services/reschedule.service'
 import {Time} from '../models/time.model'
 import {Room} from '../models/room.model'
+import {MatButton} from '@angular/material/button'
+import {RescheduleCreateOwnComponent} from './reschedule-create-own/reschedule-create-own.component'
+import {MatRadioGroup, MatRadioButton} from '@angular/material/radio'
+import {MatOption} from '@angular/material/core'
+import {MatSelect} from '@angular/material/select'
+import {MatInput} from '@angular/material/input'
+import {MatFormField, MatLabel, MatSuffix} from '@angular/material/form-field'
 
 type DatePicked = 'candidate-date' | 'other-date' | 'none'
 type ReschedulePickerMode = 'pick-available' | 'create-custom' | 'none'
@@ -35,6 +42,27 @@ const allReasons = (): RescheduleReason[] => [
     styleUrls: ['./reschedule.component.scss'],
     providers: LWMDateAdapter.defaultProviders(),
     encapsulation: ViewEncapsulation.None,
+    standalone: true,
+    imports: [
+        MatDialogTitle,
+        ReactiveFormsModule,
+        FormsModule,
+        MatDialogContent,
+        MatFormField,
+        MatLabel,
+        MatInput,
+        MatDatepickerInput,
+        MatDatepickerToggle,
+        MatSuffix,
+        MatDatepicker,
+        MatSelect,
+        MatOption,
+        MatRadioGroup,
+        MatRadioButton,
+        RescheduleCreateOwnComponent,
+        MatDialogActions,
+        MatButton,
+    ],
 })
 export class RescheduleComponent implements OnInit, OnDestroy {
 

@@ -1,8 +1,8 @@
 import {Component, Inject, OnDestroy, OnInit} from '@angular/core'
-import {MAT_DIALOG_DATA, MatDialog, MatDialogRef} from '@angular/material/dialog'
-import {MatTableDataSource} from '@angular/material/table'
+import {MAT_DIALOG_DATA, MatDialog, MatDialogRef, MatDialogTitle, MatDialogContent, MatDialogActions} from '@angular/material/dialog'
+import {MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow} from '@angular/material/table'
 import {Observable} from 'rxjs'
-import {AbstractControl, FormControl, FormGroup} from '@angular/forms'
+import {AbstractControl, FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms'
 import {FormInput} from '../../../shared-dialogs/forms/form.input'
 import {User} from '../../../models/user.model'
 import {FormInputOption} from '../../../shared-dialogs/forms/form.input.option'
@@ -16,6 +16,14 @@ import {isRoom, isUser} from '../../../utils/type.check.utils'
 import {createAction, deleteAction, LWMAction} from '../../../table-action-button/lwm-actions'
 import {foreachOption, isOption, resetControl} from '../../../utils/form-control-utils'
 import {TableHeaderColumn} from '../../../abstract-crud/abstract-crud.component'
+import {AsyncPipe} from '@angular/common'
+import {TableActionButtonComponent} from '../../../table-action-button/table-action-button.component'
+import {MatIcon} from '@angular/material/icon'
+import {MatButton, MatIconButton} from '@angular/material/button'
+import {MatOption} from '@angular/material/core'
+import {MatAutocompleteTrigger, MatAutocomplete} from '@angular/material/autocomplete'
+import {MatInput} from '@angular/material/input'
+import {MatFormField, MatLabel, MatSuffix, MatError} from '@angular/material/form-field'
 
 export interface Delete {
     readonly kind: 'delete'
@@ -36,7 +44,9 @@ export type TimetableEntryDialogResult = Delete | Cancel | Update
 @Component({
     selector: 'lwm-timetable-entry',
     templateUrl: './timetable-entry.component.html',
-    styleUrls: ['./timetable-entry.component.scss']
+    styleUrls: ['./timetable-entry.component.scss'],
+    standalone: true,
+    imports: [MatDialogTitle, MatDialogContent, ReactiveFormsModule, MatFormField, MatLabel, MatInput, MatAutocompleteTrigger, MatAutocomplete, MatOption, MatButton, MatIconButton, MatSuffix, MatIcon, MatError, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, TableActionButtonComponent, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatDialogActions, AsyncPipe]
 })
 export class TimetableEntryComponent implements OnInit, OnDestroy {
 

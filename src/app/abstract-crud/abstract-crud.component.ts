@@ -14,7 +14,8 @@ import {AlertService} from '../services/alert.service'
 import {DeleteDialogComponent} from '../shared-dialogs/delete/delete-dialog.component'
 import {isUniqueEntity, UniqueEntity} from '../models/unique.entity.model'
 import {addToDataSource, removeFromDataSource, updateDataSource} from '../shared-dialogs/dataSource.update'
-import {ActionType} from '../abstract-header/abstract-header.component'
+import {ActionType, AbstractHeaderComponent} from '../abstract-header/abstract-header.component'
+import {AbstractTableComponent} from '../abstract-table/abstract-table.component'
 
 export interface TableHeaderColumn {
     attr: string
@@ -39,7 +40,9 @@ export interface Deletable<Model extends UniqueEntity> {
 @Component({
     selector: 'lwm-abstract-crud',
     templateUrl: './abstract-crud.component.html',
-    styleUrls: ['./abstract-crud.component.scss']
+    styleUrls: ['./abstract-crud.component.scss'],
+    standalone: true,
+    imports: [AbstractHeaderComponent, AbstractTableComponent]
 })
 export class AbstractCrudComponent<Protocol, Model extends UniqueEntity> implements OnDestroy {
 

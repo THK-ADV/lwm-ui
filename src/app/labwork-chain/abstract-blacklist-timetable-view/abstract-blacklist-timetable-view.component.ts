@@ -1,17 +1,21 @@
 import {Component, EventEmitter, Input, OnInit, Output} from '@angular/core'
 import {LabworkAtom} from '../../models/labwork.model'
 import {TimetableAtom} from '../../models/timetable'
-import {MatTableDataSource} from '@angular/material/table'
+import {MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow} from '@angular/material/table'
 import {Blacklist} from '../../models/blacklist.model'
 import {deleteAction, editAction, LWMAction, LWMActionType} from '../../table-action-button/lwm-actions'
 import {dateOrderingASC, foldUndefined} from '../../utils/functions'
 import {TableHeaderColumn} from '../../abstract-crud/abstract-crud.component'
 import {formatBlacklistTableEntry, localBlacklistsColumns} from '../../blacklist/blacklist-view-model'
+import {TableActionButtonComponent} from '../../table-action-button/table-action-button.component'
+import {AbstractHeaderComponent} from '../../abstract-header/abstract-header.component'
 
 @Component({
     selector: 'lwm-abstract-blacklist-timetable-view',
     templateUrl: './abstract-blacklist-timetable-view.component.html',
-    styleUrls: ['./abstract-blacklist-timetable-view.component.scss']
+    styleUrls: ['./abstract-blacklist-timetable-view.component.scss'],
+    standalone: true,
+    imports: [AbstractHeaderComponent, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, TableActionButtonComponent, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow]
 })
 export class AbstractBlacklistTimetableViewComponent implements OnInit {
 

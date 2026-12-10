@@ -1,7 +1,7 @@
 import {Component, Input} from '@angular/core'
 import {Group} from '../../models/group.model'
 import {format, formatTime} from '../../utils/lwmdate-adapter'
-import {Card} from '../../card-list/card-list.component'
+import {Card, CardListComponent} from '../../card-list/card-list.component'
 import {Time} from '../../models/time.model'
 import {_groupBy, dateOrderingASC} from '../../utils/functions'
 
@@ -15,7 +15,9 @@ export interface ScheduleEntryLike {
 @Component({
     selector: 'lwm-abstract-group-view',
     templateUrl: './abstract-group-view.component.html',
-    styleUrls: ['./abstract-group-view.component.scss']
+    styleUrls: ['./abstract-group-view.component.scss'],
+    standalone: true,
+    imports: [CardListComponent]
 })
 export class AbstractGroupViewComponent {
 

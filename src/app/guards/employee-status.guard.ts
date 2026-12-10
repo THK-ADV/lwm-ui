@@ -1,23 +1,9 @@
-import {Injectable} from '@angular/core'
-import {Router} from '@angular/router'
+import {inject} from '@angular/core'
+import {CanActivateFn, Router} from '@angular/router'
 import {KeycloakTokenService} from '../services/keycloak-token.service'
 
-@Injectable()
-export class EmployeeStatusGuard {
-
-    constructor(private tokenService: KeycloakTokenService, private router: Router) {
-    }
-
-    canActivate(): Promise<boolean> {
-        return new Promise<boolean>(resolve => {
-            const isEmployee = this.tokenService.hasUserStatus('employee') ||
-                this.tokenService.hasUserStatus('lecturer')
-
-            if (!isEmployee) {
-                this.router.navigate(['/'])
-            }
-
-            resolve(isEmployee)
-        })
-    }
+export const employeeStatusGuard: CanActivateFn = () => {
+    const tokenService = inject(KeycloakTokenService)
+    const isEmployee = tokenService.hasUserStatus('employee') || tokenService.hasUserStatus('lecturer')
+    return isEmployee || inject(Router).createUrlTree(['/'])
 }

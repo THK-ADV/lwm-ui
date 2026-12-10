@@ -24,11 +24,14 @@ import {
     localBlacklistInputData,
     updateLocalBlacklistFromOutputData
 } from '../../../blacklist/blacklist-view-model'
+import {AbstractBlacklistTimetableViewComponent} from '../../abstract-blacklist-timetable-view/abstract-blacklist-timetable-view.component'
 
 @Component({
     selector: 'lwm-timetable-blacklists-edit',
     templateUrl: './timetable-blacklists-edit.component.html',
-    styleUrls: ['./timetable-blacklists-edit.component.scss']
+    styleUrls: ['./timetable-blacklists-edit.component.scss'],
+    standalone: true,
+    imports: [AbstractBlacklistTimetableViewComponent]
 })
 export class TimetableBlacklistsEditComponent {
 

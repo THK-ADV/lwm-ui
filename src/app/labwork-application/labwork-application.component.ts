@@ -30,12 +30,15 @@ import {addToDataSource, removeFromDataSource, updateDataSource} from '../shared
 import {DeleteDialogComponent} from '../shared-dialogs/delete/delete-dialog.component'
 import {AlertService} from '../services/alert.service'
 import {initiateDownloadWithDefaultFilenameSuffix} from '../xls-download/xls-download'
-import {ActionType} from '../abstract-header/abstract-header.component'
+import {ActionType, AbstractHeaderComponent} from '../abstract-header/abstract-header.component'
+import {AbstractTableComponent} from '../abstract-table/abstract-table.component'
 
 @Component({
     selector: 'lwm-labwork-application',
     templateUrl: './labwork-application.component.html',
-    styleUrls: ['./labwork-application.component.scss']
+    styleUrls: ['./labwork-application.component.scss'],
+    standalone: true,
+    imports: [AbstractHeaderComponent, AbstractTableComponent]
 })
 export class LabworkApplicationComponent implements OnInit, OnDestroy {
 

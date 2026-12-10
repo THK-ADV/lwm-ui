@@ -16,13 +16,28 @@ import {
 import {TimetableService} from '../services/timetable.service'
 import {ScheduleEntryService, SchedulePreview} from '../services/schedule-entry.service'
 import {ScheduleEntryAtom} from '../models/schedule-entry.model'
-import {MatStepper} from '@angular/material/stepper'
+import {MatStepper, MatStep, MatStepperPrevious, MatStepperNext} from '@angular/material/stepper'
 import {AssignmentEntriesService} from '../services/assignment-entries.service'
 import {BlacklistService} from '../services/blacklist.service'
 import {LabworkApplicationService} from '../services/labwork-application.service'
 import {ReportCardEntryService} from '../services/report-card-entry.service'
 import {hasCourseManagerPermission} from '../security/user-authority-resolver'
 import {AssignmentEntry} from '../models/assignment-plan.model'
+import {ReportCardsComponent} from './report-cards/create/report-cards.component'
+import {ClosingComponent} from './report-cards/closing/closing.component'
+import {SchedulePreviewComponent} from './schedule/preview/schedule-preview.component'
+import {ScheduleComponent} from './schedule/view/schedule.component'
+import {GroupImmutableComponent} from './group/list/group-immutable.component'
+import {GroupPreviewComponent} from './group/preview/group-preview.component'
+import {AbstractHeaderComponent} from '../abstract-header/abstract-header.component'
+import {TimetableBlacklistsEditComponent} from './timetable-blacklists/edit/timetable-blacklists-edit.component'
+import {TimetableBlacklistViewComponent} from './timetable-blacklists/view/timetable-blacklist-view.component'
+import {TimetableEditComponent} from './timetable/edit/timetable-edit.component'
+import {TimetableViewComponent} from './timetable/view/timetable-view.component'
+import {AssignmentPlanEditComponent} from './assignment-plan/edit/assignment-plan-edit.component'
+import {AssignmentPlanComponent} from './assignment-plan/view/assignment-plan.component'
+import {MatIcon} from '@angular/material/icon'
+import {MatButton} from '@angular/material/button'
 
 enum Step {
     application,
@@ -38,7 +53,9 @@ type GroupViewMode = 'waitingForApplications' | 'waitingForPreview' | 'groupsPre
 @Component({
     selector: 'lwm-labwork-chain',
     templateUrl: './labwork-chain.component.html',
-    styleUrls: ['./labwork-chain.component.scss']
+    styleUrls: ['./labwork-chain.component.scss'],
+    standalone: true,
+    imports: [MatStepper, MatStep, MatButton, MatStepperPrevious, MatIcon, MatStepperNext, AssignmentPlanComponent, AssignmentPlanEditComponent, TimetableViewComponent, TimetableEditComponent, TimetableBlacklistViewComponent, TimetableBlacklistsEditComponent, AbstractHeaderComponent, GroupPreviewComponent, GroupImmutableComponent, ScheduleComponent, SchedulePreviewComponent, ClosingComponent, ReportCardsComponent]
 })
 export class LabworkChainComponent implements OnInit, OnDestroy {
 

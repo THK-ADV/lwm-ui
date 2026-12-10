@@ -8,15 +8,23 @@ import {CourseAtom} from '../models/course.model'
 import {KeycloakService} from 'keycloak-angular'
 import {getInitials} from '../utils/component.utils'
 import {isAdmin} from '../utils/role-checker'
-import {ActivatedRoute, Router} from '@angular/router'
+import {ActivatedRoute, Router, RouterLink, RouterLinkActive} from '@angular/router'
 import {partition, subscribe} from '../utils/functions'
 import {switchMap} from 'rxjs/operators'
 import {MiscLink, standardMiscLinks} from './misc-links'
+import {MatNavList, MatListSubheaderCssMatStyler, MatListItem} from '@angular/material/list'
+import {MatSidenavContainer, MatSidenav, MatSidenavContent} from '@angular/material/sidenav'
+import {SearchComponent} from '../search/search.component'
+import {MatIcon} from '@angular/material/icon'
+import {MatIconButton} from '@angular/material/button'
+import {MatToolbar} from '@angular/material/toolbar'
 
 @Component({
     selector: 'app-nav',
     templateUrl: './nav.component.html',
-    styleUrls: ['./nav.component.scss']
+    styleUrls: ['./nav.component.scss'],
+    standalone: true,
+    imports: [MatToolbar, MatIconButton, MatIcon, SearchComponent, MatSidenavContainer, MatSidenav, RouterLink, MatNavList, MatListSubheaderCssMatStyler, MatListItem, RouterLinkActive, MatSidenavContent]
 })
 export class NavComponent implements OnInit, OnDestroy {
 

@@ -3,11 +3,15 @@ import {Alert, AlertService} from '../services/alert.service'
 import {Subscription} from 'rxjs'
 import {subscribe} from '../utils/functions'
 import {debounceTime} from 'rxjs/operators'
+import {SafeHtmlPipe} from '../pipe/safe-html.pipe'
+import {NgbAlert} from '@ng-bootstrap/ng-bootstrap'
 
 @Component({
     selector: 'app-alert',
     templateUrl: './alert.component.html',
-    styleUrls: ['./alert.component.scss']
+    styleUrls: ['./alert.component.scss'],
+    standalone: true,
+    imports: [NgbAlert, SafeHtmlPipe]
 })
 export class AlertComponent implements OnInit, OnDestroy {
 

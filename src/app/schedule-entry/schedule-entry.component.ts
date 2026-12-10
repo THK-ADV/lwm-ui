@@ -8,6 +8,8 @@ import {ScheduleEntryAtom} from '../models/schedule-entry.model'
 import {ReportCardEntryAtom} from '../models/report-card-entry.model'
 import {subscribe} from '../utils/functions'
 import {ReportCardRescheduledAtom} from '../models/report-card-rescheduled.model'
+import {ScheduleEntryTableComponent} from './schedule-entry-table/schedule-entry-table.component'
+import {ScheduleEntryHeaderComponent} from './schedule-entry-header/schedule-entry-header.component'
 
 export const isRescheduledInto = (s: ScheduleEntryAtom, rescheduled?: ReportCardRescheduledAtom): boolean =>
     rescheduled !== undefined &&
@@ -19,7 +21,9 @@ export const isRescheduledInto = (s: ScheduleEntryAtom, rescheduled?: ReportCard
 @Component({
     selector: 'lwm-schedule-entry',
     templateUrl: './schedule-entry.component.html',
-    styleUrls: ['./schedule-entry.component.scss']
+    styleUrls: ['./schedule-entry.component.scss'],
+    standalone: true,
+    imports: [ScheduleEntryHeaderComponent, ScheduleEntryTableComponent]
 })
 export class ScheduleEntryComponent implements OnInit, OnDestroy {
 

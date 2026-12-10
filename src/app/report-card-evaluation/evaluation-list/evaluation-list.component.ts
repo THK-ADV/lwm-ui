@@ -10,15 +10,21 @@ import {groupBy, mapMap} from '../../utils/group-by'
 import {count, isEmpty, maxBy, subscribe} from '../../utils/functions'
 import {LWMColor} from '../../utils/colors'
 import {initiateDownloadWithDefaultFilenameSuffix} from '../../xls-download/xls-download'
-import {ActionType} from '../../abstract-header/abstract-header.component'
+import {ActionType, AbstractHeaderComponent} from '../../abstract-header/abstract-header.component'
 import {ReportCardEntryService} from '../../services/report-card-entry.service'
 import {LabworkAtom} from '../../models/labwork.model'
 import {MatPaginator} from '@angular/material/paginator'
-import {MatSort} from '@angular/material/sort'
+import {MatSort, MatSortHeader} from '@angular/material/sort'
 import {Sort} from '@angular/material/sort'
-import {MatTableDataSource} from '@angular/material/table'
+import {MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow} from '@angular/material/table'
 import {ExplicitEvaluationKind} from '../../services/lwm.service'
 import {Router} from '@angular/router'
+import {MatButton} from '@angular/material/button'
+import {MatTooltip} from '@angular/material/tooltip'
+import {MatIcon} from '@angular/material/icon'
+import {MatInput} from '@angular/material/input'
+import {MatFormField, MatLabel} from '@angular/material/form-field'
+import {MatChipSet, MatChip} from '@angular/material/chips'
 
 interface Eval {
     firstName: string,
@@ -38,7 +44,9 @@ interface Summary {
 @Component({
     selector: 'lwm-evaluation-list',
     templateUrl: './evaluation-list.component.html',
-    styleUrls: ['./evaluation-list.component.scss']
+    styleUrls: ['./evaluation-list.component.scss'],
+    standalone: true,
+    imports: [AbstractHeaderComponent, MatChipSet, MatChip, MatFormField, MatLabel, MatInput, MatTable, MatSort, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatSortHeader, MatCellDef, MatCell, MatIcon, MatTooltip, MatButton, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatPaginator]
 })
 export class EvaluationListComponent implements OnInit, OnDestroy {
 
