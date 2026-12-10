@@ -21,8 +21,7 @@ interface HeaderView {
 @Component({
     selector: 'lwm-schedule-entry-header',
     templateUrl: './schedule-entry-header.component.html',
-    styleUrls: ['./schedule-entry-header.component.scss'],
-    standalone: true
+    styleUrls: ['./schedule-entry-header.component.scss']
 })
 export class ScheduleEntryHeaderComponent implements OnInit {
 

@@ -1,8 +1,7 @@
 import {Pipe, PipeTransform} from '@angular/core'
 
 @Pipe({
-    name: 'sort',
-    standalone: true
+    name: 'sort'
 })
 export class SortPipe implements PipeTransform {
 

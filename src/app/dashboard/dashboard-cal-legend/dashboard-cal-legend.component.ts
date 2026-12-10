@@ -11,8 +11,7 @@ interface LegendViewItem {
 @Component({
     selector: 'lwm-dashboard-cal-legend',
     templateUrl: './dashboard-cal-legend.component.html',
-    styleUrls: ['./dashboard-cal-legend.component.scss'],
-    standalone: true
+    styleUrls: ['./dashboard-cal-legend.component.scss']
 })
 export class DashboardCalLegendComponent {
 
