@@ -1,4 +1,4 @@
-import {APP_INITIALIZER, ApplicationConfig, importProvidersFrom} from '@angular/core'
+import {APP_INITIALIZER, ApplicationConfig, importProvidersFrom, provideZoneChangeDetection} from '@angular/core'
 import {provideRouter} from '@angular/router'
 import {provideHttpClient, withInterceptors, withInterceptorsFromDi} from '@angular/common/http'
 import {provideAnimationsAsync} from '@angular/platform-browser/animations/async'
@@ -20,6 +20,8 @@ const buttonToggleDefaults: MatButtonToggleDefaultOptions = {
 
 export const appConfig: ApplicationConfig = {
     providers: [
+        // Coalesce change detection of events that bubble through several handlers (default since Angular 18)
+        provideZoneChangeDetection({eventCoalescing: true}),
         provideRouter(routes),
         // KeycloakAngularModule registers the class-based KeycloakBearerInterceptor via HTTP_INTERCEPTORS
         importProvidersFrom(KeycloakAngularModule),
