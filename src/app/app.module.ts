@@ -224,19 +224,5 @@ import { FullCalendarModule } from "@fullcalendar/angular"
     { provide: HTTP_INTERCEPTORS, useClass: RouteInterceptor, multi: true },
   ],
   bootstrap: [AppComponent],
-  entryComponents: [
-    DeleteDialogComponent,
-    CreateUpdateDialogComponent,
-    CourseDetailComponent,
-    CourseAuthorityUpdateDialogComponent,
-    TimetableEntryComponent,
-    GroupPreviewModalComponent,
-    ConfirmDialogComponent,
-    DecisionDialogComponent,
-    AssignmentEntryTakeoverDialogComponent,
-    RescheduleComponent,
-    StudentCreateApplicationComponent,
-    AnnotationComponent,
-  ],
 })
 export class AppModule {}

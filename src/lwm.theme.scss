@@ -1,4 +1,4 @@
-// Angular Material theme of the LWM (Material 15, MDC-based components).
+// Angular Material theme of the LWM (MDC-based components).
 // https://material.angular.io/guide/theming
 //
 // The Material defaults (type scale, density, component metrics) are used as
@@ -80,7 +80,7 @@ $lwm-theme: mat.define-light-theme((
 }
 
 // Ternary toggle of the report card entries (failed / neutral / passed).
-// The button toggle is not MDC-based in v15.
+// The button toggle is not MDC-based.
 .toggle-group.mat-button-toggle-group-appearance-standard {
   border: none;
 
@@ -93,7 +93,9 @@ $lwm-theme: mat.define-light-theme((
     font-size: 1.5em;
   }
 
-  .mat-button-toggle {
+  // The extra class beats the divider between the toggles, which Material
+  // defines in the component styles (they load after the global styles).
+  .mat-button-toggle.mat-button-toggle-appearance-standard {
     border: none;
     margin: 0 0 8px;
     background-color: #c0c0c0;
@@ -170,8 +172,10 @@ mat-card.mat-mdc-card {
 // ---------------------------------------------------------------------------
 // Sidenav, lists, paginator and tables
 // ---------------------------------------------------------------------------
+// The background is set via a design token since Material 16; overriding the
+// token beats the component styles, which load after the global styles.
 .mat-drawer-container {
-  background-color: transparent;
+  --mat-sidenav-content-background-color: transparent;
 }
 
 // List items take the text color of their host (e.g. the dark sidenav).
