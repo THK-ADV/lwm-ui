@@ -4,10 +4,10 @@
     <form (submit)="onSubmit()">
         <mat-dialog-content [formGroup]="formGroup">
             <mat-form-field class="mat-form-field-modal" color="primary">
+                <mat-label>Datum</mat-label>
                 <div class="lwmDatepicker">
                     <input matInput readonly
                            [matDatepicker]="dp"
-                           [placeholder]="'Datum'"
                            [formControl]="dateControl"
                            (click)="dp.open()"
                            (dateChange)="onDateChange($event)">

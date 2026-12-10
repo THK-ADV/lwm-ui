@@ -2,11 +2,11 @@
 
 <ng-container [formGroup]="formGroup">
   <mat-form-field>
+      <mat-label>Beginn des Praktikums</mat-label>
     <input
       matInput
       readonly
       formControlName="start"
-      placeholder="Beginn des Praktikums"
       [matDatepicker]="dp"
       (click)="dp.open()" />
     <mat-datepicker-toggle matSuffix [for]="dp"></mat-datepicker-toggle>

@@ -6,7 +6,8 @@
         <mat-card-content>
 
             <mat-form-field color="primary" *ngFor="let d of inputs">
-                <input type="text" [placeholder]="d.displayTitle" matInput
+                <mat-label>{{d.displayTitle}}</mat-label>
+                <input type="text" matInput
                        [formControlName]="d.formControlName" [matAutocomplete]="auto">
                 <mat-autocomplete #auto="matAutocomplete" [displayWith]="d.data.displayFn">
                     <mat-option *ngFor="let option of d.data.filteredOptions | async" [value]="option">

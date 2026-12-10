@@ -14,19 +14,19 @@ body {
   margin: 0;
 }
 
-.lwmUserAuthorityUpdateDialog .mat-dialog-container,
-.lwmCreateUpdateDialog .mat-dialog-container,
-.lwmDeleteDialog .mat-dialog-container,
-.lwmGroupEditDialog .mat-dialog-container,
-.lwmCourseAuthorityUpdateDialog .mat-dialog-container,
-.lwmTimetableEntryDialog .mat-dialog-container,
-.lwmGroupPreviewDialog .mat-dialog-container,
-.lwmConfirmationDialog .mat-dialog-container,
-.lwmDecisionDialog .mat-dialog-container,
-.lwmRescheduleDialog .mat-dialog-container,
-.lwmAnnotationDialog .mat-dialog-container,
-.studentApplicationDialog .mat-dialog-container,
-.lwmAssignmentEntryTakeoverDialog .mat-dialog-container {
+.lwmUserAuthorityUpdateDialog .mat-mdc-dialog-container .mdc-dialog__surface,
+.lwmCreateUpdateDialog .mat-mdc-dialog-container .mdc-dialog__surface,
+.lwmDeleteDialog .mat-mdc-dialog-container .mdc-dialog__surface,
+.lwmGroupEditDialog .mat-mdc-dialog-container .mdc-dialog__surface,
+.lwmCourseAuthorityUpdateDialog .mat-mdc-dialog-container .mdc-dialog__surface,
+.lwmTimetableEntryDialog .mat-mdc-dialog-container .mdc-dialog__surface,
+.lwmGroupPreviewDialog .mat-mdc-dialog-container .mdc-dialog__surface,
+.lwmConfirmationDialog .mat-mdc-dialog-container .mdc-dialog__surface,
+.lwmDecisionDialog .mat-mdc-dialog-container .mdc-dialog__surface,
+.lwmRescheduleDialog .mat-mdc-dialog-container .mdc-dialog__surface,
+.lwmAnnotationDialog .mat-mdc-dialog-container .mdc-dialog__surface,
+.studentApplicationDialog .mat-mdc-dialog-container .mdc-dialog__surface,
+.lwmAssignmentEntryTakeoverDialog .mat-mdc-dialog-container .mdc-dialog__surface {
   overflow: hidden;
 }
 

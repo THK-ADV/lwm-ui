@@ -1,5 +1,9 @@
 @import "lwm.vars.scss";
 
+// Contrast colors (formerly provided by the deprecated `@angular/material/theming` import)
+$black-87-opacity: rgba(black, 0.87);
+$white-87-opacity: rgba(white, 0.87);
+
 $th-magenta-pal: palette-from($th-magenta);
 $th-orange-pal: palette-from($th-orange);
 $th-red-pal: palette-from($th-red);

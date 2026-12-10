@@ -5,9 +5,11 @@
         <mat-dialog-content [formGroup]="formGroup">
             <mat-form-field class="mat-form-field-modal" *ngFor="let d of payload.data" color="primary"
                             [ngSwitch]="d.data.type">
+                <!-- MDC form fields no longer promote the placeholder to a floating label -->
+                <mat-label *ngIf="d.data.type !== 'boolean'">{{d.displayTitle}}</mat-label>
                 <ng-container *ngSwitchCase="'date'">
                     <div class="lwmDatepicker">
-                        <input matInput readonly [matDatepicker]="dp" [placeholder]="d.displayTitle"
+                        <input matInput readonly [matDatepicker]="dp"
                                [formControlName]="d.formControlName" (click)="dp.open()">
                         <mat-datepicker-toggle matSuffix [for]="dp"></mat-datepicker-toggle>
                     </div>
@@ -17,14 +19,14 @@
                 </mat-error>
 
                 <ng-container *ngSwitchCase="'time'">
-                    <input matInput [placeholder]="d.displayTitle" [type]="d.data.type"
+                    <input matInput [type]="d.data.type"
                            [formControlName]="d.formControlName">
                 </ng-container>
                 <mat-error *ngIf="hasLocalTimeError(d.formControlName)">{{getLocalTimeErrorMessage(d.formControlName)}}
                 </mat-error>
 
                 <ng-container *ngSwitchCase="'options'">
-                    <input type="text" [placeholder]="d.displayTitle" matInput
+                    <input type="text" matInput
                            [formControlName]="d.formControlName" [matAutocomplete]="auto">
                     <mat-autocomplete #auto="matAutocomplete" [displayWith]="d.data.displayFn">
                         <mat-option *ngFor="let option of d.data.filteredOptions | async" [value]="option">
@@ -36,12 +38,11 @@
                 </mat-error>
 
                 <ng-container *ngSwitchCase="'textArea'">
-                <textarea matInput [placeholder]="d.displayTitle" [type]="d.data.type"
+                <textarea matInput [type]="d.data.type"
                           [formControlName]="d.formControlName"></textarea>
                 </ng-container>
 
                 <ng-container *ngSwitchCase="'select'">
-                    <mat-label>{{d.displayTitle}}</mat-label>
                     <mat-select [formControlName]="d.formControlName" [(value)]="d.data.value">
                         <mat-option *ngFor="let value of d.data.allValues" [value]="value">
                             {{value}}
@@ -57,7 +58,7 @@
                 </ng-container>
 
                 <ng-container *ngSwitchDefault>
-                    <input matInput [placeholder]="d.displayTitle" [type]="d.data.type"
+                    <input matInput [type]="d.data.type"
                            [formControlName]="d.formControlName">
                 </ng-container>
             </mat-form-field>

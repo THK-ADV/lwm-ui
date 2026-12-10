@@ -1,77 +1,132 @@
-// Custom Theming for Angular Material
+// Custom Theming for Angular Material (v15+, MDC-based components)
 // For more information: https://material.angular.io/guide/theming
-@import "@angular/material/theming";
+@use 'sass:map';
+@use '@angular/material' as mat;
 @import "lwm.theme.config";
 
-// Include mat-core globally once (typography will be handled in the theme mixin)
-@include mat-core();
+// ---------------------------------------------------------------------------
+// Typography
+// ---------------------------------------------------------------------------
+// Since v15 Angular Material uses the 2018 Material Design type scale
+// (headline-1..6, subtitle-1/2, body-1/2, caption, button, overline).
+// The values below are the 2014 levels of the former LWM config, mapped to the
+// new names. `body-1` is used by MDC inputs/options and therefore keeps the
+// 16px the legacy components rendered (legacy inputs inherited 16px).
+$lwm-typography-font: '"Helvetica Neue", "Ostrich Sans", sans-serif';
 
-// Removed individual component theme mixins - now using angular-material-theme() to avoid duplicates
+$lwm-typography: mat.define-typography-config(
+  $font-family: $lwm-typography-font,
+  $headline-1: mat.define-typography-level(112px, 112px, 300, $letter-spacing: -0.05em),
+  $headline-2: mat.define-typography-level(56px, 56px, 400, $letter-spacing: -0.02em),
+  $headline-3: mat.define-typography-level(45px, 48px, 400, $letter-spacing: -0.005em),
+  $headline-4: mat.define-typography-level(34px, 40px, 400),
+  $headline-5: mat.define-typography-level(24px, 32px, 400),
+  $headline-6: mat.define-typography-level(20px, 32px, 500),
+  $subtitle-1: mat.define-typography-level(16px, 28px, 400),
+  $subtitle-2: mat.define-typography-level(14px, 24px, 500),
+  $body-1: mat.define-typography-level(16px, 24px, 400),
+  $body-2: mat.define-typography-level(14px, 20px, 400),
+  $caption: mat.define-typography-level(12px, 20px, 400),
+  $button: mat.define-typography-level(14px, 14px, 500),
+);
 
-@function lwm-light-theme($primary, $accent, $warn, $foreground: (), $background: ()) {
-  @return (
-          primary: mat-palette(palette-from($primary)),
-          accent: mat-palette(palette-from($accent)),
-          warn: mat-palette(palette-from($warn)),
-          is-dark: false,
-          foreground: map-merge($mat-light-theme-foreground, $foreground),
-          background: map-merge($mat-light-theme-background, $background)
-  );
+// Components that are not MDC-based in v15 (stepper, expansion, datepicker,
+// toolbar, button-toggle, badge, tree, grid-list, bottom-sheet) internally
+// convert the 2018 config back to the 2014 levels, but that conversion is not
+// symmetric (e.g. 2014 `body-2` would become 16px/400 instead of 14px/500).
+// They therefore get the exact former LWM (2014) config.
+$lwm-legacy-typography: mat.define-legacy-typography-config(
+  $font-family: $lwm-typography-font,
+  $display-4: mat.define-typography-level(112px, 112px, 300),
+  $display-3: mat.define-typography-level(56px, 56px, 400),
+  $display-2: mat.define-typography-level(45px, 48px, 400),
+  $display-1: mat.define-typography-level(34px, 40px, 400),
+  $headline: mat.define-typography-level(24px, 32px, 400),
+  $title: mat.define-typography-level(20px, 32px, 500),
+  $subheading-2: mat.define-typography-level(16px, 28px, 400),
+  $subheading-1: mat.define-typography-level(15px, 24px, 400),
+  $body-2: mat.define-typography-level(14px, 24px, 500),
+  $body-1: mat.define-typography-level(14px, 20px, 400),
+  $caption: mat.define-typography-level(12px, 20px, 400),
+  $button: mat.define-typography-level(14px, 14px, 500),
+  $input: mat.define-typography-level(inherit, 1.125, 400)
+);
+
+@mixin lwm-non-mdc-typographies($config) {
+  @include mat.badge-typography($config);
+  @include mat.bottom-sheet-typography($config);
+  @include mat.button-toggle-typography($config);
+  @include mat.datepicker-typography($config);
+  @include mat.expansion-typography($config);
+  @include mat.grid-list-typography($config);
+  @include mat.stepper-typography($config);
+  @include mat.toolbar-typography($config);
+  @include mat.tree-typography($config);
 }
 
-@function lwm-typography-config(
-  $font-family: '"Helvetica Neue", "Ostrich Sans", sans-serif',
-  $display-4: mat-typography-level(112px, 112px, 300),
-  $display-3: mat-typography-level(56px, 56px, 400),
-  $display-2: mat-typography-level(45px, 48px, 400),
-  $display-1: mat-typography-level(34px, 40px, 400),
-  $headline: mat-typography-level(24px, 32px, 400),
-  $title: mat-typography-level(20px, 32px, 500),
-  $subheading-2: mat-typography-level(16px, 28px, 400),
-  $subheading-1: mat-typography-level(15px, 24px, 400),
-  $body-2: mat-typography-level(14px, 24px, 500),
-  $body-1: mat-typography-level(14px, 20px, 400),
-  $caption: mat-typography-level(12px, 20px, 400),
-  $button: mat-typography-level(14px, 14px, 500),
-  $input: mat-typography-level(inherit, 1.125, 400)
-) {
-  @return mat-typography-config(
-                  $font-family,
-                  $display-4,
-                  $display-3,
-                  $display-2,
-                  $display-1,
-                  $headline,
-                  $title,
-                  $subheading-2,
-                  $subheading-1,
-                  $body-2,
-                  $body-1,
-                  $caption,
-                  $button,
-                  $input
-  );
-}
+// ---------------------------------------------------------------------------
+// Theme
+// ---------------------------------------------------------------------------
+$lwm-primary: mat.define-palette(palette-from($th-magenta));
+$lwm-accent: mat.define-palette(palette-from($th-orange));
+$lwm-warn: mat.define-palette(palette-from($th-red));
 
-// Custom styles mixin that contains all LWM-specific customizations
+$lwm-theme: mat.define-light-theme((
+  color: (
+    primary: $lwm-primary,
+    accent: $lwm-accent,
+    warn: $lwm-warn,
+  ),
+  typography: $lwm-typography,
+  density: 0,
+));
+
+// Common styles (ripples, overlays, a11y) – include exactly once.
+@include mat.core();
+
+// Styles for all Angular Material components.
+@include mat.all-component-themes($lwm-theme);
+@include lwm-non-mdc-typographies($lwm-legacy-typography);
+
+// Keep the compact sizes of the former (legacy) components where MDC defaults
+// would make them larger and shift the layout.
+@include mat.icon-button-density(-2); // 40px like the legacy icon button
+@include mat.table-density(-1);       // 48px rows like the legacy table
+
+// ---------------------------------------------------------------------------
+// LWM-specific customizations
+// ---------------------------------------------------------------------------
 @mixin lwm-custom-styles($theme) {
+  $background: map.get(mat.get-color-config($theme), background);
+  $foreground: map.get(mat.get-color-config($theme), foreground);
+
   // Button customizations
-  button.mat-stroked-button.mat-primary {
+  button.mat-mdc-outlined-button.mat-primary {
     border: 2px lighten($th-magenta, 40) solid;
     margin-right: $small-spacing;
   }
 
-  button.mat-stroked-button.mat-accent {
+  button.mat-mdc-outlined-button.mat-accent {
     border: 2px lighten($th-orange, 40) solid;
     margin-right: $small-spacing;
   }
 
-  button.mat-stroked-button.mat-warn {
+  button.mat-mdc-outlined-button.mat-warn {
     border: 2px lighten($th-red, 40) solid;
     margin-right: $small-spacing;
   }
 
-  // Button toggle customizations
+  // MDC buttons shrink a leading <mat-icon> to 18px and add margins;
+  // the legacy buttons rendered it at full size without offset.
+  button.mat-mdc-button-base > .mat-icon,
+  a.mat-mdc-button-base > .mat-icon {
+    font-size: 24px;
+    width: 24px;
+    height: 24px;
+    margin: 0;
+  }
+
+  // Button toggle customizations (button-toggle is not MDC-based in v15)
   $failed-col: #ff4500;
   $neutral-col: #888;
   $passed-col: #32cd32;
@@ -123,25 +178,16 @@
   }
 
   // Card customizations
-  .mat-card {
+  .mat-mdc-card {
     margin: $low-spacing 0 $med-spacing 0;
     padding: 0 !important;
     -webkit-box-shadow: none !important;
     box-shadow: none !important;
 
-    mat-card-content {
-      display: -webkit-box;
-      display: -ms-flexbox;
+    mat-card-content, .mat-mdc-card-content:first-child, .mat-mdc-card-content:last-child {
       display: flex;
-      -webkit-box-orient: horizontal;
-      -webkit-box-direction: normal;
-      -ms-flex-direction: row;
       flex-direction: row;
-      -webkit-box-align: start;
-      -ms-flex-align: start;
       align-items: flex-start;
-      -webkit-box-pack: justify;
-      -ms-flex-pack: justify;
       justify-content: space-between;
       margin: 0;
       padding: 0;
@@ -152,9 +198,10 @@
       }
     }
 
-    .mat-card-actions {
+    .mat-mdc-card-actions {
       margin: 0;
       padding: 0;
+      min-height: 0;
 
       button {
         width: 100%;
@@ -186,51 +233,47 @@
     color: white;
   }
 
-  // Dialog customizations
-  h1.mat-dialog-title {
-    font-size: 2em;
+  // Dialog customizations (2em / 1.5em of the 16px dialog font, as before)
+  .mat-mdc-dialog-container h1.mat-mdc-dialog-title {
+    font-size: 32px;
   }
 
-  h2.mat-dialog-title {
-    font-size: 1.5em;
+  .mat-mdc-dialog-container h2.mat-mdc-dialog-title {
+    font-size: 24px;
   }
 
-  .mat-form-field {
+  .mat-mdc-form-field {
     width: 100%;
     margin-bottom: 20px;
   }
 
-  .mat-form-field-infix {
-    margin-top: 20px;
+  // The MDC infix is ~12px taller than the legacy one (56px incl. label space);
+  // a smaller top margin keeps the former distance between stacked fields.
+  .mat-mdc-form-field-infix {
+    margin-top: 8px;
   }
 
-  mat-dialog-container {
-    .mat-form-field-ripple {
-      background-color: $th-magenta !important;
+  .mat-mdc-dialog-container {
+    .mdc-line-ripple::after {
+      border-bottom-color: $th-magenta !important;
     }
 
-    app-user-edit-dialog .mat-dialog-actions,
-    app-delete-dialog .mat-dialog-actions,
-    app-create-update-dialog .mat-dialog-actions,
-    lwm-group-edit .mat-dialog-actions,
-    lwm-course-authority-dialog .mat-dialog-actions,
-    lwm-timetable-entry .mat-dialog-actions,
-    lwm-group-preview-modal .mat-dialog-actions,
-    lwm-confirm-dialog .mat-dialog-actions,
-    lwm-decision-dialog .mat-dialog-actions,
-    lwm-reschedule .mat-dialog-actions,
-    lwm-annotation .mat-dialog-actions,
-    lwm-student-create-application .mat-dialog-actions,
-    lwm-assignment-entry-takeover-dialog .mat-dialog-actions {
+    app-user-edit-dialog .mat-mdc-dialog-actions,
+    app-delete-dialog .mat-mdc-dialog-actions,
+    app-create-update-dialog .mat-mdc-dialog-actions,
+    lwm-group-edit .mat-mdc-dialog-actions,
+    lwm-course-authority-dialog .mat-mdc-dialog-actions,
+    lwm-timetable-entry .mat-mdc-dialog-actions,
+    lwm-group-preview-modal .mat-mdc-dialog-actions,
+    lwm-confirm-dialog .mat-mdc-dialog-actions,
+    lwm-decision-dialog .mat-mdc-dialog-actions,
+    lwm-reschedule .mat-mdc-dialog-actions,
+    lwm-annotation .mat-mdc-dialog-actions,
+    lwm-student-create-application .mat-mdc-dialog-actions,
+    lwm-assignment-entry-takeover-dialog .mat-mdc-dialog-actions {
       background-color: $ivory;
-      display: -webkit-box;
-      display: -ms-flexbox;
       display: flex;
-      -webkit-box-align: end;
-      -ms-flex-align: end;
       align-items: flex-end;
-      -webkit-box-pack: end;
-      -ms-flex-pack: end;
       justify-content: flex-end;
       margin: $med-spacing $med-spacing * (-1);
       margin-bottom: $med-spacing * (-1);
@@ -269,7 +312,7 @@
   }
 
   // Paginator customizations
-  .mat-paginator {
+  .mat-mdc-paginator {
     margin-bottom: $high-spacing;
   }
 
@@ -278,9 +321,8 @@
     background-color: transparent !important;
   }
   .mat-drawer {
-    background-color: mat-color(map-get(map-get($theme, overlay), background), dialog);
-    color: mat-color(map-get(map-get($theme, overlay), foreground), text);
-    @include all-component-colors(map-get($theme, overlay));
+    background-color: mat.get-color-from-palette($background, dialog);
+    color: mat.get-color-from-palette($foreground, text);
   }
 
   // Table customizations
@@ -289,17 +331,17 @@
     margin-bottom: $high-spacing;
     border-collapse: initial;
 
-    td.mat-cell,
-    th.mat-cell,
-    td.mat-header-cell,
-    th.mat-header-cell {
+    td.mat-mdc-cell,
+    th.mat-mdc-cell,
+    td.mat-mdc-header-cell,
+    th.mat-mdc-header-cell {
       padding: $low-spacing $med-spacing;
       min-width: 60px;
       word-wrap: initial;
     }
 
-    td.mat-cell,
-    th.mat-cell {
+    td.mat-mdc-cell,
+    th.mat-mdc-cell {
       vertical-align: text-top;
       padding: $low-spacing $med-spacing;
       min-width: 60px;
@@ -307,41 +349,274 @@
     }
   }
 
-  .mat-row:hover {
+  .mat-mdc-row:hover {
     background-color: $hover-color;
     cursor: pointer;
   }
 }
 
-@mixin lwm-theme(
-  $main-theme,
-  $overlay-theme,
-  $app-bg-1: #303030,
-  $app-bg-2: #303030,
-  $typography: lwm-typography-config()
-) {
-  $theme: (
-          main: $main-theme,
-          overlay: $overlay-theme,
-          app-bg-1: $app-bg-1,
-          app-bg-2: $app-bg-2,
-  );
+// ---------------------------------------------------------------------------
+// Legacy look on MDC components
+// ---------------------------------------------------------------------------
+// The MDC components come with a different layout than the legacy ones. The
+// overrides below keep the LWM look (no visual regression after the upgrade).
+@mixin lwm-legacy-look() {
+  // Form field: the legacy "underline only" appearance. MDC's default "fill"
+  // appearance adds a grey container, horizontal padding and a hover overlay.
+  .mat-mdc-form-field {
+    .mdc-text-field--filled:not(.mdc-text-field--disabled) {
+      background-color: transparent;
+    }
 
-  // Include typography configuration
-  @include angular-material-typography($typography);
+    .mdc-text-field--filled.mdc-text-field--disabled {
+      background-color: transparent;
+    }
 
-  // Use the modern Angular Material theming API to avoid duplicates
-  @include angular-material-theme(map-get($theme, main));
+    .mdc-text-field {
+      padding: 0;
+    }
 
-  // Include custom component styles that extend Angular Material
-  @include lwm-custom-styles($theme);
+    .mat-mdc-form-field-focus-overlay {
+      display: none;
+    }
+
+    // legacy resting label sits on the input line; MDC centers it in the 56px
+    // infix, 8px above the input text (the floated position stays untouched)
+    .mdc-text-field--filled .mdc-floating-label:not(.mdc-floating-label--float-above) {
+      transform: translateY(-50%) translateY(8px);
+    }
+
+    // legacy required marker " *" (MDC renders "*" directly after the label)
+    .mdc-floating-label--required:not(.mdc-floating-label--hide-required-marker)::after {
+      margin-left: 4px;
+    }
+
+    // disabled fields: legacy dotted underline, no required marker, label in
+    // secondary text color
+    .mdc-text-field--disabled {
+      .mdc-line-ripple::before {
+        border-bottom: 1px dotted rgba(0, 0, 0, 0.42);
+      }
+
+      .mdc-floating-label {
+        color: rgba(0, 0, 0, 0.54);
+      }
+
+      .mdc-floating-label--required::after {
+        display: none;
+      }
+    }
+
+    // legacy label color (secondary text) while not focused / invalid
+    .mdc-text-field:not(.mdc-text-field--disabled):not(.mdc-text-field--focused):not(.mdc-text-field--invalid) .mdc-floating-label {
+      color: rgba(0, 0, 0, 0.54);
+    }
+  }
+
+  // Cards: legacy cards used the theme font and their form fields inherited the
+  // (smaller) card font size; MDC form fields always use body-1 (16px).
+  .mat-mdc-card {
+    font-family: unquote($lwm-typography-font);
+
+    .mat-mdc-card-content {
+      font-size: 14px;
+    }
+
+    .mat-mdc-form-field,
+    .mat-mdc-floating-label {
+      font-size: inherit;
+    }
+  }
+
+  // Outlined buttons get a 2px border in LWM; legacy stroked buttons grew with
+  // the border (38px), MDC buttons have a fixed height of 36px.
+  button.mat-mdc-outlined-button.mat-mdc-button-base {
+    height: 38px;
+  }
+
+  // Basic (unthemed) flat buttons: legacy text color
+  .mat-mdc-unelevated-button.mat-unthemed:not(:disabled) {
+    color: rgba(0, 0, 0, 0.87);
+  }
+
+  // Colored flat/raised buttons: legacy hover/focus overlay was dark, MDC uses
+  // the light "on-primary" color which makes focused buttons look washed out.
+  .mat-mdc-unelevated-button,
+  .mat-mdc-raised-button {
+    &.mat-primary,
+    &.mat-accent,
+    &.mat-warn {
+      .mat-mdc-button-persistent-ripple::before {
+        background-color: black;
+      }
+    }
+  }
+
+  // Dialog: the legacy container had 24px padding around title, content and
+  // actions; the LWM dialog styles (full-bleed ivory action bar) rely on it.
+  .mat-mdc-dialog-container {
+    .mdc-dialog__surface {
+      padding: 24px;
+      color: rgba(0, 0, 0, 0.87);
+    }
+
+    // legacy dialog content had no own typography/color; it used the page font
+    .mdc-dialog__surface .mdc-dialog__content {
+      color: inherit;
+      font-family: inherit;
+      font-size: inherit;
+      font-weight: inherit;
+      line-height: inherit;
+      letter-spacing: inherit;
+    }
+
+    .mat-mdc-dialog-title {
+      margin: 0 0 20px;
+      padding: 0;
+
+      &::before {
+        display: none;
+      }
+    }
+
+    // MDC removes the bottom margin of the last content element, legacy kept it
+    .mdc-dialog__surface .mdc-dialog__content > {
+      p:last-child, ul:last-child, ol:last-child {
+        margin-bottom: 1rem;
+      }
+
+      h1:last-child, h2:last-child, h3:last-child, h4:last-child, h5:last-child, h6:last-child {
+        margin-bottom: 0.5rem;
+      }
+
+      .mat-mdc-form-field:last-child {
+        margin-bottom: 20px;
+      }
+    }
+
+    .mdc-dialog__surface .mat-mdc-dialog-content {
+      margin: 0 -24px;
+      padding: 0 24px;
+      max-height: 65vh;
+    }
+
+    .mat-mdc-dialog-actions {
+      min-height: 52px;
+      padding: 8px 0;
+    }
+  }
+
+  // Slide toggle: no check/minus icon inside the handle, label inherits the
+  // surrounding font and keeps the legacy distance to the switch.
+  .mat-mdc-slide-toggle {
+    .mdc-switch__icons {
+      display: none;
+    }
+
+    // unchecked: legacy white thumb on a grey track (MDC: dark handle)
+    .mdc-switch:enabled.mdc-switch--unselected {
+      .mdc-switch__handle::after {
+        background: #fafafa;
+      }
+
+      .mdc-switch__track::before {
+        background: rgba(0, 0, 0, 0.38);
+      }
+    }
+
+    .mdc-form-field {
+      color: inherit;
+      font-size: inherit;
+      line-height: inherit;
+      letter-spacing: inherit;
+
+      > label {
+        padding-left: 8px;
+      }
+    }
+  }
+
+  // Table: legacy header cells were 12px with secondary text color, body cells
+  // used the inherited (Bootstrap) line height of 1.5.
+  .mat-mdc-table {
+    // table density -1 gives 48px rows like before, but the legacy header kept 56px
+    .mat-mdc-header-row {
+      height: 56px;
+    }
+
+    .mat-mdc-header-cell {
+      font-size: 12px;
+      color: rgba(0, 0, 0, 0.54);
+    }
+
+    .mat-mdc-cell {
+      line-height: 1.5;
+    }
+  }
+
+  // Paginator: legacy secondary text color for labels and navigation buttons.
+  .mat-mdc-paginator {
+    color: rgba(0, 0, 0, 0.54);
+
+    .mat-mdc-icon-button:disabled .mat-mdc-paginator-icon {
+      fill: rgba(0, 0, 0, 0.26);
+    }
+  }
+
+  // Radio buttons: label inherits the surrounding font like before.
+  .mat-mdc-radio-button .mdc-form-field {
+    color: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    letter-spacing: inherit;
+  }
+
+  // Chips: the legacy chip list wrapper had a negative margin compensating the
+  // vertical chip margins; legacy chip labels were 14px/500.
+  .mat-mdc-chip-set .mdc-evolution-chip-set__chips {
+    margin-top: -4px;
+    margin-bottom: -4px;
+  }
+
+  .mat-mdc-chip .mdc-evolution-chip__text-label {
+    font-weight: 500;
+  }
+
+  // List items take the text color of their host (e.g. the dark sidenav).
+  .mat-mdc-list-item .mdc-list-item__primary-text {
+    color: inherit;
+  }
+
+  // Tooltip: legacy size, translucency and 14px gap to the trigger.
+  // MDC already offsets the panel by 8px towards the tooltip direction.
+  .mat-mdc-tooltip {
+    margin: 14px;
+
+    .mdc-tooltip__surface {
+      font-size: 10px;
+      line-height: 15px;
+      padding: 6px 8px;
+      max-width: 250px;
+      background-color: rgba(97, 97, 97, 0.9);
+    }
+  }
+
+  .mat-mdc-tooltip-panel-below .mat-mdc-tooltip {
+    margin-top: 14px - 8px;
+  }
+
+  .mat-mdc-tooltip-panel-above .mat-mdc-tooltip {
+    margin-bottom: 14px - 8px;
+  }
+
+  .mat-mdc-tooltip-panel-left .mat-mdc-tooltip {
+    margin-right: 14px - 8px;
+  }
+
+  .mat-mdc-tooltip-panel-right .mat-mdc-tooltip {
+    margin-left: 14px - 8px;
+  }
 }
 
-//.lwm-base-theme {
-@include lwm-theme(
-                lwm-light-theme($primary: $th-magenta, $accent: $th-orange, $warn: $th-red),
-                lwm-light-theme($primary: $th-magenta, $accent: $th-orange, $warn: $th-red),
-                $ivory,
-                $ivory,
-                lwm-typography-config()
-);
+@include lwm-custom-styles($lwm-theme);
+@include lwm-legacy-look();

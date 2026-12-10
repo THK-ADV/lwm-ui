@@ -3,7 +3,8 @@
 <div class="modalContainer">
     <mat-dialog-content [formGroup]="formGroup" class="unselectable">
         <mat-form-field class="mat-form-field-modal unselectable" color="primary">
-            <input aria-label="" class="unselectable" type="text" [placeholder]="supervisorInput.displayTitle" matInput
+            <mat-label>{{supervisorInput.displayTitle}}</mat-label>
+            <input aria-label="" class="unselectable" type="text" matInput
                    [formControlName]="supervisorInput.formControlName" [matAutocomplete]="auto">
             <mat-autocomplete #auto="matAutocomplete" [displayWith]="supervisorInputOption.displayFn"
                               class="unselectable">
@@ -24,7 +25,8 @@
             </mat-error>
         </mat-form-field>
         <mat-form-field class="mat-form-field-modal unselectable" color="primary">
-            <input aria-label="" class="unselectable" type="text" [placeholder]="roomInput.displayTitle" matInput
+            <mat-label>{{roomInput.displayTitle}}</mat-label>
+            <input aria-label="" class="unselectable" type="text" matInput
                    [formControlName]="roomInput.formControlName" [matAutocomplete]="auto2">
             <mat-autocomplete #auto2="matAutocomplete" [displayWith]="roomInputOption.displayFn" class="unselectable">
                 <mat-option *ngFor="let option of roomInputOption.filteredOptions | async"

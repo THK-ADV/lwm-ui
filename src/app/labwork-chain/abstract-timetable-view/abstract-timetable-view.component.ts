@@ -20,6 +20,7 @@ import {
   EventApi,
   EventDropArg,
 } from '@fullcalendar/core'
+import { calendarPlugins } from '../../utils/calendar-plugins'
 
 @Component({
   selector: 'lwm-abstract-timetable-view',
@@ -48,6 +49,7 @@ export class AbstractTimetableViewComponent implements OnInit {
   }
 
   calendarOptions: CalendarOptions = {
+    plugins: calendarPlugins,
     initialView: 'timeGridWeek',
     locale: 'de',
     weekends: false,

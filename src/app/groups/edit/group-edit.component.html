@@ -68,7 +68,8 @@
 <mat-card *ngIf="addStudentForm && studentOption">
     <mat-card-content [formGroup]="addStudentFormGroup">
         <mat-form-field class="mat-form-field-modal" color="primary">
-            <input aria-label="" type="text" [placeholder]="addStudentForm.displayTitle" matInput
+            <mat-label>{{addStudentForm.displayTitle}}</mat-label>
+            <input aria-label="" type="text" matInput
                    [formControlName]="addStudentForm.formControlName" [matAutocomplete]="auto">
             <mat-autocomplete #auto="matAutocomplete" [displayWith]="studentOption.displayFn">
                 <mat-option *ngFor="let option of studentOption.filteredOptions | async" [value]="option">

@@ -4,8 +4,9 @@
     <form (submit)="onSubmit()">
         <mat-dialog-content [formGroup]="formGroup">
             <mat-form-field *ngFor="let input of optionControls " class="mat-form-field-modal" color="primary">
+                <mat-label>{{input.input.displayTitle}}</mat-label>
                 <ng-container *ngIf="optionControl(input.input) as option">
-                    <input type="text" [placeholder]="input.input.displayTitle" matInput
+                    <input type="text" matInput
                            [formControlName]="input.input.formControlName" [matAutocomplete]="auto">
                     <mat-autocomplete #auto="matAutocomplete" [displayWith]="option.displayFn">
                         <mat-option *ngFor="let o of option.filteredOptions | async" [value]="o"

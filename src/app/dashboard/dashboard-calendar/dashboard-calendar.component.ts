@@ -11,7 +11,9 @@ import {
   ScheduleEntryEvent,
 } from "../../labwork-chain/schedule/view/schedule-view-model";
 
-import { CalendarOptions, FullCalendarComponent } from "@fullcalendar/angular";
+import { FullCalendarComponent } from "@fullcalendar/angular";
+import { CalendarOptions } from "@fullcalendar/core";
+import { calendarPlugins } from "../../utils/calendar-plugins";
 import { Semester } from "../../models/semester.model";
 import { minBy } from "../../utils/functions";
 
@@ -43,6 +45,7 @@ export class DashboardCalendarComponent<A> implements OnInit {
   @ViewChild("calendar") calendar: FullCalendarComponent;
 
   calendarOptions: CalendarOptions = {
+    plugins: calendarPlugins,
     initialView: "dayGridMonth",
     locale: "de",
     editable: true,
