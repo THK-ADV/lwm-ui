@@ -1,9 +1,7 @@
-/* You can add global styles to this file, and also import other style files */
-//@import "./lwm.theme.config.scss";
+@use "lwm.vars" as *;
+@use "lwm.theme";
 @import "../assets/font/font.css";
 @import "../assets/icons/icons.css";
-@import "./lwm.theme.scss";
-@import "./lwm.vars.scss";
 
 html,
 body {
@@ -14,55 +12,15 @@ body {
   margin: 0;
 }
 
-.lwmUserAuthorityUpdateDialog .mat-mdc-dialog-container .mdc-dialog__surface,
-.lwmCreateUpdateDialog .mat-mdc-dialog-container .mdc-dialog__surface,
-.lwmDeleteDialog .mat-mdc-dialog-container .mdc-dialog__surface,
-.lwmGroupEditDialog .mat-mdc-dialog-container .mdc-dialog__surface,
-.lwmCourseAuthorityUpdateDialog .mat-mdc-dialog-container .mdc-dialog__surface,
-.lwmTimetableEntryDialog .mat-mdc-dialog-container .mdc-dialog__surface,
-.lwmGroupPreviewDialog .mat-mdc-dialog-container .mdc-dialog__surface,
-.lwmConfirmationDialog .mat-mdc-dialog-container .mdc-dialog__surface,
-.lwmDecisionDialog .mat-mdc-dialog-container .mdc-dialog__surface,
-.lwmRescheduleDialog .mat-mdc-dialog-container .mdc-dialog__surface,
-.lwmAnnotationDialog .mat-mdc-dialog-container .mdc-dialog__surface,
-.studentApplicationDialog .mat-mdc-dialog-container .mdc-dialog__surface,
-.lwmAssignmentEntryTakeoverDialog .mat-mdc-dialog-container .mdc-dialog__surface {
-  overflow: hidden;
-}
-
-/* FullCalendar v5 Button Styling - Technique 1: Overriding Whole Properties */
-.fc .fc-button-primary {
-  background-color: $th-magenta !important;
-  border-color: $th-magenta !important;
-  color: white !important;
-}
-
-/* More specific selectors for navigation buttons */
-.fc .fc-prev-button.fc-button.fc-button-primary,
-.fc .fc-next-button.fc-button.fc-button-primary,
-.fc .fc-today-button.fc-button.fc-button-primary {
-  background-color: $th-magenta !important;
-  border-color: $th-magenta !important;
-  color: white !important;
-}
-
-.fc .fc-button-primary:not(:disabled):hover,
-.fc .fc-button-primary:not(:disabled):active,
-.fc .fc-button-primary:not(:disabled):focus {
-  background-color: darken($th-magenta, 5%) !important;
-  border-color: darken($th-magenta, 5%) !important;
-  color: white !important;
-}
-
-/* Additional FullCalendar v5 button states */
-.fc .fc-button-primary:disabled {
-  background-color: lighten($th-magenta, 30%) !important;
-  border-color: lighten($th-magenta, 30%) !important;
-  color: rgba(255, 255, 255, 0.6) !important;
-}
-
-.material-icons {
-  line-height: 0.8em;
+// FullCalendar buttons in the LWM primary color
+.fc {
+  --fc-button-text-color: white;
+  --fc-button-bg-color: #{$th-magenta};
+  --fc-button-border-color: #{$th-magenta};
+  --fc-button-hover-bg-color: #{darken($th-magenta, 5%)};
+  --fc-button-hover-border-color: #{darken($th-magenta, 5%)};
+  --fc-button-active-bg-color: #{darken($th-magenta, 10%)};
+  --fc-button-active-border-color: #{darken($th-magenta, 10%)};
 }
 
 .strikethroughText {

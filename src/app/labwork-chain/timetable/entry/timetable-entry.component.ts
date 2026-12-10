@@ -108,8 +108,7 @@ export class TimetableEntryComponent implements OnInit, OnDestroy {
                 currentSupervisors: currentSupervisors,
                 allCourseMembers$: allCourseMembers$,
                 mode: mode
-            },
-            panelClass: 'lwmTimetableEntryDialog'
+            }
         })
     }
 

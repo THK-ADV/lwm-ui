@@ -19,8 +19,7 @@ export class DeleteDialogComponent {
     static instance(dialog: MatDialog, data: DialogData): MatDialogRef<DeleteDialogComponent, string> {
         return dialog.open(DeleteDialogComponent, {
             width: DIALOG_WIDTH,
-            data: data,
-            panelClass: 'lwmDeleteDialog'
+            data: data
         })
     }
 

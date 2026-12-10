@@ -45,8 +45,7 @@ export class GroupPreviewModalComponent {
         applications: number
     ): MatDialogRef<GroupPreviewModalComponent, SchedulePreviewConfig> {
         return dialog.open<GroupPreviewModalComponent, number, SchedulePreviewConfig>(GroupPreviewModalComponent, {
-            data: applications,
-            panelClass: 'lwmGroupPreviewDialog'
+            data: applications
         })
     }
 

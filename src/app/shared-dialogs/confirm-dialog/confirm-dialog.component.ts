@@ -37,8 +37,7 @@ export class ConfirmDialogComponent {
     ): MatDialogRef<ConfirmDialogComponent, ConfirmationResult> =>
         dialog.open<ConfirmDialogComponent, ConfirmationPayload, ConfirmationResult>(
             ConfirmDialogComponent, {
-                data: payload,
-                panelClass: 'lwmConfirmationDialog'
+                data: payload
             }
         )
 

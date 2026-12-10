@@ -38,9 +38,7 @@
                        *ngIf="roomInputOption.hasError()">{{roomInputOption.getErrorMessage()}}}
             </mat-error>
         </mat-form-field>
-    </mat-dialog-content>
 
-    <ng-container>
         <table mat-table [dataSource]="dataSource" class="mat-elevation-z2 unselectable">
             <ng-container *ngFor="let column of columns" [matColumnDef]="column.attr">
                 <th mat-header-cell *matHeaderCellDef>{{column.title}}</th>
@@ -60,7 +58,7 @@
             <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
             <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
         </table>
-    </ng-container>
+    </mat-dialog-content>
 
     <mat-dialog-actions>
         <button type="button" mat-flat-button (click)="cancel()">Abbrechen</button>

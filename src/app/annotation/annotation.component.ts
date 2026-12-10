@@ -37,8 +37,7 @@ export class AnnotationComponent implements OnInit, OnDestroy {
     ): MatDialogRef<AnnotationComponent, [Annotation, AnnotationDialogAction]> {
         return dialog.open<AnnotationComponent>(AnnotationComponent, {
             minWidth: DIALOG_WIDTH,
-            data: [e, user],
-            panelClass: 'lwmAnnotationDialog'
+            data: [e, user]
         })
     }
 

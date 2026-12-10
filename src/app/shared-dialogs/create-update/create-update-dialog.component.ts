@@ -37,8 +37,7 @@ export class CreateUpdateDialogComponent<Protocol, Model> implements OnInit, OnD
     ): MatDialogRef<CreateUpdateDialogComponent<Protocol, Model>, Protocol> {
         return dialog.open<CreateUpdateDialogComponent<Protocol, Model>, any, Protocol>(CreateUpdateDialogComponent, {
             width: DIALOG_WIDTH,
-            data: payload,
-            panelClass: 'lwmCreateUpdateDialog'
+            data: payload
         })
     }
 

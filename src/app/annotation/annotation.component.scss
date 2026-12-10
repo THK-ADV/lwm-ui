@@ -1,4 +1,4 @@
-@import "../../lwm.vars.scss";
+@use "../../lwm.vars" as *;
 
 .annotations {
   margin-bottom: $v-spacing;
