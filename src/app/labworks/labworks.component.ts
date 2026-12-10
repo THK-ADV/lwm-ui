@@ -48,7 +48,6 @@ import {ActionType, AbstractHeaderComponent} from '../abstract-header/abstract-h
 import {AsyncPipe, KeyValuePipe} from '@angular/common'
 import {TableActionButtonComponent} from '../table-action-button/table-action-button.component'
 import {MatIcon} from '@angular/material/icon'
-import {NgInitDirective} from '../directives/ng-init.directive'
 import {MatAccordion, MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, MatExpansionPanelDescription, MatExpansionPanelContent} from '@angular/material/expansion'
 import {CourseDetailComponent} from '../course-detail/course-detail.component'
 
@@ -68,7 +67,7 @@ interface GroupedLabwork {
     templateUrl: './labworks.component.html',
     styleUrls: ['./labworks.component.scss'],
     standalone: true,
-    imports: [CourseDetailComponent, AbstractHeaderComponent, MatAccordion, MatExpansionPanel, NgInitDirective, MatExpansionPanelHeader, MatExpansionPanelTitle, MatExpansionPanelDescription, MatExpansionPanelContent, MatTable, MatSort, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatSortHeader, MatCellDef, MatCell, MatIcon, TableActionButtonComponent, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, AsyncPipe, KeyValuePipe]
+    imports: [CourseDetailComponent, AbstractHeaderComponent, MatAccordion, MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, MatExpansionPanelDescription, MatExpansionPanelContent, MatTable, MatSort, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatSortHeader, MatCellDef, MatCell, MatIcon, TableActionButtonComponent, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, AsyncPipe, KeyValuePipe]
 })
 export class LabworksComponent implements OnInit, OnDestroy {
 
