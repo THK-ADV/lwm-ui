@@ -1,4 +1,4 @@
-import {Component, EventEmitter, Input, OnInit, Output} from '@angular/core'
+import {Component, EventEmitter, Input, OnInit, Output, inject} from '@angular/core'
 import {LabworkAtom} from '../../../models/labwork.model'
 import {ScheduleEntryAtom} from '../../../models/schedule-entry.model'
 import {makeScheduleEntryEvents, ScheduleEntryEvent, ScheduleEntryProps} from './schedule-view-model'
@@ -26,6 +26,11 @@ import {AbstractScheduleViewComponent} from '../../abstract-schedule-view/abstra
     imports: [AbstractHeaderComponent, AbstractScheduleViewComponent]
 })
 export class ScheduleComponent implements OnInit {
+    private readonly dialog = inject(MatDialog)
+    private readonly scheduleService = inject(ScheduleEntryService)
+    private readonly reportCardService = inject(ReportCardEntryService)
+    private readonly labworkService = inject(LabworkService)
+    private readonly loadingService = inject(LoadingService)
 
     @Input() labwork: Readonly<LabworkAtom>
     @Input() scheduleEntries: Readonly<ScheduleEntryAtom[]>
@@ -41,13 +46,7 @@ export class ScheduleComponent implements OnInit {
     headerTitle: string
     private readonly subs: Subscription[]
 
-    constructor(
-        private readonly dialog: MatDialog,
-        private readonly scheduleService: ScheduleEntryService,
-        private readonly reportCardService: ReportCardEntryService,
-        private readonly labworkService: LabworkService,
-        private readonly loadingService: LoadingService
-    ) {
+    constructor() {
         this.deleteScheduleEmitter = new EventEmitter<void>()
         this.deleteReportCardsEmitter = new EventEmitter<void>()
         this.updateLabworkEmitter = new EventEmitter<LabworkAtom>()

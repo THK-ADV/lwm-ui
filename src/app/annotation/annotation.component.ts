@@ -1,4 +1,4 @@
-import {Component, Inject, OnDestroy, OnInit} from '@angular/core'
+import {Component, OnDestroy, OnInit, inject} from '@angular/core'
 import {MAT_DIALOG_DATA, MatDialog, MatDialogRef, MatDialogTitle, MatDialogContent, MatDialogActions} from '@angular/material/dialog'
 import {ReportCardEntryAtom} from '../models/report-card-entry.model'
 import {DIALOG_WIDTH} from '../shared-dialogs/dialog-constants'
@@ -26,6 +26,9 @@ export enum AnnotationDialogAction {
     imports: [MatDialogTitle, MatDialogContent, ReactiveFormsModule, MatFormField, MatLabel, MatInput, MatDialogActions, MatButton]
 })
 export class AnnotationComponent implements OnInit, OnDestroy {
+    private dialogRef = inject<MatDialogRef<AnnotationComponent, [Annotation, AnnotationDialogAction]>>(MatDialogRef)
+    private readonly service = inject(AnnotationService)
+    payload = inject<[ReportCardEntryAtom, User]>(MAT_DIALOG_DATA)
 
     readonly title: string
     readonly formGroup: FormGroup
@@ -46,11 +49,7 @@ export class AnnotationComponent implements OnInit, OnDestroy {
         })
     }
 
-    constructor(
-        private dialogRef: MatDialogRef<AnnotationComponent, [Annotation, AnnotationDialogAction]>,
-        private readonly service: AnnotationService,
-        @Inject(MAT_DIALOG_DATA) public payload: [ReportCardEntryAtom, User]
-    ) {
+    constructor() {
         this.title = `Annotationen für Termin ${this.reportCardEntry().assignmentIndex + 1} (${this.reportCardEntry().label}) von ${fullUserName(this.reportCardEntry().student)}`
         this.subs = []
         this.messageControl = new FormControl(undefined, Validators.required)

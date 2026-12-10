@@ -1,4 +1,4 @@
-import {Component, EventEmitter, Input, Output} from '@angular/core'
+import {Component, EventEmitter, Input, Output, inject} from '@angular/core'
 import {LabworkAtom} from '../../../models/labwork.model'
 import {ReportCardEntryService} from '../../../services/report-card-entry.service'
 import {Subscription} from 'rxjs'
@@ -15,6 +15,8 @@ import {AbstractClosingViewComponent} from '../../abstract-closing-view/abstract
     imports: [AbstractClosingViewComponent, MatButton]
 })
 export class ReportCardsComponent {
+    private readonly reportCardEntryService = inject(ReportCardEntryService)
+    private readonly loadingService = inject(LoadingService)
 
     @Input() labwork: Readonly<LabworkAtom>
     @Input() reportCards: Readonly<number>
@@ -25,10 +27,7 @@ export class ReportCardsComponent {
 
     private subs: Subscription[]
 
-    constructor(
-        private readonly reportCardEntryService: ReportCardEntryService,
-        private readonly loadingService: LoadingService
-    ) {
+    constructor() {
         this.labworkUpdate = new EventEmitter<LabworkAtom>()
         this.createReportCardEmitter = new EventEmitter<number>()
         this.subs = []

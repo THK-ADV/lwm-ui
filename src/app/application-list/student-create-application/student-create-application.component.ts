@@ -1,4 +1,4 @@
-import {Component, Inject, OnDestroy, OnInit} from '@angular/core'
+import {Component, OnDestroy, OnInit, inject} from '@angular/core'
 import {MAT_DIALOG_DATA, MatDialog, MatDialogRef, MatDialogTitle, MatDialogContent, MatDialogActions} from '@angular/material/dialog'
 import {MatOptionSelectionChange, MatOption} from '@angular/material/core'
 import {LabworkAtom} from '../../models/labwork.model'
@@ -27,6 +27,9 @@ import {MatFormField, MatLabel, MatError, MatHint} from '@angular/material/form-
     imports: [MatDialogTitle, ReactiveFormsModule, FormsModule, MatDialogContent, MatFormField, MatLabel, MatInput, MatAutocompleteTrigger, MatAutocomplete, MatOption, MatError, MatHint, MatDialogActions, MatButton, AsyncPipe]
 })
 export class StudentCreateApplicationComponent implements OnInit, OnDestroy {
+    private dialogRef = inject<MatDialogRef<StudentCreateApplicationComponent, LabworkApplicationProtocol>>(MatDialogRef)
+    private readonly userService = inject(UserService)
+    payload = inject<[LabworkAtom, LabworkApplicationAtom, string]>(MAT_DIALOG_DATA)
 
     formGroup: FormGroup
     optionControls: { input: FormInput, hint: string | undefined }[]
@@ -45,11 +48,7 @@ export class StudentCreateApplicationComponent implements OnInit, OnDestroy {
         })
     }
 
-    constructor(
-        private dialogRef: MatDialogRef<StudentCreateApplicationComponent, LabworkApplicationProtocol>,
-        private readonly userService: UserService,
-        @Inject(MAT_DIALOG_DATA) public payload: [LabworkAtom, LabworkApplicationAtom, string]
-    ) {
+    constructor() {
         this.formGroup = new FormGroup({})
         this.optionControls = []
     }

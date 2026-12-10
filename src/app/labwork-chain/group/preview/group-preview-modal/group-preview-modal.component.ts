@@ -1,4 +1,4 @@
-import {Component, Inject} from '@angular/core'
+import {Component, inject} from '@angular/core'
 import {FormControl, FormGroup, ValidationErrors, ValidatorFn, Validators, ReactiveFormsModule} from '@angular/forms'
 import {MAT_DIALOG_DATA, MatDialog, MatDialogRef, MatDialogTitle, MatDialogContent, MatDialogActions} from '@angular/material/dialog'
 import {GroupStrategy, SchedulePreviewConfig} from '../group-preview-view-model'
@@ -23,6 +23,8 @@ interface StrategyOption {
     imports: [MatDialogTitle, MatDialogContent, ReactiveFormsModule, MatFormField, MatLabel, MatSelect, MatOption, MatInput, MatError, MatSlideToggle, MatDialogActions, MatButton]
 })
 export class GroupPreviewModalComponent {
+    private dialogRef = inject<MatDialogRef<GroupPreviewModalComponent, SchedulePreviewConfig>>(MatDialogRef)
+    private applications = inject<number>(MAT_DIALOG_DATA)
 
     formGroup: FormGroup
     readonly title: string
@@ -32,11 +34,8 @@ export class GroupPreviewModalComponent {
     private readonly countOption = ({value: 'count', viewValue: 'Gruppenanzahl'})
     private readonly minMaxOption = ({value: 'min-max', viewValue: 'Gruppengröße'})
 
-    constructor(
-        private dialogRef: MatDialogRef<GroupPreviewModalComponent, SchedulePreviewConfig>,
-        @Inject(MAT_DIALOG_DATA) private applications: number
-    ) {
-        this.title = `${applications} Anmeldungen aufteilen nach`
+    constructor() {
+        this.title = `${this.applications} Anmeldungen aufteilen nach`
         this.strategies = [this.countOption, this.minMaxOption]
         this.formGroup = new FormGroup({
             count: new FormControl(undefined),

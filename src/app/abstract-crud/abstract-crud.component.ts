@@ -1,4 +1,4 @@
-import {Component, Input, OnDestroy} from '@angular/core'
+import {Component, Input, OnDestroy, inject} from '@angular/core'
 import {MatDialog} from '@angular/material/dialog'
 import {MatTableDataSource} from '@angular/material/table'
 import {Sort} from '@angular/material/sort'
@@ -45,6 +45,8 @@ export interface Deletable<Model extends UniqueEntity> {
     imports: [AbstractHeaderComponent, AbstractTableComponent]
 })
 export class AbstractCrudComponent<Protocol, Model extends UniqueEntity> implements OnDestroy {
+    private readonly dialog = inject(MatDialog)
+    private readonly alertService = inject(AlertService)
 
     @Input() headerTitle: string
     @Input() columns: TableHeaderColumn[]
@@ -59,10 +61,7 @@ export class AbstractCrudComponent<Protocol, Model extends UniqueEntity> impleme
     private subs: Subscription[]
     private dataSource: MatTableDataSource<Model>
 
-    constructor(
-        private readonly dialog: MatDialog,
-        private readonly alertService: AlertService,
-    ) {
+    constructor() {
         this.subs = []
         this.tableContent = (model, attr) => model[attr]
     }

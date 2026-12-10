@@ -1,4 +1,4 @@
-import {Injectable} from '@angular/core'
+import {Injectable, inject} from '@angular/core'
 import {HttpService} from './http.service'
 import {LabworkApplication} from '../models/labwork.application.model'
 import {Time} from '../models/time.model'
@@ -86,9 +86,7 @@ export interface ExplicitEvaluationResult {
     providedIn: 'root'
 })
 export class LwmService {
-
-    constructor(private readonly http: HttpService) {
-    }
+    private readonly http = inject(HttpService)
 
     insertStudentIntoGroup = (
         courseId: string,

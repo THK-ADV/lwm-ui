@@ -1,4 +1,4 @@
-import {Component, EventEmitter, Input, OnDestroy, OnInit, Output} from '@angular/core'
+import {Component, EventEmitter, Input, OnDestroy, OnInit, Output, inject} from '@angular/core'
 import {LabworkAtom} from '../../../models/labwork.model'
 import {Conflict, ScheduleEntryService, SchedulePreview} from '../../../services/schedule-entry.service'
 import {compose, foldUndefined, isEmpty, maxBy, minBy, nonEmpty, subscribe} from '../../../utils/functions'
@@ -26,12 +26,11 @@ interface SchedulePreviewResult {
     imports: [AbstractHeaderComponent, AbstractGroupViewComponent, JsonPipe]
 })
 export class GroupPreviewComponent implements OnInit, OnDestroy {
+    private readonly dialog = inject(MatDialog)
+    private readonly scheduleService = inject(ScheduleEntryService)
+    private readonly loadingService = inject(LoadingService)
 
-    constructor(
-        private readonly dialog: MatDialog,
-        private readonly scheduleService: ScheduleEntryService,
-        private readonly loadingService: LoadingService
-    ) {
+    constructor() {
         this.schedulePreviewEmitter = new EventEmitter<SchedulePreview>()
         this.subs = []
         this.scheduleEntries = []

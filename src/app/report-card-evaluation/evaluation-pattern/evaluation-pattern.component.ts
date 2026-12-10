@@ -1,4 +1,4 @@
-import {Component, Input, OnInit} from '@angular/core'
+import {Component, Input, OnInit, inject} from '@angular/core'
 import {ReportCardEvaluationPatternService} from '../../services/report-card-evaluation-pattern.service'
 import {Creatable, Deletable, TableHeaderColumn, AbstractCrudComponent} from '../../abstract-crud/abstract-crud.component'
 import {Observable} from 'rxjs'
@@ -17,6 +17,7 @@ import {isUniqueEntity} from '../../models/unique.entity.model'
     imports: [AbstractCrudComponent]
 })
 export class EvaluationPatternComponent implements OnInit {
+    private readonly service = inject(ReportCardEvaluationPatternService)
 
     @Input() labworkId: string
     @Input() courseId: string
@@ -26,9 +27,7 @@ export class EvaluationPatternComponent implements OnInit {
     creatable: Creatable<ReportCardEvaluationPatternProtocol, ReportCardEvaluationPattern>
     deletable: Deletable<ReportCardEvaluationPattern>
 
-    constructor(
-        private readonly service: ReportCardEvaluationPatternService,
-    ) {
+    constructor() {
         this.columns = [
             {title: 'Bezeichnung', attr: 'entryType'},
             {title: 'Basis', attr: 'property'},

@@ -1,4 +1,4 @@
-import {Component, OnDestroy, OnInit} from '@angular/core'
+import {Component, OnDestroy, OnInit, inject} from '@angular/core'
 import {ReportCardEntryTypeService} from '../services/report-card-entry-type.service'
 import {ActivatedRoute} from '@angular/router'
 import {params} from '../resolver/course-labwork-param-resolver'
@@ -37,6 +37,13 @@ import {AbstractHeaderComponent} from '../abstract-header/abstract-header.compon
     imports: [AbstractHeaderComponent, ReactiveFormsModule, FormsModule, MatDialogContent, MatFormField, MatLabel, MatSelect, MatOption, MatInput, MatHint, MatDialogActions, MatButton, AsyncPipe, SortPipe]
 })
 export class ReportCardEntryTypeBatchUpdateComponent implements OnInit, OnDestroy {
+    private readonly entryTypeService = inject(ReportCardEntryTypeService)
+    private readonly labworkService = inject(LabworkService)
+    private readonly assignmentEntryService = inject(AssignmentEntriesService)
+    private readonly reportCardEntryService = inject(ReportCardEntryService)
+    private readonly route = inject(ActivatedRoute)
+    private readonly dialog = inject(MatDialog)
+    private readonly alertService = inject(AlertService)
 
     private readonly attTrue = 'Anwesend'
     private readonly certTrue = 'Bestanden'
@@ -60,22 +67,14 @@ export class ReportCardEntryTypeBatchUpdateComponent implements OnInit, OnDestro
     readonly entryTypeValueFc: FormControl
     readonly studentsFc: FormControl
 
-    constructor(
-        private readonly entryTypeService: ReportCardEntryTypeService,
-        private readonly labworkService: LabworkService,
-        private readonly assignmentEntryService: AssignmentEntriesService,
-        private readonly reportCardEntryService: ReportCardEntryService,
-        private readonly route: ActivatedRoute,
-        private readonly dialog: MatDialog,
-        private readonly alertService: AlertService
-    ) {
-        const p = params(route)
+    constructor() {
+        const p = params(this.route)
         this.labworkId = p.labwork
         this.courseId = p.course
-        this.hasPermission = hasAnyRole(userAuths(route), UserRole.courseManager, UserRole.courseAssistant, UserRole.courseAssistant)
+        this.hasPermission = hasAnyRole(userAuths(this.route), UserRole.courseManager, UserRole.courseAssistant, UserRole.courseAssistant)
 
-        this.labwork = labworkService.get(p.course, p.labwork)
-        this.assignmentEntries = assignmentEntryService.getAllWithFilter(p.course, {attribute: 'labwork', value: p.labwork})
+        this.labwork = this.labworkService.get(p.course, p.labwork)
+        this.assignmentEntries = this.assignmentEntryService.getAllWithFilter(p.course, {attribute: 'labwork', value: p.labwork})
         this.students = this.reportCardEntryService.getAllWithFilter(p.course, {attribute: 'labwork', value: p.labwork}).pipe(
             map(xs => mapMap(groupBy(xs, e => e.student.id), (_, v) => v[0].student))
         )

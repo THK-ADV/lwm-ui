@@ -1,4 +1,4 @@
-import {Component, Inject, OnDestroy, OnInit, ViewEncapsulation} from '@angular/core'
+import {Component, OnDestroy, OnInit, ViewEncapsulation, inject} from '@angular/core'
 import {MAT_DIALOG_DATA, MatDialog, MatDialogRef, MatDialogTitle, MatDialogContent, MatDialogActions} from '@angular/material/dialog'
 import {MatCalendarCellCssClasses, MatDatepickerInput, MatDatepickerToggle, MatDatepicker} from '@angular/material/datepicker'
 import {MatDatepickerInputEvent} from '@angular/material/datepicker'
@@ -65,6 +65,10 @@ const allReasons = (): RescheduleReason[] => [
     ],
 })
 export class RescheduleComponent implements OnInit, OnDestroy {
+    private dialogRef = inject<MatDialogRef<RescheduleComponent, ReportCardRescheduledAtom>>(MatDialogRef)
+    private reportCardEntryService = inject(ReportCardEntryService)
+    private rescheduleService = inject(RescheduleService)
+    payload = inject<[ReportCardEntryAtom, ReportCardRescheduledAtom[]]>(MAT_DIALOG_DATA)
 
     readonly title: String
     readonly formGroup: FormGroup
@@ -93,12 +97,7 @@ export class RescheduleComponent implements OnInit, OnDestroy {
         })
     }
 
-    constructor(
-        private dialogRef: MatDialogRef<RescheduleComponent, ReportCardRescheduledAtom>,
-        private reportCardEntryService: ReportCardEntryService,
-        private rescheduleService: RescheduleService,
-        @Inject(MAT_DIALOG_DATA) public payload: [ReportCardEntryAtom, ReportCardRescheduledAtom[]]
-    ) {
+    constructor() {
         this.title = `Termin ${this.payload[0].assignmentIndex + 1} (${this.payload[0].label}) von ${fullUserName(this.payload[0].student)} verschieben`
         this.subs = []
         this.rescheduleCandidates = []

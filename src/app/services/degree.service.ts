@@ -1,4 +1,4 @@
-import {Injectable} from '@angular/core'
+import {Injectable, inject} from '@angular/core'
 import {AbstractCRUDService} from '../abstract-crud/abstract-crud.service'
 import {HttpService} from './http.service'
 import {Observable} from 'rxjs'
@@ -8,9 +8,7 @@ import {Degree, DegreeProtocol} from '../models/degree.model'
     providedIn: 'root'
 })
 export class DegreeService implements AbstractCRUDService<DegreeProtocol, Degree> {
-
-    constructor(private http: HttpService) {
-    }
+    private http = inject(HttpService)
 
     private path = 'degrees'
 

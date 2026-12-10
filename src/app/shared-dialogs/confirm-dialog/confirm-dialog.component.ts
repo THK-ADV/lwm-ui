@@ -1,4 +1,4 @@
-import {Component, Inject} from '@angular/core'
+import {Component, inject} from '@angular/core'
 import {MAT_DIALOG_DATA, MatDialog, MatDialogRef, MatDialogTitle, MatDialogContent, MatDialogActions} from '@angular/material/dialog'
 import {Html} from '../../html-builder/html-builder'
 import {SafeHtmlPipe} from '../../pipe/safe-html.pipe'
@@ -28,12 +28,8 @@ export enum ConfirmationResult {
     imports: [MatDialogTitle, MatDialogContent, MatDialogActions, MatButton, SafeHtmlPipe]
 })
 export class ConfirmDialogComponent {
-
-    constructor(
-        private dialogRef: MatDialogRef<ConfirmDialogComponent, ConfirmationResult>,
-        @Inject(MAT_DIALOG_DATA) readonly payload: ConfirmationPayload
-    ) {
-    }
+    private dialogRef = inject<MatDialogRef<ConfirmDialogComponent, ConfirmationResult>>(MatDialogRef)
+    readonly payload = inject<ConfirmationPayload>(MAT_DIALOG_DATA)
 
     static instance = (
         dialog: MatDialog,

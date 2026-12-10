@@ -1,4 +1,4 @@
-import {Component} from '@angular/core'
+import {Component, inject} from '@angular/core'
 import {Creatable, Deletable, TableHeaderColumn, AbstractCrudComponent} from '../abstract-crud/abstract-crud.component'
 import {Observable} from 'rxjs'
 import {Room, RoomProtocol} from '../models/room.model'
@@ -15,20 +15,21 @@ import {FormInputNumber} from '../shared-dialogs/forms/form.input.number'
     imports: [AbstractCrudComponent]
 })
 export class RoomComponent {
+    private readonly service = inject(RoomService)
 
     columns: TableHeaderColumn[]
     rooms$: Observable<Room[]>
     creatable: Creatable<RoomProtocol, Room>
     deletable: Deletable<Room>
 
-    constructor(private readonly service: RoomService) {
+    constructor() {
         this.columns = [
             {attr: 'label', title: 'Bezeichnung'},
             {attr: 'description', title: 'Beschreibung'},
             {attr: 'capacity', title: 'Kapazität'}
         ]
 
-        this.rooms$ = service.getAll()
+        this.rooms$ = this.service.getAll()
         this.creatable = {
             dialogTitle: 'Raum',
             emptyProtocol: () => ({label: '', description: '', capacity: 0}),
@@ -43,12 +44,12 @@ export class RoomComponent {
                 }
             },
             commitProtocol: (p, s) => ({...p, label: s?.label ?? p.label}),
-            create: service.create,
-            update: service.update
+            create: this.service.create,
+            update: this.service.update
         }
         this.deletable = {
             titleForDialog: _ => _.label,
-            delete: service.delete
+            delete: this.service.delete
         }
     }
 

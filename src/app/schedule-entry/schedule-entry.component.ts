@@ -1,4 +1,4 @@
-import {Component, OnDestroy, OnInit} from '@angular/core'
+import {Component, OnDestroy, OnInit, inject} from '@angular/core'
 import {ActivatedRoute} from '@angular/router'
 import {EMPTY, Subscription, zip} from 'rxjs'
 import {ReportCardEntryService} from '../services/report-card-entry.service'
@@ -26,18 +26,14 @@ export const isRescheduledInto = (s: ScheduleEntryAtom, rescheduled?: ReportCard
     imports: [ScheduleEntryHeaderComponent, ScheduleEntryTableComponent]
 })
 export class ScheduleEntryComponent implements OnInit, OnDestroy {
+    private readonly route = inject(ActivatedRoute)
+    private readonly scheduleEntryService = inject(ScheduleEntryService)
+    private readonly reportCardService = inject(ReportCardEntryService)
 
     reportCardEntries: Readonly<[ReportCardEntryAtom, number, ReportCardRescheduledAtom[]][]>
     scheduleEntry: Readonly<ScheduleEntryAtom>
 
     subs: Subscription[] = []
-
-    constructor(
-        private readonly route: ActivatedRoute,
-        private readonly scheduleEntryService: ScheduleEntryService,
-        private readonly reportCardService: ReportCardEntryService,
-    ) {
-    }
 
     ngOnInit(): void {
         this.subs.push(subscribe(

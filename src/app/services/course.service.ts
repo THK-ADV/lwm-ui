@@ -1,4 +1,4 @@
-import {Injectable} from '@angular/core'
+import {Injectable, inject} from '@angular/core'
 import {atomicParams, HttpService} from './http.service'
 import {AbstractCRUDService} from '../abstract-crud/abstract-crud.service'
 import {CourseAtom} from '../models/course.model'
@@ -17,9 +17,7 @@ export interface CourseProtocol {
     providedIn: 'root'
 })
 export class CourseService implements AbstractCRUDService<CourseProtocol, CourseAtom> {
-
-    constructor(private http: HttpService) {
-    }
+    private http = inject(HttpService)
 
     private path = 'courses'
 

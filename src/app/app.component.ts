@@ -1,4 +1,4 @@
-import {Component} from '@angular/core'
+import {Component, inject} from '@angular/core'
 import {Router, RouterOutlet} from '@angular/router'
 import {KeycloakTokenService} from './services/keycloak-token.service'
 import {AuthorityService} from './services/authority.service'
@@ -20,16 +20,15 @@ import {NavComponent} from './nav/nav.component'
     imports: [NavComponent, ProgressBarComponent, AlertComponent, RouterOutlet, AsyncPipe]
 })
 export class AppComponent {
+    private readonly router = inject(Router)
+    private readonly tokenService = inject(KeycloakTokenService)
+    private readonly authorityService = inject(AuthorityService)
+    private readonly userService = inject(UserService)
+    private readonly alertService = inject(AlertService)
 
     readonly auths$: Observable<AuthorityAtom[]>
 
-    constructor(
-        private readonly router: Router,
-        private readonly tokenService: KeycloakTokenService,
-        private readonly authorityService: AuthorityService,
-        private readonly userService: UserService,
-        private readonly alertService: AlertService
-    ) {
-        this.auths$ = fetchCurrentUserAuthoritiesOrCreateNewUser$(authorityService, tokenService, userService, alertService)
+    constructor() {
+        this.auths$ = fetchCurrentUserAuthoritiesOrCreateNewUser$(this.authorityService, this.tokenService, this.userService, this.alertService)
     }
 }

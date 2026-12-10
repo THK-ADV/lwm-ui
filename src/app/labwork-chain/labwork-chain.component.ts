@@ -1,4 +1,4 @@
-import {Component, OnDestroy, OnInit, ViewChild} from '@angular/core'
+import {Component, OnDestroy, OnInit, ViewChild, inject} from '@angular/core'
 import {Observable, Subscription} from 'rxjs'
 import {LabworkAtom} from '../models/labwork.model'
 import {ActivatedRoute} from '@angular/router'
@@ -58,6 +58,14 @@ type GroupViewMode = 'waitingForApplications' | 'waitingForPreview' | 'groupsPre
     imports: [MatStepper, MatStep, MatButton, MatStepperPrevious, MatIcon, MatStepperNext, AssignmentPlanComponent, AssignmentPlanEditComponent, TimetableViewComponent, TimetableEditComponent, TimetableBlacklistViewComponent, TimetableBlacklistsEditComponent, AbstractHeaderComponent, GroupPreviewComponent, GroupImmutableComponent, ScheduleComponent, SchedulePreviewComponent, ClosingComponent, ReportCardsComponent]
 })
 export class LabworkChainComponent implements OnInit, OnDestroy {
+    private readonly route = inject(ActivatedRoute)
+    private readonly labworkService = inject(LabworkService)
+    private readonly timetableService = inject(TimetableService)
+    private readonly blacklistService = inject(BlacklistService)
+    private readonly scheduleEntryService = inject(ScheduleEntryService)
+    private readonly assignmentPlanService = inject(AssignmentEntriesService)
+    private readonly labworkApplicationService = inject(LabworkApplicationService)
+    private readonly reportCardService = inject(ReportCardEntryService)
 
     private subs: Subscription[]
 
@@ -73,16 +81,7 @@ export class LabworkChainComponent implements OnInit, OnDestroy {
 
     @ViewChild('stepper') stepper: MatStepper
 
-    constructor(
-        private readonly route: ActivatedRoute,
-        private readonly labworkService: LabworkService,
-        private readonly timetableService: TimetableService,
-        private readonly blacklistService: BlacklistService,
-        private readonly scheduleEntryService: ScheduleEntryService,
-        private readonly assignmentPlanService: AssignmentEntriesService,
-        private readonly labworkApplicationService: LabworkApplicationService,
-        private readonly reportCardService: ReportCardEntryService,
-    ) {
+    constructor() {
         this.subs = []
         this.steps = [
             Step.application,

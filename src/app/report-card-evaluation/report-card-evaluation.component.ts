@@ -1,4 +1,4 @@
-import {Component} from '@angular/core'
+import {Component, inject} from '@angular/core'
 import {ActivatedRoute} from '@angular/router'
 import {hasCourseManagerPermission} from '../security/user-authority-resolver'
 import {params} from '../resolver/course-labwork-param-resolver'
@@ -18,6 +18,8 @@ import {MatTabGroup, MatTab, MatTabContent} from '@angular/material/tabs'
     imports: [MatTabGroup, MatTab, MatTabContent, EvaluationListComponent, EvaluationPatternComponent, AsyncPipe]
 })
 export class ReportCardEvaluationComponent {
+    private readonly route = inject(ActivatedRoute)
+    private readonly labworkService = inject(LabworkService)
 
     hasPermission = false
     labworkId: string
@@ -25,12 +27,9 @@ export class ReportCardEvaluationComponent {
 
     labwork$: Observable<LabworkAtom>
 
-    constructor(
-        private readonly route: ActivatedRoute,
-        private readonly labworkService: LabworkService
-    ) {
-        const {course, labwork} = params(route)
-        this.hasPermission = hasCourseManagerPermission(route, course)
+    constructor() {
+        const {course, labwork} = params(this.route)
+        this.hasPermission = hasCourseManagerPermission(this.route, course)
         this.labwork$ = this.labworkService.get(course, labwork)
     }
 }

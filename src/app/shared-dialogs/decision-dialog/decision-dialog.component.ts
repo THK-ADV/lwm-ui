@@ -1,4 +1,4 @@
-import {Component, Inject} from '@angular/core'
+import {Component, inject} from '@angular/core'
 import {MAT_DIALOG_DATA, MatDialog, MatDialogRef, MatDialogTitle, MatDialogActions} from '@angular/material/dialog'
 import {MatButton} from '@angular/material/button'
 
@@ -27,12 +27,8 @@ interface DecisionPayload {
     imports: [MatDialogTitle, MatDialogActions, MatButton]
 })
 export class DecisionDialogComponent {
-
-    constructor(
-        private dialogRef: MatDialogRef<DecisionDialogComponent, Decision>,
-        @Inject(MAT_DIALOG_DATA) readonly payload: DecisionPayload
-    ) {
-    }
+    private dialogRef = inject<MatDialogRef<DecisionDialogComponent, Decision>>(MatDialogRef)
+    readonly payload = inject<DecisionPayload>(MAT_DIALOG_DATA)
 
     static instance(
         dialog: MatDialog,

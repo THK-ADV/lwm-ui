@@ -1,4 +1,4 @@
-import {Injectable} from '@angular/core'
+import {Injectable, inject} from '@angular/core'
 import {atomicParams, HttpService} from './http.service'
 import {Observable} from 'rxjs'
 import {map} from 'rxjs/operators'
@@ -14,11 +14,9 @@ import {makePath} from '../utils/component.utils'
     providedIn: 'root'
 })
 export class RescheduleService {
+    private readonly http = inject(HttpService)
 
     private readonly path = 'reportCardReschedules'
-
-    constructor(private readonly http: HttpService) {
-    }
 
     create = (courseId: string, protocol: ReportCardRescheduledProtocol): Observable<ReportCardRescheduledAtom> =>
         this.http

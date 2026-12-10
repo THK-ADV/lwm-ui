@@ -5,6 +5,7 @@
                 <th mat-header-cell *matHeaderCellDef>{{column.title}}</th>
                 <td mat-cell *matCellDef="let e" (click)="onClick($event, e.entry)"
                     (mousedown)="onMouseDown($event)">
+                    @let content = tableContentFor(e, column.attr);
                     <!-- strikethrough and disable entry-types of the current student if he/she is rescheduled
                     out of the schedule entry. show normally otherwise. -->
                     @if (e.rescheduledFrom) {
@@ -43,7 +44,7 @@
                             }
                             @case ('index') {
                                 <span class="text-with-icon">
-                                    <span>{{tableContentFor(e, column.attr)}}</span>
+                                    <span>{{content}}</span>
                                     <mat-icon
                                             [matTooltip]="'Aus diesen Termin verschoben'"
                                             color="warn">
@@ -52,7 +53,7 @@
                                 </span>
                             }
                             @default {
-                                <del class="strikethroughText">{{tableContentFor(e, column.attr)}}</del>
+                                <del class="strikethroughText">{{content}}</del>
                             }
                         }
                     } @else {
@@ -88,7 +89,7 @@
                             @case ('index') {
                                 @if (e.rescheduledInto) {
                                     <span class="text-with-icon">
-                                        <span>{{tableContentFor(e, column.attr)}}</span>
+                                        <span>{{content}}</span>
                                         <mat-icon
                                                 [matTooltip]="'In diesen Termin verschoben'"
                                                 color="primary">
@@ -96,13 +97,13 @@
                                         </mat-icon>
                                     </span>
                                 } @else {
-                                    {{tableContentFor(e, column.attr)}}
+                                    {{content}}
                                 }
                             }
                             @case ('name') {
                                 @if (e.annotations) {
                                     <span class="text-with-icon">
-                                        <span>{{tableContentFor(e, column.attr)}}</span>
+                                        <span>{{content}}</span>
                                         <mat-icon
                                                 [matTooltip]="'Annotationen für Studierende'"
                                                 color="primary"
@@ -115,11 +116,11 @@
                                         </mat-icon>
                                     </span>
                                 } @else {
-                                    {{tableContentFor(e, column.attr)}}
+                                    {{content}}
                                 }
                             }
                             @default {
-                                <span>{{tableContentFor(e, column.attr)}}</span>
+                                <span>{{content}}</span>
                             }
                         }
                     }

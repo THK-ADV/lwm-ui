@@ -1,4 +1,4 @@
-import {Injectable} from '@angular/core'
+import {Injectable, inject} from '@angular/core'
 import {Observable} from 'rxjs'
 import {HttpService, nonAtomicParams} from './http.service'
 import {applyFilter} from './http.filter'
@@ -14,9 +14,7 @@ interface AssignmentEntryFilter {
     providedIn: 'root'
 })
 export class AssignmentEntriesService {
-
-    constructor(private readonly http: HttpService) {
-    }
+    private readonly http = inject(HttpService)
 
     private readonly path = (course: string) => makePath('assignmentEntries', course)
 

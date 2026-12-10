@@ -30,10 +30,11 @@
                             <span class="text-with-icon">
                                 <span>{{tableContent(element, column.attr)}}</span>
                                 @if (isEvaluatedExplicitly(element)) {
+                                    @let fastForwarded = isFastForwarded(element);
                                     <mat-icon
-                                        [matTooltip]="isFastForwarded(element) ? 'Vorzeitig bestanden' : 'Vorzeitig durchgefallen'"
-                                        [color]="isFastForwarded(element) ? 'primary' : 'warn'">
-                                        {{isFastForwarded(element) ? 'emoji_events' : 'local_fire_department'}}
+                                        [matTooltip]="fastForwarded ? 'Vorzeitig bestanden' : 'Vorzeitig durchgefallen'"
+                                        [color]="fastForwarded ? 'primary' : 'warn'">
+                                        {{fastForwarded ? 'emoji_events' : 'local_fire_department'}}
                                     </mat-icon>
                                 }
                             </span>

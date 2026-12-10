@@ -1,4 +1,4 @@
-import {Injectable} from '@angular/core'
+import {Injectable, inject} from '@angular/core'
 import {atomicParams, HttpService} from './http.service'
 import {Observable} from 'rxjs'
 import {map} from 'rxjs/operators'
@@ -65,9 +65,7 @@ export interface Conflict {
     providedIn: 'root'
 })
 export class ScheduleEntryService {
-
-    constructor(private readonly http: HttpService) {
-    }
+    private readonly http = inject(HttpService)
 
     private readonly path = (course: string, labwork?: string) => makePath('scheduleEntries', course, labwork)
 

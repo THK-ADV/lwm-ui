@@ -45,13 +45,13 @@
   );
 }
 
-$lwm-theme: mat.define-light-theme((
+$lwm-theme: mat.m2-define-light-theme((
   color: (
-    primary: mat.define-palette(palette-from($th-magenta)),
-    accent: mat.define-palette(palette-from($th-orange)),
-    warn: mat.define-palette(palette-from($th-red)),
+    primary: mat.m2-define-palette(palette-from($th-magenta)),
+    accent: mat.m2-define-palette(palette-from($th-orange)),
+    warn: mat.m2-define-palette(palette-from($th-red)),
   ),
-  typography: mat.define-typography-config($font-family: $lwm-font-family),
+  typography: mat.m2-define-typography-config($font-family: $lwm-font-family),
   density: 0,
 ));
 

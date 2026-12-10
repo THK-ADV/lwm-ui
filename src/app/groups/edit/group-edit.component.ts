@@ -1,4 +1,4 @@
-import {Component, OnDestroy, OnInit} from '@angular/core'
+import {Component, OnDestroy, OnInit, inject} from '@angular/core'
 import {AbstractControl, FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms'
 import {MatDialog} from '@angular/material/dialog'
 import {MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow} from '@angular/material/table'
@@ -48,6 +48,12 @@ import {AbstractHeaderComponent} from '../../abstract-header/abstract-header.com
     imports: [AbstractHeaderComponent, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatButton, MatTooltip, MatMenuTrigger, MatIcon, MatMenu, MatMenuContent, MatMenuItem, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatCard, MatCardContent, ReactiveFormsModule, MatFormField, MatLabel, MatInput, MatAutocompleteTrigger, MatAutocomplete, MatOption, MatError, MatCardActions, AsyncPipe]
 })
 export class GroupEditComponent implements OnInit, OnDestroy { // TODO apply assignment index changes
+    private readonly route = inject(ActivatedRoute)
+    private readonly groupService = inject(GroupService)
+    private readonly userService = inject(UserService)
+    private readonly lwmService = inject(LwmService)
+    private readonly alertService = inject(AlertService)
+    private readonly dialog = inject(MatDialog)
 
     private subs: Subscription[]
 
@@ -78,14 +84,7 @@ export class GroupEditComponent implements OnInit, OnDestroy { // TODO apply ass
     otherGroups: GroupAtom[]
     fellowStudents$: Observable<User[]>
 
-    constructor(
-        private readonly route: ActivatedRoute,
-        private readonly groupService: GroupService,
-        private readonly userService: UserService,
-        private readonly lwmService: LwmService,
-        private readonly alertService: AlertService,
-        private readonly dialog: MatDialog,
-    ) {
+    constructor() {
         this.subs = []
         this.dataSource = new MatTableDataSource()
         this.columns = [

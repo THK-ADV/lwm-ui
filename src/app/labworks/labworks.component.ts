@@ -1,4 +1,4 @@
-import {Component, OnDestroy, OnInit, ViewChild} from '@angular/core'
+import {Component, OnDestroy, OnInit, ViewChild, inject} from '@angular/core'
 import {ActivatedRoute, Router} from '@angular/router'
 import {groupBy, map, mergeAll, switchMap, tap, toArray} from 'rxjs/operators'
 import {CourseService} from '../services/course.service'
@@ -48,7 +48,6 @@ import {ActionType, AbstractHeaderComponent} from '../abstract-header/abstract-h
 import {AsyncPipe, KeyValuePipe} from '@angular/common'
 import {TableActionButtonComponent} from '../table-action-button/table-action-button.component'
 import {MatIcon} from '@angular/material/icon'
-import {NgInitDirective} from '../directives/ng-init.directive'
 import {MatAccordion, MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, MatExpansionPanelDescription, MatExpansionPanelContent} from '@angular/material/expansion'
 import {CourseDetailComponent} from '../course-detail/course-detail.component'
 
@@ -68,9 +67,18 @@ interface GroupedLabwork {
     templateUrl: './labworks.component.html',
     styleUrls: ['./labworks.component.scss'],
     standalone: true,
-    imports: [CourseDetailComponent, AbstractHeaderComponent, MatAccordion, MatExpansionPanel, NgInitDirective, MatExpansionPanelHeader, MatExpansionPanelTitle, MatExpansionPanelDescription, MatExpansionPanelContent, MatTable, MatSort, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatSortHeader, MatCellDef, MatCell, MatIcon, TableActionButtonComponent, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, AsyncPipe, KeyValuePipe]
+    imports: [CourseDetailComponent, AbstractHeaderComponent, MatAccordion, MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, MatExpansionPanelDescription, MatExpansionPanelContent, MatTable, MatSort, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatSortHeader, MatCellDef, MatCell, MatIcon, TableActionButtonComponent, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, AsyncPipe, KeyValuePipe]
 })
 export class LabworksComponent implements OnInit, OnDestroy {
+    private readonly dialog = inject(MatDialog)
+    private readonly alertService = inject(AlertService)
+    private readonly route = inject(ActivatedRoute)
+    private readonly courseService = inject(CourseService)
+    private readonly semesterService = inject(SemesterService)
+    private readonly labworkService = inject(LabworkService)
+    private readonly labworkApplicationService = inject(LabworkApplicationService)
+    private readonly degreeService = inject(DegreeService)
+    private readonly router = inject(Router)
 
     readonly columns: TableHeaderColumn[] = [
         {attr: 'labwork.label', title: 'Bezeichnung'},
@@ -99,17 +107,7 @@ export class LabworksComponent implements OnInit, OnDestroy {
         this.dataSource.sort = ms
     }
 
-    constructor(
-        private readonly dialog: MatDialog,
-        private readonly alertService: AlertService,
-        private readonly route: ActivatedRoute,
-        private readonly courseService: CourseService,
-        private readonly semesterService: SemesterService,
-        private readonly labworkService: LabworkService,
-        private readonly labworkApplicationService: LabworkApplicationService,
-        private readonly degreeService: DegreeService,
-        private readonly router: Router
-    ) {
+    constructor() {
         this.hasPermission = false
         this.displayedColumns = this.columns.map(c => c.attr).concat('action')
         this.subs = []

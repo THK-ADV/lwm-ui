@@ -1,4 +1,4 @@
-import {Component} from '@angular/core'
+import {Component, inject} from '@angular/core'
 import {Semester, SemesterProtocol} from '../models/semester.model'
 import {Observable} from 'rxjs'
 import {SemesterService} from '../services/semester.service'
@@ -18,6 +18,7 @@ import {isUniqueEntity} from '../models/unique.entity.model'
     imports: [AbstractCrudComponent]
 })
 export class SemesterComponent {
+    private readonly service = inject(SemesterService)
 
     columns: TableHeaderColumn[]
     tableContent: (model: Readonly<Semester>, attr: string) => string
@@ -52,7 +53,7 @@ export class SemesterComponent {
         }
     }
 
-    constructor(private readonly service: SemesterService) {
+    constructor() {
         this.columns = [
             {title: 'Bezeichnung', attr: 'label'},
             {title: 'Abkürzung', attr: 'abbreviation'},
@@ -73,7 +74,7 @@ export class SemesterComponent {
                     return s[attr]
             }
         }
-        this.semesters$ = service.getAll()
+        this.semesters$ = this.service.getAll()
         this.creatable = {
             dialogTitle: 'Semester',
             emptyProtocol: () => ({abbreviation: '', end: '', examStart: '', label: '', start: ''}),
@@ -103,13 +104,13 @@ export class SemesterComponent {
                     examStart: format(examStart, 'yyyy-MM-dd')
                 }
             },
-            create: service.create,
-            update: service.update,
+            create: this.service.create,
+            update: this.service.update,
             compoundFromGroupValidator: SemesterComponent.startEndValidator
         }
         this.deletable = {
             titleForDialog: _ => _.label,
-            delete: service.delete
+            delete: this.service.delete
         }
     }
 }

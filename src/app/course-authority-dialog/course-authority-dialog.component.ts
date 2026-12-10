@@ -1,4 +1,4 @@
-import {Component, Inject, OnDestroy, OnInit} from '@angular/core'
+import {Component, OnDestroy, OnInit, inject} from '@angular/core'
 import {FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms'
 import {MAT_DIALOG_DATA, MatDialog, MatDialogRef, MatDialogTitle, MatDialogContent, MatDialogActions} from '@angular/material/dialog'
 import {MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow} from '@angular/material/table'
@@ -38,6 +38,12 @@ import {MatCard, MatCardContent, MatCardActions} from '@angular/material/card'
     imports: [MatDialogTitle, MatDialogContent, MatCard, ReactiveFormsModule, MatCardContent, MatFormField, MatLabel, MatInput, MatAutocompleteTrigger, MatAutocomplete, MatOption, MatError, MatCardActions, MatButton, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatTooltip, MatIcon, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatDialogActions, AsyncPipe]
 })
 export class CourseAuthorityUpdateDialogComponent implements OnInit, OnDestroy {
+    private dialogRef = inject<MatDialogRef<CourseAuthorityUpdateDialogComponent>>(MatDialogRef)
+    private course = inject<CourseAtom>(MAT_DIALOG_DATA)
+    private authorityService = inject(AuthorityService)
+    private userService = inject(UserService)
+    private roleService = inject(RoleService)
+    private alertService = inject(AlertService)
 
     readonly displayedColumns: string[]
     readonly columns: TableHeaderColumn[]
@@ -48,14 +54,7 @@ export class CourseAuthorityUpdateDialogComponent implements OnInit, OnDestroy {
     readonly authGroup: FormGroup
     inputs: FormInput[]
 
-    constructor(
-        private dialogRef: MatDialogRef<CourseAuthorityUpdateDialogComponent>,
-        @Inject(MAT_DIALOG_DATA) private course: CourseAtom,
-        private authorityService: AuthorityService,
-        private userService: UserService,
-        private roleService: RoleService,
-        private alertService: AlertService
-    ) {
+    constructor() {
         this.displayedColumns = ['user', 'role', 'action']
         this.columns = [{attr: 'user', title: 'Nutzer'}, {attr: 'role', title: 'Rolle'}]
         this.subs = []

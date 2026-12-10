@@ -1,4 +1,4 @@
-import {Component, OnInit} from '@angular/core'
+import {Component, OnInit, inject} from '@angular/core'
 import {LoadingService} from '../services/loading.service'
 import {MatProgressBar} from '@angular/material/progress-bar'
 
@@ -10,9 +10,7 @@ import {MatProgressBar} from '@angular/material/progress-bar'
     imports: [MatProgressBar]
 })
 export class ProgressBarComponent implements OnInit {
-
-    constructor(private readonly service: LoadingService) {
-    }
+    private readonly service = inject(LoadingService)
 
     ngOnInit() {
     }

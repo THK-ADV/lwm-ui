@@ -1,4 +1,4 @@
-import {Component} from '@angular/core'
+import {Component, inject} from '@angular/core'
 import {Creatable, TableHeaderColumn, AbstractCrudComponent} from '../abstract-crud/abstract-crud.component'
 import {Observable} from 'rxjs'
 import {Degree, DegreeProtocol} from '../models/degree.model'
@@ -14,18 +14,19 @@ import {FormInputString} from '../shared-dialogs/forms/form.input.string'
     imports: [AbstractCrudComponent]
 })
 export class DegreeComponent {
+    private service = inject(DegreeService)
 
     columns: TableHeaderColumn[]
     degrees$: Observable<Degree[]>
     creatable: Creatable<DegreeProtocol, Degree>
 
-    constructor(private service: DegreeService) {
+    constructor() {
         this.columns = [
             {attr: 'label', title: 'Bezeichnung'},
             {attr: 'abbreviation', title: 'Abkürzung'}
         ]
 
-        this.degrees$ = service.getAll()
+        this.degrees$ = this.service.getAll()
         this.creatable = {
             dialogTitle: 'Studiengang',
             emptyProtocol: () => ({label: '', abbreviation: ''}),
@@ -38,7 +39,7 @@ export class DegreeComponent {
                 }
             },
             commitProtocol: (p, s) => ({...p, abbreviation: s?.abbreviation ?? p.abbreviation}),
-            update: service.update
+            update: this.service.update
         }
     }
 }

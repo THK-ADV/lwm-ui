@@ -1,4 +1,4 @@
-import {Component} from '@angular/core'
+import {Component, inject} from '@angular/core'
 import {TableHeaderColumn} from '../abstract-crud/abstract-crud.component'
 import {Observable, Subscription} from 'rxjs'
 import {Employee, Lecturer, StudentAtom, User} from '../models/user.model'
@@ -20,17 +20,16 @@ type UserModel = StudentAtom | Employee | Lecturer
     imports: [AbstractHeaderComponent, AbstractTableComponent]
 })
 export class UserComponent {
+    private readonly service = inject(UserService)
+    private readonly userSyncService = inject(UserSyncService)
+    private readonly alertService = inject(AlertService)
 
     users$: Observable<UserModel[]>
     dataSource: MatTableDataSource<UserModel>
     columns: TableHeaderColumn[]
     private subs: Subscription[]
 
-    constructor(
-        private readonly service: UserService,
-        private readonly userSyncService: UserSyncService,
-        private readonly alertService: AlertService
-    ) {
+    constructor() {
         this.columns = [
             {attr: 'lastname', title: 'Nachname'},
             {attr: 'firstname', title: 'Vorname'},
@@ -38,7 +37,7 @@ export class UserComponent {
             {attr: 'email', title: 'Email'},
             {attr: 'enrollment', title: 'Studiengang'},
         ]
-        this.users$ = service.getAllAtomic()
+        this.users$ = this.service.getAllAtomic()
         this.subs = []
     }
 

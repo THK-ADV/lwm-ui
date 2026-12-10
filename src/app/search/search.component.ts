@@ -1,4 +1,4 @@
-import {Component, Input, OnDestroy, OnInit} from '@angular/core'
+import {Component, Input, OnDestroy, OnInit, inject} from '@angular/core'
 import {FormControl, ReactiveFormsModule, FormsModule} from '@angular/forms'
 import {UserService} from '../services/user.service'
 import {formatUser} from '../utils/component.utils'
@@ -23,6 +23,8 @@ import {MatInput} from '@angular/material/input'
     imports: [ReactiveFormsModule, FormsModule, MatInput, MatAutocompleteTrigger, MatAutocomplete, MatOption, AsyncPipe, HighlightPipe]
 })
 export class SearchComponent implements OnInit, OnDestroy {
+    private readonly userService = inject(UserService)
+    private readonly router = inject(Router)
 
     @Input() auths: AuthorityAtom[]
 
@@ -31,12 +33,6 @@ export class SearchComponent implements OnInit, OnDestroy {
     filteredUser: Observable<User[]>
     sub: Subscription
     toHighlight = ''
-
-    constructor(
-        private readonly userService: UserService,
-        private readonly router: Router
-    ) {
-    }
 
     ngOnDestroy() {
         this.sub.unsubscribe()

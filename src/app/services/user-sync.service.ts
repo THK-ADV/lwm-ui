@@ -1,4 +1,4 @@
-import {Injectable} from '@angular/core'
+import {Injectable, inject} from '@angular/core'
 import {HttpService} from './http.service'
 import {User} from '../models/user.model'
 import {Observable} from 'rxjs'
@@ -12,9 +12,7 @@ export interface UserSyncResult {
     providedIn: 'root'
 })
 export class UserSyncService {
-
-    constructor(private readonly http: HttpService) {
-    }
+    private readonly http = inject(HttpService)
 
     sync = (userId: string): Observable<UserSyncResult> =>
         this.http.put_(`usersSync/${userId}`, {})

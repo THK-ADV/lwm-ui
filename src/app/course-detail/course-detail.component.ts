@@ -1,4 +1,4 @@
-import {Component, EventEmitter, Input, OnDestroy, Output} from '@angular/core'
+import {Component, EventEmitter, Input, OnDestroy, Output, inject} from '@angular/core'
 import {CourseAtom} from '../models/course.model'
 import {MatDialog} from '@angular/material/dialog'
 import {DialogMode, dialogSubmitTitle, dialogTitle} from '../shared-dialogs/dialog.mode'
@@ -22,6 +22,10 @@ import {MatButton} from '@angular/material/button'
     imports: [MatButton]
 })
 export class CourseDetailComponent implements OnDestroy {
+    private readonly dialog = inject(MatDialog)
+    private readonly userService = inject(UserService)
+    private readonly courseService = inject(CourseService)
+    private readonly alertService = inject(AlertService)
 
     @Input() course: Readonly<CourseAtom>
     @Input() hasPermission: Readonly<boolean>
@@ -30,12 +34,7 @@ export class CourseDetailComponent implements OnDestroy {
 
     private readonly subs: Subscription[]
 
-    constructor(
-        private readonly dialog: MatDialog,
-        private readonly userService: UserService,
-        private readonly courseService: CourseService,
-        private readonly alertService: AlertService
-    ) {
+    constructor() {
         this.subs = []
         this.courseUpdateEmitter = new EventEmitter<Readonly<CourseAtom>>()
     }

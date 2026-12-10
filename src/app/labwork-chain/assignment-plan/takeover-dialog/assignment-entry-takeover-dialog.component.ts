@@ -1,4 +1,4 @@
-import {Component, Inject, OnDestroy, OnInit} from '@angular/core'
+import {Component, OnDestroy, OnInit, inject} from '@angular/core'
 import {MAT_DIALOG_DATA, MatDialog, MatDialogRef, MatDialogTitle, MatDialogContent, MatDialogActions} from '@angular/material/dialog'
 import {AssignmentEntry} from '../../../models/assignment-plan.model'
 import {AssignmentEntriesService} from '../../../services/assignment-entries.service'
@@ -22,13 +22,12 @@ import {MatCard, MatCardContent} from '@angular/material/card'
     imports: [MatDialogTitle, MatDialogContent, MatCard, MatCardContent, MatFormField, MatLabel, MatSelect, MatOption, MatDialogActions, MatButton, AsyncPipe]
 })
 export class AssignmentEntryTakeoverDialogComponent implements OnInit, OnDestroy {
+    private dialogRef = inject<MatDialogRef<AssignmentEntryTakeoverDialogComponent, Readonly<string>>>(MatDialogRef)
+    private current = inject<LabworkAtom>(MAT_DIALOG_DATA)
+    private readonly assignmentEntryService = inject(AssignmentEntriesService)
+    private readonly labworkService = inject(LabworkService)
 
-    constructor(
-        private dialogRef: MatDialogRef<AssignmentEntryTakeoverDialogComponent, Readonly<string>>,
-        @Inject(MAT_DIALOG_DATA) private current: LabworkAtom,
-        private readonly assignmentEntryService: AssignmentEntriesService,
-        private readonly labworkService: LabworkService
-    ) {
+    constructor() {
         this.entries = []
         this.subs = []
     }

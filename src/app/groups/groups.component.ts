@@ -1,4 +1,4 @@
-import {Component, OnInit} from '@angular/core'
+import {Component, OnInit, inject} from '@angular/core'
 import {LabworkService} from '../services/labwork.service'
 import {ActivatedRoute, Router} from '@angular/router'
 import {fetchLabwork$} from '../utils/component.utils'
@@ -24,6 +24,11 @@ import {ActionType, AbstractHeaderComponent} from '../abstract-header/abstract-h
     imports: [AbstractHeaderComponent, CardListComponent]
 })
 export class GroupsComponent implements OnInit {
+    private readonly dialog = inject(MatDialog)
+    private readonly groupService = inject(GroupService)
+    private readonly labworkService = inject(LabworkService)
+    private readonly route = inject(ActivatedRoute)
+    private readonly router = inject(Router)
 
     headerTitle: String
     actionTypes: ActionType[]
@@ -34,13 +39,7 @@ export class GroupsComponent implements OnInit {
 
     groups: Card<GroupAtom, User>[]
 
-    constructor(
-        private readonly dialog: MatDialog,
-        private readonly groupService: GroupService,
-        private readonly labworkService: LabworkService,
-        private readonly route: ActivatedRoute,
-        private readonly router: Router,
-    ) {
+    constructor() {
         this.subs = []
         this.groups = []
         this.headerTitle = 'Gruppen'

@@ -1,5 +1,5 @@
 import {applyFilter} from './http.filter'
-import {Injectable} from '@angular/core'
+import {Injectable, inject} from '@angular/core'
 import {atomicParams, HttpService, nonAtomicParams} from './http.service'
 import {Observable} from 'rxjs'
 import {map} from 'rxjs/operators'
@@ -42,9 +42,7 @@ interface RescheduleCandidateJson {
     providedIn: 'root'
 })
 export class ReportCardEntryService {
-
-    constructor(private readonly http: HttpService) {
-    }
+    private readonly http = inject(HttpService)
 
     private readonly path = 'reportCardEntries'
 

@@ -1,4 +1,4 @@
-import {Injectable} from '@angular/core'
+import {Injectable, inject} from '@angular/core'
 import {atomicParams, HttpService} from './http.service'
 import {Observable} from 'rxjs'
 import {LabworkApplicationAtom, LabworkApplicationProtocol} from '../models/labwork.application.model'
@@ -8,8 +8,7 @@ import {makePath} from '../utils/component.utils'
     providedIn: 'root'
 })
 export class LabworkApplicationService {
-    constructor(private http: HttpService) {
-    }
+    private http = inject(HttpService)
 
     private readonly path = 'labworkApplications'
 

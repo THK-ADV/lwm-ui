@@ -1,4 +1,4 @@
-import {Pipe, PipeTransform, SecurityContext} from '@angular/core'
+import {Pipe, PipeTransform, SecurityContext, inject} from '@angular/core'
 import {DomSanitizer} from '@angular/platform-browser'
 
 @Pipe({
@@ -6,9 +6,7 @@ import {DomSanitizer} from '@angular/platform-browser'
     standalone: true
 })
 export class SafeHtmlPipe implements PipeTransform {
-
-    constructor(private dom: DomSanitizer) {
-    }
+    private dom = inject(DomSanitizer)
 
     transform(value) {
         // NOTE: Consider using DomSanitizer#sanitize instead of DomSanitizer#bypassSecurityTrustHtml, which executes code in `<script>` tags

@@ -1,4 +1,4 @@
-import {Component, OnDestroy} from '@angular/core'
+import {Component, OnDestroy, inject} from '@angular/core'
 import {TableHeaderColumn} from '../abstract-crud/abstract-crud.component'
 import {identity, Observable, Subscription} from 'rxjs'
 import {Blacklist, BlacklistProtocol} from '../models/blacklist.model'
@@ -40,6 +40,9 @@ import {AbstractTableComponent} from '../abstract-table/abstract-table.component
     imports: [AbstractHeaderComponent, AbstractTableComponent]
 })
 export class BlacklistComponent implements OnDestroy {
+    private readonly service = inject(BlacklistService)
+    private readonly dialog = inject(MatDialog)
+    private readonly alert = inject(AlertService)
 
     columns: TableHeaderColumn[]
     tableContent: (model: Readonly<Blacklist>, attr: string) => string
@@ -48,13 +51,9 @@ export class BlacklistComponent implements OnDestroy {
     private dataSource: MatTableDataSource<Blacklist>
     private subs: Subscription[]
 
-    constructor(
-        private readonly service: BlacklistService,
-        private readonly dialog: MatDialog,
-        private readonly alert: AlertService,
-    ) {
+    constructor() {
         this.columns = globalBlacklistColumns()
-        this.blacklists$ = service.getAllWithFilter({attribute: 'global', value: 'true'})
+        this.blacklists$ = this.service.getAllWithFilter({attribute: 'global', value: 'true'})
         this.tableContent = formatBlacklistTableEntry
         this.subs = []
     }

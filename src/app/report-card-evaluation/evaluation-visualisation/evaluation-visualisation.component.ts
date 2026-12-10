@@ -1,4 +1,4 @@
-import {Component, OnDestroy, OnInit, ViewEncapsulation} from '@angular/core'
+import {Component, OnDestroy, OnInit, ViewEncapsulation, inject} from '@angular/core'
 import * as d3 from 'd3'
 import {ReportCardEntryService} from '../../services/report-card-entry.service'
 import {EMPTY, Observable, Subscription, zip} from 'rxjs'
@@ -21,6 +21,9 @@ import {AbstractHeaderComponent} from '../../abstract-header/abstract-header.com
     imports: [AbstractHeaderComponent]
 })
 export class EvaluationVisualisationComponent implements OnInit, OnDestroy {
+    private readonly reportCardEntryService = inject(ReportCardEntryService)
+    private readonly labworkService = inject(LabworkService)
+    private readonly route = inject(ActivatedRoute)
 
     // d3 constants
     private readonly width
@@ -38,11 +41,7 @@ export class EvaluationVisualisationComponent implements OnInit, OnDestroy {
 
     private sub: Subscription
 
-    constructor(
-        private readonly reportCardEntryService: ReportCardEntryService,
-        private readonly labworkService: LabworkService,
-        private readonly route: ActivatedRoute
-    ) {
+    constructor() {
         this.title = 'Statistik'
         this.margin = {top: 30, right: 60, bottom: 60, left: 60}
         this.width = window.outerWidth - this.margin.left - this.margin.right

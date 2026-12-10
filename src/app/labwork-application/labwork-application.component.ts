@@ -1,4 +1,4 @@
-import {Component, OnDestroy, OnInit} from '@angular/core'
+import {Component, OnDestroy, OnInit, inject} from '@angular/core'
 import {TableHeaderColumn} from '../abstract-crud/abstract-crud.component'
 import {Observable, Subscription} from 'rxjs'
 import {LabworkApplicationAtom, LabworkApplicationProtocol} from '../models/labwork.application.model'
@@ -41,6 +41,12 @@ import {AbstractTableComponent} from '../abstract-table/abstract-table.component
     imports: [AbstractHeaderComponent, AbstractTableComponent]
 })
 export class LabworkApplicationComponent implements OnInit, OnDestroy {
+    private readonly labworkApplicationService = inject(LabworkApplicationService)
+    private readonly labworkService = inject(LabworkService)
+    private readonly userService = inject(UserService)
+    private readonly route = inject(ActivatedRoute)
+    private readonly dialog = inject(MatDialog)
+    private readonly alert = inject(AlertService)
 
     headerTitle: string
     columns: TableHeaderColumn[]
@@ -55,14 +61,7 @@ export class LabworkApplicationComponent implements OnInit, OnDestroy {
     private dataSource: MatTableDataSource<LabworkApplicationAtom>
     private subs: Subscription[]
 
-    constructor(
-        private readonly labworkApplicationService: LabworkApplicationService,
-        private readonly labworkService: LabworkService,
-        private readonly userService: UserService,
-        private readonly route: ActivatedRoute,
-        private readonly dialog: MatDialog,
-        private readonly alert: AlertService
-    ) {
+    constructor() {
         this.subs = []
         this.headerTitle = 'Anmeldungen'
         this.columns = [

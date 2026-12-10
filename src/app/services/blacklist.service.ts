@@ -1,4 +1,4 @@
-import {Injectable} from '@angular/core'
+import {Injectable, inject} from '@angular/core'
 import {Observable} from 'rxjs'
 import {AbstractCRUDService} from '../abstract-crud/abstract-crud.service'
 import {Blacklist, BlacklistJSON, BlacklistProtocol} from '../models/blacklist.model'
@@ -22,9 +22,7 @@ export interface BlacklistRangeProtocol {
     providedIn: 'root'
 })
 export class BlacklistService implements AbstractCRUDService<BlacklistProtocol, Blacklist> {
-
-    constructor(private http: HttpService) {
-    }
+    private http = inject(HttpService)
 
     private path = 'blacklists'
 

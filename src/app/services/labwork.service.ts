@@ -1,4 +1,4 @@
-import {Injectable} from '@angular/core'
+import {Injectable, inject} from '@angular/core'
 import {atomicParams, HttpService, nonAtomicParams} from './http.service'
 import {Observable} from 'rxjs'
 import {HttpParams} from '@angular/common/http'
@@ -11,9 +11,7 @@ import {convertManyLabworks, mapLabworkJSON} from '../utils/http-utils'
     providedIn: 'root'
 })
 export class LabworkService {
-
-    constructor(private http: HttpService) {
-    }
+    private http = inject(HttpService)
 
     private readonly path = 'labworks'
 

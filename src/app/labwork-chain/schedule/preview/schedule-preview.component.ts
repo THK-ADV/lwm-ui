@@ -1,4 +1,4 @@
-import {Component, EventEmitter, Input, OnDestroy, OnInit, Output} from '@angular/core'
+import {Component, EventEmitter, Input, OnDestroy, OnInit, Output, inject} from '@angular/core'
 import {LabworkAtom} from '../../../models/labwork.model'
 import {TimetableAtom} from '../../../models/timetable'
 import {ScheduleEntryEvent, ScheduleEntryProps} from '../view/schedule-view-model'
@@ -24,6 +24,9 @@ import {AbstractScheduleViewComponent} from '../../abstract-schedule-view/abstra
     imports: [AbstractHeaderComponent, AbstractScheduleViewComponent]
 })
 export class SchedulePreviewComponent implements OnInit, OnDestroy {
+    private readonly dialog = inject(MatDialog)
+    private readonly service = inject(ScheduleEntryService)
+    private readonly loadingService = inject(LoadingService)
 
     @Input() labwork: Readonly<LabworkAtom>
     @Input() timetable: Readonly<TimetableAtom>
@@ -43,11 +46,7 @@ export class SchedulePreviewComponent implements OnInit, OnDestroy {
     headerTitle: string
     private subs: Subscription[]
 
-    constructor(
-        private readonly dialog: MatDialog,
-        private readonly service: ScheduleEntryService,
-        private readonly loadingService: LoadingService
-    ) {
+    constructor() {
         this.createScheduleEmitter = new EventEmitter<ScheduleEntryAtom[]>()
         this.deleteSchedulePreviewEmitter = new EventEmitter<void>()
         this.subs = []

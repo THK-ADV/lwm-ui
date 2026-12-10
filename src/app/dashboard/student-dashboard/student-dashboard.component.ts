@@ -1,4 +1,4 @@
-import {Component, OnDestroy, OnInit} from '@angular/core'
+import {Component, OnDestroy, OnInit, inject} from '@angular/core'
 import {DashboardService} from '../../services/dashboard.service'
 import {StudentDashboard} from '../../models/dashboard.model'
 import {Subscription} from 'rxjs'
@@ -18,18 +18,14 @@ import {StudentDashboardApplicationComponent} from './student-dashboard-applicat
     imports: [StudentDashboardApplicationComponent, DashboardCalLegendComponent, StudentDashboardCalComponent, StudentDashboardEvalsComponent]
 })
 export class StudentDashboardComponent implements OnInit, OnDestroy {
+    private readonly service = inject(DashboardService)
+    private readonly router = inject(Router)
+    private readonly route = inject(ActivatedRoute)
 
     dashboard: StudentDashboard
     courses: CourseAtom[] = []
 
     private sub: Subscription
-
-    constructor(
-        private readonly service: DashboardService,
-        private readonly router: Router,
-        private readonly route: ActivatedRoute
-    ) {
-    }
 
     ngOnInit() {
         this.sub = subscribe(

@@ -15,9 +15,8 @@
             <mat-accordion>
                 @for (x of xs | keyvalue: semesterSortingFn; track x) {
                     <mat-expansion-panel [expanded]="x.key === currentSemester.id"
-                                         [toggle]="x.key === currentSemester.id"
-                                         (appNgInit)="reloadDataSource(x.value)">
-                        <mat-expansion-panel-header (click)="reloadDataSource(x.value)">
+                                         (opened)="reloadDataSource(x.value)">
+                        <mat-expansion-panel-header>
                             <mat-panel-title>
                                 {{x.value[0].semester.abbreviation}}
                             </mat-panel-title>
