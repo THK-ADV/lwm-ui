@@ -5,7 +5,7 @@ import {AuthorityAtom} from '../models/authority.model'
 import {Config} from '../models/config.model'
 import {User} from '../models/user.model'
 import {CourseAtom} from '../models/course.model'
-import {KeycloakService} from 'keycloak-angular'
+import Keycloak from 'keycloak-js'
 import {getInitials} from '../utils/component.utils'
 import {isAdmin} from '../utils/role-checker'
 import {ActivatedRoute, Router, RouterLink, RouterLinkActive} from '@angular/router'
@@ -30,7 +30,7 @@ export class NavComponent implements OnInit, OnDestroy {
     private readonly media = inject(MediaMatcher)
     private readonly route = inject(ActivatedRoute)
     private readonly router = inject(Router)
-    private readonly keycloakService = inject(KeycloakService)
+    private readonly keycloak = inject(Keycloak)
 
     @Input() authorities: AuthorityAtom[]
 
@@ -82,7 +82,7 @@ export class NavComponent implements OnInit, OnDestroy {
     logout = (): void => {
         this.sub = subscribe(
             from(this.router.navigate(['/']))
-                .pipe(switchMap(_ => from(this.keycloakService.logout()))),
+                .pipe(switchMap(_ => from(this.keycloak.logout()))),
             identity
         )
     }
