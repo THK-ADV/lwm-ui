@@ -1,3 +1,4 @@
+@let content = tableContentFor(reportCardEntry, column);
 @if (isRescheduled_ && isAffectedByRescheduled(column)) {
     @if (renderMultipleReschedules) {
         @for (r of reschedules; track r; let i = $index) {
@@ -5,13 +6,13 @@
                 @case (rescheduleReasonAttr) {
                     <p>Grund: {{rescheduledContentFor(r, column)}}</p>
                     @if (i + 1 == reschedules.length) {
-                        <p>{{tableContentFor(reportCardEntry, column)}}</p>
+                        <p>{{content}}</p>
                     }
                 }
                 @case (indexAttr) {
                     @if (i == 0) {
                         <p>
-                            {{tableContentFor(reportCardEntry, column)}}
+                            {{content}}
                         </p>
                     }
                     <p>
@@ -21,7 +22,7 @@
                 @default {
                     @if (i == 0) {
                         <p>
-                            <del class="strikethroughText">{{tableContentFor(reportCardEntry, column)}}</del>
+                            <del class="strikethroughText">{{content}}</del>
                         </p>
                     }
                     <p>
@@ -41,24 +42,24 @@
         @switch (column) {
             @case (rescheduleReasonAttr) {
                 <p>Grund: {{rescheduledContentFor(reschedules[0], column)}}</p>
-                <p>{{tableContentFor(reportCardEntry, column)}}</p>
+                <p>{{content}}</p>
             }
             <!-- TODO: align text with icon vertically -->
             @case (indexAttr) {
-                <p>{{tableContentFor(reportCardEntry, column)}}</p>
+                <p>{{content}}</p>
                 <p>
                     <mat-icon color="primary">repeat</mat-icon>
                 </p>
             }
             @default {
                 <p>
-                    <del class="strikethroughText">{{tableContentFor(reportCardEntry, column)}}</del>
+                    <del class="strikethroughText">{{content}}</del>
                 </p>
                 <p>{{rescheduledContentFor(reschedules[0], column)}}</p>
             }
         }
     }
 } @else {
-    {{tableContentFor(reportCardEntry, column)}}
+    {{content}}
 }
 

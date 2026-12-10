@@ -4,8 +4,9 @@
             <div class="application-card-header">
                 <div class="application-card-title">{{labwork.label}}</div>
                 <div class="application-card-subtitle">
-                    @if (applicationTimestamp(labwork) !== undefined) {
-                        Angemeldet seit: {{applicationTimestamp(labwork)}}
+                    @let appliedSince = applicationTimestamp(labwork);
+                    @if (appliedSince !== undefined) {
+                        Angemeldet seit: {{appliedSince}}
                     }
                 </div>
             </div>
