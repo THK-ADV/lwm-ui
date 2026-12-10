@@ -1,7 +1,7 @@
 FROM node:22.13.0-alpine3.21 as node
 WORKDIR /app
 COPY . .
-RUN npm install --legacy-peer-deps
+RUN npm install
 RUN npm run prod
 
 FROM nginx:1.27.3-alpine3.20
