@@ -1,4 +1,4 @@
-// Angular Material theme of the LWM (Material 15, MDC-based components).
+// Angular Material theme of the LWM (MDC-based components).
 // https://material.angular.io/guide/theming
 //
 // The Material defaults (type scale, density, component metrics) are used as
@@ -80,7 +80,7 @@ $lwm-theme: mat.define-light-theme((
 }
 
 // Ternary toggle of the report card entries (failed / neutral / passed).
-// The button toggle is not MDC-based in v15.
+// The button toggle is not MDC-based.
 .toggle-group.mat-button-toggle-group-appearance-standard {
   border: none;
 
