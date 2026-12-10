@@ -12,11 +12,14 @@ import {AlertService} from '../services/alert.service'
 import {CourseAuthorityUpdateDialogComponent} from '../course-authority-dialog/course-authority-dialog.component'
 import {withCreateProtocol} from '../models/protocol.model'
 import {openDialogFromPayload} from '../shared-dialogs/dialog-open-combinator'
+import {MatButton} from '@angular/material/button'
 
 @Component({
     selector: 'lwm-course-detail',
     templateUrl: './course-detail.component.html',
-    styleUrls: ['./course-detail.component.scss']
+    styleUrls: ['./course-detail.component.scss'],
+    standalone: true,
+    imports: [MatButton]
 })
 export class CourseDetailComponent implements OnDestroy {
 

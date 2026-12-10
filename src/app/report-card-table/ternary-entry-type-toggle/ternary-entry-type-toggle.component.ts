@@ -3,6 +3,7 @@ import {ReportCardEntryAtom, ReportCardEntryType} from '../../models/report-card
 import {ReportCardEntryTypeService} from '../../services/report-card-entry-type.service'
 import {identity, Subscription} from 'rxjs'
 import {mapUndefined, subscribe} from '../../utils/functions'
+import {MatButtonToggleGroup, MatButtonToggle} from '@angular/material/button-toggle'
 
 enum TernaryState {
     passed = 3201,
@@ -13,7 +14,9 @@ enum TernaryState {
 @Component({
     selector: 'lwm-ternary-entry-type-toggle',
     templateUrl: './ternary-entry-type-toggle.component.html',
-    styleUrls: ['./ternary-entry-type-toggle.component.scss']
+    styleUrls: ['./ternary-entry-type-toggle.component.scss'],
+    standalone: true,
+    imports: [MatButtonToggleGroup, MatButtonToggle]
 })
 export class TernaryEntryTypeToggleComponent implements OnInit, OnDestroy {
 

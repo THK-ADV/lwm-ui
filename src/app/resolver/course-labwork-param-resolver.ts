@@ -1,6 +1,5 @@
-import {Injectable} from '@angular/core'
-import {ActivatedRoute, ActivatedRouteSnapshot, RouterStateSnapshot} from '@angular/router'
-import {EMPTY, Observable, of} from 'rxjs'
+import {ActivatedRoute, ResolveFn} from '@angular/router'
+import {EMPTY, of} from 'rxjs'
 
 export interface Params {
     course: string,
@@ -10,17 +9,13 @@ export interface Params {
 export const params = (route: ActivatedRoute): Params =>
     route.snapshot.data.params
 
-@Injectable()
-export class CourseLabworkParamResolver {
+export const courseLabworkParamResolver: ResolveFn<Params> = route => {
+    const course = route.paramMap.get('cid')
+    const labwork = route.paramMap.get('lid')
 
-    resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): Observable<Params> {
-        const course = route.paramMap.get('cid')
-        const labwork = route.paramMap.get('lid')
-
-        if (!(course && labwork)) {
-            return EMPTY
-        }
-
-        return of({course: course, labwork: labwork})
+    if (!(course && labwork)) {
+        return EMPTY
     }
+
+    return of({course: course, labwork: labwork})
 }

@@ -12,6 +12,7 @@ import {ScheduleEntryAtom} from '../../../models/schedule-entry.model'
 import {employeeDashboardScheduleEntryEvents} from '../../employee-dashboard/employee-dashboard.component'
 import {latestReportCardReschedule} from '../../../models/report-card-entry-reschedules.model'
 import {ReportCardRescheduledAtom} from '../../../models/report-card-rescheduled.model'
+import {DashboardCalendarComponent} from '../../dashboard-calendar/dashboard-calendar.component'
 
 type StudentDashboardReportCardEntry = [ReportCardEntryAtom, ReportCardRescheduledAtom | undefined]
 type StudentDashboardCalEntry = StudentDashboardReportCardEntry | ScheduleEntryAtom
@@ -19,7 +20,9 @@ type StudentDashboardCalEntry = StudentDashboardReportCardEntry | ScheduleEntryA
 @Component({
     selector: 'lwm-student-dashboard-cal',
     templateUrl: './student-dashboard-cal.component.html',
-    styleUrls: ['./student-dashboard-cal.component.scss']
+    styleUrls: ['./student-dashboard-cal.component.scss'],
+    standalone: true,
+    imports: [DashboardCalendarComponent]
 })
 export class StudentDashboardCalComponent implements OnInit {
 

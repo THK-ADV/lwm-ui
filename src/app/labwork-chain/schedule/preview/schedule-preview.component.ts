@@ -13,12 +13,15 @@ import {ScheduleEntryAtom} from '../../../models/schedule-entry.model'
 import {DeleteDialogComponent} from '../../../shared-dialogs/delete/delete-dialog.component'
 import {voidF} from '../../../utils/functions'
 import {LoadingService, withSpinning} from '../../../services/loading.service'
-import {ActionType} from '../../../abstract-header/abstract-header.component'
+import {ActionType, AbstractHeaderComponent} from '../../../abstract-header/abstract-header.component'
+import {AbstractScheduleViewComponent} from '../../abstract-schedule-view/abstract-schedule-view.component'
 
 @Component({
     selector: 'lwm-schedule-preview',
     templateUrl: './schedule-preview.component.html',
-    styleUrls: ['./schedule-preview.component.scss']
+    styleUrls: ['./schedule-preview.component.scss'],
+    standalone: true,
+    imports: [AbstractHeaderComponent, AbstractScheduleViewComponent]
 })
 export class SchedulePreviewComponent implements OnInit, OnDestroy {
 

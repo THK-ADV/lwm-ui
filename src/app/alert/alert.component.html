@@ -1,10 +1,14 @@
-<ng-container *ngFor="let alert of alerts">
+@for (alert of alerts; track alert) {
     <ngb-alert
-            [type]="alert.type"
-            (close)="close(alert)">
-        <ng-container [ngSwitch]="alert.body.kind">
-            <p *ngSwitchCase="'message'">{{alert.body.value}}</p>
-            <div *ngSwitchCase="'html'" [innerHTML]="alert.body.value | safeHtml"></div>
-        </ng-container>
+        [type]="alert.type"
+        (close)="close(alert)">
+        @switch (alert.body.kind) {
+            @case ('message') {
+                <p>{{alert.body.value}}</p>
+            }
+            @case ('html') {
+                <div [innerHTML]="alert.body.value | safeHtml"></div>
+            }
+        }
     </ngb-alert>
-</ng-container>
+}

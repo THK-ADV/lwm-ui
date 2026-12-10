@@ -1,5 +1,5 @@
 import {Component, Inject, OnDestroy, OnInit} from '@angular/core'
-import {MAT_DIALOG_DATA, MatDialog, MatDialogRef} from '@angular/material/dialog'
+import {MAT_DIALOG_DATA, MatDialog, MatDialogRef, MatDialogTitle, MatDialogContent, MatDialogActions} from '@angular/material/dialog'
 import {AssignmentEntry} from '../../../models/assignment-plan.model'
 import {AssignmentEntriesService} from '../../../services/assignment-entries.service'
 import {LabworkService} from '../../../services/labwork.service'
@@ -7,11 +7,19 @@ import {LabworkAtom} from '../../../models/labwork.model'
 import {map} from 'rxjs/operators'
 import {Observable, Subscription} from 'rxjs'
 import {subscribe} from '../../../utils/functions'
+import {AsyncPipe} from '@angular/common'
+import {MatButton} from '@angular/material/button'
+import {MatOption} from '@angular/material/core'
+import {MatSelect} from '@angular/material/select'
+import {MatFormField, MatLabel} from '@angular/material/form-field'
+import {MatCard, MatCardContent} from '@angular/material/card'
 
 @Component({
     selector: 'lwm-assignment-entry-takeover-dialog',
     templateUrl: './assignment-entry-takeover-dialog.component.html',
-    styleUrls: ['./assignment-entry-takeover-dialog.component.scss']
+    styleUrls: ['./assignment-entry-takeover-dialog.component.scss'],
+    standalone: true,
+    imports: [MatDialogTitle, MatDialogContent, MatCard, MatCardContent, MatFormField, MatLabel, MatSelect, MatOption, MatDialogActions, MatButton, AsyncPipe]
 })
 export class AssignmentEntryTakeoverDialogComponent implements OnInit, OnDestroy {
 

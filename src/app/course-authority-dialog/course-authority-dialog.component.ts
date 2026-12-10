@@ -1,7 +1,7 @@
 import {Component, Inject, OnDestroy, OnInit} from '@angular/core'
-import {FormControl, FormGroup} from '@angular/forms'
-import {MAT_DIALOG_DATA, MatDialog, MatDialogRef} from '@angular/material/dialog'
-import {MatTableDataSource} from '@angular/material/table'
+import {FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms'
+import {MAT_DIALOG_DATA, MatDialog, MatDialogRef, MatDialogTitle, MatDialogContent, MatDialogActions} from '@angular/material/dialog'
+import {MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow} from '@angular/material/table'
 import {CourseAtom} from '../models/course.model'
 import {AuthorityService} from '../services/authority.service'
 import {UserService} from '../services/user.service'
@@ -20,11 +20,22 @@ import {FormInput} from '../shared-dialogs/forms/form.input'
 import {isRole, isUser} from '../utils/type.check.utils'
 import {foreachOption, isOption, resetControl} from '../utils/form-control-utils'
 import {TableHeaderColumn} from '../abstract-crud/abstract-crud.component'
+import {AsyncPipe} from '@angular/common'
+import {MatIcon} from '@angular/material/icon'
+import {MatTooltip} from '@angular/material/tooltip'
+import {MatButton} from '@angular/material/button'
+import {MatOption} from '@angular/material/core'
+import {MatAutocompleteTrigger, MatAutocomplete} from '@angular/material/autocomplete'
+import {MatInput} from '@angular/material/input'
+import {MatFormField, MatLabel, MatError} from '@angular/material/form-field'
+import {MatCard, MatCardContent, MatCardActions} from '@angular/material/card'
 
 @Component({
     selector: 'lwm-course-authority-dialog',
     templateUrl: './course-authority-dialog.component.html',
-    styleUrls: ['./course-authority-dialog.component.scss']
+    styleUrls: ['./course-authority-dialog.component.scss'],
+    standalone: true,
+    imports: [MatDialogTitle, MatDialogContent, MatCard, ReactiveFormsModule, MatCardContent, MatFormField, MatLabel, MatInput, MatAutocompleteTrigger, MatAutocomplete, MatOption, MatError, MatCardActions, MatButton, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatTooltip, MatIcon, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatDialogActions, AsyncPipe]
 })
 export class CourseAuthorityUpdateDialogComponent implements OnInit, OnDestroy {
 

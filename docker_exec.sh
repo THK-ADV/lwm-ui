@@ -4,7 +4,7 @@ img_name=lwm-frontend
 packed_name=dist/${img_name}.tar
 
 buildApp() {
-  ng build --prod
+  ng build --configuration production
 }
 
 dockerRebuild() {

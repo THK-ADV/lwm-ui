@@ -19,11 +19,14 @@ import {openDialog, openDialogFromPayload} from '../../../shared-dialogs/dialog-
 import {DeleteDialogComponent} from '../../../shared-dialogs/delete/delete-dialog.component'
 import {Decision, DecisionDialogComponent} from '../../../shared-dialogs/decision-dialog/decision-dialog.component'
 import {AssignmentEntryTakeoverDialogComponent} from '../takeover-dialog/assignment-entry-takeover-dialog.component'
+import {AbstractAssignmentPlanViewComponent} from '../../abstract-assignment-plan-view/abstract-assignment-plan-view.component'
 
 @Component({
     selector: 'lwm-assignment-plan-edit',
     templateUrl: './assignment-plan-edit.component.html',
-    styleUrls: ['./assignment-plan-edit.component.scss']
+    styleUrls: ['./assignment-plan-edit.component.scss'],
+    standalone: true,
+    imports: [AbstractAssignmentPlanViewComponent]
 })
 export class AssignmentPlanEditComponent implements OnDestroy {
 

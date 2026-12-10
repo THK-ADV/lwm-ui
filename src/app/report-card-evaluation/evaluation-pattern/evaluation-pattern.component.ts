@@ -1,6 +1,6 @@
 import {Component, Input, OnInit} from '@angular/core'
 import {ReportCardEvaluationPatternService} from '../../services/report-card-evaluation-pattern.service'
-import {Creatable, Deletable, TableHeaderColumn} from '../../abstract-crud/abstract-crud.component'
+import {Creatable, Deletable, TableHeaderColumn, AbstractCrudComponent} from '../../abstract-crud/abstract-crud.component'
 import {Observable} from 'rxjs'
 import {allPropertyTypes, ReportCardEvaluationPattern, ReportCardEvaluationPatternProtocol} from '../../models/report-card-evaluation'
 import {FormInputString} from '../../shared-dialogs/forms/form.input.string'
@@ -12,7 +12,9 @@ import {isUniqueEntity} from '../../models/unique.entity.model'
 @Component({
     selector: 'lwm-evaluation-pattern',
     templateUrl: './evaluation-pattern.component.html',
-    styleUrls: ['./evaluation-pattern.component.scss']
+    styleUrls: ['./evaluation-pattern.component.scss'],
+    standalone: true,
+    imports: [AbstractCrudComponent]
 })
 export class EvaluationPatternComponent implements OnInit {
 

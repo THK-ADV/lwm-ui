@@ -3,16 +3,18 @@
 <div class="modalContainer">
     <mat-dialog-content [formGroup]="formGroup">
 
-        <div class="annotations" *ngFor="let a of otherAnnotations">
-            <span class="annotationData">{{showAnnotationData(a)}}</span>
-            <span class="annotationMetadata">{{showAnnotationMetadata(a)}}</span>
-        </div>
+        @for (a of otherAnnotations; track a) {
+            <div class="annotations">
+                <span class="annotationData">{{showAnnotationData(a)}}</span>
+                <span class="annotationMetadata">{{showAnnotationMetadata(a)}}</span>
+            </div>
+        }
 
         <mat-form-field class="mat-form-field-modal" color="primary">
             <mat-label>Eigene Annotation</mat-label>
             <textarea matInput
-                      [type]="'text'"
-                      [formControl]="messageControl">
+                [type]="'text'"
+                [formControl]="messageControl">
             </textarea>
         </mat-form-field>
     </mat-dialog-content>
@@ -20,24 +22,22 @@
     <mat-dialog-actions>
         <button mat-flat-button (click)="onCancel()">Abbrechen</button>
 
-        <ng-container *ngIf="hasOwnAnnotation(); else createAnnotation">
+        @if (hasOwnAnnotation()) {
             <button mat-flat-button
-                    (click)="onDelete()"
-                    color="warn">
+                (click)="onDelete()"
+                color="warn">
                 Annotation löschen
             </button>
-
             <button mat-flat-button
-                    (click)="onUpdate()"
-                    cdkFocusInitial
-                    color="primary">
+                (click)="onUpdate()"
+                cdkFocusInitial
+                color="primary">
                 Annotation aktualisieren
             </button>
-        </ng-container>
-
-        <ng-template #createAnnotation>
+        } @else {
             <button mat-flat-button (click)="onCreate()" color="primary" cdkFocusInitial>Annotation erstellen</button>
-        </ng-template>
+        }
+
 
     </mat-dialog-actions>
 </div>

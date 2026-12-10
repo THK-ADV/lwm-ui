@@ -7,13 +7,17 @@ import {isStudentAtom} from '../utils/type.check.utils'
 import {MatTableDataSource} from '@angular/material/table'
 import {UserSyncResult, UserSyncService} from '../services/user-sync.service'
 import {AlertService} from '../services/alert.service'
+import {AbstractTableComponent} from '../abstract-table/abstract-table.component'
+import {AbstractHeaderComponent} from '../abstract-header/abstract-header.component'
 
 type UserModel = StudentAtom | Employee | Lecturer
 
 @Component({
     selector: 'lwm-user',
     templateUrl: './user.component.html',
-    styleUrls: ['./user.component.scss']
+    styleUrls: ['./user.component.scss'],
+    standalone: true,
+    imports: [AbstractHeaderComponent, AbstractTableComponent]
 })
 export class UserComponent {
 

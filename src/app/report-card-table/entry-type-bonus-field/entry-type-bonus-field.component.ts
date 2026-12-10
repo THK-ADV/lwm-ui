@@ -1,17 +1,21 @@
 import {Component, Input, OnDestroy, OnInit} from '@angular/core'
 import {ReportCardEntryAtom, ReportCardEntryType} from '../../models/report-card-entry.model'
-import {FormControl} from '@angular/forms'
+import {FormControl, ReactiveFormsModule} from '@angular/forms'
 import {ReportCardEntryTypeService} from '../../services/report-card-entry-type.service'
 import {Subscription} from 'rxjs'
 import {isNumber} from '../../models/time.model'
 import {mapUndefined, subscribe} from '../../utils/functions'
 import {isString} from '../../utils/type.check.utils'
 import {distinctUntilChanged} from 'rxjs/operators'
+import {MatInput} from '@angular/material/input'
+import {MatFormField} from '@angular/material/form-field'
 
 @Component({
     selector: 'lwm-entry-type-bonus-field',
     templateUrl: './entry-type-bonus-field.component.html',
-    styleUrls: ['./entry-type-bonus-field.component.scss']
+    styleUrls: ['./entry-type-bonus-field.component.scss'],
+    standalone: true,
+    imports: [MatFormField, MatInput, ReactiveFormsModule]
 })
 export class EntryTypeBonusFieldComponent implements OnInit, OnDestroy {
 

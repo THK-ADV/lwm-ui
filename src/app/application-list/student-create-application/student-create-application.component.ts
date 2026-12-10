@@ -1,8 +1,8 @@
 import {Component, Inject, OnDestroy, OnInit} from '@angular/core'
-import {MAT_DIALOG_DATA, MatDialog, MatDialogRef} from '@angular/material/dialog'
-import {MatOptionSelectionChange} from '@angular/material/core'
+import {MAT_DIALOG_DATA, MatDialog, MatDialogRef, MatDialogTitle, MatDialogContent, MatDialogActions} from '@angular/material/dialog'
+import {MatOptionSelectionChange, MatOption} from '@angular/material/core'
 import {LabworkAtom} from '../../models/labwork.model'
-import {FormControl, FormGroup} from '@angular/forms'
+import {FormControl, FormGroup, ReactiveFormsModule, FormsModule} from '@angular/forms'
 import {FormInput} from '../../shared-dialogs/forms/form.input'
 import {FormInputOption} from '../../shared-dialogs/forms/form.input.option'
 import {User} from '../../models/user.model'
@@ -13,11 +13,18 @@ import {isOption} from '../../utils/form-control-utils'
 import {isUser} from '../../utils/type.check.utils'
 import {Subscription} from 'rxjs'
 import {subscribe} from '../../utils/functions'
+import {AsyncPipe} from '@angular/common'
+import {MatButton} from '@angular/material/button'
+import {MatAutocompleteTrigger, MatAutocomplete} from '@angular/material/autocomplete'
+import {MatInput} from '@angular/material/input'
+import {MatFormField, MatLabel, MatError, MatHint} from '@angular/material/form-field'
 
 @Component({
     selector: 'lwm-student-create-application',
     templateUrl: './student-create-application.component.html',
-    styleUrls: ['./student-create-application.component.scss']
+    styleUrls: ['./student-create-application.component.scss'],
+    standalone: true,
+    imports: [MatDialogTitle, ReactiveFormsModule, FormsModule, MatDialogContent, MatFormField, MatLabel, MatInput, MatAutocompleteTrigger, MatAutocomplete, MatOption, MatError, MatHint, MatDialogActions, MatButton, AsyncPipe]
 })
 export class StudentCreateApplicationComponent implements OnInit, OnDestroy {
 

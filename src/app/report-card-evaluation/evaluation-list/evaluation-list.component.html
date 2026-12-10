@@ -1,15 +1,17 @@
 <lwm-abstract-header [headerTitle]="''"
-                     [actionTypes]="actions()"
-                     (performAction)="onAction($event)">
+    [actionTypes]="actions()"
+    (performAction)="onAction($event)">
 </lwm-abstract-header>
 
-<ng-container *ngIf="summary">
+@if (summary) {
     <mat-chip-set>
-        <mat-chip *ngFor="let summary of summary" [color]="summary.color">
-            {{summary.text}}
-        </mat-chip>
+        @for (summary of summary; track summary) {
+            <mat-chip [color]="summary.color">
+                {{summary.text}}
+            </mat-chip>
+        }
     </mat-chip-set>
-</ng-container>
+}
 
 <mat-form-field>
     <mat-label>Filter</mat-label>
@@ -19,36 +21,47 @@
 <div class="mat-elevation-z2">
     <table mat-table [dataSource]="dataSource" matSort>
 
-        <ng-container *ngFor="let column of columns" [matColumnDef]="column.attr">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{column.title}}</th>
-            <td mat-cell *matCellDef="let element" [ngSwitch]="column.attr">
-                <ng-container *ngSwitchCase="'firstName'">
-                      <span class="text-with-icon">
+        @for (column of columns; track column) {
+            <ng-container [matColumnDef]="column.attr">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>{{column.title}}</th>
+                <td mat-cell *matCellDef="let element">
+                    @switch (column.attr) {
+                        @case ('firstName') {
+                            <span class="text-with-icon">
+                                <span>{{tableContent(element, column.attr)}}</span>
+                                @if (isEvaluatedExplicitly(element)) {
+                                    <mat-icon
+                                        [matTooltip]="isFastForwarded(element) ? 'Vorzeitig bestanden' : 'Vorzeitig durchgefallen'"
+                                        [color]="isFastForwarded(element) ? 'primary' : 'warn'">
+                                        {{isFastForwarded(element) ? 'emoji_events' : 'local_fire_department'}}
+                                    </mat-icon>
+                                }
+                            </span>
+                        }
+                        @default {
                             <span>{{tableContent(element, column.attr)}}</span>
-                            <mat-icon
-                                    *ngIf="isEvaluatedExplicitly(element)"
-                                    [matTooltip]="isFastForwarded(element) ? 'Vorzeitig bestanden' : 'Vorzeitig durchgefallen'"
-                                    [color]="isFastForwarded(element) ? 'primary' : 'warn'">
-                                {{isFastForwarded(element) ? 'emoji_events' : 'local_fire_department'}}
-                            </mat-icon>
-                        </span>
-                </ng-container>
-                <span *ngSwitchDefault>{{tableContent(element, column.attr)}}</span>
-            </td>
-        </ng-container>
+                        }
+                    }
+                </td>
+            </ng-container>
+        }
 
         <ng-container matColumnDef="action">
             <th mat-header-cell *matHeaderCellDef mat-sort-header></th>
             <td mat-cell *matCellDef="let element" (click)="$event.stopPropagation()">
-                <button mat-stroked-button color="primary" (click)="onEdit(element)" *ngIf="hasPermission"
+                @if (hasPermission) {
+                    <button mat-stroked-button color="primary" (click)="onEdit(element)"
                         matTooltip="Bearbeiten" matTooltipPosition="left">
-                    <mat-icon>edit</mat-icon>
-                </button>
-                <button mat-stroked-button color="warn" (click)="onDelete(element)" *ngIf="hasPermission"
+                        <mat-icon>edit</mat-icon>
+                    </button>
+                }
+                @if (hasPermission) {
+                    <button mat-stroked-button color="warn" (click)="onDelete(element)"
                         matTooltip="Löschen"
                         matTooltipPosition="right">
-                    <mat-icon>delete</mat-icon>
-                </button>
+                        <mat-icon>delete</mat-icon>
+                    </button>
+                }
             </td>
         </ng-container>
 

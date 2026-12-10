@@ -1,27 +1,28 @@
 # LwmUi
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 7.1.4.
+Angular 17 frontend of the Praktikumstool (standalone components, esbuild-based `application` builder).
+
+## Environment
+
+`src/environments/environment.ts` and `src/environments/environment.prod.ts` are not under version control
+and have to be provided locally (backend URL and Keycloak configuration).
 
 ## Development server
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:9001/`. The app will automatically reload if you change any of the source files.
+Run `npm run dev` (`ng serve`) for a dev server. Navigate to `http://localhost:9002/`. The app will automatically reload if you change any of the source files.
 
 ## Code scaffolding
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+Run `ng generate component component-name` to generate a new standalone component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum`.
 
 ## Build
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory. Use the `--prod` flag for a production build.
+Run `npm run prod` (`ng build --configuration production`) to build the project. The build artifacts will be stored in the `dist/lwm-ui` directory.
 
 ## Running unit tests
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
-
-## Running end-to-end tests
-
-Run `ng e2e` to execute the end-to-end tests via [Protractor](http://www.protractortest.org/).
+Run `npm test` (`ng test`) to execute the unit tests via [Karma](https://karma-runner.github.io). Set `CHROME_BIN` if Chrome is not on your path.
 
 ## Further help
 
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI README](https://github.com/angular/angular-cli/blob/master/README.md).
+To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://v17.angular.io/cli).

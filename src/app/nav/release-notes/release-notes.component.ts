@@ -4,6 +4,7 @@ import {EMPTY, Subscription} from 'rxjs'
 import {HttpBackend, HttpClient} from '@angular/common/http'
 import {format} from '../../utils/lwmdate-adapter'
 import {catchError} from 'rxjs/operators'
+import {AbstractHeaderComponent} from '../../abstract-header/abstract-header.component'
 
 interface ReleaseNote {
     date: Date
@@ -15,7 +16,9 @@ interface ReleaseNote {
 @Component({
     selector: 'lwm-release-notes',
     templateUrl: './release-notes.component.html',
-    styleUrls: ['./release-notes.component.scss']
+    styleUrls: ['./release-notes.component.scss'],
+    standalone: true,
+    imports: [AbstractHeaderComponent]
 })
 export class ReleaseNotesComponent implements OnInit, OnDestroy {
     private sub: Subscription

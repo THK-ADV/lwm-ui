@@ -10,12 +10,15 @@ import {jsonDrawer} from './d3-drawer'
 import {forEachMap, groupBy} from '../../utils/group-by'
 import {LabworkService} from '../../services/labwork.service'
 import {LabworkAtom} from '../../models/labwork.model'
+import {AbstractHeaderComponent} from '../../abstract-header/abstract-header.component'
 
 @Component({
     selector: 'lwm-evaluation-visualisation',
     templateUrl: './evaluation-visualisation.component.html',
     styleUrls: ['./evaluation-visualisation.component.scss'],
-    encapsulation: ViewEncapsulation.None
+    encapsulation: ViewEncapsulation.None,
+    standalone: true,
+    imports: [AbstractHeaderComponent]
 })
 export class EvaluationVisualisationComponent implements OnInit, OnDestroy {
 

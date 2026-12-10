@@ -11,11 +11,14 @@ import {Subscription} from 'rxjs'
 import {MatDialog} from '@angular/material/dialog'
 import {StudentCreateApplicationComponent} from './student-create-application/student-create-application.component'
 import {StudentAtom} from '../models/user.model'
+import {MatButton} from '@angular/material/button'
 
 @Component({
     selector: 'lwm-application-list',
     templateUrl: './application-list.component.html',
-    styleUrls: ['./application-list.component.scss']
+    styleUrls: ['./application-list.component.scss'],
+    standalone: true,
+    imports: [MatButton]
 })
 export class ApplicationListComponent implements OnInit, OnDestroy {
 

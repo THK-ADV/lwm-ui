@@ -1,12 +1,21 @@
 import {Component, Inject, OnDestroy, OnInit} from '@angular/core'
-import {MAT_DIALOG_DATA, MatDialog, MatDialogRef} from '@angular/material/dialog'
-import {FormControl, FormGroup, ValidatorFn} from '@angular/forms'
+import {MAT_DIALOG_DATA, MatDialog, MatDialogRef, MatDialogTitle, MatDialogContent, MatDialogActions} from '@angular/material/dialog'
+import {FormControl, FormGroup, ValidatorFn, ReactiveFormsModule, FormsModule} from '@angular/forms'
 import {DIALOG_WIDTH} from '../dialog-constants'
 import {LWMDateAdapter} from '../../utils/lwmdate-adapter'
 import {invalidLocalTimeKey} from '../../utils/form.validator'
 import {FormDataStringType, FormDataType, FormInput, FormInputData} from '../forms/form.input'
 import {foreachOption, getOptionErrorMessage, hasOptionError} from '../../utils/form-control-utils'
 import {mapUndefined, parseUnsafeBoolean, parseUnsafeNumber} from '../../utils/functions'
+import {AsyncPipe} from '@angular/common'
+import {MatButton} from '@angular/material/button'
+import {MatSelect} from '@angular/material/select'
+import {MatOption} from '@angular/material/core'
+import {MatAutocompleteTrigger, MatAutocomplete} from '@angular/material/autocomplete'
+import {MatDatepickerInput, MatDatepickerToggle, MatDatepicker} from '@angular/material/datepicker'
+import {MatInput} from '@angular/material/input'
+import {MatFormField, MatLabel, MatSuffix, MatError} from '@angular/material/form-field'
+import {MatSlideToggle} from '@angular/material/slide-toggle'
 
 export interface FormOutputData {
     attr: string
@@ -25,7 +34,9 @@ export interface FormPayload<Protocol> {
     selector: 'app-create-update-dialog',
     templateUrl: './create-update-dialog.component.html',
     styleUrls: ['./create-update-dialog.component.scss'],
-    providers: LWMDateAdapter.defaultProviders()
+    providers: LWMDateAdapter.defaultProviders(),
+    standalone: true,
+    imports: [MatDialogTitle, ReactiveFormsModule, FormsModule, MatDialogContent, MatSlideToggle, MatFormField, MatLabel, MatInput, MatDatepickerInput, MatDatepickerToggle, MatSuffix, MatDatepicker, MatAutocompleteTrigger, MatAutocomplete, MatOption, MatSelect, MatError, MatDialogActions, MatButton, AsyncPipe]
 })
 export class CreateUpdateDialogComponent<Protocol, Model> implements OnInit, OnDestroy {
 

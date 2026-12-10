@@ -5,11 +5,17 @@ import {Subscription} from 'rxjs'
 import {distinctBy, filterIsDefined, subscribe} from '../../utils/functions'
 import {CourseAtom} from '../../models/course.model'
 import {ActivatedRoute, Router} from '@angular/router'
+import {StudentDashboardEvalsComponent} from './student-dashboard-evals/student-dashboard-evals.component'
+import {StudentDashboardCalComponent} from './student-dashboard-cal/student-dashboard-cal.component'
+import {DashboardCalLegendComponent} from '../dashboard-cal-legend/dashboard-cal-legend.component'
+import {StudentDashboardApplicationComponent} from './student-dashboard-application/student-dashboard-application.component'
 
 @Component({
     selector: 'app-student-dashboard',
     templateUrl: './student-dashboard.component.html',
-    styleUrls: ['./student-dashboard.component.scss']
+    styleUrls: ['./student-dashboard.component.scss'],
+    standalone: true,
+    imports: [StudentDashboardApplicationComponent, DashboardCalLegendComponent, StudentDashboardCalComponent, StudentDashboardEvalsComponent]
 })
 export class StudentDashboardComponent implements OnInit, OnDestroy {
 

@@ -1,7 +1,7 @@
 import {Component, OnDestroy, OnInit} from '@angular/core'
-import {AbstractControl, FormControl, FormGroup} from '@angular/forms'
+import {AbstractControl, FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms'
 import {MatDialog} from '@angular/material/dialog'
-import {MatTableDataSource} from '@angular/material/table'
+import {MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow} from '@angular/material/table'
 import {GroupAtom} from '../../models/group.model'
 import {EMPTY, Observable, of, Subscription, zip} from 'rxjs'
 import {User} from '../../models/user.model'
@@ -28,11 +28,24 @@ import {isOption, resetControl} from '../../utils/form-control-utils'
 import {AlertService} from '../../services/alert.service'
 import {ConfirmationResult, ConfirmDialogComponent} from '../../shared-dialogs/confirm-dialog/confirm-dialog.component'
 import {openDialog} from '../../shared-dialogs/dialog-open-combinator'
+import {AsyncPipe} from '@angular/common'
+import {MatOption} from '@angular/material/core'
+import {MatAutocompleteTrigger, MatAutocomplete} from '@angular/material/autocomplete'
+import {MatInput} from '@angular/material/input'
+import {MatFormField, MatLabel, MatError} from '@angular/material/form-field'
+import {MatCard, MatCardContent, MatCardActions} from '@angular/material/card'
+import {MatIcon} from '@angular/material/icon'
+import {MatMenuTrigger, MatMenu, MatMenuContent, MatMenuItem} from '@angular/material/menu'
+import {MatTooltip} from '@angular/material/tooltip'
+import {MatButton} from '@angular/material/button'
+import {AbstractHeaderComponent} from '../../abstract-header/abstract-header.component'
 
 @Component({
     selector: 'lwm-group-edit',
     templateUrl: './group-edit.component.html',
-    styleUrls: ['./group-edit.component.scss']
+    styleUrls: ['./group-edit.component.scss'],
+    standalone: true,
+    imports: [AbstractHeaderComponent, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatButton, MatTooltip, MatMenuTrigger, MatIcon, MatMenu, MatMenuContent, MatMenuItem, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatCard, MatCardContent, ReactiveFormsModule, MatFormField, MatLabel, MatInput, MatAutocompleteTrigger, MatAutocomplete, MatOption, MatError, MatCardActions, AsyncPipe]
 })
 export class GroupEditComponent implements OnInit, OnDestroy { // TODO apply assignment index changes
 

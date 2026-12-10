@@ -1,5 +1,5 @@
 import {Component} from '@angular/core'
-import {Creatable, Deletable, TableHeaderColumn} from '../abstract-crud/abstract-crud.component'
+import {Creatable, Deletable, TableHeaderColumn, AbstractCrudComponent} from '../abstract-crud/abstract-crud.component'
 import {Observable} from 'rxjs'
 import {Room, RoomProtocol} from '../models/room.model'
 import {RoomService} from '../services/room.service'
@@ -10,7 +10,9 @@ import {FormInputNumber} from '../shared-dialogs/forms/form.input.number'
 @Component({
     selector: 'lwm-room',
     templateUrl: './room.component.html',
-    styleUrls: ['./room.component.scss']
+    styleUrls: ['./room.component.scss'],
+    standalone: true,
+    imports: [AbstractCrudComponent]
 })
 export class RoomComponent {
 

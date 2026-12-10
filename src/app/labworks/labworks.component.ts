@@ -8,8 +8,8 @@ import {SemesterService} from '../services/semester.service'
 import {Semester} from '../models/semester.model'
 import {LabworkApplicationService} from '../services/labwork-application.service'
 import {MatDialog} from '@angular/material/dialog'
-import {MatSort} from '@angular/material/sort'
-import {MatTableDataSource} from '@angular/material/table'
+import {MatSort, MatSortHeader} from '@angular/material/sort'
+import {MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow} from '@angular/material/table'
 import {nestedObjectSortingDataAccessor} from '../utils/sort'
 import {DeleteDialogComponent} from '../shared-dialogs/delete/delete-dialog.component'
 import {LabworkService} from '../services/labwork.service'
@@ -44,7 +44,13 @@ import {openDialog, openDialogFromPayload} from '../shared-dialogs/dialog-open-c
 import {userAuths} from '../security/user-authority-resolver'
 import {isAdmin, isCourseManager} from '../utils/role-checker'
 import {TableHeaderColumn} from '../abstract-crud/abstract-crud.component'
-import {ActionType} from '../abstract-header/abstract-header.component'
+import {ActionType, AbstractHeaderComponent} from '../abstract-header/abstract-header.component'
+import {AsyncPipe, KeyValuePipe} from '@angular/common'
+import {TableActionButtonComponent} from '../table-action-button/table-action-button.component'
+import {MatIcon} from '@angular/material/icon'
+import {NgInitDirective} from '../directives/ng-init.directive'
+import {MatAccordion, MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, MatExpansionPanelDescription, MatExpansionPanelContent} from '@angular/material/expansion'
+import {CourseDetailComponent} from '../course-detail/course-detail.component'
 
 interface LabworkWithApplications {
     labwork: LabworkAtom
@@ -60,7 +66,9 @@ interface GroupedLabwork {
 @Component({
     selector: 'app-course.detail',
     templateUrl: './labworks.component.html',
-    styleUrls: ['./labworks.component.scss']
+    styleUrls: ['./labworks.component.scss'],
+    standalone: true,
+    imports: [CourseDetailComponent, AbstractHeaderComponent, MatAccordion, MatExpansionPanel, NgInitDirective, MatExpansionPanelHeader, MatExpansionPanelTitle, MatExpansionPanelDescription, MatExpansionPanelContent, MatTable, MatSort, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatSortHeader, MatCellDef, MatCell, MatIcon, TableActionButtonComponent, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, AsyncPipe, KeyValuePipe]
 })
 export class LabworksComponent implements OnInit, OnDestroy {
 

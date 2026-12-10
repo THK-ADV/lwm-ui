@@ -8,7 +8,7 @@ import {
   isValidTimetableEntry,
   makeCalendarEvents,
 } from '../timetable/timetable-view-model'
-import { FormControl, FormGroup, Validators } from '@angular/forms'
+import { FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms'
 import { color } from '../../utils/colors'
 import {
   calculateWorkload,
@@ -21,12 +21,30 @@ import {
   EventDropArg,
 } from '@fullcalendar/core'
 import { calendarPlugins } from '../../utils/calendar-plugins'
+import { FullCalendarModule } from '@fullcalendar/angular';
+import { MatDatepickerInput, MatDatepickerToggle, MatDatepicker } from '@angular/material/datepicker';
+import { MatInput } from '@angular/material/input';
+import { MatFormField, MatLabel, MatSuffix } from '@angular/material/form-field';
+import { AbstractHeaderComponent } from '../../abstract-header/abstract-header.component';
 
 @Component({
-  selector: 'lwm-abstract-timetable-view',
-  templateUrl: './abstract-timetable-view.component.html',
-  styleUrls: ['./abstract-timetable-view.component.scss'],
-  providers: LWMDateAdapter.defaultProviders(),
+    selector: 'lwm-abstract-timetable-view',
+    templateUrl: './abstract-timetable-view.component.html',
+    styleUrls: ['./abstract-timetable-view.component.scss'],
+    providers: LWMDateAdapter.defaultProviders(),
+    standalone: true,
+    imports: [
+        AbstractHeaderComponent,
+        ReactiveFormsModule,
+        MatFormField,
+        MatLabel,
+        MatInput,
+        MatDatepickerInput,
+        MatDatepickerToggle,
+        MatSuffix,
+        MatDatepicker,
+        FullCalendarModule,
+    ],
 })
 export class AbstractTimetableViewComponent implements OnInit {
   // TODO draw timetable entries from labworks which take place in the same semester

@@ -15,12 +15,15 @@ import {updateLabwork$} from '../../../labworks/labwork-view-model'
 import {LabworkService} from '../../../services/labwork.service'
 import {LoadingService, withSpinning} from '../../../services/loading.service'
 import {compose} from '../../../utils/functions'
-import {ActionType} from '../../../abstract-header/abstract-header.component'
+import {ActionType, AbstractHeaderComponent} from '../../../abstract-header/abstract-header.component'
+import {AbstractScheduleViewComponent} from '../../abstract-schedule-view/abstract-schedule-view.component'
 
 @Component({
     selector: 'lwm-schedule',
     templateUrl: './schedule.component.html',
-    styleUrls: ['./schedule.component.scss']
+    styleUrls: ['./schedule.component.scss'],
+    standalone: true,
+    imports: [AbstractHeaderComponent, AbstractScheduleViewComponent]
 })
 export class ScheduleComponent implements OnInit {
 

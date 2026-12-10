@@ -1,49 +1,46 @@
-<ng-container *ngIf="labworkView">
+@if (labworkView) {
     <lwm-abstract-header [headerTitle]="labworkView.title"></lwm-abstract-header>
-</ng-container>
+}
 
 <h2>Notenheft</h2>
 
-<lwm-report-card-table
-        *ngIf="tableModel && tableModel.dataSource.data.length > 0; else noReportCards"
+@if (tableModel && tableModel.dataSource.data.length > 0) {
+    <lwm-report-card-table
         [allowRescheduling]="false"
         [allowAnnotations]="false"
         [tableModel]="tableModel"
         [tableContentFor]="tableContentFor"
         [auths]="[]">
-</lwm-report-card-table>
-
-<ng-template #noReportCards>
+    </lwm-report-card-table>
+} @else {
     Kein Notenheft vorhanden
-</ng-template>
+}
+
 
 <h2>Annotationen</h2>
 
-<ng-container *ngIf="annotationDataSource && annotationDataSource.data.length > 0; else noAnnotations">
+@if (annotationDataSource && annotationDataSource.data.length > 0) {
     <table mat-table [dataSource]="annotationDataSource">
-
         <ng-container matColumnDef="index">
             <th mat-header-cell *matHeaderCellDef>#</th>
             <td mat-cell *matCellDef="let element">{{element.index}} </td>
         </ng-container>
-
         <ng-container matColumnDef="label">
             <th mat-header-cell *matHeaderCellDef>Aufgabe</th>
             <td mat-cell *matCellDef="let element">{{element.label}}</td>
         </ng-container>
-
         <ng-container matColumnDef="content">
             <th mat-header-cell *matHeaderCellDef>Annotation</th>
             <td mat-cell *matCellDef="let element">
-                <p *ngFor="let c of element.content">{{c}}</p>
+                @for (c of element.content; track c) {
+                    <p>{{c}}</p>
+                }
             </td>
         </ng-container>
-
         <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
         <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
     </table>
-</ng-container>
-
-<ng-template #noAnnotations>
+} @else {
     Keine Annotationen vorhanden
-</ng-template>
+}
+

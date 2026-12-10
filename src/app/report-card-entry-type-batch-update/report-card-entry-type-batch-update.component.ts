@@ -8,23 +8,33 @@ import {UserRole} from '../models/role.model'
 import {AssignmentEntriesService} from '../services/assignment-entries.service'
 import {identity, Observable, of, Subscription} from 'rxjs'
 import {AssignmentEntry, AssignmentEntryType} from '../models/assignment-plan.model'
-import {FormControl, FormGroup, Validators} from '@angular/forms'
+import {FormControl, FormGroup, Validators, ReactiveFormsModule, FormsModule} from '@angular/forms'
 import {partitionWith, subscribe} from '../utils/functions'
 import {User} from '../models/user.model'
 import {ReportCardEntryService} from '../services/report-card-entry.service'
 import {map} from 'rxjs/operators'
 import {groupBy, mapMap} from '../utils/group-by'
 import {openConfirmationDialog} from '../shared-dialogs/dialog-open-combinator'
-import {MatDialog} from '@angular/material/dialog'
+import {MatDialog, MatDialogContent, MatDialogActions} from '@angular/material/dialog'
 import {ConfirmDialogComponent} from '../shared-dialogs/confirm-dialog/confirm-dialog.component'
 import {AlertService} from '../services/alert.service'
 import {LabworkService} from '../services/labwork.service'
 import {LabworkAtom} from '../models/labwork.model'
+import {SortPipe} from '../pipe/sort.pipe'
+import {AsyncPipe} from '@angular/common'
+import {MatButton} from '@angular/material/button'
+import {MatInput} from '@angular/material/input'
+import {MatOption} from '@angular/material/core'
+import {MatSelect} from '@angular/material/select'
+import {MatFormField, MatLabel, MatHint} from '@angular/material/form-field'
+import {AbstractHeaderComponent} from '../abstract-header/abstract-header.component'
 
 @Component({
     selector: 'lwm-report-card-entry-type-batch-update',
     templateUrl: './report-card-entry-type-batch-update.component.html',
-    styleUrls: ['./report-card-entry-type-batch-update.component.scss']
+    styleUrls: ['./report-card-entry-type-batch-update.component.scss'],
+    standalone: true,
+    imports: [AbstractHeaderComponent, ReactiveFormsModule, FormsModule, MatDialogContent, MatFormField, MatLabel, MatSelect, MatOption, MatInput, MatHint, MatDialogActions, MatButton, AsyncPipe, SortPipe]
 })
 export class ReportCardEntryTypeBatchUpdateComponent implements OnInit, OnDestroy {
 

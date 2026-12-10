@@ -1,5 +1,5 @@
 import {Component, Input, OnDestroy, OnInit} from '@angular/core'
-import {FormControl} from '@angular/forms'
+import {FormControl, ReactiveFormsModule, FormsModule} from '@angular/forms'
 import {UserService} from '../services/user.service'
 import {formatUser} from '../utils/component.utils'
 import {User} from '../models/user.model'
@@ -9,11 +9,18 @@ import {Observable, Subscription} from 'rxjs'
 import {debounceTime, map, startWith} from 'rxjs/operators'
 import {subscribe} from '../utils/functions'
 import {resetControl} from '../utils/form-control-utils'
+import {HighlightPipe} from '../pipe/highlight.pipe'
+import {AsyncPipe} from '@angular/common'
+import {MatOption} from '@angular/material/core'
+import {MatAutocompleteTrigger, MatAutocomplete} from '@angular/material/autocomplete'
+import {MatInput} from '@angular/material/input'
 
 @Component({
     selector: 'lwm-search',
     templateUrl: './search.component.html',
-    styleUrls: ['./search.component.scss']
+    styleUrls: ['./search.component.scss'],
+    standalone: true,
+    imports: [ReactiveFormsModule, FormsModule, MatInput, MatAutocompleteTrigger, MatAutocomplete, MatOption, AsyncPipe, HighlightPipe]
 })
 export class SearchComponent implements OnInit, OnDestroy {
 

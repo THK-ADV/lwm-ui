@@ -1,8 +1,14 @@
 import {Component, Inject} from '@angular/core'
-import {FormControl, FormGroup, ValidationErrors, ValidatorFn, Validators} from '@angular/forms'
-import {MAT_DIALOG_DATA, MatDialog, MatDialogRef} from '@angular/material/dialog'
+import {FormControl, FormGroup, ValidationErrors, ValidatorFn, Validators, ReactiveFormsModule} from '@angular/forms'
+import {MAT_DIALOG_DATA, MatDialog, MatDialogRef, MatDialogTitle, MatDialogContent, MatDialogActions} from '@angular/material/dialog'
 import {GroupStrategy, SchedulePreviewConfig} from '../group-preview-view-model'
 import {mapUndefined, parseUnsafeBoolean, parseUnsafeNumber} from '../../../../utils/functions'
+import {MatButton} from '@angular/material/button'
+import {MatSlideToggle} from '@angular/material/slide-toggle'
+import {MatInput} from '@angular/material/input'
+import {MatOption} from '@angular/material/core'
+import {MatSelect} from '@angular/material/select'
+import {MatFormField, MatLabel, MatError} from '@angular/material/form-field'
 
 interface StrategyOption {
     value: string
@@ -12,7 +18,9 @@ interface StrategyOption {
 @Component({
     selector: 'lwm-group-preview-modal',
     templateUrl: './group-preview-modal.component.html',
-    styleUrls: ['./group-preview-modal.component.scss']
+    styleUrls: ['./group-preview-modal.component.scss'],
+    standalone: true,
+    imports: [MatDialogTitle, MatDialogContent, ReactiveFormsModule, MatFormField, MatLabel, MatSelect, MatOption, MatInput, MatError, MatSlideToggle, MatDialogActions, MatButton]
 })
 export class GroupPreviewModalComponent {
 

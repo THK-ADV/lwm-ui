@@ -3,13 +3,16 @@ import {ReportCardEntryAtom} from '../../models/report-card-entry.model'
 import {ReportCardRescheduledAtom} from '../../models/report-card-rescheduled.model'
 import {format, formatTime} from '../../utils/lwmdate-adapter'
 import {dateOrderingASC, isEmpty} from '../../utils/functions'
+import {MatIcon} from '@angular/material/icon'
 
 export type ReportCardEntryRowRescheduleModel = [ReportCardEntryAtom, ReportCardRescheduledAtom[]]
 
 @Component({
     selector: 'lwm-report-card-entry-row-reschedule',
     templateUrl: './report-card-entry-row-reschedule.component.html',
-    styleUrls: ['./report-card-entry-row-reschedule.component.scss']
+    styleUrls: ['./report-card-entry-row-reschedule.component.scss'],
+    standalone: true,
+    imports: [MatIcon]
 })
 export class ReportCardEntryRowRescheduleComponent {
 

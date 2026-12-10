@@ -1,5 +1,5 @@
 import {Component} from '@angular/core'
-import {Creatable, TableHeaderColumn} from '../abstract-crud/abstract-crud.component'
+import {Creatable, TableHeaderColumn, AbstractCrudComponent} from '../abstract-crud/abstract-crud.component'
 import {Observable} from 'rxjs'
 import {Degree, DegreeProtocol} from '../models/degree.model'
 import {DegreeService} from '../services/degree.service'
@@ -9,7 +9,9 @@ import {FormInputString} from '../shared-dialogs/forms/form.input.string'
 @Component({
     selector: 'lwm-degree',
     templateUrl: './degree.component.html',
-    styleUrls: ['./degree.component.scss']
+    styleUrls: ['./degree.component.scss'],
+    standalone: true,
+    imports: [AbstractCrudComponent]
 })
 export class DegreeComponent {
 

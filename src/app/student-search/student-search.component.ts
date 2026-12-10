@@ -5,7 +5,7 @@ import {ActivatedRoute} from '@angular/router'
 import {map, switchMap} from 'rxjs/operators'
 import {EMPTY, Observable} from 'rxjs'
 import {SemesterJSON} from '../models/semester.model'
-import {ReportCardTableEntry, ReportCardTableModel} from '../report-card-table/report-card-table.component'
+import {ReportCardTableEntry, ReportCardTableModel, ReportCardTableComponent} from '../report-card-table/report-card-table.component'
 import {TableHeaderColumn} from '../abstract-crud/abstract-crud.component'
 import {MatTableDataSource} from '@angular/material/table'
 import {distinctEntryTypeColumns} from '../report-card-table/report-card-table-utils'
@@ -16,6 +16,9 @@ import {AuthorityAtom} from '../models/authority.model'
 import {ReportCardEntryAtom, ReportCardEntryType} from '../models/report-card-entry.model'
 import {format, formatTime} from '../utils/lwmdate-adapter'
 import {fastForwarded, fired} from '../models/report-card-evaluation'
+import {AsyncPipe} from '@angular/common'
+import {MatAccordion, MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, MatExpansionPanelDescription, MatExpansionPanelContent} from '@angular/material/expansion'
+import {StudentMetadataComponent} from './student-metadata/student-metadata.component'
 
 class DataSource {
     dataSources: {
@@ -43,7 +46,9 @@ class DataSource {
 @Component({
     selector: 'lwm-student-search',
     templateUrl: './student-search.component.html',
-    styleUrls: ['./student-search.component.scss']
+    styleUrls: ['./student-search.component.scss'],
+    standalone: true,
+    imports: [StudentMetadataComponent, MatAccordion, MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, MatExpansionPanelDescription, MatExpansionPanelContent, ReportCardTableComponent, AsyncPipe]
 })
 export class StudentSearchComponent implements OnInit {
 

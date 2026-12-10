@@ -1,7 +1,7 @@
 import {Component, Input, OnDestroy, OnInit} from '@angular/core'
 import {ReportCardEntryAtom} from '../models/report-card-entry.model'
 import {MatDialog} from '@angular/material/dialog'
-import {MatTableDataSource} from '@angular/material/table'
+import {MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow} from '@angular/material/table'
 import {TableHeaderColumn} from '../abstract-crud/abstract-crud.component'
 import {AuthorityAtom} from '../models/authority.model'
 import {hasAnyRole} from '../utils/role-checker'
@@ -14,7 +14,13 @@ import {updateDataSource} from '../shared-dialogs/dataSource.update'
 import {AlertService} from '../services/alert.service'
 import {AnnotationComponent, AnnotationDialogAction} from '../annotation/annotation.component'
 import {ReportCardRescheduledAtom} from '../models/report-card-rescheduled.model'
-import {ReportCardEntryRowRescheduleModel} from './report-card-entry-row-reschedule/report-card-entry-row-reschedule.component'
+import {ReportCardEntryRowRescheduleModel, ReportCardEntryRowRescheduleComponent} from './report-card-entry-row-reschedule/report-card-entry-row-reschedule.component'
+import {MatBadge} from '@angular/material/badge'
+import {MatIcon} from '@angular/material/icon'
+import {MatTooltip} from '@angular/material/tooltip'
+import {MatButton} from '@angular/material/button'
+import {EntryTypeBonusFieldComponent} from './entry-type-bonus-field/entry-type-bonus-field.component'
+import {TernaryEntryTypeToggleComponent} from './ternary-entry-type-toggle/ternary-entry-type-toggle.component'
 
 // ReportCard Model
 
@@ -32,7 +38,9 @@ export interface ReportCardTableModel {
 @Component({
     selector: 'lwm-report-card-table',
     templateUrl: './report-card-table.component.html',
-    styleUrls: ['./report-card-table.component.scss']
+    styleUrls: ['./report-card-table.component.scss'],
+    standalone: true,
+    imports: [MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, TernaryEntryTypeToggleComponent, EntryTypeBonusFieldComponent, ReportCardEntryRowRescheduleComponent, MatButton, MatTooltip, MatIcon, MatBadge, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow]
 })
 export class ReportCardTableComponent implements OnInit, OnDestroy {
 

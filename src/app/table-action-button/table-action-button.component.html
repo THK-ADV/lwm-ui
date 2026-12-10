@@ -1,8 +1,10 @@
-<button *ngFor="let action of actions"
+@for (action of actions; track action) {
+    <button
         mat-stroked-button
         [color]="action.color"
         (click)="performAction.emit(action.type)"
         [matTooltip]="action.tooltipName"
         [matTooltipPosition]="action.tooltipPosition">
-    <mat-icon>{{action.iconName}}</mat-icon>
-</button>
+        <mat-icon>{{action.iconName}}</mat-icon>
+    </button>
+}

@@ -11,16 +11,18 @@ import {
   ScheduleEntryEvent,
 } from "../../labwork-chain/schedule/view/schedule-view-model";
 
-import { FullCalendarComponent } from "@fullcalendar/angular";
+import { FullCalendarComponent, FullCalendarModule } from "@fullcalendar/angular";
 import { CalendarOptions } from "@fullcalendar/core";
 import { calendarPlugins } from "../../utils/calendar-plugins";
 import { Semester } from "../../models/semester.model";
 import { minBy } from "../../utils/functions";
 
 @Component({
-  selector: "lwm-dashboard-calendar",
-  templateUrl: "./dashboard-calendar.component.html",
-  styleUrls: ["./dashboard-calendar.component.scss"],
+    selector: "lwm-dashboard-calendar",
+    templateUrl: "./dashboard-calendar.component.html",
+    styleUrls: ["./dashboard-calendar.component.scss"],
+    standalone: true,
+    imports: [FullCalendarModule],
 })
 export class DashboardCalendarComponent<A> implements OnInit {
   @Input() eventTitleFor: (

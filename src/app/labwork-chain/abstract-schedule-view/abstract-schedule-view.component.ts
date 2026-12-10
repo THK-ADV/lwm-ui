@@ -1,5 +1,5 @@
 import { Component, Input, OnInit, ViewChild } from "@angular/core";
-import { FullCalendarComponent } from "@fullcalendar/angular";
+import { FullCalendarComponent, FullCalendarModule } from "@fullcalendar/angular";
 import { CalendarOptions } from "@fullcalendar/core";
 import { calendarPlugins } from "../../utils/calendar-plugins";
 import { LabworkAtom } from "../../models/labwork.model";
@@ -13,9 +13,11 @@ import {
 } from "../schedule/view/schedule-view-model";
 
 @Component({
-  selector: "lwm-abstract-schedule-view",
-  templateUrl: "./abstract-schedule-view.component.html",
-  styleUrls: ["./abstract-schedule-view.component.scss"],
+    selector: "lwm-abstract-schedule-view",
+    templateUrl: "./abstract-schedule-view.component.html",
+    styleUrls: ["./abstract-schedule-view.component.scss"],
+    standalone: true,
+    imports: [FullCalendarModule],
 })
 export class AbstractScheduleViewComponent implements OnInit {
   @Input() labwork: Readonly<LabworkAtom>;

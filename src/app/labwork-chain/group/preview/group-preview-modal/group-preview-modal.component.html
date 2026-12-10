@@ -5,59 +5,61 @@
         <mat-form-field>
             <mat-label>Strategie</mat-label>
             <mat-select [(value)]="selectedValue">
-                <mat-option *ngFor="let strategy of strategies" [value]="strategy.value">
-                    {{strategy.viewValue}}
-                </mat-option>
+                @for (strategy of strategies; track strategy) {
+                    <mat-option [value]="strategy.value">
+                        {{strategy.viewValue}}
+                    </mat-option>
+                }
             </mat-select>
         </mat-form-field>
 
-        <ng-container *ngIf="selectedValue">
-            <ng-container [ngSwitch]="selectedValue">
-                <ng-container *ngSwitchCase="countOption.value">
+        @if (selectedValue) {
+            @switch (selectedValue) {
+                @case (countOption.value) {
                     <mat-form-field class="mat-form-field-modal">
                         <mat-label>Anzahl</mat-label>
                         <input matInput type="number"
-                               formControlName="count">
+                            formControlName="count">
                     </mat-form-field>
-                    <mat-error *ngIf="hasError('count')">{{getErrorMsg('count')}}
-                    </mat-error>
-                </ng-container>
-
-                <ng-container *ngSwitchCase="minMaxOption.value">
+                    @if (hasError('count')) {
+                        <mat-error>{{getErrorMsg('count')}}
+                        </mat-error>
+                    }
+                }
+                @case (minMaxOption.value) {
                     <mat-form-field class="mat-form-field-modal">
                         <mat-label>Minimum</mat-label>
                         <input matInput type="number" formControlName="min">
                     </mat-form-field>
-
                     <mat-form-field class="mat-form-field-modal">
                         <mat-label>Maximum</mat-label>
                         <input matInput type="number" formControlName="max">
                     </mat-form-field>
-
-                    <mat-error *ngIf="hasError('max')">{{getErrorMsg('max')}}
-                    </mat-error>
-                </ng-container>
-            </ng-container>
-
+                    @if (hasError('max')) {
+                        <mat-error>{{getErrorMsg('max')}}
+                        </mat-error>
+                    }
+                }
+            }
             <div class="lwm-toggle-field">
                 <mat-slide-toggle color="primary"
-                                  formControlName="considerSemesterIndex"
-                                  [checked]=considerSemesterIndexValue()>Praktika des gleichen Fachsemesters berücksichtigen
+                    formControlName="considerSemesterIndex"
+                    [checked]=considerSemesterIndexValue()>Praktika des gleichen Fachsemesters berücksichtigen
                 </mat-slide-toggle>
             </div>
-        </ng-container>
+        }
     </mat-dialog-content>
 
     <mat-dialog-actions>
         <button type="button"
-                mat-flat-button
-                (click)="cancel()">
+            mat-flat-button
+            (click)="cancel()">
             Abbrechen
         </button>
         <button mat-flat-button
-                cdkFocusInitial
-                color="primary"
-                (click)="submit()">
+            cdkFocusInitial
+            color="primary"
+            (click)="submit()">
             Vorschau erzeugen
         </button>
     </mat-dialog-actions>

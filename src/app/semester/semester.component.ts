@@ -3,7 +3,7 @@ import {Semester, SemesterProtocol} from '../models/semester.model'
 import {Observable} from 'rxjs'
 import {SemesterService} from '../services/semester.service'
 import {format} from '../utils/lwmdate-adapter'
-import {Creatable, Deletable, TableHeaderColumn} from '../abstract-crud/abstract-crud.component'
+import {Creatable, Deletable, TableHeaderColumn, AbstractCrudComponent} from '../abstract-crud/abstract-crud.component'
 import {FormInputString} from '../shared-dialogs/forms/form.input.string'
 import {FormInputDate} from '../shared-dialogs/forms/form.input.date'
 import {FormInput} from '../shared-dialogs/forms/form.input'
@@ -13,7 +13,9 @@ import {isUniqueEntity} from '../models/unique.entity.model'
 @Component({
     selector: 'lwm-semester',
     templateUrl: './semester.component.html',
-    styleUrls: ['./semester.component.scss']
+    styleUrls: ['./semester.component.scss'],
+    standalone: true,
+    imports: [AbstractCrudComponent]
 })
 export class SemesterComponent {
 
