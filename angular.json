@@ -66,19 +66,19 @@
         "serve": {
           "builder": "@angular-devkit/build-angular:dev-server",
           "options": {
-            "browserTarget": "lwm-ui:build",
-            "port": 9002
+            "port": 9002,
+            "buildTarget": "lwm-ui:build"
           },
           "configurations": {
             "production": {
-              "browserTarget": "lwm-ui:build:production"
+              "buildTarget": "lwm-ui:build:production"
             }
           }
         },
         "extract-i18n": {
           "builder": "@angular-devkit/build-angular:extract-i18n",
           "options": {
-            "browserTarget": "lwm-ui:build"
+            "buildTarget": "lwm-ui:build"
           }
         }
       }
