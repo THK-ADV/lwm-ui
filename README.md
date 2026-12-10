@@ -1,6 +1,6 @@
 # LwmUi
 
-Angular 18 frontend of the Praktikumstool (standalone components, `inject()`-based DI, esbuild-based `application` builder).
+Angular 19 frontend of the Praktikumstool (standalone components, `inject()`-based DI, signal inputs/outputs/queries, `@angular/build` application builder).
 
 ## Environment
 
@@ -25,4 +25,4 @@ Run `npm test` (`ng test`) to execute the unit tests via [Karma](https://karma-r
 
 ## Further help
 
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://v18.angular.dev/cli).
+To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://v19.angular.dev/cli).
