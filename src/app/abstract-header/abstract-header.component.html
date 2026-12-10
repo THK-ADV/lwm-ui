@@ -1,14 +1,18 @@
 <div class="abstractTableMainTitle">
     <h1>{{headerTitle}}</h1>
     <span>
-        <button *ngFor="let action of actions_"
+        @for (action of actions_; track action) {
+            <button
                 mat-flat-button
                 [color]="action.action.color"
                 (click)="onClick(action)"
                 [matTooltip]="action.action.tooltipName"
                 matTooltipPosition="below">
-            <mat-icon>{{action.action.iconName}}</mat-icon>
-            <ng-container *ngIf="action.label">{{action.label}}</ng-container>
-        </button>
+                <mat-icon>{{action.action.iconName}}</mat-icon>
+                @if (action.label) {
+                    {{action.label}}
+                }
+            </button>
+        }
     </span>
 </div>

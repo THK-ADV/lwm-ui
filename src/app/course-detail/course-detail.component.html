@@ -11,24 +11,26 @@
                 <div class="infoText hidden-xs hidden-sm">{{course.lecturer.lastname}}, {{course.lecturer.firstname}}
                 </div>
                 <div class="infoEmail"><a href="mailto:{{course.lecturer.email}}"><span
-                        class=" glyphicon glyphicon-envelope"></span> <span
-                        class="hidden-xs hidden-sm">Kontakt</span></a></div>
-            </div>
+                class=" glyphicon glyphicon-envelope"></span> <span
+            class="hidden-xs hidden-sm">Kontakt</span></a></div>
         </div>
     </div>
+</div>
 
-    <div class="courseDescBox">
-        <div class="descHeader">Beschreibung</div>
-        <div class="descContent">{{course.description}}</div>
-        <div class="descFooter">
-            <span>Fachsemester {{course.semesterIndex}}</span>
-            <div *ngIf="hasPermission">
+<div class="courseDescBox">
+    <div class="descHeader">Beschreibung</div>
+    <div class="descContent">{{course.description}}</div>
+    <div class="descFooter">
+        <span>Fachsemester {{course.semesterIndex}}</span>
+        @if (hasPermission) {
+            <div>
                 <button mat-stroked-button color="accent" (click)="editAuthorites()">Kursberechtigungen
                 </button>
                 <button mat-stroked-button color="primary" (click)="onEdit()">Bearbeiten
                 </button>
             </div>
-        </div>
+        }
     </div>
+</div>
 
 </div>

@@ -1,4 +1,4 @@
-<ng-container *ngIf="auths$ | async as auths">
+@if (auths$ | async; as auths) {
     <app-nav [authorities]="auths">
         <div class="container-fluid">
             <div class="row">
@@ -10,4 +10,4 @@
             </div>
         </div>
     </app-nav>
-</ng-container>
+}

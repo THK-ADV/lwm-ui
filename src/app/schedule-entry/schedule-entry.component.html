@@ -1,15 +1,13 @@
-<ng-container *ngIf="reportCardEntries && scheduleEntry; else loading">
+@if (reportCardEntries && scheduleEntry) {
     <lwm-schedule-entry-header
-            [reportCardEntries]="reportCardEntries"
-            [scheduleEntry]="scheduleEntry">
+        [reportCardEntries]="reportCardEntries"
+        [scheduleEntry]="scheduleEntry">
     </lwm-schedule-entry-header>
-
     <lwm-schedule-entry-table
-            [reportCardEntries]="reportCardEntries"
-            [scheduleEntry]="scheduleEntry">
+        [reportCardEntries]="reportCardEntries"
+        [scheduleEntry]="scheduleEntry">
     </lwm-schedule-entry-table>
-</ng-container>
-
-<ng-template #loading>
+} @else {
     <p>Einträge werden geladen...</p>
-</ng-template>
+}
+

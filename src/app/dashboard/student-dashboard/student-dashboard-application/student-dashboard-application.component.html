@@ -1,14 +1,13 @@
 <h2>Praktikumsanmeldungen</h2>
 
-<ng-container *ngIf="hasLabworksToApplyFor(); else noApplications">
+@if (hasLabworksToApplyFor()) {
     <lwm-application-list
-            [labworks]="labworks"
-            [apps]="labworkApplications"
-            [applicant]="student"
-            (applicationEmitter)="onApplicationChange($event)">
+        [labworks]="labworks"
+        [apps]="labworkApplications"
+        [applicant]="student"
+        (applicationEmitter)="onApplicationChange($event)">
     </lwm-application-list>
-</ng-container>
-
-<ng-template #noApplications>
+} @else {
     <p>Es stehen aktuell keine Praktika zur Anmeldung bereit!</p>
-</ng-template>
+}
+

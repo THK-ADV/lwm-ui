@@ -1,17 +1,19 @@
 <form>
     <input type="text"
-           matInput
-           placeholder="Suche nach Studenten"
-           [formControl]="userControl"
-           [matAutocomplete]="auto">
+        matInput
+        placeholder="Suche nach Studenten"
+        [formControl]="userControl"
+        [matAutocomplete]="auto">
 
     <mat-autocomplete #auto="matAutocomplete"
-                      (optionSelected)="userSelected($event.option.value)"
-                      [displayWith]="displayFn">
-        <mat-option *ngFor="let user of filteredUser | async"
-                    [value]="user">
-            <span [innerHTML]="displayFn(user) | highlight: toHighlight"></span>
-            <span></span>
-        </mat-option>
+        (optionSelected)="userSelected($event.option.value)"
+        [displayWith]="displayFn">
+        @for (user of filteredUser | async; track user) {
+            <mat-option
+                [value]="user">
+                <span [innerHTML]="displayFn(user) | highlight: toHighlight"></span>
+                <span></span>
+            </mat-option>
+        }
     </mat-autocomplete>
 </form>

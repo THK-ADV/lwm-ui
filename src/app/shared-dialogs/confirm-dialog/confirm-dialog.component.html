@@ -1,23 +1,29 @@
 <h1 mat-dialog-title>{{payload.title}}</h1>
 
-<ng-container *ngIf="payload.body as body">
-    <mat-dialog-content [ngSwitch]="body.kind">
-        <p *ngSwitchCase="'text'">{{body.value}}</p>
-        <div *ngSwitchCase="'html'" [innerHTML]="body.value | safeHtml"></div>
+@if (payload.body; as body) {
+    <mat-dialog-content>
+        @switch (body.kind) {
+            @case ('text') {
+                <p>{{body.value}}</p>
+            }
+            @case ('html') {
+                <div [innerHTML]="body.value | safeHtml"></div>
+            }
+        }
     </mat-dialog-content>
-</ng-container>
+}
 
 
 <mat-dialog-actions>
     <button
-            mat-flat-button
-            cdkFocusInitial
-            (click)="cancel()">
+        mat-flat-button
+        cdkFocusInitial
+        (click)="cancel()">
         Abbrechen
     </button>
     <button mat-flat-button
-            color="primary"
-            (click)="submit()">
+        color="primary"
+        (click)="submit()">
         Bestätigen
     </button>
 </mat-dialog-actions>
