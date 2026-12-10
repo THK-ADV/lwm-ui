@@ -11,7 +11,6 @@ import {AbstractHeaderComponent} from '../../abstract-header/abstract-header.com
     selector: 'lwm-abstract-closing-view',
     templateUrl: './abstract-closing-view.component.html',
     styleUrls: ['./abstract-closing-view.component.scss'],
-    standalone: true,
     imports: [AbstractHeaderComponent, MatButton]
 })
 export class AbstractClosingViewComponent implements OnInit {

@@ -7,7 +7,6 @@ import {MatIcon} from '@angular/material/icon'
     selector: 'lwm-student-metadata',
     templateUrl: './student-metadata.component.html',
     styleUrls: ['./student-metadata.component.scss'],
-    standalone: true,
     imports: [MatIcon]
 })
 export class StudentMetadataComponent {

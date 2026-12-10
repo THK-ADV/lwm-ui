@@ -54,7 +54,6 @@ type GroupViewMode = 'waitingForApplications' | 'waitingForPreview' | 'groupsPre
     selector: 'lwm-labwork-chain',
     templateUrl: './labwork-chain.component.html',
     styleUrls: ['./labwork-chain.component.scss'],
-    standalone: true,
     imports: [MatStepper, MatStep, MatButton, MatStepperPrevious, MatIcon, MatStepperNext, AssignmentPlanComponent, AssignmentPlanEditComponent, TimetableViewComponent, TimetableEditComponent, TimetableBlacklistViewComponent, TimetableBlacklistsEditComponent, AbstractHeaderComponent, GroupPreviewComponent, GroupImmutableComponent, ScheduleComponent, SchedulePreviewComponent, ClosingComponent, ReportCardsComponent]
 })
 export class LabworkChainComponent implements OnInit, OnDestroy {

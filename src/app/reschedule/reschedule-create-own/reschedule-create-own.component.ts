@@ -14,7 +14,6 @@ import {MatFormField, MatLabel, MatError} from '@angular/material/form-field'
     selector: 'lwm-reschedule-create-own',
     templateUrl: './reschedule-create-own.component.html',
     styleUrls: ['./reschedule-create-own.component.scss'],
-    standalone: true,
     imports: [MatFormField, MatLabel, MatInput, ReactiveFormsModule, MatError, MatSelect, MatOption, AsyncPipe]
 })
 export class RescheduleCreateOwnComponent implements OnInit {

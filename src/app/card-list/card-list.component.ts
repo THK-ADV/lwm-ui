@@ -13,7 +13,6 @@ export interface Card<Value, Entry> {
     selector: 'lwm-card-list',
     templateUrl: './card-list.component.html',
     styleUrls: ['./card-list.component.scss'],
-    standalone: true,
     imports: [MatButton, MatTooltip, MatIcon, MatList, MatListItem]
 })
 export class CardListComponent<Value, Entry> {

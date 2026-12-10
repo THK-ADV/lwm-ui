@@ -30,7 +30,6 @@ interface TableEntry {
     selector: 'lwm-schedule-entry-table',
     templateUrl: './schedule-entry-table.component.html',
     styleUrls: ['./schedule-entry-table.component.scss'],
-    standalone: true,
     imports: [MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, TernaryEntryTypeToggleComponent, EntryTypeBonusFieldComponent, MatIcon, MatTooltip, MatBadge, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow]
 })
 export class ScheduleEntryTableComponent implements OnInit {

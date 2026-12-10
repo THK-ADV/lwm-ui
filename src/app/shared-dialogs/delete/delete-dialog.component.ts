@@ -12,7 +12,6 @@ interface DialogData extends UniqueEntity {
     selector: 'app-delete-dialog',
     templateUrl: './delete-dialog.component.html',
     styleUrls: ['./delete-dialog.component.scss'],
-    standalone: true,
     imports: [MatDialogTitle, MatDialogContent, MatDialogActions, MatButton, MatDialogClose]
 })
 export class DeleteDialogComponent {

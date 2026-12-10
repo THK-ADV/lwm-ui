@@ -11,7 +11,6 @@ import {AbstractClosingViewComponent} from '../../abstract-closing-view/abstract
     selector: 'lwm-report-cards',
     templateUrl: './report-cards.component.html',
     styleUrls: ['./report-cards.component.scss'],
-    standalone: true,
     imports: [AbstractClosingViewComponent, MatButton]
 })
 export class ReportCardsComponent {

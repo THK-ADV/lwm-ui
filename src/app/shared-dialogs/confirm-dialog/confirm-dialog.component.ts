@@ -24,7 +24,6 @@ export enum ConfirmationResult {
     selector: 'lwm-confirm-dialog',
     templateUrl: './confirm-dialog.component.html',
     styleUrls: ['./confirm-dialog.component.scss'],
-    standalone: true,
     imports: [MatDialogTitle, MatDialogContent, MatDialogActions, MatButton, SafeHtmlPipe]
 })
 export class ConfirmDialogComponent {

@@ -30,7 +30,6 @@ import {AbstractBlacklistTimetableViewComponent} from '../../abstract-blacklist-
     selector: 'lwm-timetable-blacklists-edit',
     templateUrl: './timetable-blacklists-edit.component.html',
     styleUrls: ['./timetable-blacklists-edit.component.scss'],
-    standalone: true,
     imports: [AbstractBlacklistTimetableViewComponent]
 })
 export class TimetableBlacklistsEditComponent {

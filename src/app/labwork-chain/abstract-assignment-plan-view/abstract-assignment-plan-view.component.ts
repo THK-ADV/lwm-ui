@@ -15,7 +15,6 @@ import {MatChipSet, MatChip} from '@angular/material/chips'
     selector: 'lwm-abstract-assignment-plan-view',
     templateUrl: './abstract-assignment-plan-view.component.html',
     styleUrls: ['./abstract-assignment-plan-view.component.scss'],
-    standalone: true,
     imports: [AbstractHeaderComponent, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatChipSet, MatChip, MatButton, MatTooltip, MatIcon, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow]
 })
 export class AbstractAssignmentPlanViewComponent implements OnInit {

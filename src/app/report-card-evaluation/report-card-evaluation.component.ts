@@ -14,7 +14,6 @@ import {MatTabGroup, MatTab, MatTabContent} from '@angular/material/tabs'
     selector: 'lwm-report-card-evaluation',
     templateUrl: './report-card-evaluation.component.html',
     styleUrls: ['./report-card-evaluation.component.scss'],
-    standalone: true,
     imports: [MatTabGroup, MatTab, MatTabContent, EvaluationListComponent, EvaluationPatternComponent, AsyncPipe]
 })
 export class ReportCardEvaluationComponent {

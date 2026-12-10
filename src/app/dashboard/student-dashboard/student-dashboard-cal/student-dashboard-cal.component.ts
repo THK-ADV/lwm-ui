@@ -21,7 +21,6 @@ type StudentDashboardCalEntry = StudentDashboardReportCardEntry | ScheduleEntryA
     selector: 'lwm-student-dashboard-cal',
     templateUrl: './student-dashboard-cal.component.html',
     styleUrls: ['./student-dashboard-cal.component.scss'],
-    standalone: true,
     imports: [DashboardCalendarComponent]
 })
 export class StudentDashboardCalComponent implements OnInit {

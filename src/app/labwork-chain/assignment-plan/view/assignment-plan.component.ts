@@ -7,7 +7,6 @@ import {AbstractAssignmentPlanViewComponent} from '../../abstract-assignment-pla
     selector: 'lwm-assignment-plan',
     templateUrl: './assignment-plan.component.html',
     styleUrls: ['./assignment-plan.component.scss'],
-    standalone: true,
     imports: [AbstractAssignmentPlanViewComponent]
 })
 export class AssignmentPlanComponent {

@@ -11,7 +11,6 @@ export type ReportCardEntryRowRescheduleModel = [ReportCardEntryAtom, ReportCard
     selector: 'lwm-report-card-entry-row-reschedule',
     templateUrl: './report-card-entry-row-reschedule.component.html',
     styleUrls: ['./report-card-entry-row-reschedule.component.scss'],
-    standalone: true,
     imports: [MatIcon]
 })
 export class ReportCardEntryRowRescheduleComponent {

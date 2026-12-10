@@ -13,7 +13,6 @@ export interface ActionType {
     selector: 'lwm-abstract-header',
     templateUrl: './abstract-header.component.html',
     styleUrls: ['./abstract-header.component.scss'],
-    standalone: true,
     imports: [MatButton, MatTooltip, MatIcon]
 })
 export class AbstractHeaderComponent implements OnInit {

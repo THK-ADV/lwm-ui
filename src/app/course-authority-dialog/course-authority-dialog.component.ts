@@ -34,7 +34,6 @@ import {MatCard, MatCardContent, MatCardActions} from '@angular/material/card'
     selector: 'lwm-course-authority-dialog',
     templateUrl: './course-authority-dialog.component.html',
     styleUrls: ['./course-authority-dialog.component.scss'],
-    standalone: true,
     imports: [MatDialogTitle, MatDialogContent, MatCard, ReactiveFormsModule, MatCardContent, MatFormField, MatLabel, MatInput, MatAutocompleteTrigger, MatAutocomplete, MatOption, MatError, MatCardActions, MatButton, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatTooltip, MatIcon, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatDialogActions, AsyncPipe]
 })
 export class CourseAuthorityUpdateDialogComponent implements OnInit, OnDestroy {

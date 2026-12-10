@@ -39,7 +39,6 @@ export interface ReportCardTableModel {
     selector: 'lwm-report-card-table',
     templateUrl: './report-card-table.component.html',
     styleUrls: ['./report-card-table.component.scss'],
-    standalone: true,
     imports: [MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, TernaryEntryTypeToggleComponent, EntryTypeBonusFieldComponent, ReportCardEntryRowRescheduleComponent, MatButton, MatTooltip, MatIcon, MatBadge, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow]
 })
 export class ReportCardTableComponent implements OnInit, OnDestroy {

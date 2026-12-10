@@ -19,7 +19,6 @@ import {MatInput} from '@angular/material/input'
     selector: 'lwm-search',
     templateUrl: './search.component.html',
     styleUrls: ['./search.component.scss'],
-    standalone: true,
     imports: [ReactiveFormsModule, FormsModule, MatInput, MatAutocompleteTrigger, MatAutocomplete, MatOption, AsyncPipe, HighlightPipe]
 })
 export class SearchComponent implements OnInit, OnDestroy {

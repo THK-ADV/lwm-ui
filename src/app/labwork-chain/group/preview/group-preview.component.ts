@@ -22,7 +22,6 @@ interface SchedulePreviewResult {
     selector: 'lwm-group-preview',
     templateUrl: './group-preview.component.html',
     styleUrls: ['./group-preview.component.scss'],
-    standalone: true,
     imports: [AbstractHeaderComponent, AbstractGroupViewComponent, JsonPipe]
 })
 export class GroupPreviewComponent implements OnInit, OnDestroy {

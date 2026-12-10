@@ -16,7 +16,6 @@ type UserModel = StudentAtom | Employee | Lecturer
     selector: 'lwm-user',
     templateUrl: './user.component.html',
     styleUrls: ['./user.component.scss'],
-    standalone: true,
     imports: [AbstractHeaderComponent, AbstractTableComponent]
 })
 export class UserComponent {

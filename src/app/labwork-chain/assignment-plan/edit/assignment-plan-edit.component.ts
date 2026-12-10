@@ -25,7 +25,6 @@ import {AbstractAssignmentPlanViewComponent} from '../../abstract-assignment-pla
     selector: 'lwm-assignment-plan-edit',
     templateUrl: './assignment-plan-edit.component.html',
     styleUrls: ['./assignment-plan-edit.component.scss'],
-    standalone: true,
     imports: [AbstractAssignmentPlanViewComponent]
 })
 export class AssignmentPlanEditComponent implements OnDestroy {

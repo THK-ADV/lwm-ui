@@ -35,7 +35,6 @@ export interface FormPayload<Protocol> {
     templateUrl: './create-update-dialog.component.html',
     styleUrls: ['./create-update-dialog.component.scss'],
     providers: LWMDateAdapter.defaultProviders(),
-    standalone: true,
     imports: [MatDialogTitle, ReactiveFormsModule, FormsModule, MatDialogContent, MatSlideToggle, MatFormField, MatLabel, MatInput, MatDatepickerInput, MatDatepickerToggle, MatSuffix, MatDatepicker, MatAutocompleteTrigger, MatAutocomplete, MatOption, MatSelect, MatError, MatDialogActions, MatButton, AsyncPipe]
 })
 export class CreateUpdateDialogComponent<Protocol, Model> implements OnInit, OnDestroy {

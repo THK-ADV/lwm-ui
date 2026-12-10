@@ -6,7 +6,6 @@ import {MatSlideToggle} from '@angular/material/slide-toggle'
     selector: 'lwm-dashboard-calendar-settings',
     templateUrl: './dashboard-calendar-settings.component.html',
     styleUrls: ['./dashboard-calendar-settings.component.scss'],
-    standalone: true,
     imports: [MatSlideToggle, ReactiveFormsModule, FormsModule]
 })
 export class DashboardCalendarSettingsComponent implements OnInit {

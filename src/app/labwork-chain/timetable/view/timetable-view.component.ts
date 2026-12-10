@@ -7,7 +7,6 @@ import {AbstractTimetableViewComponent} from '../../abstract-timetable-view/abst
     selector: 'lwm-timetable-view',
     templateUrl: './timetable-view.component.html',
     styleUrls: ['./timetable-view.component.scss'],
-    standalone: true,
     imports: [AbstractTimetableViewComponent]
 })
 export class TimetableViewComponent {

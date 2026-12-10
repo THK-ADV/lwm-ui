@@ -18,7 +18,6 @@ import {MatButton} from '@angular/material/button'
     selector: 'lwm-course-detail',
     templateUrl: './course-detail.component.html',
     styleUrls: ['./course-detail.component.scss'],
-    standalone: true,
     imports: [MatButton]
 })
 export class CourseDetailComponent implements OnDestroy {

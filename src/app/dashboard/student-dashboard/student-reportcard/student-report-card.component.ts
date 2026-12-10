@@ -32,7 +32,6 @@ interface AnnotationView {
     selector: 'lwm-student-report-card',
     templateUrl: './student-report-card.component.html',
     styleUrls: ['./student-report-card.component.scss'],
-    standalone: true,
     imports: [AbstractHeaderComponent, ReportCardTableComponent, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow]
 })
 export class StudentReportCardComponent implements OnInit, OnDestroy {

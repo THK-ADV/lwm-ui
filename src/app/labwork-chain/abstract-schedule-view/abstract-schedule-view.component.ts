@@ -16,8 +16,7 @@ import {
     selector: "lwm-abstract-schedule-view",
     templateUrl: "./abstract-schedule-view.component.html",
     styleUrls: ["./abstract-schedule-view.component.scss"],
-    standalone: true,
-    imports: [FullCalendarModule],
+    imports: [FullCalendarModule]
 })
 export class AbstractScheduleViewComponent implements OnInit {
   @Input() labwork: Readonly<LabworkAtom>;

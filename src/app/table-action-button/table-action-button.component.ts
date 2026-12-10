@@ -8,7 +8,6 @@ import {MatButton} from '@angular/material/button'
     selector: 'lwm-table-action-button',
     templateUrl: './table-action-button.component.html',
     styleUrls: ['./table-action-button.component.scss'],
-    standalone: true,
     imports: [MatButton, MatTooltip, MatIcon]
 })
 export class TableActionButtonComponent { // TODO apply this everywhere

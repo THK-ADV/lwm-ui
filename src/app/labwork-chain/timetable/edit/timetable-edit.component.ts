@@ -30,7 +30,6 @@ import {AbstractTimetableViewComponent} from '../../abstract-timetable-view/abst
     selector: 'lwm-timetable-edit',
     templateUrl: './timetable-edit.component.html',
     styleUrls: ['./timetable-edit.component.scss'],
-    standalone: true,
     imports: [AbstractTimetableViewComponent]
 })
 export class TimetableEditComponent implements AfterViewInit, OnDestroy {

@@ -16,7 +16,6 @@ import {NavComponent} from './nav/nav.component'
     selector: 'app-root',
     templateUrl: './app.component.html',
     styleUrls: ['./app.component.scss'],
-    standalone: true,
     imports: [NavComponent, ProgressBarComponent, AlertComponent, RouterOutlet, AsyncPipe]
 })
 export class AppComponent {

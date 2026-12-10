@@ -10,7 +10,6 @@ import {NgbAlert} from '@ng-bootstrap/ng-bootstrap'
     selector: 'app-alert',
     templateUrl: './alert.component.html',
     styleUrls: ['./alert.component.scss'],
-    standalone: true,
     imports: [NgbAlert, SafeHtmlPipe]
 })
 export class AlertComponent implements OnInit, OnDestroy {

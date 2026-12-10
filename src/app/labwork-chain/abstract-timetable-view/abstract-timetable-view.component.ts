@@ -32,7 +32,6 @@ import { AbstractHeaderComponent } from '../../abstract-header/abstract-header.c
     templateUrl: './abstract-timetable-view.component.html',
     styleUrls: ['./abstract-timetable-view.component.scss'],
     providers: LWMDateAdapter.defaultProviders(),
-    standalone: true,
     imports: [
         AbstractHeaderComponent,
         ReactiveFormsModule,
@@ -44,7 +43,7 @@ import { AbstractHeaderComponent } from '../../abstract-header/abstract-header.c
         MatSuffix,
         MatDatepicker,
         FullCalendarModule,
-    ],
+    ]
 })
 export class AbstractTimetableViewComponent implements OnInit {
   // TODO draw timetable entries from labworks which take place in the same semester

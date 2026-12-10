@@ -13,7 +13,6 @@ import {isUniqueEntity} from '../../models/unique.entity.model'
     selector: 'lwm-evaluation-pattern',
     templateUrl: './evaluation-pattern.component.html',
     styleUrls: ['./evaluation-pattern.component.scss'],
-    standalone: true,
     imports: [AbstractCrudComponent]
 })
 export class EvaluationPatternComponent implements OnInit {

@@ -23,7 +23,6 @@ import {MatToolbar} from '@angular/material/toolbar'
     selector: 'app-nav',
     templateUrl: './nav.component.html',
     styleUrls: ['./nav.component.scss'],
-    standalone: true,
     imports: [MatToolbar, MatIconButton, MatIcon, SearchComponent, MatSidenavContainer, MatSidenav, RouterLink, MatNavList, MatListSubheaderCssMatStyler, MatListItem, RouterLinkActive, MatSidenavContent]
 })
 export class NavComponent implements OnInit, OnDestroy {

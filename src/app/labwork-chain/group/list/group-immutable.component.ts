@@ -8,7 +8,6 @@ import {AbstractHeaderComponent} from '../../../abstract-header/abstract-header.
     selector: 'lwm-group-immutable',
     templateUrl: './group-immutable.component.html',
     styleUrls: ['./group-immutable.component.scss'],
-    standalone: true,
     imports: [AbstractHeaderComponent, AbstractGroupViewComponent]
 })
 export class GroupImmutableComponent implements OnInit {

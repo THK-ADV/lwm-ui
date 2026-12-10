@@ -23,7 +23,6 @@ interface DecisionPayload {
     selector: 'lwm-decision-dialog',
     templateUrl: './decision-dialog.component.html',
     styleUrls: ['./decision-dialog.component.scss'],
-    standalone: true,
     imports: [MatDialogTitle, MatDialogActions, MatButton]
 })
 export class DecisionDialogComponent {

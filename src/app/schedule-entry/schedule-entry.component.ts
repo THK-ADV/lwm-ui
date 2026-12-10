@@ -22,7 +22,6 @@ export const isRescheduledInto = (s: ScheduleEntryAtom, rescheduled?: ReportCard
     selector: 'lwm-schedule-entry',
     templateUrl: './schedule-entry.component.html',
     styleUrls: ['./schedule-entry.component.scss'],
-    standalone: true,
     imports: [ScheduleEntryHeaderComponent, ScheduleEntryTableComponent]
 })
 export class ScheduleEntryComponent implements OnInit, OnDestroy {

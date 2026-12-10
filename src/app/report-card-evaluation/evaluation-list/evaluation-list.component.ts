@@ -45,7 +45,6 @@ interface Summary {
     selector: 'lwm-evaluation-list',
     templateUrl: './evaluation-list.component.html',
     styleUrls: ['./evaluation-list.component.scss'],
-    standalone: true,
     imports: [AbstractHeaderComponent, MatChipSet, MatChip, MatFormField, MatLabel, MatInput, MatTable, MatSort, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatSortHeader, MatCellDef, MatCell, MatIcon, MatTooltip, MatButton, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatPaginator]
 })
 export class EvaluationListComponent implements OnInit, OnDestroy {

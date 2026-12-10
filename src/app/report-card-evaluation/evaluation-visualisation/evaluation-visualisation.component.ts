@@ -17,7 +17,6 @@ import {AbstractHeaderComponent} from '../../abstract-header/abstract-header.com
     templateUrl: './evaluation-visualisation.component.html',
     styleUrls: ['./evaluation-visualisation.component.scss'],
     encapsulation: ViewEncapsulation.None,
-    standalone: true,
     imports: [AbstractHeaderComponent]
 })
 export class EvaluationVisualisationComponent implements OnInit, OnDestroy {

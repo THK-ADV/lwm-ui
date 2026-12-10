@@ -14,7 +14,6 @@ import {MatFormField} from '@angular/material/form-field'
     selector: 'lwm-entry-type-bonus-field',
     templateUrl: './entry-type-bonus-field.component.html',
     styleUrls: ['./entry-type-bonus-field.component.scss'],
-    standalone: true,
     imports: [MatFormField, MatInput, ReactiveFormsModule]
 })
 export class EntryTypeBonusFieldComponent implements OnInit, OnDestroy {

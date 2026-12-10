@@ -16,7 +16,6 @@ export interface ScheduleEntryLike {
     selector: 'lwm-abstract-group-view',
     templateUrl: './abstract-group-view.component.html',
     styleUrls: ['./abstract-group-view.component.scss'],
-    standalone: true,
     imports: [CardListComponent]
 })
 export class AbstractGroupViewComponent {

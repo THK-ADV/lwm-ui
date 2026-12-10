@@ -16,7 +16,6 @@ import {MatFormField, MatLabel} from '@angular/material/form-field'
     selector: 'lwm-abstract-table',
     templateUrl: './abstract-table.component.html',
     styleUrls: ['./abstract-table.component.scss'],
-    standalone: true,
     imports: [MatFormField, MatLabel, MatInput, MatTable, MatSort, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatSortHeader, MatCellDef, MatCell, MatButton, MatTooltip, MatIcon, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatPaginator]
 })
 export class AbstractTableComponent<Model> implements OnInit, OnDestroy {

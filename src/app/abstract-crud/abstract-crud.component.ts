@@ -41,7 +41,6 @@ export interface Deletable<Model extends UniqueEntity> {
     selector: 'lwm-abstract-crud',
     templateUrl: './abstract-crud.component.html',
     styleUrls: ['./abstract-crud.component.scss'],
-    standalone: true,
     imports: [AbstractHeaderComponent, AbstractTableComponent]
 })
 export class AbstractCrudComponent<Protocol, Model extends UniqueEntity> implements OnDestroy {

@@ -66,7 +66,6 @@ interface GroupedLabwork {
     selector: 'app-course.detail',
     templateUrl: './labworks.component.html',
     styleUrls: ['./labworks.component.scss'],
-    standalone: true,
     imports: [CourseDetailComponent, AbstractHeaderComponent, MatAccordion, MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, MatExpansionPanelDescription, MatExpansionPanelContent, MatTable, MatSort, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatSortHeader, MatCellDef, MatCell, MatIcon, TableActionButtonComponent, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, AsyncPipe, KeyValuePipe]
 })
 export class LabworksComponent implements OnInit, OnDestroy {

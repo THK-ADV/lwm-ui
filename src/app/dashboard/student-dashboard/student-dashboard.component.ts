@@ -14,7 +14,6 @@ import {StudentDashboardApplicationComponent} from './student-dashboard-applicat
     selector: 'app-student-dashboard',
     templateUrl: './student-dashboard.component.html',
     styleUrls: ['./student-dashboard.component.scss'],
-    standalone: true,
     imports: [StudentDashboardApplicationComponent, DashboardCalLegendComponent, StudentDashboardCalComponent, StudentDashboardEvalsComponent]
 })
 export class StudentDashboardComponent implements OnInit, OnDestroy {

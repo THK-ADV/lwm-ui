@@ -17,7 +17,6 @@ import {MatButton} from '@angular/material/button'
     selector: 'lwm-application-list',
     templateUrl: './application-list.component.html',
     styleUrls: ['./application-list.component.scss'],
-    standalone: true,
     imports: [MatButton]
 })
 export class ApplicationListComponent implements OnInit, OnDestroy {

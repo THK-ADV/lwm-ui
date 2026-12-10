@@ -15,7 +15,6 @@ enum TernaryState {
     selector: 'lwm-ternary-entry-type-toggle',
     templateUrl: './ternary-entry-type-toggle.component.html',
     styleUrls: ['./ternary-entry-type-toggle.component.scss'],
-    standalone: true,
     imports: [MatButtonToggleGroup, MatButtonToggle]
 })
 export class TernaryEntryTypeToggleComponent implements OnInit, OnDestroy {

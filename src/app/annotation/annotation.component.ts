@@ -22,7 +22,6 @@ export enum AnnotationDialogAction {
     selector: 'lwm-annotation',
     templateUrl: './annotation.component.html',
     styleUrls: ['./annotation.component.scss'],
-    standalone: true,
     imports: [MatDialogTitle, MatDialogContent, ReactiveFormsModule, MatFormField, MatLabel, MatInput, MatDialogActions, MatButton]
 })
 export class AnnotationComponent implements OnInit, OnDestroy {

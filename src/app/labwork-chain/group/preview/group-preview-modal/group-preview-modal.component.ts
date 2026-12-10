@@ -19,7 +19,6 @@ interface StrategyOption {
     selector: 'lwm-group-preview-modal',
     templateUrl: './group-preview-modal.component.html',
     styleUrls: ['./group-preview-modal.component.scss'],
-    standalone: true,
     imports: [MatDialogTitle, MatDialogContent, ReactiveFormsModule, MatFormField, MatLabel, MatSelect, MatOption, MatInput, MatError, MatSlideToggle, MatDialogActions, MatButton]
 })
 export class GroupPreviewModalComponent {

@@ -6,7 +6,6 @@ import {AbstractClosingViewComponent} from '../../abstract-closing-view/abstract
     selector: 'lwm-closing',
     templateUrl: './closing.component.html',
     styleUrls: ['./closing.component.scss'],
-    standalone: true,
     imports: [AbstractClosingViewComponent]
 })
 export class ClosingComponent {

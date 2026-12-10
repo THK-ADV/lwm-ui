@@ -21,8 +21,7 @@ import { minBy } from "../../utils/functions";
     selector: "lwm-dashboard-calendar",
     templateUrl: "./dashboard-calendar.component.html",
     styleUrls: ["./dashboard-calendar.component.scss"],
-    standalone: true,
-    imports: [FullCalendarModule],
+    imports: [FullCalendarModule]
 })
 export class DashboardCalendarComponent<A> implements OnInit {
   @Input() eventTitleFor: (

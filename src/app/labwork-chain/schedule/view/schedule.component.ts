@@ -22,7 +22,6 @@ import {AbstractScheduleViewComponent} from '../../abstract-schedule-view/abstra
     selector: 'lwm-schedule',
     templateUrl: './schedule.component.html',
     styleUrls: ['./schedule.component.scss'],
-    standalone: true,
     imports: [AbstractHeaderComponent, AbstractScheduleViewComponent]
 })
 export class ScheduleComponent implements OnInit {

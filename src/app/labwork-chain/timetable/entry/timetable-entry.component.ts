@@ -53,7 +53,6 @@ interface TimetableEntryDialogData {
     selector: 'lwm-timetable-entry',
     templateUrl: './timetable-entry.component.html',
     styleUrls: ['./timetable-entry.component.scss'],
-    standalone: true,
     imports: [MatDialogTitle, MatDialogContent, ReactiveFormsModule, MatFormField, MatLabel, MatInput, MatAutocompleteTrigger, MatAutocomplete, MatOption, MatButton, MatIconButton, MatSuffix, MatIcon, MatError, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, TableActionButtonComponent, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatDialogActions, AsyncPipe]
 })
 export class TimetableEntryComponent implements OnInit, OnDestroy {

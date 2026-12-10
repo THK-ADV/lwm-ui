@@ -14,7 +14,6 @@ import {AbstractHeaderComponent} from '../../abstract-header/abstract-header.com
     selector: 'lwm-abstract-blacklist-timetable-view',
     templateUrl: './abstract-blacklist-timetable-view.component.html',
     styleUrls: ['./abstract-blacklist-timetable-view.component.scss'],
-    standalone: true,
     imports: [AbstractHeaderComponent, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, TableActionButtonComponent, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow]
 })
 export class AbstractBlacklistTimetableViewComponent implements OnInit {

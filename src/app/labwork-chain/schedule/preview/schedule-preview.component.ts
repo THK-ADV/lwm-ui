@@ -20,7 +20,6 @@ import {AbstractScheduleViewComponent} from '../../abstract-schedule-view/abstra
     selector: 'lwm-schedule-preview',
     templateUrl: './schedule-preview.component.html',
     styleUrls: ['./schedule-preview.component.scss'],
-    standalone: true,
     imports: [AbstractHeaderComponent, AbstractScheduleViewComponent]
 })
 export class SchedulePreviewComponent implements OnInit, OnDestroy {

@@ -8,7 +8,6 @@ import {ApplicationListComponent} from '../../../application-list/application-li
     selector: 'lwm-student-dashboard-application',
     templateUrl: './student-dashboard-application.component.html',
     styleUrls: ['./student-dashboard-application.component.scss'],
-    standalone: true,
     imports: [ApplicationListComponent]
 })
 export class StudentDashboardApplicationComponent {
