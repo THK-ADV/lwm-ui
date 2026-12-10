@@ -50,13 +50,13 @@
         <ng-container matColumnDef="action">
             <th mat-header-cell *matHeaderCellDef mat-sort-header></th>
             <td mat-cell *matCellDef="let element" (click)="$event.stopPropagation()">
-                @if (hasPermission) {
+                @if (hasPermission()) {
                     <button mat-stroked-button color="primary" (click)="onEdit(element)"
                         matTooltip="Bearbeiten" matTooltipPosition="left">
                         <mat-icon>edit</mat-icon>
                     </button>
                 }
-                @if (hasPermission) {
+                @if (hasPermission()) {
                     <button mat-stroked-button color="warn" (click)="onDelete(element)"
                         matTooltip="Löschen"
                         matTooltipPosition="right">

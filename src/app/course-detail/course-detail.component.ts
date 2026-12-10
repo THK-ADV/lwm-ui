@@ -1,4 +1,4 @@
-import {Component, EventEmitter, Input, OnDestroy, Output, inject} from '@angular/core'
+import {Component, OnDestroy, inject, input, output} from '@angular/core'
 import {CourseAtom} from '../models/course.model'
 import {MatDialog} from '@angular/material/dialog'
 import {DialogMode, dialogSubmitTitle, dialogTitle} from '../shared-dialogs/dialog.mode'
@@ -26,38 +26,37 @@ export class CourseDetailComponent implements OnDestroy {
     private readonly courseService = inject(CourseService)
     private readonly alertService = inject(AlertService)
 
-    @Input() course: Readonly<CourseAtom>
-    @Input() hasPermission: Readonly<boolean>
+    readonly course = input.required<Readonly<CourseAtom>>()
+    readonly hasPermission = input.required<Readonly<boolean>>()
 
-    @Output() courseUpdateEmitter: EventEmitter<Readonly<CourseAtom>>
+    readonly courseUpdateEmitter = output<Readonly<CourseAtom>>()
 
     private readonly subs: Subscription[]
 
     constructor() {
         this.subs = []
-        this.courseUpdateEmitter = new EventEmitter<Readonly<CourseAtom>>()
     }
 
     getInitials_(): string {
-        return getInitials(this.course.lecturer)
+        return getInitials(this.course().lecturer)
     }
 
     editAuthorites() {
-        const dialogRef = CourseAuthorityUpdateDialogComponent.instance(this.dialog, this.course)
+        const dialogRef = CourseAuthorityUpdateDialogComponent.instance(this.dialog, this.course())
     }
 
     onEdit() {
-        const inputData = fullCourseFormInputData(this.userService)(this.course, true)
+        const inputData = fullCourseFormInputData(this.userService)(this.course(), true)
         const mode = DialogMode.edit
 
         const payload: FormPayload<CourseProtocol> = {
             headerTitle: dialogTitle(mode, 'Modul'),
             submitTitle: dialogSubmitTitle(mode),
             data: inputData,
-            makeProtocol: output => { // TODO maybe we should merge withCreateProtocol with makeProtocol and give the user the chance to catch up with disabled updates. since they are always used together. don't they?
-                return withCreateProtocol(output, emptyCourseProtocol(), p => {
-                    p.lecturer = this.course.lecturer.id
-                    p.label = this.course.label
+            makeProtocol: data => { // TODO maybe we should merge withCreateProtocol with makeProtocol and give the user the chance to catch up with disabled updates. since they are always used together. don't they?
+                return withCreateProtocol(data, emptyCourseProtocol(), p => {
+                    p.lecturer = this.course().lecturer.id
+                    p.label = this.course().label
                 })
             }
         }
@@ -65,7 +64,7 @@ export class CourseDetailComponent implements OnDestroy {
         const dialog$ = openDialogFromPayload(
             this.dialog,
             payload,
-            p => this.courseService.update(p, this.course.id)
+            p => this.courseService.update(p, this.course().id)
         )
 
         const s = subscribe(dialog$, c => this.courseUpdateEmitter.emit(c))

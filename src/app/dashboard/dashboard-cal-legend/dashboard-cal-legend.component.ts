@@ -1,4 +1,4 @@
-import {Component, EventEmitter, Input, Output} from '@angular/core'
+import {Component, computed, input, output} from '@angular/core'
 import {colorForCourse} from '../../utils/course-colors'
 import {CourseAtom} from '../../models/course.model'
 
@@ -15,19 +15,18 @@ interface LegendViewItem {
 })
 export class DashboardCalLegendComponent {
 
-    @Input() title: string
+    readonly title = input<string>()
+    readonly courses = input.required<CourseAtom[]>()
 
-    @Input() set courses(courses: CourseAtom[]) {
-        this.legendViewItems = courses.map(c => ({
+    readonly legendViewItems = computed<LegendViewItem[]>(() =>
+        this.courses().map(c => ({
             label: c.abbreviation,
             color: colorForCourse(c.id),
             course: c
         }))
-    }
+    )
 
-    @Output() legendClicked = new EventEmitter<CourseAtom>()
-
-    legendViewItems: LegendViewItem[]
+    readonly legendClicked = output<CourseAtom>()
 
     onClick = (l: LegendViewItem) =>
         this.legendClicked.emit(l.course)

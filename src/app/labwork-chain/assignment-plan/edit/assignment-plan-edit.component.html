@@ -1,9 +1,9 @@
 <lwm-abstract-assignment-plan-view
-        [labwork]="labwork"
-        [assignmentEntries]="assignmentEntries"
+        [labwork]="labwork()"
+        [assignmentEntries]="assignmentEntries()"
         [canCreate]="canCreate()"
-        [canEdit]="hasPermission"
-        [canDelete]="hasPermission"
+        [canEdit]="hasPermission()"
+        [canDelete]="hasPermission()"
         (createEmitter)="onCreate()"
         (deleteEmitter)="onDelete($event)"
         (updateEmitter)="onEdit($event)">

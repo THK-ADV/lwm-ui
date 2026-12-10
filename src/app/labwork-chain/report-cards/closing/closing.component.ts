@@ -1,4 +1,4 @@
-import {Component, EventEmitter, Input, Output} from '@angular/core'
+import {Component, input, output} from '@angular/core'
 import {LabworkAtom} from '../../../models/labwork.model'
 import {AbstractClosingViewComponent} from '../../abstract-closing-view/abstract-closing-view.component'
 
@@ -10,13 +10,12 @@ import {AbstractClosingViewComponent} from '../../abstract-closing-view/abstract
 })
 export class ClosingComponent {
 
-    @Input() labwork: Readonly<LabworkAtom>
-    @Input() reportCards: Readonly<number>
-    @Input() hasPermission: Readonly<boolean>
+    readonly labwork = input.required<Readonly<LabworkAtom>>()
+    readonly reportCards = input.required<Readonly<number>>()
+    readonly hasPermission = input.required<Readonly<boolean>>()
 
-    @Output() labworkUpdate: EventEmitter<LabworkAtom>
+    readonly labworkUpdate = output<LabworkAtom>()
 
     constructor() {
-        this.labworkUpdate = new EventEmitter<LabworkAtom>()
     }
 }

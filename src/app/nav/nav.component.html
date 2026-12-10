@@ -1,4 +1,4 @@
-@if (authorities) {
+@if (authorities()) {
     <div class="lwm-container" [class.lwm-is-mobile]="mobileQuery.matches">
         <mat-toolbar color="primary" class="lwm-toolbar">
             <button mat-icon-button (click)="snav.toggle()">

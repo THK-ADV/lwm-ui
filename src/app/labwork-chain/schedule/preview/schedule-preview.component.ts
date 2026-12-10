@@ -1,4 +1,4 @@
-import {Component, EventEmitter, Input, OnDestroy, OnInit, Output, inject} from '@angular/core'
+import {Component, OnDestroy, OnInit, computed, inject, input, output} from '@angular/core'
 import {LabworkAtom} from '../../../models/labwork.model'
 import {TimetableAtom} from '../../../models/timetable'
 import {ScheduleEntryEvent, ScheduleEntryProps} from '../view/schedule-view-model'
@@ -27,47 +27,37 @@ export class SchedulePreviewComponent implements OnInit, OnDestroy {
     private readonly service = inject(ScheduleEntryService)
     private readonly loadingService = inject(LoadingService)
 
-    @Input() labwork: Readonly<LabworkAtom>
-    @Input() timetable: Readonly<TimetableAtom>
-    @Input() hasPermission: Readonly<boolean>
+    readonly labwork = input.required<Readonly<LabworkAtom>>()
+    readonly timetable = input.required<Readonly<TimetableAtom>>()
+    readonly hasPermission = input.required<Readonly<boolean>>()
 
-    private _entries: Readonly<ScheduleEntryGen[]>
+    readonly entries = input.required<Readonly<ScheduleEntryGen[]>>()
 
-    @Input() set entries(entries: Readonly<ScheduleEntryGen[]>) {
-        this.updateCalendar(entries)
-        this._entries = entries
-    }
+    readonly createScheduleEmitter = output<ScheduleEntryAtom[]>()
+    readonly deleteSchedulePreviewEmitter = output<void>()
 
-    @Output() createScheduleEmitter: EventEmitter<ScheduleEntryAtom[]>
-    @Output() deleteSchedulePreviewEmitter: EventEmitter<void>
-
-    dates: ScheduleEntryEvent<ScheduleEntryProps>[]
+    readonly dates = computed<ScheduleEntryEvent<ScheduleEntryProps>[]>(() =>
+        makeScheduleEntryEvents(this.entries())
+    )
     headerTitle: string
     private subs: Subscription[]
 
     constructor() {
-        this.createScheduleEmitter = new EventEmitter<ScheduleEntryAtom[]>()
-        this.deleteSchedulePreviewEmitter = new EventEmitter<void>()
         this.subs = []
     }
 
     ngOnInit() {
         console.log('schedule preview component loaded')
 
-        this.headerTitle = `Staffelplan-Vorschau für ${this.labwork.label}`
+        this.headerTitle = `Staffelplan-Vorschau für ${this.labwork().label}`
     }
 
     ngOnDestroy() {
         this.subs.forEach(s => s.unsubscribe())
     }
 
-    private updateCalendar = (scheduleEntries: Readonly<ScheduleEntryGen[]>) => {
-        console.log('updating schedule preview cal')
-        this.dates = makeScheduleEntryEvents(scheduleEntries)
-    }
-
     canDeleteAndCommit = (): ActionType[] =>
-        this.hasPermission ? [{type: 'delete', label: undefined}, {type: 'upload', label: undefined}] : []
+        this.hasPermission() ? [{type: 'delete', label: undefined}, {type: 'upload', label: undefined}] : []
 
     performAction = (action: LWMActionType) => {
         switch (action) {
@@ -86,7 +76,7 @@ export class SchedulePreviewComponent implements OnInit, OnDestroy {
         const dialogRef = DeleteDialogComponent.instance(
             this.dialog,
             {
-                id: this.labwork.id,
+                id: this.labwork().id,
                 label: 'Staffelplan-Vorschau inkl. Gruppen'
             }
         )
@@ -111,7 +101,7 @@ export class SchedulePreviewComponent implements OnInit, OnDestroy {
 
         const s = subscribeConfirmationDialog(
             dialogRef,
-            () => spinning(createSchedule(this.labwork.course.id, this.labwork.id, this._entries, this.service)),
+            () => spinning(createSchedule(this.labwork().course.id, this.labwork().id, this.entries(), this.service)),
             xs => this.createScheduleEmitter.emit(xs),
             voidF
         )

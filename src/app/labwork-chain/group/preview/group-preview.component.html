@@ -4,7 +4,7 @@
     (performAction)="onPreview()">
 </lwm-abstract-header>
 
-@if (previewResult) {
+@if (previewResult(); as previewResult) {
     <p>
         Staffelplan wurde in {{previewResult.fitness + 1}} Durchläufen mit {{previewResult.conflicts.length}} Konflikten
         generiert.
@@ -21,4 +21,4 @@
     <p>Letzer Termin: {{lastDate()}}</p>
 }
 
-<lwm-abstract-group-view [entries]="scheduleEntries"></lwm-abstract-group-view>
+<lwm-abstract-group-view [entries]="scheduleEntries()"></lwm-abstract-group-view>

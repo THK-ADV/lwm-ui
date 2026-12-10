@@ -1,7 +1,7 @@
 <div class="abstractTableMainTitle">
-    <h1>{{headerTitle}}</h1>
+    <h1>{{headerTitle()}}</h1>
     <span>
-        @for (action of actions_; track action) {
+        @for (action of actions(); track $index) {
             <button
                 mat-flat-button
                 [color]="action.action.color"

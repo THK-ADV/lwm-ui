@@ -1,4 +1,4 @@
-import {Component, Input} from '@angular/core'
+import {Component, computed, input} from '@angular/core'
 import {Group} from '../../models/group.model'
 import {format, formatTime} from '../../utils/lwmdate-adapter'
 import {Card, CardListComponent} from '../../card-list/card-list.component'
@@ -20,11 +20,9 @@ export interface ScheduleEntryLike {
 })
 export class AbstractGroupViewComponent {
 
-    @Input() set entries(entries: ScheduleEntryLike[]) {
-        this.groups = this.toCardGroups(entries)
-    }
+    readonly entries = input.required<Readonly<ScheduleEntryLike[]>>()
 
-    groups: Card<Group, ScheduleEntryLike>[]
+    readonly groups = computed(() => this.toCardGroups(this.entries()))
 
     cardTitle = (group: Group) => `${group.label} - ${group.members.length} Teilnehmer`
 

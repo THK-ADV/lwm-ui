@@ -5,8 +5,8 @@
 <ng-content></ng-content>
 
 <div>
-    @if (reportCardsAvailable && !reportCardPublished()) {
-        @if (hasPermission) {
+    @if (reportCardsAvailable() && !reportCardPublished()) {
+        @if (hasPermission()) {
             <button mat-flat-button
                 color="primary"
                 (click)="publishReportCards()">Notenhefte veröffentlichen

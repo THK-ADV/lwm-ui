@@ -1,17 +1,15 @@
 <lwm-abstract-closing-view
-    [labwork]="labwork"
-    [labworkUpdate]="labworkUpdate"
-    [hasPermission]="hasPermission"
+    [labwork]="labwork()"
+    (labworkUpdate)="labworkUpdate.emit($event)"
+    [hasPermission]="hasPermission()"
     [reportCardsAvailable]="reportCardsAvailable()"
     titlePrefix="Notenhefterstellung">
     <div>
-        @if (hasPermission) {
-            @if (hasPermission) {
-                <button mat-flat-button
-                    color="primary"
-                    (click)="createReportCards()">Notenhefte erstellen
-                </button>
-            }
+        @if (hasPermission()) {
+            <button mat-flat-button
+                color="primary"
+                (click)="createReportCards()">Notenhefte erstellen
+            </button>
         } @else {
             <p>Notenhefte noch nicht erstellt</p>
         }

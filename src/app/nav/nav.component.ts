@@ -1,5 +1,5 @@
 import {MediaMatcher} from '@angular/cdk/layout'
-import {ChangeDetectorRef, Component, Input, OnDestroy, OnInit, inject} from '@angular/core'
+import {ChangeDetectorRef, Component, OnDestroy, OnInit, inject, input} from '@angular/core'
 import {from, identity, Subscription} from 'rxjs'
 import {AuthorityAtom} from '../models/authority.model'
 import {Config} from '../models/config.model'
@@ -32,7 +32,7 @@ export class NavComponent implements OnInit, OnDestroy {
     private readonly router = inject(Router)
     private readonly keycloak = inject(Keycloak)
 
-    @Input() authorities: AuthorityAtom[]
+    readonly authorities = input.required<AuthorityAtom[]>()
 
     private sub: Subscription
     readonly configs: Config[]
@@ -67,9 +67,9 @@ export class NavComponent implements OnInit, OnDestroy {
     }
 
     private updateUI = () => {
-        const [roleAuths, moduleAuths] = partition(this.authorities, a => a.course === undefined)
+        const [roleAuths, moduleAuths] = partition(this.authorities(), a => a.course === undefined)
 
-        this.user = this.authorities[0].user
+        this.user = this.authorities()[0].user
 
         this.moduleAuthorities = moduleAuths
             .sort((a, b) => (a.course as CourseAtom).abbreviation.localeCompare((b.course as CourseAtom).abbreviation))

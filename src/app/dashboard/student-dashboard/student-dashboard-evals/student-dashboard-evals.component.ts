@@ -1,4 +1,4 @@
-import {Component, Input, OnInit} from '@angular/core'
+import {Component, OnInit, input} from '@angular/core'
 import {DashboardEvaluationResult} from '../../../models/dashboard.model'
 
 @Component({
@@ -10,7 +10,7 @@ export class StudentDashboardEvalsComponent implements OnInit {
 
     // TODO style
 
-    @Input() evals: DashboardEvaluationResult[]
+    readonly evals = input.required<DashboardEvaluationResult[]>()
 
     constructor() {
     }
@@ -19,5 +19,5 @@ export class StudentDashboardEvalsComponent implements OnInit {
     }
 
     hasPassedLabworks = () =>
-        this.evals.length > 0
+        this.evals().length > 0
 }

@@ -2,9 +2,9 @@
 
 @if (hasLabworksToApplyFor()) {
     <lwm-application-list
-        [labworks]="labworks"
-        [apps]="labworkApplications"
-        [applicant]="student"
+        [labworks]="labworks()"
+        [apps]="applications()"
+        [applicant]="student()"
         (applicationEmitter)="onApplicationChange($event)">
     </lwm-application-list>
 } @else {

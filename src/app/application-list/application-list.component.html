@@ -1,5 +1,5 @@
 <div class="application-card-list">
-    @for (labwork of labworks; track labwork) {
+    @for (labwork of visibleLabworks(); track labwork) {
         <div class="application-card-container">
             <div class="application-card-header">
                 <div class="application-card-title">{{labwork.label}}</div>

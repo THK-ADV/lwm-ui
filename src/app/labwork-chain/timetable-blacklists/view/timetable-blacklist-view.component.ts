@@ -1,4 +1,4 @@
-import {Component, Input} from '@angular/core'
+import {Component, input} from '@angular/core'
 import {LabworkAtom} from '../../../models/labwork.model'
 import {TimetableAtom} from '../../../models/timetable'
 import {AbstractBlacklistTimetableViewComponent} from '../../abstract-blacklist-timetable-view/abstract-blacklist-timetable-view.component'
@@ -10,6 +10,6 @@ import {AbstractBlacklistTimetableViewComponent} from '../../abstract-blacklist-
     imports: [AbstractBlacklistTimetableViewComponent]
 })
 export class TimetableBlacklistViewComponent {
-    @Input() labwork: Readonly<LabworkAtom>
-    @Input() timetable: Readonly<TimetableAtom>
+    readonly labwork = input.required<Readonly<LabworkAtom>>()
+    readonly timetable = input.required<Readonly<TimetableAtom>>()
 }

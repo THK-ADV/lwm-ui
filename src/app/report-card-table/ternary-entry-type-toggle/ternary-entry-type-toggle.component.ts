@@ -1,4 +1,4 @@
-import {Component, Input, OnDestroy, OnInit, inject} from '@angular/core'
+import {Component, OnDestroy, OnInit, inject, input} from '@angular/core'
 import {ReportCardEntryAtom, ReportCardEntryType} from '../../models/report-card-entry.model'
 import {ReportCardEntryTypeService} from '../../services/report-card-entry-type.service'
 import {identity, Subscription} from 'rxjs'
@@ -22,9 +22,9 @@ export class TernaryEntryTypeToggleComponent implements OnInit, OnDestroy {
 
     private subs: Subscription[] = []
 
-    @Input() entry: ReportCardEntryAtom
-    @Input() attr: string
-    @Input() canApprove: boolean
+    readonly entry = input.required<ReportCardEntryAtom>()
+    readonly attr = input.required<string>()
+    readonly canApprove = input.required<boolean>()
 
     state?: TernaryState
 
@@ -34,7 +34,7 @@ export class TernaryEntryTypeToggleComponent implements OnInit, OnDestroy {
 
     onChange = (value: number) => {
         const update$ = (t: ReportCardEntryType) =>
-            this.service.update(this.entry.labwork.course, t.id, {...t, bool: this.fromNumber(value)})
+            this.service.update(this.entry().labwork.course, t.id, {...t, bool: this.fromNumber(value)})
 
         mapUndefined(
             this.currentType(),
@@ -54,7 +54,7 @@ export class TernaryEntryTypeToggleComponent implements OnInit, OnDestroy {
     }
 
     private currentType = (): ReportCardEntryType | undefined =>
-        this.entry.entryTypes.find(_ => _.entryType === this.attr)
+        this.entry().entryTypes.find(_ => _.entryType === this.attr())
 
     private fromReportCardEntryType = (t: ReportCardEntryType): TernaryState => {
         const bool = t.bool

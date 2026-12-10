@@ -1,4 +1,4 @@
-import {Component, EventEmitter, Input, OnInit, Output} from '@angular/core'
+import {Component, OnInit, effect, input, output} from '@angular/core'
 import {LabworkAtom} from '../../models/labwork.model'
 import {TimetableAtom} from '../../models/timetable'
 import {MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow} from '@angular/material/table'
@@ -18,19 +18,16 @@ import {AbstractHeaderComponent} from '../../abstract-header/abstract-header.com
 })
 export class AbstractBlacklistTimetableViewComponent implements OnInit {
 
-    @Input() labwork: Readonly<LabworkAtom>
-    @Input() canCreate: LWMActionType | undefined
-    @Input() canEdit: boolean
-    @Input() canDelete: boolean
+    readonly labwork = input.required<Readonly<LabworkAtom>>()
+    readonly canCreate = input<LWMActionType>()
+    readonly canEdit = input<boolean>()
+    readonly canDelete = input<boolean>()
 
-    @Input() set timetable(t: Readonly<TimetableAtom>) {
-        this.dataSource.data = t.localBlacklist
-            .sort((lhs, rhs) => dateOrderingASC(lhs.date, rhs.date))
-    }
+    readonly timetable = input.required<Readonly<TimetableAtom>>()
 
-    @Output() createEmitter: EventEmitter<void>
-    @Output() deleteEmitter: EventEmitter<Blacklist>
-    @Output() updateEmitter: EventEmitter<Blacklist>
+    readonly createEmitter = output<void>()
+    readonly deleteEmitter = output<Blacklist>()
+    readonly updateEmitter = output<Blacklist>()
 
     headerTitle: string
     dataSource = new MatTableDataSource<Blacklist>()
@@ -41,36 +38,38 @@ export class AbstractBlacklistTimetableViewComponent implements OnInit {
     private readonly prepareTableContent = formatBlacklistTableEntry // TODO apply this pattern everywhere
 
     constructor() {
-        this.createEmitter = new EventEmitter<void>()
-        this.deleteEmitter = new EventEmitter<Blacklist>()
-        this.updateEmitter = new EventEmitter<Blacklist>()
 
         this.columns = localBlacklistsColumns()
         this.displayedColumns = this.columns.map(c => c.attr).concat('action') // TODO add permission check
         this.actions = []
+
+        effect(() => {
+            this.dataSource.data = [...this.timetable().localBlacklist]
+                .sort((lhs, rhs) => dateOrderingASC(lhs.date, rhs.date))
+        })
     }
 
     ngOnInit() {
         console.log('timetable blacklist component loaded')
-        this.headerTitle = `${this.canEdit ? 'Bearbeitung geblockter' : 'Geblockte'}  Tage für ${this.labwork.label}`
+        this.headerTitle = `${this.canEdit() ? 'Bearbeitung geblockter' : 'Geblockte'}  Tage für ${this.labwork().label}`
 
         // TODO permission
-        if (this.canEdit) {
+        if (this.canEdit()) {
             this.actions.push(editAction())
         }
 
-        if (this.canDelete) {
+        if (this.canDelete()) {
             this.actions.push(deleteAction())
         }
     }
 
     canCreateF = () =>
-        foldUndefined(this.canCreate, x => [{type: x, label: undefined}], () => [])
+        foldUndefined(this.canCreate(), x => [{type: x, label: undefined}], () => [])
 
     onCreate = () => this.createEmitter.emit()
 
     onSelect = (blacklist: Blacklist) => {
-        if (this.canEdit) {
+        if (this.canEdit()) {
             this.updateEmitter.emit(blacklist)
         }
     }

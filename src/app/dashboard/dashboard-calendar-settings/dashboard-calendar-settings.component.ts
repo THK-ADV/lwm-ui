@@ -1,4 +1,4 @@
-import {Component, EventEmitter, OnInit, Output} from '@angular/core'
+import {Component, OnInit, output} from '@angular/core'
 import {ReactiveFormsModule, FormsModule} from '@angular/forms'
 import {MatSlideToggle} from '@angular/material/slide-toggle'
 
@@ -13,7 +13,7 @@ export class DashboardCalendarSettingsComponent implements OnInit {
     ownEntriesOnly: boolean
     toggleLabel: string
 
-    @Output() ownEntriesOnlyChange = new EventEmitter<boolean>()
+    readonly ownEntriesOnlyChange = output<boolean>()
 
     constructor() {
         this.ownEntriesOnly = true // defaults to true

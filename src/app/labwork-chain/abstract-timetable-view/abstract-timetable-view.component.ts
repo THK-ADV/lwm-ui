@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core'
+import { Component, OnInit, computed, effect, input } from '@angular/core'
 import { LWMDateAdapter } from '../../utils/lwmdate-adapter'
 import { LabworkAtom } from '../../models/labwork.model'
 import { TimetableAtom } from '../../models/timetable'
@@ -48,22 +48,16 @@ import { AbstractHeaderComponent } from '../../abstract-header/abstract-header.c
 export class AbstractTimetableViewComponent implements OnInit {
   // TODO draw timetable entries from labworks which take place in the same semester
 
-  @Input() labwork: Readonly<LabworkAtom>
-  @Input() canEdit: boolean
+  readonly labwork = input.required<Readonly<LabworkAtom>>()
+  readonly canEdit = input<boolean>()
 
-  @Input() selectDate: (start: Date, end: Date) => void
-  @Input() clickEvent: (event: CalendarEvent) => void
-  @Input() dropEvent: (event: CalendarEvent) => void
-  @Input() resizeEvent: (event: CalendarEvent) => void
-  @Input() copyEvent: (event: CalendarEvent) => void
+  readonly selectDate = input<(start: Date, end: Date) => void>()
+  readonly clickEvent = input<(event: CalendarEvent) => void>()
+  readonly dropEvent = input<(event: CalendarEvent) => void>()
+  readonly resizeEvent = input<(event: CalendarEvent) => void>()
+  readonly copyEvent = input<(event: CalendarEvent) => void>()
 
-  @Input() set timetable(t: Readonly<TimetableAtom>) {
-    this.formGroup.controls.start.setValue(t.start, { emitEvent: false })
-    this.calendarOptions.events = makeCalendarEvents(t)
-    this.workloads = calculateWorkload(t.entries).sort(
-      (lhs, rhs) => lhs.workload - rhs.workload,
-    )
-  }
+  readonly timetable = input.required<Readonly<TimetableAtom>>()
 
   calendarOptions: CalendarOptions = {
     plugins: calendarPlugins,
@@ -89,38 +83,48 @@ export class AbstractTimetableViewComponent implements OnInit {
 
   headerTitle: string
   readonly formGroup: FormGroup
-  workloads: SupervisorWorkload[]
+
+  readonly workloads = computed<SupervisorWorkload[]>(() =>
+    calculateWorkload(this.timetable().entries).sort(
+      (lhs, rhs) => lhs.workload - rhs.workload,
+    )
+  )
 
   constructor() {
-    this.workloads = []
     this.formGroup = new FormGroup({
       start: new FormControl(
         { value: '', disabled: false },
         Validators.required,
       ),
     })
+
+    effect(() => {
+      const t = this.timetable()
+      this.formGroup.controls.start.setValue(t.start, { emitEvent: false })
+      this.calendarOptions.events = makeCalendarEvents(t)
+    })
   }
 
   ngOnInit() {
-    this.headerTitle = `${this.canEdit ? 'Rahmenplanbearbeitung' : 'Rahmenplan'} für ${this.labwork.label}`
-    this.calendarOptions.editable = this.canEdit
-    if (this.canEdit) {
+    this.headerTitle = `${this.canEdit() ? 'Rahmenplanbearbeitung' : 'Rahmenplan'} für ${this.labwork().label}`
+    this.calendarOptions.editable = this.canEdit()
+    if (this.canEdit()) {
       this.startDateControl().enable()
       this.calendarOptions.selectAllow = (date, _) => {
         return isValidTimetableEntry(date.start, date.end)
       }
       this.calendarOptions.select = (arg: DateSelectArg) => {
-        this.selectDate(arg.start, arg.end)
+        this.selectDate()?.(arg.start, arg.end)
       }
       this.calendarOptions.eventClick = (arg) => {
-        this.clickEvent(this.toCalenderEvent(arg.event))
+        this.clickEvent()?.(this.toCalenderEvent(arg.event))
       }
       this.calendarOptions.eventDrop = (arg: EventDropArg) => {
         if (arg.jsEvent.altKey) {
-          this.copyEvent(this.toCalenderEvent(arg.event))
+          this.copyEvent()?.(this.toCalenderEvent(arg.event))
           arg.revert
         } else {
-          this.dropEvent(this.toCalenderEvent(arg.event))
+          this.dropEvent()?.(this.toCalenderEvent(arg.event))
         }
       }
       this.calendarOptions.eventResize = (arg) => {
@@ -136,7 +140,7 @@ export class AbstractTimetableViewComponent implements OnInit {
           return
         }
 
-        this.resizeEvent(this.toCalenderEvent(arg.event))
+        this.resizeEvent()?.(this.toCalenderEvent(arg.event))
       }
     } else {
       this.startDateControl().disable()

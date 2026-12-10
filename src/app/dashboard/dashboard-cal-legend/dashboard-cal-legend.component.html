@@ -1,9 +1,9 @@
-@if (legendViewItems && legendViewItems.length > 0) {
-    @if (title) {
-        <h2>{{title}}</h2>
+@if (legendViewItems().length > 0) {
+    @if (title()) {
+        <h2>{{title()}}</h2>
     }
     <div class="ed-chips legend">
-        @for (l of legendViewItems; track l) {
+        @for (l of legendViewItems(); track l) {
             <div
                 [style]="{backgroundColor: l.color}"
                 (click)="onClick(l)">

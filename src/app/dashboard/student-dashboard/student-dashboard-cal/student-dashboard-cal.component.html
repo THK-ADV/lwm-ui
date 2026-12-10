@@ -1,7 +1,7 @@
 @if (hasCalendarEntries) {
     <lwm-dashboard-calendar
         [startAtToday]="true"
-        [semester]="semester"
+        [semester]="semester()"
         [scheduleEntryEvents]="scheduleEntryEvents"
         [eventTitleFor]="eventTitleFor"
         (eventClickEmitter)="onEventClick($event)">

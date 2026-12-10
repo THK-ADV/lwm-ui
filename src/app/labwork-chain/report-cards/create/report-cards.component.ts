@@ -1,4 +1,4 @@
-import {Component, EventEmitter, Input, Output, inject} from '@angular/core'
+import {Component, inject, input, output} from '@angular/core'
 import {LabworkAtom} from '../../../models/labwork.model'
 import {ReportCardEntryService} from '../../../services/report-card-entry.service'
 import {Subscription} from 'rxjs'
@@ -17,23 +17,21 @@ export class ReportCardsComponent {
     private readonly reportCardEntryService = inject(ReportCardEntryService)
     private readonly loadingService = inject(LoadingService)
 
-    @Input() labwork: Readonly<LabworkAtom>
-    @Input() reportCards: Readonly<number>
-    @Input() hasPermission: Readonly<boolean>
+    readonly labwork = input.required<Readonly<LabworkAtom>>()
+    readonly reportCards = input.required<Readonly<number>>()
+    readonly hasPermission = input.required<Readonly<boolean>>()
 
-    @Output() labworkUpdate: EventEmitter<LabworkAtom>
-    @Output() createReportCardEmitter: EventEmitter<number>
+    readonly labworkUpdate = output<LabworkAtom>()
+    readonly createReportCardEmitter = output<number>()
 
     private subs: Subscription[]
 
     constructor() {
-        this.labworkUpdate = new EventEmitter<LabworkAtom>()
-        this.createReportCardEmitter = new EventEmitter<number>()
         this.subs = []
     }
 
     createReportCards = () => {
-        const create$ = this.reportCardEntryService.create(this.labwork.course.id, this.labwork.id)
+        const create$ = this.reportCardEntryService.create(this.labwork().course.id, this.labwork().id)
         const spinning = withSpinning<number>(this.loadingService)
 
         const s = subscribe(
@@ -44,5 +42,5 @@ export class ReportCardsComponent {
         this.subs.push(s)
     }
 
-    reportCardsAvailable = () => this.reportCards > 0
+    reportCardsAvailable = () => this.reportCards() > 0
 }

@@ -1,4 +1,4 @@
-import {Component, Input, OnInit, inject} from '@angular/core'
+import {Component, OnInit, inject, input} from '@angular/core'
 import {FormControl, FormGroup, Validators, ReactiveFormsModule} from '@angular/forms'
 import {RoomService} from '../../services/room.service'
 import {Observable} from 'rxjs'
@@ -19,7 +19,7 @@ import {MatFormField, MatLabel, MatError} from '@angular/material/form-field'
 export class RescheduleCreateOwnComponent implements OnInit {
     private readonly roomService = inject(RoomService)
 
-    @Input() fg: FormGroup
+    readonly fg = input.required<FormGroup>()
 
     readonly startTimeControl: FormControl
     readonly endTimeControl: FormControl
@@ -43,13 +43,13 @@ export class RescheduleCreateOwnComponent implements OnInit {
     }
 
     ngOnInit(): void {
-        this.fg.removeControl('start')
-        this.fg.removeControl('end')
-        this.fg.removeControl('room')
+        this.fg().removeControl('start')
+        this.fg().removeControl('end')
+        this.fg().removeControl('room')
 
-        this.fg.addControl('start', this.startTimeControl)
-        this.fg.addControl('end', this.endTimeControl)
-        this.fg.addControl('room', this.roomControl)
+        this.fg().addControl('start', this.startTimeControl)
+        this.fg().addControl('end', this.endTimeControl)
+        this.fg().addControl('room', this.roomControl)
 
         resetControls([this.startTimeControl, this.endTimeControl, this.roomControl])
     }

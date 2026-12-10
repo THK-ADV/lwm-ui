@@ -1,4 +1,4 @@
-import {Component, Input} from '@angular/core'
+import {Component, input} from '@angular/core'
 import {LabworkAtom} from '../../../models/labwork.model'
 import {TimetableAtom} from '../../../models/timetable'
 import {AbstractTimetableViewComponent} from '../../abstract-timetable-view/abstract-timetable-view.component'
@@ -10,6 +10,6 @@ import {AbstractTimetableViewComponent} from '../../abstract-timetable-view/abst
     imports: [AbstractTimetableViewComponent]
 })
 export class TimetableViewComponent {
-    @Input() labwork: Readonly<LabworkAtom>
-    @Input() timetable: Readonly<TimetableAtom>
+    readonly labwork = input.required<Readonly<LabworkAtom>>()
+    readonly timetable = input.required<Readonly<TimetableAtom>>()
 }

@@ -1,4 +1,4 @@
-import {Component, Input, OnDestroy, OnInit, inject} from '@angular/core'
+import {Component, OnDestroy, OnInit, inject, input} from '@angular/core'
 import {ReportCardEntryAtom, ReportCardEntryType} from '../../models/report-card-entry.model'
 import {FormControl, ReactiveFormsModule} from '@angular/forms'
 import {ReportCardEntryTypeService} from '../../services/report-card-entry-type.service'
@@ -22,9 +22,9 @@ export class EntryTypeBonusFieldComponent implements OnInit, OnDestroy {
     fc?: FormControl
     private subs: Subscription[]
 
-    @Input() entry: ReportCardEntryAtom
-    @Input() attr: string
-    @Input() canApprove: boolean
+    readonly entry = input.required<ReportCardEntryAtom>()
+    readonly attr = input.required<string>()
+    readonly canApprove = input.required<boolean>()
 
     constructor() {
         this.subs = []
@@ -40,8 +40,8 @@ export class EntryTypeBonusFieldComponent implements OnInit, OnDestroy {
 
     private createFormControl = () => {
         const updateChanges = (entry: Readonly<ReportCardEntryType>, v: number) => {
-            const update$ = this.service.update(this.entry.labwork.course, entry.id, {...entry, int: v})
-            const updateUI = (u: ReportCardEntryType) => this.entry.entryTypes = this.entry.entryTypes.map(x => x.id === u.id ? u : x)
+            const update$ = this.service.update(this.entry().labwork.course, entry.id, {...entry, int: v})
+            const updateUI = (u: ReportCardEntryType) => this.entry().entryTypes = this.entry().entryTypes.map(x => x.id === u.id ? u : x)
             this.subs.push(subscribe(update$, updateUI))
         }
 
@@ -53,7 +53,7 @@ export class EntryTypeBonusFieldComponent implements OnInit, OnDestroy {
             entry => {
                 this.fc = new FormControl(entry.int)
 
-                if (!this.canApprove) {
+                if (!this.canApprove()) {
                     this.fc.disable()
                 }
                 const s = subscribe(this.fc.valueChanges.pipe(distinctUntilChanged()), v => {
@@ -66,7 +66,7 @@ export class EntryTypeBonusFieldComponent implements OnInit, OnDestroy {
     }
 
     private maybeBonus = (): ReportCardEntryType | undefined =>
-        this.entry.entryTypes.find(_ => _.entryType === this.attr)
+        this.entry().entryTypes.find(_ => _.entryType === this.attr())
 
     focusOut = (value: any, fc: FormControl) => {
         if (isString(value)) {

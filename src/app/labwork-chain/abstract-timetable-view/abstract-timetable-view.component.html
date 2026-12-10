@@ -16,7 +16,7 @@
 
 <full-calendar [options]="calendarOptions"></full-calendar>
 
-@for (workload of workloads; track workload) {
+@for (workload of workloads(); track workload) {
     <p>
         {{ displayWorkload(workload) }}
     </p>

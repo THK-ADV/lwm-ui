@@ -1,4 +1,4 @@
-import {Component, Input, OnDestroy, OnInit, ViewChild, inject} from '@angular/core'
+import {Component, OnDestroy, OnInit, inject, input, viewChild} from '@angular/core'
 import {TableHeaderColumn} from '../../abstract-crud/abstract-crud.component'
 import {Observable, Subscription} from 'rxjs'
 import {explicitEvaluationKind, ReportCardEvaluationAtom} from '../../models/report-card-evaluation'
@@ -59,11 +59,11 @@ export class EvaluationListComponent implements OnInit, OnDestroy {
 
     private static readonly detailReportCardsLabel = 'Detailierte Praktikumsleistungen herunterladen'
 
-    @Input() labwork: LabworkAtom
-    @Input() hasPermission: boolean
+    readonly labwork = input.required<LabworkAtom>()
+    readonly hasPermission = input.required<boolean>()
 
-    @ViewChild(MatSort, {static: true}) matSort: MatSort
-    @ViewChild(MatPaginator, {static: true}) paginator: MatPaginator
+    readonly matSort = viewChild.required(MatSort)
+    readonly paginator = viewChild.required(MatPaginator)
 
     readonly columns: TableHeaderColumn[]
     readonly displayedColumns: string[]
@@ -104,7 +104,7 @@ export class EvaluationListComponent implements OnInit, OnDestroy {
 
         this.updateUI(this.toEval(this.evalService.getAll(this.courseId(), this.labworkId())))
 
-        if (this.hasPermission) {
+        if (this.hasPermission()) {
             this.displayedColumns.push('action')
         }
     }
@@ -132,8 +132,8 @@ export class EvaluationListComponent implements OnInit, OnDestroy {
                     return data[property]
             }
         }
-        this.dataSource.paginator = this.paginator
-        this.dataSource.sort = this.matSort
+        this.dataSource.paginator = this.paginator()
+        this.dataSource.sort = this.matSort()
         this.dataSource.filterPredicate = (e, filter) =>
             e.systemId.toLowerCase().includes(filter) ||
             e.firstName.toLowerCase().includes(filter) ||
@@ -146,22 +146,23 @@ export class EvaluationListComponent implements OnInit, OnDestroy {
     }
 
     private sortDataSource = () => {
-        this.matSort.active = this.sort.active
-        this.matSort.direction = this.sort.direction
-        this.matSort.sortChange.emit(this.sort)
+        const matSort = this.matSort()
+        matSort.active = this.sort.active
+        matSort.direction = this.sort.direction
+        matSort.sortChange.emit(this.sort)
     }
 
     private labworkId = () =>
-        this.labwork.id
+        this.labwork().id
 
     private courseId = () =>
-        this.labwork.course.id
+        this.labwork().course.id
 
     applyFilter = (filterValue: string) =>
         this.dataSource.filter = filterValue.trim().toLowerCase() // TODO override this.dataSource.filterPredicate if needed
 
     actions = (): ActionType[] =>
-        this.hasPermission ?
+        this.hasPermission() ?
             [
                 {type: 'evaluate', label: EvaluationListComponent.evalLabel},
                 {type: 'download', label: EvaluationListComponent.pssoLabel},
@@ -202,7 +203,7 @@ export class EvaluationListComponent implements OnInit, OnDestroy {
 
     private downloadGraduates = () => {
         const s = subscribe(this.evalService.download(this.courseId(), this.labworkId()), blob => {
-            initiateDownloadWithDefaultFilenameSuffix('Absolventen', this.labwork, blob)
+            initiateDownloadWithDefaultFilenameSuffix('Absolventen', this.labwork(), blob)
         })
 
         this.subs.push(s)
@@ -210,7 +211,7 @@ export class EvaluationListComponent implements OnInit, OnDestroy {
 
     private downloadReportCardStats = () => {
         const s = subscribe(this.reportCardService.download(this.courseId(), this.labworkId()), blob => {
-            initiateDownloadWithDefaultFilenameSuffix('Notenhefte', this.labwork, blob)
+            initiateDownloadWithDefaultFilenameSuffix('Notenhefte', this.labwork(), blob)
         })
 
         this.subs.push(s)

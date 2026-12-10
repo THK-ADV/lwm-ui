@@ -1,4 +1,4 @@
-import {Component, Input, OnInit} from '@angular/core'
+import {Component, OnInit, input} from '@angular/core'
 import {ScheduleEntryAtom} from '../../models/schedule-entry.model'
 import {ReportCardEntryAtom} from '../../models/report-card-entry.model'
 import {shortUserName} from '../../labwork-chain/timetable/timetable-view-model'
@@ -28,14 +28,18 @@ export class ScheduleEntryHeaderComponent implements OnInit {
     constructor() {
     }
 
-    @Input() reportCardEntries: Readonly<[ReportCardEntryAtom, number, ReportCardRescheduledAtom[]][]>
-    @Input() scheduleEntry: Readonly<ScheduleEntryAtom>
+    readonly reportCardEntries = input.required<Readonly<[
+    ReportCardEntryAtom,
+    number,
+    ReportCardRescheduledAtom[]
+][]>>()
+    readonly scheduleEntry = input.required<Readonly<ScheduleEntryAtom>>()
     headerView: HeaderView
 
     ngOnInit(): void {
         this.headerView = this.makeHeaderView(
-            this.scheduleEntry,
-            this.reportCardEntries.map(a => [a[0], a[2]])
+            this.scheduleEntry(),
+            this.reportCardEntries().map(a => [a[0], a[2]])
         )
     }
 

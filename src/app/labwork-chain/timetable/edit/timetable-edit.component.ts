@@ -1,4 +1,4 @@
-import {AfterViewInit, Component, EventEmitter, Input, OnDestroy, Output, ViewChild, inject} from '@angular/core'
+import {AfterViewInit, Component, OnDestroy, inject, input, linkedSignal, viewChild, output} from '@angular/core'
 import {LabworkAtom} from '../../../models/labwork.model'
 import {MatDialog} from '@angular/material/dialog'
 import {TimetableService} from '../../../services/timetable.service'
@@ -38,18 +38,20 @@ export class TimetableEditComponent implements AfterViewInit, OnDestroy {
     private readonly authorityService = inject(AuthorityService)
     private readonly roomService = inject(RoomService)
 
-    @Input() labwork: Readonly<LabworkAtom>
-    @Input() timetable: Readonly<TimetableAtom>
-    @Input() hasPermission: Readonly<boolean>
+    readonly labwork = input.required<Readonly<LabworkAtom>>()
+    readonly timetable = input.required<Readonly<TimetableAtom>>()
+    readonly hasPermission = input.required<Readonly<boolean>>()
 
-    @Output() timetableUpdate: EventEmitter<TimetableAtom>
+    // the timetable including the updates made in this view
+    protected readonly currentTimetable = linkedSignal(() => this.timetable())
 
-    @ViewChild(AbstractTimetableViewComponent) timetableComponent: AbstractTimetableViewComponent
+    readonly timetableUpdate = output<TimetableAtom>()
+
+    readonly timetableComponent = viewChild.required(AbstractTimetableViewComponent)
 
     private subs: Subscription[]
 
     constructor() {
-        this.timetableUpdate = new EventEmitter<TimetableAtom>()
         this.subs = []
     }
 
@@ -62,16 +64,16 @@ export class TimetableEditComponent implements AfterViewInit, OnDestroy {
     }
 
     private observeStartDateChanges = () => {
-        this.updateCalendar$(this.timetableComponent.startDateControl().valueChanges.pipe(
+        this.updateCalendar$(this.timetableComponent().startDateControl().valueChanges.pipe(
             filter(isDate),
-            switchMap(d => updateTimetable$(this.timetableService, this.timetable, updateStartDate(d)))
+            switchMap(d => updateTimetable$(this.timetableService, this.currentTimetable(), updateStartDate(d)))
         ))
     }
 
     private updateCalendar = (t: TimetableAtom) => {
         console.log('updating cal')
 
-        this.timetable = t
+        this.currentTimetable.set(t)
         this.timetableUpdate.emit(t)
     }
 
@@ -91,7 +93,7 @@ export class TimetableEditComponent implements AfterViewInit, OnDestroy {
     onEventClick = (event: CalendarEvent) => {
         const dialogRef = this.timetableEntryDialog(
             DialogMode.edit,
-            this.timetable.entries[parseInt(event.id)].supervisor,
+            this.currentTimetable().entries[parseInt(event.id)].supervisor,
             event.extendedProps.room
         )
 
@@ -104,7 +106,7 @@ export class TimetableEditComponent implements AfterViewInit, OnDestroy {
     onEventDrop = (event: CalendarEvent) => {
         this.updateCalendar$(updateTimetableEntry$(
             this.timetableService,
-            this.timetable,
+            this.currentTimetable(),
             parseInt(event.id),
             updateTime(event.start, event.end)
         ))
@@ -113,7 +115,7 @@ export class TimetableEditComponent implements AfterViewInit, OnDestroy {
     onEventResize = (event: CalendarEvent) => {
         this.updateCalendar$(updateTimetableEntry$(
             this.timetableService,
-            this.timetable,
+            this.currentTimetable(),
             parseInt(event.id),
             updateTime(event.start, event.end)
         ))
@@ -125,7 +127,7 @@ export class TimetableEditComponent implements AfterViewInit, OnDestroy {
             mode,
             this.roomService.getAll(),
             supervisors,
-            this.authorityService.getAuthoritiesForCourse(this.labwork.course.id).pipe(
+            this.authorityService.getAuthoritiesForCourse(this.labwork().course.id).pipe(
                 map(xs => xs.map(x => x.user))
             ),
             room
@@ -138,14 +140,14 @@ export class TimetableEditComponent implements AfterViewInit, OnDestroy {
                 case 'update':
                     return updateTimetableEntry$(
                         this.timetableService,
-                        this.timetable,
+                        this.currentTimetable(),
                         id,
                         updateSupervisorAndRoom(reason.room, reason.supervisors)
                     )
                 case 'delete':
                     return removeTimetableEntry$(
                         this.timetableService,
-                        this.timetable,
+                        this.currentTimetable(),
                         id
                     )
                 case 'cancel':
@@ -160,7 +162,7 @@ export class TimetableEditComponent implements AfterViewInit, OnDestroy {
                 case 'update':
                     return createTimetableEntry$(
                         this.timetableService,
-                        this.timetable,
+                        this.currentTimetable(),
                         reason.supervisors,
                         reason.room,
                         start,

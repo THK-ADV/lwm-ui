@@ -1,4 +1,4 @@
-import {Component, Input, OnInit, inject} from '@angular/core'
+import {Component, OnInit, inject, input} from '@angular/core'
 import {ReportCardEntryAtom, ReportCardEntryType} from '../../models/report-card-entry.model'
 import {distinctEntryTypeColumns} from '../../report-card-table/report-card-table-utils'
 import {MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow} from '@angular/material/table'
@@ -35,8 +35,12 @@ interface TableEntry {
 export class ScheduleEntryTableComponent implements OnInit {
     private readonly router = inject(Router)
 
-    @Input() reportCardEntries: [ReportCardEntryAtom, number, ReportCardRescheduledAtom[]][]
-    @Input() scheduleEntry: Readonly<ScheduleEntryAtom>
+    readonly reportCardEntries = input.required<[
+    ReportCardEntryAtom,
+    number,
+    ReportCardRescheduledAtom[]
+][]>()
+    readonly scheduleEntry = input.required<Readonly<ScheduleEntryAtom>>()
 
     dataSource: MatTableDataSource<TableEntry>
     columns: TableHeaderColumn[]
@@ -61,13 +65,13 @@ export class ScheduleEntryTableComponent implements OnInit {
 
         const entryTypes: ReportCardEntryType[] = []
 
-        const tableEntries: TableEntry[] = this.reportCardEntries
+        const tableEntries: TableEntry[] = this.reportCardEntries()
             .sort(([lhs], [rhs]) => compareUsers(lhs.student, rhs.student))
             .map(([entry, annotations, reschedules], i) => {
                 entryTypes.push(...entry.entryTypes)
 
                 const latestReschedule = latestReportCardReschedule(reschedules)
-                const rescheduledInto = isRescheduledInto(this.scheduleEntry, latestReschedule)
+                const rescheduledInto = isRescheduledInto(this.scheduleEntry(), latestReschedule)
 
                 return ({
                     entry: entry,

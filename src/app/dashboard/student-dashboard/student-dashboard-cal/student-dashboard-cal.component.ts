@@ -1,4 +1,4 @@
-import {Component, Input, OnInit, inject} from '@angular/core'
+import {Component, OnInit, inject, input} from '@angular/core'
 import {ReportCardEntryAtom} from '../../../models/report-card-entry.model'
 import {CalendarView, ScheduleEntryEvent, scheduleEntryEventTitleLong} from '../../../labwork-chain/schedule/view/schedule-view-model'
 import {colorForCourse} from '../../../utils/course-colors'
@@ -27,16 +27,19 @@ export class StudentDashboardCalComponent implements OnInit {
     private readonly router = inject(Router)
     private readonly route = inject(ActivatedRoute)
 
-    @Input() reportCardEntries: [ReportCardEntryAtom, ReportCardRescheduledAtom[]][]
-    @Input() scheduleEntries: ScheduleEntryAtom[]
-    @Input() semester: Semester
-    @Input() groups: DashboardGroupLabel[]
+    readonly reportCardEntries = input.required<[
+    ReportCardEntryAtom,
+    ReportCardRescheduledAtom[]
+][]>()
+    readonly scheduleEntries = input.required<ScheduleEntryAtom[]>()
+    readonly semester = input.required<Semester>()
+    readonly groups = input.required<DashboardGroupLabel[]>()
 
     scheduleEntryEvents: ScheduleEntryEvent<StudentDashboardCalEntry>[]
     hasCalendarEntries: boolean
 
     ngOnInit(): void {
-        this.hasCalendarEntries = this.reportCardEntries.length > 0 || this.scheduleEntries.length > 0
+        this.hasCalendarEntries = this.reportCardEntries().length > 0 || this.scheduleEntries().length > 0
         this.scheduleEntryEvents = this.makeCalendarEvents()
     }
 
@@ -63,8 +66,8 @@ export class StudentDashboardCalComponent implements OnInit {
         }
 
         return [
-            ...this.reportCardEntries.map(go),
-            ...employeeDashboardScheduleEntryEvents(this.scheduleEntries)
+            ...this.reportCardEntries().map(go),
+            ...employeeDashboardScheduleEntryEvents(this.scheduleEntries())
         ]
     }
 
@@ -83,7 +86,7 @@ export class StudentDashboardCalComponent implements OnInit {
     private eventTitle = (view: CalendarView, e: ReportCardEntryAtom) => {
         const room = this.getRoom(e)
         const labwork = e.labwork
-        const grp = this.groups.find(_ => _.labworkId === labwork.id)
+        const grp = this.groups().find(_ => _.labworkId === labwork.id)
         const index = e.assignmentIndex + 1
         let base = ''
 
