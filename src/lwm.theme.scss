@@ -83,6 +83,8 @@ $lwm-theme: mat.define-light-theme((
 // The button toggle is not MDC-based.
 .toggle-group.mat-button-toggle-group-appearance-standard {
   border: none;
+  // Material 17 sizes the toggle label via tokens (16px); the toggle layout is based on 14px
+  --mat-standard-button-toggle-label-text-size: 14px;
 
   .mat-button-toggle-label-content {
     line-height: 2.5em;
