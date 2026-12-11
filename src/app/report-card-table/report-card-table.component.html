@@ -4,20 +4,8 @@
             <th mat-header-cell *matHeaderCellDef>{{column.title}}</th>
             <td mat-cell *matCellDef="let e">
                 @switch (column.attr) {
-                    @case ('Anwesenheitspflichtig') {
-                        <lwm-ternary-entry-type-toggle
-                                [entry]="e.entry"
-                                [attr]="column.attr"
-                                [canApprove]="canApprove()">
-                        </lwm-ternary-entry-type-toggle>
-                    }
-                    @case ('Testat') {
-                        <lwm-ternary-entry-type-toggle
-                                [entry]="e.entry"
-                                [attr]="column.attr"
-                                [canApprove]="canApprove()">
-                        </lwm-ternary-entry-type-toggle>
-                    }
+                    @case ('Anwesenheitspflichtig')
+                    @case ('Testat')
                     @case ('Zusatzleistung') {
                         <lwm-ternary-entry-type-toggle
                                 [entry]="e.entry"
