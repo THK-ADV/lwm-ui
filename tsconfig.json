@@ -16,7 +16,6 @@
   },
   "angularCompilerOptions": {
     "strictInjectionParameters": true,
-    "strictStandalone": true,
-    "typeCheckHostBindings": true
+    "strictStandalone": true
   }
 }
