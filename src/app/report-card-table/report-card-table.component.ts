@@ -7,13 +7,11 @@ import {TableHeaderColumn} from '../abstract-crud/abstract-crud.component'
 import {AuthorityAtom} from '../models/authority.model'
 import {hasAnyRole} from '../utils/role-checker'
 import {UserRole} from '../models/role.model'
-import {openDialog} from '../shared-dialogs/dialog-open-combinator'
 import {RescheduleComponent} from '../reschedule/reschedule.component'
-import {of} from 'rxjs'
-import {subscribe, propertyOf} from '../utils/functions'
+import {propertyOf} from '../utils/functions'
 import {updateDataSource} from '../shared-dialogs/dataSource.update'
 import {AlertService} from '../services/alert.service'
-import {AnnotationComponent, AnnotationDialogAction} from '../annotation/annotation.component'
+import {AnnotationComponent} from '../annotation/annotation.component'
 import {ReportCardRescheduledAtom} from '../models/report-card-rescheduled.model'
 import {ReportCardEntryRowRescheduleComponent} from './report-card-entry-row-reschedule/report-card-entry-row-reschedule.component'
 import {MatBadge} from '@angular/material/badge'
@@ -81,47 +79,25 @@ export class ReportCardTableComponent {
 
     // reschedule dialog
 
-    openRescheduleDialog = (e: ReportCardTableEntry) => {
-        const updateTable = (rs: ReportCardRescheduledAtom) => {
-            const update = updateDataSource(this.tableModel().dataSource, this.alertService)
-            update(
-                {...e, reschedules: [...e.reschedules, rs]},
-                (lhs, rhs) => lhs.entry.id === rhs.entry.id
-            )
-        }
-
-        subscribe(
-            openDialog(RescheduleComponent.instance(this.dialog, e.entry, e.reschedules), _ => of(_)).pipe(takeUntilDestroyed(this.destroyRef)),
-            updateTable
-        )
-    }
-
-    // annotation dialog
-
-    openAnnotationDialog = (e: ReportCardTableEntry) => {
-        const updateAnnotations = (f: (annotations: number) => number) => {
-            const update = updateDataSource(this.tableModel().dataSource)
-            update(
-                {...e, annotationCount: f(e.annotationCount)},
+    openRescheduleDialog(row: ReportCardTableEntry) {
+        const dialog = RescheduleComponent.instance(this.dialog, row.entry, row.reschedules)
+        dialog.afterClosed().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(reschedule => {
+            if (!reschedule) return
+            updateDataSource(this.tableModel().dataSource, this.alertService)(
+                {...row, reschedules: [...row.reschedules, reschedule]},
                 (a, b) => a.entry.id === b.entry.id
             )
-        }
+        })
+    }
 
-        subscribe(
-            openDialog(AnnotationComponent.instance(this.dialog, e.entry, this.auths()[0].user), _ => of(_)).pipe(takeUntilDestroyed(this.destroyRef)),
-            ([_, action]) => {
-                switch (action) {
-                    case AnnotationDialogAction.create:
-                        updateAnnotations(a => a + 1)
-                        break
-                    case AnnotationDialogAction.delete:
-                        updateAnnotations(a => a - 1)
-                        break
-                    case AnnotationDialogAction.update:
-                        break
-
-                }
-            }
-        )
+    openAnnotationDialog(row: ReportCardTableEntry) {
+        const dialog = AnnotationComponent.instance(this.dialog, row.entry, this.auths()[0].user)
+        dialog.afterClosed().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(change => {
+            if (!change) return
+            updateDataSource(this.tableModel().dataSource)(
+                {...row, annotationCount: row.annotationCount + change},
+                (a, b) => a.entry.id === b.entry.id
+            )
+        })
     }
 }
