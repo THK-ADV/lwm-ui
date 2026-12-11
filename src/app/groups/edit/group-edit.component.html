@@ -83,7 +83,7 @@
                 <input aria-label="" type="text" matInput
                     [formControlName]="form.formControlName" [matAutocomplete]="auto">
                 <mat-autocomplete #auto="matAutocomplete" [displayWith]="option.displayFn">
-                    @for (student of filteredStudents$() | async; track student) {
+                    @for (student of option.filteredOptions | async; track student) {
                         <mat-option [value]="student">
                             {{option.displayFn(student)}}
                         </mat-option>

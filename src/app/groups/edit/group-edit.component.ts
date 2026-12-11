@@ -73,9 +73,6 @@ export class GroupEditComponent implements OnInit, OnDestroy { // TODO apply ass
     readonly addStudentFormGroup: FormGroup
     readonly addStudentForm = signal<FormInput | undefined>(undefined)
     readonly studentOption = signal<FormInputOption<User> | undefined>(undefined)
-    // FormInputOption reassigns its filteredOptions whenever options are (re)bound. keep the current
-    // stream in a signal, so the template picks up the new stream without relying on zone.js
-    readonly filteredStudents$ = signal<Observable<User[]>>(EMPTY)
 
     // Data
 
@@ -177,7 +174,6 @@ export class GroupEditComponent implements OnInit, OnDestroy { // TODO apply ass
 
             this.studentOption.set(studentOption)
             this.addStudentForm.set(addStudentForm)
-            this.filteredStudents$.set(studentOption.filteredOptions)
         }
 
         const allStudentsInGroup = allGroups.flatMap(g => g.members)
@@ -196,10 +192,8 @@ export class GroupEditComponent implements OnInit, OnDestroy { // TODO apply ass
     private rebindStudentOptions = () => {
         const studentOption = this.studentOption()
 
-        if (studentOption) {
-            studentOption.bindOptions(this.fellowStudents$)
-            this.filteredStudents$.set(studentOption.filteredOptions)
-        }
+        // filteredOptions is signal-backed, so the template picks up the rebound stream
+        studentOption?.bindOptions(this.fellowStudents$)
     }
 
     prepareTableContent = (user: User, index: number, attr: string): string => {
