@@ -1,7 +1,6 @@
-import {ApplicationConfig, provideZoneChangeDetection} from '@angular/core'
+import {ApplicationConfig, provideBrowserGlobalErrorListeners, provideZoneChangeDetection} from '@angular/core'
 import {provideRouter} from '@angular/router'
 import {provideHttpClient, withInterceptors} from '@angular/common/http'
-import {provideAnimationsAsync} from '@angular/platform-browser/animations/async'
 import {provideNativeDateAdapter} from '@angular/material/core'
 import {MAT_FORM_FIELD_DEFAULT_OPTIONS, MatFormFieldDefaultOptions} from '@angular/material/form-field'
 import {MAT_BUTTON_TOGGLE_DEFAULT_OPTIONS, MatButtonToggleDefaultOptions} from '@angular/material/button-toggle'
@@ -20,6 +19,8 @@ const buttonToggleDefaults: MatButtonToggleDefaultOptions = {
 
 export const appConfig: ApplicationConfig = {
     providers: [
+        // Reports uncaught errors and unhandled promise rejections to the ErrorHandler
+        provideBrowserGlobalErrorListeners(),
         // Coalesce change detection of events that bubble through several handlers (default since Angular 18)
         provideZoneChangeDetection({eventCoalescing: true}),
         provideRouter(routes),
@@ -28,7 +29,6 @@ export const appConfig: ApplicationConfig = {
         provideHttpClient(
             withInterceptors([routeInterceptor, includeBearerTokenInterceptor])
         ),
-        provideAnimationsAsync(),
         provideNativeDateAdapter(),
         {provide: MAT_FORM_FIELD_DEFAULT_OPTIONS, useValue: formFieldDefaults},
         {provide: MAT_BUTTON_TOGGLE_DEFAULT_OPTIONS, useValue: buttonToggleDefaults},
