@@ -51,7 +51,9 @@
                         (click)="openAnnotationDialog(element)"
                         matTooltip="Annotieren"
                         matTooltipPosition="above">
-                    <mat-icon [matBadgeHidden]="element.annotationCount == 0"
+                    <mat-icon aria-hidden="false"
+                              aria-label="Annotationen öffnen ({{element.annotationCount}})"
+                              [matBadgeHidden]="element.annotationCount == 0"
                               [matBadge]="element.annotationCount"
                               matBadgePosition="above after"
                               matBadgeSize="medium"

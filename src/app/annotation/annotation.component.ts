@@ -1,6 +1,6 @@
 import {Component, DestroyRef, computed, inject, linkedSignal, signal} from '@angular/core'
 import {rxResource, takeUntilDestroyed} from '@angular/core/rxjs-interop'
-import {disabled, form, FormField, required} from '@angular/forms/signals'
+import {form, FormField, readonly as readOnly, required} from '@angular/forms/signals'
 import {MAT_DIALOG_DATA, MatDialog, MatDialogRef, MatDialogTitle, MatDialogContent, MatDialogActions, MatDialogClose} from '@angular/material/dialog'
 import {MatButton} from '@angular/material/button'
 import {MatInput} from '@angular/material/input'
@@ -48,7 +48,7 @@ export class AnnotationComponent {
     readonly saving = signal(false)
     readonly field = form(this.message, path => {
         required(path)
-        disabled(path, this.saving)
+        readOnly(path, () => !this.annotations.hasValue() || this.saving())
     })
 
     static instance(dialog: MatDialog, entry: ReportCardEntryAtom, user: User) {

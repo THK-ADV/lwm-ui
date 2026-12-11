@@ -9,16 +9,16 @@
                     <span class="annotationMetadata">{{metadata(a)}}</span>
                 </div>
             }
-            <mat-form-field class="mat-form-field-modal" color="primary">
-                <mat-label>Eigene Annotation</mat-label>
-                <textarea matInput [formField]="field"></textarea>
-            </mat-form-field>
         } @else if (annotations.error()) {
             Die Annotationen konnten nicht geladen werden.
             <button mat-button (click)="annotations.reload()">Erneut versuchen</button>
         } @else {
             <p role="status">Annotationen werden geladen …</p>
         }
+        <mat-form-field class="mat-form-field-modal" color="primary">
+            <mat-label>Eigene Annotation</mat-label>
+            <textarea matInput cdkFocusInitial [formField]="field"></textarea>
+        </mat-form-field>
     </mat-dialog-content>
 
     <mat-dialog-actions>
@@ -29,7 +29,7 @@
                     Annotation löschen
                 </button>
             }
-            <button mat-flat-button (click)="save()" [disabled]="field().invalid() || saving()" color="primary" cdkFocusInitial>
+            <button mat-flat-button (click)="save()" [disabled]="field().invalid() || saving()" color="primary">
                 {{own() ? 'Annotation aktualisieren' : 'Annotation erstellen'}}
             </button>
         }
