@@ -1,6 +1,6 @@
 import {ApplicationConfig, provideBrowserGlobalErrorListeners} from '@angular/core'
 import {provideRouter} from '@angular/router'
-import {provideHttpClient, withInterceptors, withXhr} from '@angular/common/http'
+import {provideHttpClient, withInterceptors} from '@angular/common/http'
 import {provideNativeDateAdapter} from '@angular/material/core'
 import {MAT_FORM_FIELD_DEFAULT_OPTIONS, MatFormFieldDefaultOptions} from '@angular/material/form-field'
 import {MAT_BUTTON_TOGGLE_DEFAULT_OPTIONS, MatButtonToggleDefaultOptions} from '@angular/material/button-toggle'
@@ -25,7 +25,8 @@ export const appConfig: ApplicationConfig = {
         provideRouter(routes),
         // Initializes Keycloak (login required) before the app starts
         provideLwmKeycloak(),
-        provideHttpClient(withXhr(), 
+        // uses the fetch backend (default since Angular 22); the app doesn't need XHR-only upload progress events
+        provideHttpClient(
             withInterceptors([routeInterceptor, includeBearerTokenInterceptor])
         ),
         provideNativeDateAdapter(),
