@@ -1,4 +1,4 @@
-import {AfterViewInit, Component, DestroyRef, inject, input, linkedSignal, viewChild, output} from '@angular/core'
+import {AfterViewInit, Component, DestroyRef, inject, input, linkedSignal, viewChild, output, ChangeDetectionStrategy} from '@angular/core'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {LabworkAtom} from '../../../models/labwork.model'
 import {MatDialog} from '@angular/material/dialog'
@@ -31,6 +31,7 @@ import {AbstractTimetableViewComponent} from '../../abstract-timetable-view/abst
     selector: 'lwm-timetable-edit',
     templateUrl: './timetable-edit.component.html',
     styleUrls: ['./timetable-edit.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [AbstractTimetableViewComponent]
 })
 export class TimetableEditComponent implements AfterViewInit {

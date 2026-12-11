@@ -1,4 +1,4 @@
-import {Component, DestroyRef, OnInit, ViewEncapsulation, inject, signal} from '@angular/core'
+import {Component, DestroyRef, OnInit, ViewEncapsulation, inject, signal, ChangeDetectionStrategy} from '@angular/core'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import * as d3 from 'd3'
 import {ReportCardEntryService} from '../../services/report-card-entry.service'
@@ -18,6 +18,7 @@ import {AbstractHeaderComponent} from '../../abstract-header/abstract-header.com
     templateUrl: './evaluation-visualisation.component.html',
     styleUrls: ['./evaluation-visualisation.component.scss'],
     encapsulation: ViewEncapsulation.None,
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [AbstractHeaderComponent]
 })
 export class EvaluationVisualisationComponent implements OnInit {

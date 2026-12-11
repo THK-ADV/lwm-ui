@@ -1,4 +1,4 @@
-import {Component, inject} from '@angular/core'
+import {Component, inject, ChangeDetectionStrategy} from '@angular/core'
 import {MAT_DIALOG_DATA, MatDialog, MatDialogRef, MatDialogTitle, MatDialogActions} from '@angular/material/dialog'
 import {MatButton} from '@angular/material/button'
 
@@ -23,6 +23,7 @@ interface DecisionPayload {
     selector: 'lwm-decision-dialog',
     templateUrl: './decision-dialog.component.html',
     styleUrls: ['./decision-dialog.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatDialogTitle, MatDialogActions, MatButton]
 })
 export class DecisionDialogComponent {

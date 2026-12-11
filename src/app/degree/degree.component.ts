@@ -1,4 +1,4 @@
-import {Component, inject} from '@angular/core'
+import {Component, inject, ChangeDetectionStrategy} from '@angular/core'
 import {Creatable, TableHeaderColumn, AbstractCrudComponent} from '../abstract-crud/abstract-crud.component'
 import {Observable} from 'rxjs'
 import {Degree, DegreeProtocol} from '../models/degree.model'
@@ -10,6 +10,7 @@ import {FormInputString} from '../shared-dialogs/forms/form.input.string'
     selector: 'lwm-degree',
     templateUrl: './degree.component.html',
     styleUrls: ['./degree.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [AbstractCrudComponent]
 })
 export class DegreeComponent {

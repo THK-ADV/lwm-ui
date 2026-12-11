@@ -1,4 +1,4 @@
-import {Component, OnInit, computed, effect, input, output} from '@angular/core'
+import {Component, OnInit, computed, effect, input, output, ChangeDetectionStrategy} from '@angular/core'
 import {LabworkAtom} from '../../models/labwork.model'
 import {TimetableAtom} from '../../models/timetable'
 import {MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow} from '@angular/material/table'
@@ -14,6 +14,7 @@ import {AbstractHeaderComponent} from '../../abstract-header/abstract-header.com
     selector: 'lwm-abstract-blacklist-timetable-view',
     templateUrl: './abstract-blacklist-timetable-view.component.html',
     styleUrls: ['./abstract-blacklist-timetable-view.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [AbstractHeaderComponent, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, TableActionButtonComponent, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow]
 })
 export class AbstractBlacklistTimetableViewComponent implements OnInit {

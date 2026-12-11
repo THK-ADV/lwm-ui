@@ -1,4 +1,4 @@
-import {Component, DestroyRef, OnInit, inject, input} from '@angular/core'
+import {Component, DestroyRef, OnInit, inject, input, ChangeDetectionStrategy} from '@angular/core'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {ReportCardEntryAtom, ReportCardEntryType} from '../../models/report-card-entry.model'
 import {FormControl, ReactiveFormsModule} from '@angular/forms'
@@ -14,6 +14,7 @@ import {MatFormField} from '@angular/material/form-field'
     selector: 'lwm-entry-type-bonus-field',
     templateUrl: './entry-type-bonus-field.component.html',
     styleUrls: ['./entry-type-bonus-field.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatFormField, MatInput, ReactiveFormsModule]
 })
 export class EntryTypeBonusFieldComponent implements OnInit {

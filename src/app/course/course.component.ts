@@ -1,4 +1,4 @@
-import {Component, inject} from '@angular/core'
+import {Component, inject, ChangeDetectionStrategy} from '@angular/core'
 import {Creatable, TableHeaderColumn, AbstractCrudComponent} from '../abstract-crud/abstract-crud.component'
 import {Observable} from 'rxjs'
 import {CourseAtom} from '../models/course.model'
@@ -10,6 +10,7 @@ import {UserService} from '../services/user.service'
     selector: 'lwm-course',
     templateUrl: './course.component.html',
     styleUrls: ['./course.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [AbstractCrudComponent]
 })
 export class CourseComponent {

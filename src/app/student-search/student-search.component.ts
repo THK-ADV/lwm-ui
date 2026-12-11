@@ -1,4 +1,4 @@
-import {Component, OnInit, inject} from '@angular/core'
+import {Component, OnInit, inject, ChangeDetectionStrategy} from '@angular/core'
 import {fetchStudentSearchDashboard, LabworkContent, StudentSearchDashboard} from './students-view-model'
 import {HttpService} from '../services/http.service'
 import {ActivatedRoute} from '@angular/router'
@@ -47,6 +47,7 @@ class DataSource {
     selector: 'lwm-student-search',
     templateUrl: './student-search.component.html',
     styleUrls: ['./student-search.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [StudentMetadataComponent, MatAccordion, MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, MatExpansionPanelDescription, MatExpansionPanelContent, ReportCardTableComponent, AsyncPipe]
 })
 export class StudentSearchComponent implements OnInit {

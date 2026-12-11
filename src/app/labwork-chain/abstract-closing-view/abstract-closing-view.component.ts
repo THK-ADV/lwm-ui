@@ -1,4 +1,4 @@
-import {Component, OnInit, computed, inject, input, linkedSignal, output} from '@angular/core'
+import {Component, OnInit, computed, inject, input, linkedSignal, output, ChangeDetectionStrategy} from '@angular/core'
 import {LabworkAtom} from '../../models/labwork.model'
 import {LabworkService} from '../../services/labwork.service'
 import {subscribe} from '../../utils/functions'
@@ -10,6 +10,7 @@ import {AbstractHeaderComponent} from '../../abstract-header/abstract-header.com
     selector: 'lwm-abstract-closing-view',
     templateUrl: './abstract-closing-view.component.html',
     styleUrls: ['./abstract-closing-view.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [AbstractHeaderComponent, MatButton]
 })
 export class AbstractClosingViewComponent implements OnInit {

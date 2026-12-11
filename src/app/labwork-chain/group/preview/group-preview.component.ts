@@ -1,4 +1,4 @@
-import {Component, DestroyRef, OnInit, computed, inject, input, linkedSignal, output} from '@angular/core'
+import {Component, DestroyRef, OnInit, computed, inject, input, linkedSignal, output, ChangeDetectionStrategy} from '@angular/core'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {LabworkAtom} from '../../../models/labwork.model'
 import {Conflict, ScheduleEntryService, SchedulePreview} from '../../../services/schedule-entry.service'
@@ -23,6 +23,7 @@ interface SchedulePreviewResult {
     selector: 'lwm-group-preview',
     templateUrl: './group-preview.component.html',
     styleUrls: ['./group-preview.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [AbstractHeaderComponent, AbstractGroupViewComponent, JsonPipe]
 })
 export class GroupPreviewComponent implements OnInit {

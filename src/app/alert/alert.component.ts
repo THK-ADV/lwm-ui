@@ -1,4 +1,4 @@
-import {Component, inject, signal} from '@angular/core'
+import {Component, inject, signal, ChangeDetectionStrategy} from '@angular/core'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {Alert, AlertService} from '../services/alert.service'
 import {subscribe} from '../utils/functions'
@@ -10,6 +10,7 @@ import {NgbAlert} from '@ng-bootstrap/ng-bootstrap/alert'
     selector: 'app-alert',
     templateUrl: './alert.component.html',
     styleUrls: ['./alert.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [NgbAlert, SafeHtmlPipe]
 })
 export class AlertComponent {

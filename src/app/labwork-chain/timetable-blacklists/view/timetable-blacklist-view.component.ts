@@ -1,4 +1,4 @@
-import {Component, input} from '@angular/core'
+import {Component, input, ChangeDetectionStrategy} from '@angular/core'
 import {LabworkAtom} from '../../../models/labwork.model'
 import {TimetableAtom} from '../../../models/timetable'
 import {AbstractBlacklistTimetableViewComponent} from '../../abstract-blacklist-timetable-view/abstract-blacklist-timetable-view.component'
@@ -7,6 +7,7 @@ import {AbstractBlacklistTimetableViewComponent} from '../../abstract-blacklist-
     selector: 'lwm-timetable-blacklist-view',
     templateUrl: './timetable-blacklist-view.component.html',
     styleUrls: ['./timetable-blacklist-view.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [AbstractBlacklistTimetableViewComponent]
 })
 export class TimetableBlacklistViewComponent {

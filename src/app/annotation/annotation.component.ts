@@ -1,4 +1,4 @@
-import {Component, DestroyRef, OnInit, inject, signal} from '@angular/core'
+import {Component, DestroyRef, OnInit, inject, signal, ChangeDetectionStrategy} from '@angular/core'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {MAT_DIALOG_DATA, MatDialog, MatDialogRef, MatDialogTitle, MatDialogContent, MatDialogActions} from '@angular/material/dialog'
 import {ReportCardEntryAtom} from '../models/report-card-entry.model'
@@ -23,6 +23,7 @@ export enum AnnotationDialogAction {
     selector: 'lwm-annotation',
     templateUrl: './annotation.component.html',
     styleUrls: ['./annotation.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatDialogTitle, MatDialogContent, ReactiveFormsModule, MatFormField, MatLabel, MatInput, MatDialogActions, MatButton]
 })
 export class AnnotationComponent implements OnInit {

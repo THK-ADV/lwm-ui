@@ -1,4 +1,4 @@
-import {Component, OnInit, computed, effect, input, output} from '@angular/core'
+import {Component, OnInit, computed, effect, input, output, ChangeDetectionStrategy} from '@angular/core'
 import {LabworkAtom} from '../../models/labwork.model'
 import {AssignmentEntry, AssignmentEntryType, sortedByEntryTypes} from '../../models/assignment-plan.model'
 import {MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow} from '@angular/material/table'
@@ -15,6 +15,7 @@ import {MatChipSet, MatChip} from '@angular/material/chips'
     selector: 'lwm-abstract-assignment-plan-view',
     templateUrl: './abstract-assignment-plan-view.component.html',
     styleUrls: ['./abstract-assignment-plan-view.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [AbstractHeaderComponent, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatChipSet, MatChip, MatButton, MatTooltip, MatIcon, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow]
 })
 export class AbstractAssignmentPlanViewComponent implements OnInit {

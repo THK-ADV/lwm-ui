@@ -1,4 +1,4 @@
-import {Component, input, output} from '@angular/core'
+import {Component, input, output, ChangeDetectionStrategy} from '@angular/core'
 import {MatList, MatListItem} from '@angular/material/list'
 import {MatIcon} from '@angular/material/icon'
 import {MatTooltip} from '@angular/material/tooltip'
@@ -13,6 +13,7 @@ export interface Card<Value, Entry> {
     selector: 'lwm-card-list',
     templateUrl: './card-list.component.html',
     styleUrls: ['./card-list.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatButton, MatTooltip, MatIcon, MatList, MatListItem]
 })
 export class CardListComponent<Value, Entry> {

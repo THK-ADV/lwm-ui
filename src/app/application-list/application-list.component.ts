@@ -1,4 +1,4 @@
-import {Component, DestroyRef, computed, inject, input, output} from '@angular/core'
+import {Component, DestroyRef, computed, inject, input, output, ChangeDetectionStrategy} from '@angular/core'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {LabworkAtom} from '../models/labwork.model'
 import {LabworkApplicationAtom} from '../models/labwork.application.model'
@@ -17,6 +17,7 @@ import {MatButton} from '@angular/material/button'
     selector: 'lwm-application-list',
     templateUrl: './application-list.component.html',
     styleUrls: ['./application-list.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatButton]
 })
 export class ApplicationListComponent {

@@ -1,4 +1,4 @@
-import {Component, DestroyRef, computed, inject, input} from '@angular/core'
+import {Component, DestroyRef, computed, inject, input, ChangeDetectionStrategy} from '@angular/core'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {ReportCardEntryAtom} from '../models/report-card-entry.model'
 import {MatDialog} from '@angular/material/dialog'
@@ -40,6 +40,7 @@ export interface ReportCardTableModel {
     selector: 'lwm-report-card-table',
     templateUrl: './report-card-table.component.html',
     styleUrls: ['./report-card-table.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, TernaryEntryTypeToggleComponent, EntryTypeBonusFieldComponent, ReportCardEntryRowRescheduleComponent, MatButton, MatTooltip, MatIcon, MatBadge, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow]
 })
 export class ReportCardTableComponent {

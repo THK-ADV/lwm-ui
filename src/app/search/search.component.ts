@@ -1,4 +1,4 @@
-import {Component, DestroyRef, OnInit, inject, input, signal} from '@angular/core'
+import {Component, DestroyRef, OnInit, inject, input, signal, ChangeDetectionStrategy} from '@angular/core'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {FormControl, ReactiveFormsModule, FormsModule} from '@angular/forms'
 import {UserService} from '../services/user.service'
@@ -20,6 +20,7 @@ import {MatInput} from '@angular/material/input'
     selector: 'lwm-search',
     templateUrl: './search.component.html',
     styleUrls: ['./search.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ReactiveFormsModule, FormsModule, MatInput, MatAutocompleteTrigger, MatAutocomplete, MatOption, AsyncPipe, HighlightPipe]
 })
 export class SearchComponent implements OnInit {

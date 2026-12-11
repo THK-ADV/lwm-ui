@@ -1,4 +1,4 @@
-import {Component, DestroyRef, OnInit, computed, inject, signal} from '@angular/core'
+import {Component, DestroyRef, OnInit, computed, inject, signal, ChangeDetectionStrategy} from '@angular/core'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {LabworkService} from '../services/labwork.service'
 import {ActivatedRoute, Router} from '@angular/router'
@@ -20,6 +20,7 @@ import {ActionType, AbstractHeaderComponent} from '../abstract-header/abstract-h
     selector: 'lwm-groups',
     templateUrl: './groups.component.html',
     styleUrls: ['./groups.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [AbstractHeaderComponent, CardListComponent]
 })
 export class GroupsComponent implements OnInit {

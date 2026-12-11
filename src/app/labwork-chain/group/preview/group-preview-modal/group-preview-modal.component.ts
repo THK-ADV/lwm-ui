@@ -1,4 +1,4 @@
-import {Component, inject, signal} from '@angular/core'
+import {Component, inject, signal, ChangeDetectionStrategy} from '@angular/core'
 import {FormControl, FormGroup, ValidationErrors, ValidatorFn, Validators, ReactiveFormsModule} from '@angular/forms'
 import {MAT_DIALOG_DATA, MatDialog, MatDialogRef, MatDialogTitle, MatDialogContent, MatDialogActions} from '@angular/material/dialog'
 import {GroupStrategy, SchedulePreviewConfig} from '../group-preview-view-model'
@@ -19,6 +19,7 @@ interface StrategyOption {
     selector: 'lwm-group-preview-modal',
     templateUrl: './group-preview-modal.component.html',
     styleUrls: ['./group-preview-modal.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatDialogTitle, MatDialogContent, ReactiveFormsModule, MatFormField, MatLabel, MatSelect, MatOption, MatInput, MatError, MatSlideToggle, MatDialogActions, MatButton]
 })
 export class GroupPreviewModalComponent {

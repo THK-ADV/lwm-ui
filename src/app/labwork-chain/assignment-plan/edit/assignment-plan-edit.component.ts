@@ -1,4 +1,4 @@
-import {Component, DestroyRef, inject, input, output} from '@angular/core'
+import {Component, DestroyRef, inject, input, output, ChangeDetectionStrategy} from '@angular/core'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {LabworkAtom} from '../../../models/labwork.model'
 import {AssignmentEntry} from '../../../models/assignment-plan.model'
@@ -26,6 +26,7 @@ import {AbstractAssignmentPlanViewComponent} from '../../abstract-assignment-pla
     selector: 'lwm-assignment-plan-edit',
     templateUrl: './assignment-plan-edit.component.html',
     styleUrls: ['./assignment-plan-edit.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [AbstractAssignmentPlanViewComponent]
 })
 export class AssignmentPlanEditComponent {

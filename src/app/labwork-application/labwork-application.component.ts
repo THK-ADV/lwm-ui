@@ -1,4 +1,4 @@
-import {Component, DestroyRef, OnInit, inject, signal} from '@angular/core'
+import {Component, DestroyRef, OnInit, inject, signal, ChangeDetectionStrategy} from '@angular/core'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {TableHeaderColumn} from '../abstract-crud/abstract-crud.component'
 import {EMPTY, Observable} from 'rxjs'
@@ -38,6 +38,7 @@ import {AbstractTableComponent} from '../abstract-table/abstract-table.component
     selector: 'lwm-labwork-application',
     templateUrl: './labwork-application.component.html',
     styleUrls: ['./labwork-application.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [AbstractHeaderComponent, AbstractTableComponent]
 })
 export class LabworkApplicationComponent implements OnInit {

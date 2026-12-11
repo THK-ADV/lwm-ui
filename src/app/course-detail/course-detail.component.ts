@@ -1,4 +1,4 @@
-import {Component, DestroyRef, inject, input, output} from '@angular/core'
+import {Component, DestroyRef, inject, input, output, ChangeDetectionStrategy} from '@angular/core'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {CourseAtom} from '../models/course.model'
 import {MatDialog} from '@angular/material/dialog'
@@ -18,6 +18,7 @@ import {MatButton} from '@angular/material/button'
     selector: 'lwm-course-detail',
     templateUrl: './course-detail.component.html',
     styleUrls: ['./course-detail.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatButton]
 })
 export class CourseDetailComponent {

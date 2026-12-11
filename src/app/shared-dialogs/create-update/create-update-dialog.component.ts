@@ -1,4 +1,4 @@
-import {Component, OnDestroy, OnInit, inject} from '@angular/core'
+import {Component, OnDestroy, OnInit, inject, ChangeDetectionStrategy} from '@angular/core'
 import {MAT_DIALOG_DATA, MatDialog, MatDialogRef, MatDialogTitle, MatDialogContent, MatDialogActions} from '@angular/material/dialog'
 import {FormControl, FormGroup, ValidatorFn, ReactiveFormsModule, FormsModule} from '@angular/forms'
 import {DIALOG_WIDTH} from '../dialog-constants'
@@ -35,6 +35,7 @@ export interface FormPayload<Protocol> {
     templateUrl: './create-update-dialog.component.html',
     styleUrls: ['./create-update-dialog.component.scss'],
     providers: LWMDateAdapter.defaultProviders(),
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatDialogTitle, ReactiveFormsModule, FormsModule, MatDialogContent, MatSlideToggle, MatFormField, MatLabel, MatInput, MatDatepickerInput, MatDatepickerToggle, MatSuffix, MatDatepicker, MatAutocompleteTrigger, MatAutocomplete, MatOption, MatSelect, MatError, MatDialogActions, MatButton, AsyncPipe]
 })
 export class CreateUpdateDialogComponent<Protocol, Model> implements OnInit, OnDestroy {

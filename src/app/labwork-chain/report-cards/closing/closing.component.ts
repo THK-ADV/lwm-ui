@@ -1,4 +1,4 @@
-import {Component, input, output} from '@angular/core'
+import {Component, input, output, ChangeDetectionStrategy} from '@angular/core'
 import {LabworkAtom} from '../../../models/labwork.model'
 import {AbstractClosingViewComponent} from '../../abstract-closing-view/abstract-closing-view.component'
 
@@ -6,6 +6,7 @@ import {AbstractClosingViewComponent} from '../../abstract-closing-view/abstract
     selector: 'lwm-closing',
     templateUrl: './closing.component.html',
     styleUrls: ['./closing.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [AbstractClosingViewComponent]
 })
 export class ClosingComponent {

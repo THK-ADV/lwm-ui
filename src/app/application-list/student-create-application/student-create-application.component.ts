@@ -1,4 +1,4 @@
-import {Component, DestroyRef, OnInit, WritableSignal, inject, signal} from '@angular/core'
+import {Component, DestroyRef, OnInit, WritableSignal, inject, signal, ChangeDetectionStrategy} from '@angular/core'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {MAT_DIALOG_DATA, MatDialog, MatDialogRef, MatDialogTitle, MatDialogContent, MatDialogActions} from '@angular/material/dialog'
 import {MatOptionSelectionChange, MatOption} from '@angular/material/core'
@@ -23,6 +23,7 @@ import {MatFormField, MatLabel, MatError, MatHint} from '@angular/material/form-
     selector: 'lwm-student-create-application',
     templateUrl: './student-create-application.component.html',
     styleUrls: ['./student-create-application.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatDialogTitle, ReactiveFormsModule, FormsModule, MatDialogContent, MatFormField, MatLabel, MatInput, MatAutocompleteTrigger, MatAutocomplete, MatOption, MatError, MatHint, MatDialogActions, MatButton, AsyncPipe]
 })
 export class StudentCreateApplicationComponent implements OnInit {

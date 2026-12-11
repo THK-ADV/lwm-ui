@@ -1,4 +1,4 @@
-import { Component, computed, input, signal, viewChild } from "@angular/core";
+import { Component, computed, input, signal, viewChild, ChangeDetectionStrategy } from "@angular/core";
 import { FullCalendarComponent, FullCalendarModule } from "@fullcalendar/angular";
 import { CalendarOptions, CustomButtonInput } from "@fullcalendar/core";
 import { calendarPlugins } from "../../utils/calendar-plugins";
@@ -40,6 +40,7 @@ const staticCalendarOptions: CalendarOptions = {
     selector: "lwm-abstract-schedule-view",
     templateUrl: "./abstract-schedule-view.component.html",
     styleUrls: ["./abstract-schedule-view.component.scss"],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [FullCalendarModule]
 })
 export class AbstractScheduleViewComponent {

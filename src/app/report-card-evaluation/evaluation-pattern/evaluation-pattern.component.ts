@@ -1,4 +1,4 @@
-import {Component, OnInit, inject, input} from '@angular/core'
+import {Component, OnInit, inject, input, ChangeDetectionStrategy} from '@angular/core'
 import {ReportCardEvaluationPatternService} from '../../services/report-card-evaluation-pattern.service'
 import {Creatable, Deletable, TableHeaderColumn, AbstractCrudComponent} from '../../abstract-crud/abstract-crud.component'
 import {Observable} from 'rxjs'
@@ -13,6 +13,7 @@ import {isUniqueEntity} from '../../models/unique.entity.model'
     selector: 'lwm-evaluation-pattern',
     templateUrl: './evaluation-pattern.component.html',
     styleUrls: ['./evaluation-pattern.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [AbstractCrudComponent]
 })
 export class EvaluationPatternComponent implements OnInit {

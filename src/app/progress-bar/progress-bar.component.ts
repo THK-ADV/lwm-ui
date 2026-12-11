@@ -1,4 +1,4 @@
-import {Component, inject} from '@angular/core'
+import {Component, inject, ChangeDetectionStrategy} from '@angular/core'
 import {LoadingService} from '../services/loading.service'
 import {MatProgressBar} from '@angular/material/progress-bar'
 
@@ -6,6 +6,7 @@ import {MatProgressBar} from '@angular/material/progress-bar'
     selector: 'lwm-progress-bar',
     templateUrl: './progress-bar.component.html',
     styleUrls: ['./progress-bar.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatProgressBar]
 })
 export class ProgressBarComponent {

@@ -1,4 +1,4 @@
-import {Component, DestroyRef, inject, input} from '@angular/core'
+import {Component, DestroyRef, inject, input, ChangeDetectionStrategy} from '@angular/core'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {MatDialog} from '@angular/material/dialog'
 import {MatTableDataSource} from '@angular/material/table'
@@ -42,6 +42,7 @@ export interface Deletable<Model extends UniqueEntity> {
     selector: 'lwm-abstract-crud',
     templateUrl: './abstract-crud.component.html',
     styleUrls: ['./abstract-crud.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [AbstractHeaderComponent, AbstractTableComponent]
 })
 export class AbstractCrudComponent<Protocol, Model extends UniqueEntity> {
