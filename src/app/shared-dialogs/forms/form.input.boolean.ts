@@ -1,8 +1,8 @@
-import {FormDataStringType, FormInputData} from './form.input'
+import {FormInputData} from './form.input'
 import {ValidatorFn, Validators} from '@angular/forms'
 
 export class FormInputBoolean implements FormInputData<boolean> {
-    readonly type: FormDataStringType
+    readonly type: 'boolean'
     readonly validator: ValidatorFn | ValidatorFn[]
     readonly value: boolean
 

@@ -11,6 +11,7 @@ import {FormOutputData} from '../shared-dialogs/create-update/create-update-dial
 import {isFullDay} from '../labwork-chain/timetable-blacklists/timetable-blacklists-view-model'
 import {TableHeaderColumn} from '../abstract-crud/abstract-crud.component'
 import {BlacklistRangeProtocol} from '../services/blacklist.service'
+import {propertyOf} from '../utils/functions'
 
 export const localBlacklistsColumns = (): TableHeaderColumn[] => {
     return [
@@ -28,7 +29,7 @@ export const globalBlacklistColumns = (): TableHeaderColumn[] => {
 }
 
 export const formatBlacklistTableEntry = (blacklist: Readonly<Blacklist>, attr: string): string => {
-    const value = blacklist[attr]
+    const value = propertyOf(blacklist, attr)
 
     switch (attr) {
         case 'date':

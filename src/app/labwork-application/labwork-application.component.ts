@@ -26,7 +26,7 @@ import {FormInputOption} from '../shared-dialogs/forms/form.input.option'
 import {User} from '../models/user.model'
 import {invalidChoiceKey} from '../utils/form.validator'
 import {withCreateProtocol} from '../models/protocol.model'
-import {subscribe} from '../utils/functions'
+import {subscribe, propertyOf} from '../utils/functions'
 import {addToDataSource, removeFromDataSource, updateDataSource} from '../shared-dialogs/dataSource.update'
 import {DeleteDialogComponent} from '../shared-dialogs/delete/delete-dialog.component'
 import {AlertService} from '../services/alert.service'
@@ -59,7 +59,7 @@ export class LabworkApplicationComponent implements OnInit {
     readonly canDownloadApplicants = signal(false)
 
     readonly labwork = signal<LabworkAtom | undefined>(undefined)
-    private dataSource: MatTableDataSource<LabworkApplicationAtom>
+    private dataSource!: MatTableDataSource<LabworkApplicationAtom>
 
     constructor() {
         this.columns = [
@@ -76,7 +76,7 @@ export class LabworkApplicationComponent implements OnInit {
                 case 'lastModified':
                     return format(app.lastModified, 'dd.MM.yyyy - HH:mm') + ' Uhr'
                 default:
-                    return app[attr]
+                    return propertyOf(app, attr)
             }
         }
         this.filterPredicate = (app, filter) =>
@@ -233,7 +233,7 @@ export class LabworkApplicationComponent implements OnInit {
             return withCreateProtocol(output, this.empty(), p => {
                 p.labwork = this.loadedLabwork().id
                 p.applicant = existing?.applicant?.id ?? p.applicant
-                p.friends = [p['friends1'], p['friends2']].filter(f => f !== '' && f !== 'undefined')
+                p.friends = [propertyOf(p, 'friends1'), propertyOf(p, 'friends2')].filter(f => f !== '' && f !== 'undefined')
                 return p
             })
         }

@@ -46,7 +46,7 @@ import {userAuths} from '../security/user-authority-resolver'
 import {isAdmin, isCourseManager} from '../utils/role-checker'
 import {TableHeaderColumn} from '../abstract-crud/abstract-crud.component'
 import {ActionType, AbstractHeaderComponent} from '../abstract-header/abstract-header.component'
-import {AsyncPipe, KeyValuePipe} from '@angular/common'
+import {AsyncPipe, KeyValue, KeyValuePipe} from '@angular/common'
 import {TableActionButtonComponent} from '../table-action-button/table-action-button.component'
 import {MatIcon} from '@angular/material/icon'
 import {MatAccordion, MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, MatExpansionPanelDescription, MatExpansionPanelContent} from '@angular/material/expansion'
@@ -58,10 +58,7 @@ interface LabworkWithApplications {
     applications: number
 }
 
-interface GroupedLabwork {
-    key: string
-    value: LabworkWithApplications[]
-}
+type GroupedLabworks = Record<string, LabworkWithApplications[]>
 
 @Component({
     selector: 'app-course.detail',
@@ -92,8 +89,8 @@ export class LabworksComponent implements OnInit {
     readonly hasPermission = signal(false)
 
     readonly course$ = signal<Observable<CourseAtom>>(EMPTY)
-    currentSemester$: Observable<Semester>
-    readonly groupedLabworks$ = signal<Observable<GroupedLabwork>>(EMPTY)
+    currentSemester$!: Observable<Semester>
+    readonly groupedLabworks$ = signal<Observable<GroupedLabworks>>(EMPTY)
 
     readonly displayedColumns: string[]
     readonly dataSource = new MatTableDataSource<LabworkWithApplications>()
@@ -175,7 +172,7 @@ export class LabworksComponent implements OnInit {
         }
     }
 
-    semesterSortingFn = (lhs: GroupedLabwork, rhs: GroupedLabwork): number => {
+    semesterSortingFn = (lhs: KeyValue<string, LabworkWithApplications[]>, rhs: KeyValue<string, LabworkWithApplications[]>): number => {
         if (isEmpty(lhs.value) && isEmpty(rhs.value)) {
             return 0
         }

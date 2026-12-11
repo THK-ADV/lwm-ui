@@ -5,6 +5,7 @@ import {CourseAtom} from '../models/course.model'
 import {CourseProtocol, CourseService} from '../services/course.service'
 import {emptyCourseProtocol, partialCourseFormInputData} from '../utils/component.utils'
 import {UserService} from '../services/user.service'
+import {propertyOf} from '../utils/functions'
 
 @Component({
     selector: 'lwm-course',
@@ -35,7 +36,7 @@ export class CourseComponent {
                 case 'lecturer':
                     return `${c.lecturer.lastname}, ${c.lecturer.firstname}`
                 default:
-                    return c[attr]
+                    return propertyOf(c, attr)
             }
         }
 

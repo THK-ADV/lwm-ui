@@ -9,6 +9,7 @@ import {UserSyncResult, UserSyncService} from '../services/user-sync.service'
 import {AlertService} from '../services/alert.service'
 import {AbstractTableComponent} from '../abstract-table/abstract-table.component'
 import {AbstractHeaderComponent} from '../abstract-header/abstract-header.component'
+import {propertyOf} from '../utils/functions'
 
 type UserModel = StudentAtom | Employee | Lecturer
 
@@ -24,7 +25,7 @@ export class UserComponent {
     private readonly alertService = inject(AlertService)
 
     readonly users$ = signal<Observable<UserModel[]>>(this.service.getAllAtomic())
-    dataSource: MatTableDataSource<UserModel>
+    dataSource!: MatTableDataSource<UserModel>
     columns: TableHeaderColumn[]
 
     constructor() {
@@ -49,7 +50,7 @@ export class UserComponent {
             case 'enrollment':
                 return isStudentAtom(model) ? model.enrollment.label : ''
             default:
-                return model[attr]
+                return propertyOf(model, attr)
         }
     }
 

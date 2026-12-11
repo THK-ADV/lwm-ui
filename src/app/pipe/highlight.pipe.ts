@@ -6,7 +6,7 @@ import {Pipe, PipeTransform} from '@angular/core'
 export class HighlightPipe implements PipeTransform {
 
     // copied from https://stackblitz.com/edit/angular-nue8pb?file=app%2Fautocomplete-overview-example.ts
-    transform(text: string, search): string {
+    transform(text: string, search: string): string {
         const pattern = search
             .replace(/[\-\[\]\/{}()*+?.\\^$|]/g, '\\$&')
             .split(' ')

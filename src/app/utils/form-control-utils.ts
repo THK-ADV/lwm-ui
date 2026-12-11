@@ -1,25 +1,23 @@
-import {FormInput, FormInputData} from '../shared-dialogs/forms/form.input'
+import {AnyFormInputData, FormInput} from '../shared-dialogs/forms/form.input'
 import {FormInputOption} from '../shared-dialogs/forms/form.input.option'
 import {AbstractControl} from '@angular/forms'
 
-export const isOption = (d: FormInputData<any>): d is FormInputOption<any> => {
-    return (d as FormInputOption<any>).bindOptions !== undefined
-}
+export const isOption = (d: AnyFormInputData): d is FormInputOption<any> =>
+    d.type === 'options'
 
 export const foreachOption = (inputs: FormInput[], f: (o: FormInputOption<any>) => void) => {
     inputs.forEach(d => {
         if (isOption(d.data)) {
-            // @ts-ignore
             f(d.data)
         }
     })
 }
 
-export const hasOptionError = (formInputData: FormInputData<any>): boolean => {
+export const hasOptionError = (formInputData: AnyFormInputData): boolean => {
     return isOption(formInputData) ? formInputData.hasError() : false
 }
 
-export const getOptionErrorMessage = (formInputData: FormInputData<any>): string => {
+export const getOptionErrorMessage = (formInputData: AnyFormInputData): string => {
     return isOption(formInputData) ? formInputData.getErrorMessage() : ''
 }
 

@@ -89,19 +89,13 @@ export class HttpService {
 
     downloadXlsSheet = (
         url: string
-    ): Observable<Blob> => {
-        const options = {
-            responseType: 'blob' as 'json'
-        }
-
-        return this.http
-            .get<Blob>(url, options)
-            .pipe(
-                catchError(this.handleError),
-                tap(this.logResp('download', url)),
-                map((data) => new Blob([data as BlobPart], {type: 'application/vnd.ms-excel'}))
-            )
-    }
+    ): Observable<Blob> => this.http
+        .get(url, {responseType: 'blob'})
+        .pipe(
+            catchError(this.handleError),
+            tap(this.logResp('download', url)),
+            map(data => new Blob([data], {type: 'application/vnd.ms-excel'}))
+        )
 
     delete = <T>(
         url: string,

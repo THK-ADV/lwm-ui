@@ -39,22 +39,24 @@ export const openConfirmationDialog = <A>(
 const untilDestroyed = <A>(destroyRef?: DestroyRef): MonoTypeOperatorFunction<A> =>
     destroyRef ? takeUntilDestroyed<A>(destroyRef) : identity
 
+const emptyResultError = () => new Error('Die Anfrage lieferte kein Ergebnis')
+
 export const subscribeConfirmationDialog = <A>(
     dialog: MatDialogRef<ConfirmDialogComponent, ConfirmationResult>,
     andThen: () => Observable<A>,
     success: (a: A) => void,
-    failure: (e?: Error) => void,
+    failure: (e: Error) => void,
     destroyRef?: DestroyRef
 ): Subscription => openConfirmationDialog(dialog, andThen)
     .pipe(untilDestroyed(destroyRef))
-    .subscribe(a => foldUndefined(a, success, failure), failure)
+    .subscribe(a => foldUndefined(a, success, () => failure(emptyResultError())), failure)
 
 export const subscribeDeleteDialog = <A>(
     dialog: MatDialogRef<DeleteDialogComponent, string>,
     andThen: (id: string) => Observable<A>,
     success: (a: A) => void,
-    failure: (e?: Error) => void,
+    failure: (e: Error) => void,
     destroyRef?: DestroyRef
 ): Subscription => openDialog(dialog, andThen)
     .pipe(untilDestroyed(destroyRef))
-    .subscribe(a => foldUndefined(a, success, failure), failure)
+    .subscribe(a => foldUndefined(a, success, () => failure(emptyResultError())), failure)

@@ -10,7 +10,7 @@ import {UserRole} from '../models/role.model'
 import {openDialog} from '../shared-dialogs/dialog-open-combinator'
 import {RescheduleComponent} from '../reschedule/reschedule.component'
 import {of} from 'rxjs'
-import {subscribe} from '../utils/functions'
+import {subscribe, propertyOf} from '../utils/functions'
 import {updateDataSource} from '../shared-dialogs/dataSource.update'
 import {AlertService} from '../services/alert.service'
 import {AnnotationComponent, AnnotationDialogAction} from '../annotation/annotation.component'
@@ -57,7 +57,7 @@ export class ReportCardTableComponent {
 
     // Content
     readonly tableModel = input.required<ReportCardTableModel>()
-    readonly tableContentFor = input<(e: Readonly<ReportCardEntryAtom>, attr: string) => string>((e, attr) => e[attr])
+    readonly tableContentFor = input<(e: Readonly<ReportCardEntryAtom>, attr: string) => string>((e, attr) => propertyOf(e, attr))
     readonly displayedColumns = computed(() => {
         const c = this.tableModel().columns.map(_ => _.attr)
 

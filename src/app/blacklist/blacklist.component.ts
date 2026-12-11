@@ -27,7 +27,7 @@ import {DeleteDialogComponent} from '../shared-dialogs/delete/delete-dialog.comp
 import {format} from '../utils/lwmdate-adapter'
 import {isUniqueEntity} from '../models/unique.entity.model'
 import {ConfirmDialogComponent} from '../shared-dialogs/confirm-dialog/confirm-dialog.component'
-import {switchMap} from 'rxjs/operators'
+import {map, switchMap} from 'rxjs/operators'
 import {PartialResult} from '../services/http.service'
 import {makeHtmlParagraphs} from '../html-builder/html-builder'
 import {ActionType, AbstractHeaderComponent} from '../abstract-header/abstract-header.component'
@@ -49,7 +49,7 @@ export class BlacklistComponent {
     tableContent: (model: Readonly<Blacklist>, attr: string) => string
     blacklists$: Observable<Blacklist[]>
 
-    private dataSource: MatTableDataSource<Blacklist>
+    private dataSource!: MatTableDataSource<Blacklist>
 
     constructor() {
         this.columns = globalBlacklistColumns()
@@ -107,12 +107,12 @@ export class BlacklistComponent {
     }
 
     private onCreate = () => {
-        const decide = (d: Decision): Observable<Blacklist | Blacklist[]> => {
+        const decide = (d: Decision): Observable<Blacklist[]> => {
             const mode = DialogMode.create
 
             switch (d.kind) {
                 case 'first':
-                    return this.openUpdateDialog(emptyGlobalBlacklistProtocol(), this.service.create)
+                    return this.openUpdateDialog(emptyGlobalBlacklistProtocol(), this.service.create).pipe(map(b => [b]))
                 case 'second':
                     const payload: FormPayload<BlacklistRangeProtocol> = {
                         headerTitle: dialogTitle(mode, 'Globale Blacklists'),

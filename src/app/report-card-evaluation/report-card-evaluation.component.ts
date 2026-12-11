@@ -21,8 +21,6 @@ export class ReportCardEvaluationComponent {
     private readonly labworkService = inject(LabworkService)
 
     hasPermission = false
-    labworkId: string
-    courseId: string
 
     labwork$: Observable<LabworkAtom>
 

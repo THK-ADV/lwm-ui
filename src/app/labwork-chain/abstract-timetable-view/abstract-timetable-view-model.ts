@@ -7,9 +7,9 @@ export interface SupervisorWorkload {
     workload: number
 }
 
-// @ts-ignore
-const workload0 = (entries: TimetableEntryAtom[]) => entries.reduce(
-    (acc: { user: string, minutes: number }, e) => {
+// total minutes per supervisor id
+const workload0 = (entries: TimetableEntryAtom[]) => entries.reduce<Record<string, number>>(
+    (acc, e) => {
         if (isEmpty(e.supervisor)) {
             return acc
         }
@@ -35,7 +35,6 @@ export const calculateWorkload = (entries: TimetableEntryAtom[]): SupervisorWork
     return Object
         .keys(workload)
         .map(id => {
-            // tslint:disable-next-line:no-non-null-assertion
-            return {user: supervisors.find(s => s.id === id)!!, workload: workload[id] / 60.0}
+            return {user: supervisors.find(s => s.id === id)!, workload: workload[id] / 60.0}
         })
 }

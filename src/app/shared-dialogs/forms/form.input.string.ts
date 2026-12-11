@@ -1,8 +1,8 @@
 import {ValidatorFn, Validators} from '@angular/forms'
-import {FormDataStringType, FormInputData} from './form.input'
+import {FormInputData} from './form.input'
 
 export class FormInputString implements FormInputData<string> {
-    readonly type: FormDataStringType
+    readonly type: 'text'
     readonly validator: ValidatorFn | ValidatorFn[]
     readonly value: string
 
@@ -16,7 +16,7 @@ export class FormInputString implements FormInputData<string> {
 }
 
 export class FormInputTextArea implements FormInputData<string> {
-    readonly type: FormDataStringType
+    readonly type: 'textArea'
     readonly validator: ValidatorFn | ValidatorFn[]
     readonly value: string
 

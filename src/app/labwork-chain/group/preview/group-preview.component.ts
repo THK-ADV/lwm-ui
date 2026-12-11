@@ -84,7 +84,7 @@ export class GroupPreviewComponent implements OnInit {
         return this.getFormattedDate(max)
     }
 
-    private getFormattedDate = entry => foldUndefined(entry, e => format(e.date, 'dd.MM.yyyy'), () => 'Kein Eintrag')
+    private getFormattedDate = (entry: ScheduleEntryLike | undefined) => foldUndefined(entry, e => format(e.date, 'dd.MM.yyyy'), () => 'Kein Eintrag')
 
     private fetchPreview = (config: SchedulePreviewConfig): Observable<SchedulePreview> => {
         this.currentPreview.set(undefined)

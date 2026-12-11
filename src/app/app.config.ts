@@ -25,6 +25,7 @@ export const appConfig: ApplicationConfig = {
         provideRouter(routes),
         // Initializes Keycloak (login required) before the app starts
         provideLwmKeycloak(),
+        // uses the fetch backend (default since Angular 22); the app doesn't need XHR-only upload progress events
         provideHttpClient(
             withInterceptors([routeInterceptor, includeBearerTokenInterceptor])
         ),

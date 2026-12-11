@@ -1,8 +1,8 @@
 import {ValidatorFn, Validators} from '@angular/forms'
-import {FormDataStringType, FormInputData} from './form.input'
+import {FormInputData} from './form.input'
 
 export class FormInputNumber implements FormInputData<number> {
-    readonly type: FormDataStringType
+    readonly type: 'number'
     readonly validator: ValidatorFn | ValidatorFn[]
     readonly value: number
 

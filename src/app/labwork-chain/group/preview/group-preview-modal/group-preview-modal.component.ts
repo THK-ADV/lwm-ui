@@ -1,5 +1,5 @@
 import {Component, inject, signal} from '@angular/core'
-import {FormControl, FormGroup, ValidationErrors, ValidatorFn, Validators, ReactiveFormsModule} from '@angular/forms'
+import {AbstractControl, FormControl, FormGroup, ValidationErrors, ValidatorFn, Validators, ReactiveFormsModule} from '@angular/forms'
 import {MAT_DIALOG_DATA, MatDialog, MatDialogRef, MatDialogTitle, MatDialogContent, MatDialogActions} from '@angular/material/dialog'
 import {GroupStrategy, SchedulePreviewConfig} from '../group-preview-view-model'
 import {mapUndefined, parseUnsafeBoolean, parseUnsafeNumber} from '../../../../utils/functions'
@@ -98,10 +98,10 @@ export class GroupPreviewModalComponent {
     }
 
     private strategyValidator = (): ValidatorFn => {
-        return (group: FormGroup) => {
-            const countControl = group.controls.count
-            const minControl = group.controls.min
-            const maxControl = group.controls.max
+        return (group: AbstractControl) => {
+            const countControl = group.get('count')!
+            const minControl = group.get('min')!
+            const maxControl = group.get('max')!
 
             return this.foldSelectedValue<ValidationErrors | null>(
                 count => {

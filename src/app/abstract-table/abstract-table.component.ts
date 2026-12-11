@@ -1,4 +1,4 @@
-import {Component, DestroyRef, OnInit, inject, input, output, viewChild} from '@angular/core'
+import {Component, DestroyRef, OnInit, computed, inject, input, output, viewChild} from '@angular/core'
 import {takeUntilDestroyed, toObservable} from '@angular/core/rxjs-interop'
 import {Observable, Subscription} from 'rxjs'
 import {MatPaginator} from '@angular/material/paginator'
@@ -6,12 +6,16 @@ import {MatSort, Sort, MatSortHeader} from '@angular/material/sort'
 import {MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow} from '@angular/material/table'
 import {TableHeaderColumn} from '../abstract-crud/abstract-crud.component'
 import {nestedObjectSortingDataAccessor} from '../utils/sort'
-import {mapUndefined, subscribe} from '../utils/functions'
+import {mapUndefined, propertyOf, subscribe} from '../utils/functions'
 import {MatIcon} from '@angular/material/icon'
 import {MatTooltip} from '@angular/material/tooltip'
 import {MatButton} from '@angular/material/button'
 import {MatInput} from '@angular/material/input'
 import {MatFormField, MatLabel} from '@angular/material/form-field'
+
+// renders the model's attribute as is
+export const defaultTableContent = <Model>(model: Readonly<Model>, attr: string): string =>
+    propertyOf(model as object, attr)
 
 @Component({
     selector: 'lwm-abstract-table',
@@ -22,7 +26,7 @@ import {MatFormField, MatLabel} from '@angular/material/form-field'
 export class AbstractTableComponent<Model> implements OnInit {
 
     readonly columns = input.required<TableHeaderColumn[]>()
-    readonly tableContent = input<(model: Readonly<Model>, attr: string) => string>((model, attr) => model[attr])
+    readonly tableContent = input<(model: Readonly<Model>, attr: string) => string>(defaultTableContent)
     readonly sort = input.required<Sort>()
     readonly canEdit = input.required<boolean>()
     readonly canDelete = input<boolean>()
@@ -44,7 +48,10 @@ export class AbstractTableComponent<Model> implements OnInit {
 
     dataSource = new MatTableDataSource<Model>()
 
-    displayedColumns: string[]
+    readonly displayedColumns = computed(() => {
+        const columns = this.columns().map(_ => _.attr)
+        return this.canDelete() || this.canEdit() ? [...columns, 'action'] : columns
+    })
 
     private dataSub?: Subscription
 
@@ -62,11 +69,6 @@ export class AbstractTableComponent<Model> implements OnInit {
     }
 
     ngOnInit(): void {
-        this.displayedColumns = this.columns().map(_ => _.attr)
-        if (this.canDelete() || this.canEdit()) {
-            this.displayedColumns.push('action')
-        }
-
         this.setupDataSource()
         this.dataSourceEmitter.emit(this.dataSource)
     }

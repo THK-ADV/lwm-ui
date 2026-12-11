@@ -105,7 +105,7 @@ export class LabworkChainComponent implements OnInit {
         this.timetable.set(t)
     }
 
-    updateAssignmentEntries = (xs: AssignmentEntry[]) => {
+    updateAssignmentEntries = (xs: Readonly<AssignmentEntry[]>) => {
         this.assignmentEntries.set(xs)
     }
 

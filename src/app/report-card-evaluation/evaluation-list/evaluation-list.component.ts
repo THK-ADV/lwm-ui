@@ -8,7 +8,7 @@ import {format} from '../../utils/lwmdate-adapter'
 import {map, tap} from 'rxjs/operators'
 import {LoadingService, withSpinning} from '../../services/loading.service'
 import {groupBy, mapMap} from '../../utils/group-by'
-import {count, isEmpty, maxBy, subscribe} from '../../utils/functions'
+import {count, isEmpty, maxBy, subscribe, propertyOf} from '../../utils/functions'
 import {LWMColor} from '../../utils/colors'
 import {initiateDownloadWithDefaultFilenameSuffix} from '../../xls-download/xls-download'
 import {ActionType, AbstractHeaderComponent} from '../../abstract-header/abstract-header.component'
@@ -92,7 +92,7 @@ export class EvaluationListComponent implements OnInit {
                 case 'lastModified':
                     return format(e.lastModified, 'dd.MM.yyyy - HH:mm')
                 default:
-                    return e[attr]
+                    return propertyOf(e, attr)
             }
         }
         this.pageSizeOptions = [25, 50, 100]
@@ -124,7 +124,7 @@ export class EvaluationListComponent implements OnInit {
                 case 'date':
                     return new Date(data.lastModified)
                 default:
-                    return data[property]
+                    return propertyOf(data, property)
             }
         }
         this.dataSource.paginator = this.paginator()

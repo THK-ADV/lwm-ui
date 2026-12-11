@@ -19,18 +19,19 @@ export const assignmentEntryProtocol = (labwork: string): AssignmentEntryProtoco
     types: [{entryType: 'Anwesenheitspflichtig'}]
 })
 
-export const assignmentEntryFormPayload = (
+// P is either a new protocol or a copy of an existing entry (edit mode), which is updated in place
+export const assignmentEntryFormPayload = <P extends AssignmentEntryProtocol>(
     mode: DialogMode,
-    entry: Readonly<AssignmentEntryProtocol>,
+    entry: P,
     index: number
-): FormPayload<AssignmentEntryProtocol> => ({
+): FormPayload<P> => ({
     headerTitle: dialogTitle(mode, `Eintrag ${index + 1}`),
     submitTitle: dialogSubmitTitle(mode),
     data: formInputData(entry),
     makeProtocol: updateProtocol(entry)
 })
 
-const updateProtocol = (p: AssignmentEntryProtocol): (data: FormOutputData[]) => AssignmentEntryProtocol => {
+const updateProtocol = <P extends AssignmentEntryProtocol>(p: P): (data: FormOutputData[]) => P => {
     // tslint:disable-next-line:no-shadowed-variable
     const updateEntryTypeIfNeeded = (t: EntryType, p: AssignmentEntryProtocol, data: FormDataType) => {
         if (parseUnsafeBoolean(data)) {
@@ -52,10 +53,10 @@ const updateProtocol = (p: AssignmentEntryProtocol): (data: FormOutputData[]) =>
         data.forEach(d => {
             switch (d.attr) {
                 case label:
-                    p[label] = d.value
+                    p.label = d.value as string
                     break
                 case duration:
-                    p[duration] = d.value
+                    p.duration = d.value as number
                     break
                 case cert:
                     updateEntryTypeIfNeeded('Testat', p, d.value)

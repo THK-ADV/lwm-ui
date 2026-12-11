@@ -89,7 +89,7 @@ export class ScheduleEntryService {
         strategy: GroupStrategy,
         considerSemesterIndex: boolean
     ): Observable<SchedulePreview> => this.http
-        .get_(
+        .get_<SchedulePreview>(
             makePath('scheduleEntries/preview', courseId, labworkId),
             applyFilter(this.groupStrategy(strategy).concat({
                 attribute: 'considerSemesterIndex',

@@ -34,11 +34,11 @@ interface TableEntry {
 export class ScheduleEntryTableComponent {
     private readonly router = inject(Router)
 
-    readonly reportCardEntries = input.required<[
-    ReportCardEntryAtom,
-    number,
-    ReportCardRescheduledAtom[]
-][]>()
+    readonly reportCardEntries = input.required<Readonly<[
+        ReportCardEntryAtom,
+        number,
+        ReportCardRescheduledAtom[]
+    ][]>>()
     readonly scheduleEntry = input.required<Readonly<ScheduleEntryAtom>>()
 
     private readonly table = computed(() => this.makeDataSource())

@@ -1,8 +1,8 @@
-import {FormDataStringType, FormInputData} from './form.input'
+import {FormInputData} from './form.input'
 import {ValidatorFn, Validators} from '@angular/forms'
 
 export class FormInputDate implements FormInputData<Date | string> {
-    readonly type: FormDataStringType
+    readonly type: 'date'
     readonly validator: ValidatorFn | ValidatorFn[]
     readonly value: Date | string
 

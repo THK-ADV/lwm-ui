@@ -7,7 +7,7 @@ import {ReportCardEntry} from '../../services/lwm.service'
 import {subscribe} from '../../utils/functions'
 import {switchMap} from 'rxjs/operators'
 import {ActivatedRoute} from '@angular/router'
-import {jsonDrawer} from './d3-drawer'
+import {ChartSelection, jsonDrawer, LegendSelection, LinearScale} from './d3-drawer'
 import {forEachMap, groupBy} from '../../utils/group-by'
 import {LabworkService} from '../../services/labwork.service'
 import {LabworkAtom} from '../../models/labwork.model'
@@ -91,7 +91,7 @@ export class EvaluationVisualisationComponent implements OnInit {
         return jsonDrawer(svg, container, scaleX, scaleY)
     }
 
-    private addSvg = (container) =>
+    private addSvg = (container: LegendSelection): ChartSelection =>
         container
             .append('svg')
             .attr('width', this.width + this.margin.left + this.margin.right)
@@ -99,7 +99,7 @@ export class EvaluationVisualisationComponent implements OnInit {
             .append('g')
             .attr('transform', 'translate(' + this.margin.left + ',' + this.margin.top + ')')
 
-    private addAxis = (svg, numberOfAssignments: number) => {
+    private addAxis = (svg: ChartSelection, numberOfAssignments: number): [LinearScale, LinearScale] => {
         const ticks = [...new Array(numberOfAssignments)].map((_, i) => i + 1)
 
         const scaleX = d3.scaleLinear()
@@ -108,7 +108,7 @@ export class EvaluationVisualisationComponent implements OnInit {
 
         svg.append('g')
             .attr('transform', 'translate(0,' + this.height + ')')
-            .call(d3.axisBottom(scaleX).tickValues(ticks).tickFormat(_ => _.toFixed()))
+            .call(d3.axisBottom(scaleX).tickValues(ticks).tickFormat(_ => _.valueOf().toFixed()))
 
         const scaleY = d3.scaleLinear()
             .domain([0, 100])
@@ -120,7 +120,7 @@ export class EvaluationVisualisationComponent implements OnInit {
         return [scaleX, scaleY]
     }
 
-    private labelAxis = (svg, xLabel: string, yLabel: string) => {
+    private labelAxis = (svg: ChartSelection, xLabel: string, yLabel: string) => {
         svg.append('text')
             .attr('transform',
                 'translate(' + (this.width / 2) + ' ,' +

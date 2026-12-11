@@ -54,7 +54,7 @@ export class CourseAuthorityUpdateDialogComponent implements OnInit, OnDestroy {
     private readonly authorities = signal<AuthorityAtom[]>([])
 
     readonly authGroup: FormGroup
-    inputs: FormInput[]
+    inputs: FormInput<FormInputOption<any>>[]
 
     constructor() {
         this.displayedColumns = ['user', 'role', 'action']
@@ -79,7 +79,7 @@ export class CourseAuthorityUpdateDialogComponent implements OnInit, OnDestroy {
         this.setupFormControls()
     }
 
-    private userFormInput = (): FormInput => {
+    private userFormInput = (): FormInput<FormInputOption<User>> => {
         const fcn = 'userControl'
         return {
             formControlName: fcn,
@@ -95,7 +95,7 @@ export class CourseAuthorityUpdateDialogComponent implements OnInit, OnDestroy {
         }
     }
 
-    private roleFormInput = (): FormInput => {
+    private roleFormInput = (): FormInput<FormInputOption<Role>> => {
         const fcn = 'roleControl'
         return {
             formControlName: fcn,
@@ -194,7 +194,7 @@ export class CourseAuthorityUpdateDialogComponent implements OnInit, OnDestroy {
 
     readonly emptyData = computed(() => this.authorities().length === 0)
 
-    private fold = (attr: string, auth: AuthorityAtom, mapUser: (User) => string, mapRole: (Role) => string): string => {
+    private fold = (attr: string, auth: AuthorityAtom, mapUser: (user: User) => string, mapRole: (role: Role) => string): string => {
         switch (attr) {
             case 'user':
                 return mapUser(auth.user)

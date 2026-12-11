@@ -7,7 +7,7 @@ import {GroupAtom} from '../../models/group.model'
 import {EMPTY, Observable, of, zip} from 'rxjs'
 import {User} from '../../models/user.model'
 import {FormInputOption} from '../../shared-dialogs/forms/form.input.option'
-import {exists, partition, subscribe} from '../../utils/functions'
+import {exists, partition, subscribe, propertyOf} from '../../utils/functions'
 import {FormInput} from '../../shared-dialogs/forms/form.input'
 import {map, switchMap, tap} from 'rxjs/operators'
 import {createAction, deleteAction, fireAction, honorAction, LWMAction, swapAction} from '../../table-action-button/lwm-actions'
@@ -76,12 +76,12 @@ export class GroupEditComponent implements OnInit, OnDestroy { // TODO apply ass
 
     // Data
 
-    labworkId: string
-    courseId: string
-    groupLabel: string
-    groupId: string
+    labworkId!: string
+    courseId!: string
+    groupLabel!: string
+    groupId!: string
     readonly otherGroups = signal<GroupAtom[]>([])
-    fellowStudents$: Observable<User[]>
+    fellowStudents$!: Observable<User[]>
 
     constructor() {
         this.dataSource = new MatTableDataSource()
@@ -200,7 +200,7 @@ export class GroupEditComponent implements OnInit, OnDestroy { // TODO apply ass
             case 'name':
                 return `${user.lastname}, ${user.firstname}`
             default:
-                return user[attr]
+                return propertyOf(user, attr)
         }
     }
 

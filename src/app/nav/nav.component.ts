@@ -20,6 +20,11 @@ import {MatIcon} from '@angular/material/icon'
 import {MatIconButton} from '@angular/material/button'
 import {MatToolbar} from '@angular/material/toolbar'
 
+type ModuleAuthority = AuthorityAtom & { course: CourseAtom }
+
+const isModuleAuthority = (a: AuthorityAtom): a is ModuleAuthority =>
+    a.course !== undefined
+
 @Component({
     selector: 'app-nav',
     templateUrl: './nav.component.html',
@@ -43,9 +48,10 @@ export class NavComponent {
 
     readonly user = computed<User>(() => this.authorities()[0].user)
 
-    readonly moduleAuthorities = computed<AuthorityAtom[]>(() =>
-        [...this.partitionedAuthorities()[1]]
-            .sort((a, b) => (a.course as CourseAtom).abbreviation.localeCompare((b.course as CourseAtom).abbreviation))
+    readonly moduleAuthorities = computed<ModuleAuthority[]>(() =>
+        this.partitionedAuthorities()[1]
+            .filter(isModuleAuthority)
+            .sort((a, b) => a.course.abbreviation.localeCompare(b.course.abbreviation))
     )
 
     readonly hasModuleAuthorities = computed(() => this.moduleAuthorities().length > 0)
