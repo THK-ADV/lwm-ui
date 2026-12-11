@@ -1,4 +1,4 @@
-import {ApplicationConfig, provideBrowserGlobalErrorListeners, provideZoneChangeDetection} from '@angular/core'
+import {ApplicationConfig, provideBrowserGlobalErrorListeners, provideZonelessChangeDetection} from '@angular/core'
 import {provideRouter} from '@angular/router'
 import {provideHttpClient, withInterceptors} from '@angular/common/http'
 import {provideNativeDateAdapter} from '@angular/material/core'
@@ -21,8 +21,8 @@ export const appConfig: ApplicationConfig = {
     providers: [
         // Reports uncaught errors and unhandled promise rejections to the ErrorHandler
         provideBrowserGlobalErrorListeners(),
-        // Coalesce change detection of events that bubble through several handlers (default since Angular 18)
-        provideZoneChangeDetection({eventCoalescing: true}),
+        // Change detection is driven by signals, the async pipe and template events instead of zone.js
+        provideZonelessChangeDetection(),
         provideRouter(routes),
         // Initializes Keycloak (login required) before the app starts
         provideLwmKeycloak(),

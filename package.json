@@ -32,8 +32,7 @@
     "keycloak-angular": "^20.1.0",
     "keycloak-js": "^25.0.3",
     "rxjs": "~7.8.2",
-    "tslib": "^2.9.1",
-    "zone.js": "~0.15.1"
+    "tslib": "^2.9.1"
   },
   "devDependencies": {
     "@angular/build": "^20.3.43",
