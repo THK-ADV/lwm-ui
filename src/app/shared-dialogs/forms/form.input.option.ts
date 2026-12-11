@@ -1,5 +1,5 @@
 import {signal} from '@angular/core'
-import {EMPTY, Observable, Subscription} from 'rxjs'
+import {BehaviorSubject, combineLatest, EMPTY, Observable, Subscription} from 'rxjs'
 import {AbstractControl, FormGroup, ValidatorFn} from '@angular/forms'
 import {debounceTime, map, startWith} from 'rxjs/operators'
 import {FormInputData} from './form.input'
@@ -11,8 +11,8 @@ export class FormInputOption<Option> implements FormInputData<string> {
     readonly validator: ValidatorFn | ValidatorFn[]
     readonly value: string
 
-    private readonly subs: Subscription[]
-    private options: Option[] = []
+    private optionsSub?: Subscription
+    private readonly options = new BehaviorSubject<Option[]>([])
 
     // the stream is replaced whenever options are (re)bound, possibly from an async callback. keeping it
     // in a signal lets templates which read `filteredOptions` (e.g. via the async pipe) pick up the new stream
@@ -36,7 +36,6 @@ export class FormInputOption<Option> implements FormInputData<string> {
         this.value = ''
         this.type = 'options'
         this.validator = required ? mandatoryOptionsValidator() : optionalOptionsValidator()
-        this.subs = []
     }
 
     onInit = (group: FormGroup) => {
@@ -49,7 +48,7 @@ export class FormInputOption<Option> implements FormInputData<string> {
     bindControl = (control: AbstractControl) => this.control = control
 
     bindOptionsIfNeeded = () => {
-        if (isEmpty(this.options)) {
+        if (isEmpty(this.options.value)) {
             this.bindOptions(this.options$)
         }
     }
@@ -64,27 +63,30 @@ export class FormInputOption<Option> implements FormInputData<string> {
     }
 
     private bindOptions0 = (options$: Observable<Option[]>, completion: (os: Option[]) => void) => {
-        this.subs.push(subscribe(options$, os => {
-            this.options = os
+        this.optionsSub?.unsubscribe()
+        this.options.next([])
+        this.optionsSub = subscribe(options$, os => {
+            this.options.next(os)
             completion(os)
-        }))
+        })
 
-        this._filteredOptions.set(this.control.valueChanges
-            .pipe(
-                debounceTime(this.debounce),
-                startWith(''),
-                map(value => typeof value === 'string' ? value : this.display(value)),
-                map(value => value ? this.filter(value) : this.options.slice())
-            ))
+        const search$ = this.control.valueChanges.pipe(
+            debounceTime(this.debounce),
+            startWith(this.control.value),
+            map(value => typeof value === 'string' ? value : this.displayFn(value))
+        )
+        this._filteredOptions.set(combineLatest([this.options, search$]).pipe(
+            map(([options, search]) => search ? this.filter(options, search) : options)
+        ))
     }
 
     onDestroy = () => {
-        this.subs.forEach(s => s.unsubscribe())
+        this.optionsSub?.unsubscribe()
     }
 
-    private filter = (input: string): Option[] => {
+    private filter = (options: Option[], input: string): Option[] => {
         const filterValue = input.toLowerCase()
-        return this.options.filter(t => this.display(t).toLowerCase().indexOf(filterValue) >= 0)
+        return options.filter(t => this.display(t).toLowerCase().indexOf(filterValue) >= 0)
     }
 
     // used as MatAutocomplete#displayWith, which also passes empty values (rendered as an empty string)

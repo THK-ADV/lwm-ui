@@ -14,7 +14,7 @@ import {Room} from '../../../models/room.model'
 import {DialogMode, dialogSubmitTitle, dialogTitle} from '../../../shared-dialogs/dialog.mode'
 import {isRoom, isUser} from '../../../utils/type.check.utils'
 import {createAction, deleteAction, LWMAction} from '../../../table-action-button/lwm-actions'
-import {foreachOption, isOption, resetControl} from '../../../utils/form-control-utils'
+import {foreachOption, resetControl} from '../../../utils/form-control-utils'
 import {TableHeaderColumn} from '../../../abstract-crud/abstract-crud.component'
 import {AsyncPipe} from '@angular/common'
 import {TableActionButtonComponent} from '../../../table-action-button/table-action-button.component'
@@ -93,7 +93,7 @@ export class TimetableEntryComponent implements OnInit, OnDestroy {
 
     readonly formGroup: FormGroup
     readonly supervisorInput: FormInput
-    supervisorInputOption: FormInputOption<User>
+    readonly supervisorInputOption: FormInputOption<User>
     readonly roomInput: FormInput
     readonly roomInputOption: FormInputOption<Room>
 
@@ -172,7 +172,7 @@ export class TimetableEntryComponent implements OnInit, OnDestroy {
 
     private calcPossibleSupervisors = () => {
         this.possibleSupervisors$ = this.payload.allCourseMembers$.pipe(
-            map(xs => xs.filter(x => !exists(this.payload.currentSupervisors, u => u.id === x.id)))
+            map(xs => xs.filter(x => !this.isAssigned(x)))
         )
     }
 
@@ -209,14 +209,17 @@ export class TimetableEntryComponent implements OnInit, OnDestroy {
         return this.formGroup.controls[this.roomInput.formControlName]
     }
 
-    validUserInControl = (): boolean => {
-        return isUser(this.userFormControl().value)
-    }
+    private isAssigned = (user: User) =>
+        exists(this.payload.currentSupervisors, u => u.id === user.id)
+
+    private canAdd = (value: unknown): value is User => isUser(value) && !this.isAssigned(value)
+
+    validUserInControl = (): boolean => this.canAdd(this.userFormControl().value)
 
     add = () => {
         const supervisor = this.userFormControl().value
 
-        if (!isUser(supervisor)) {
+        if (!this.canAdd(supervisor)) {
             return
         }
 
@@ -233,18 +236,10 @@ export class TimetableEntryComponent implements OnInit, OnDestroy {
 
     private updateDataSource = () => this.dataSource.data = this.payload.currentSupervisors
 
-    private updateSupervisorInput = () => {
-        if (isOption(this.supervisorInput.data)) {
-            this.supervisorInput.data.bindOptions(this.possibleSupervisors$)
-            this.supervisorInputOption = this.supervisorInput.data
-        }
-    }
-
     private updateEverything = () => {
         resetControl(this.userFormControl())
         this.updateDataSource()
-        this.calcPossibleSupervisors()
-        this.updateSupervisorInput()
+        this.supervisorInputOption.bindOptions(this.possibleSupervisors$)
     }
 
     submit = () => {
