@@ -1,6 +1,6 @@
 <lwm-abstract-header [headerTitle]="'Release notes'"></lwm-abstract-header>
 
-@for (note of notes; track note) {
+@for (note of notes(); track note) {
     <h2>{{note.dateLabel}} (v.{{note.version}})</h2>
     <ul>
         @for (e of note.notes; track e) {

@@ -1,4 +1,4 @@
-@for (alert of alerts; track alert) {
+@for (alert of alerts(); track alert) {
     <ngb-alert
         [type]="alert.type"
         (close)="close(alert)">

@@ -1,4 +1,4 @@
-import {Component, inject} from '@angular/core'
+import {Component, inject, signal} from '@angular/core'
 import {TableHeaderColumn} from '../abstract-crud/abstract-crud.component'
 import {Observable, Subscription} from 'rxjs'
 import {Employee, Lecturer, StudentAtom, User} from '../models/user.model'
@@ -23,7 +23,7 @@ export class UserComponent {
     private readonly userSyncService = inject(UserSyncService)
     private readonly alertService = inject(AlertService)
 
-    users$: Observable<UserModel[]>
+    readonly users$ = signal<Observable<UserModel[]>>(this.service.getAllAtomic())
     dataSource: MatTableDataSource<UserModel>
     columns: TableHeaderColumn[]
     private subs: Subscription[]
@@ -36,7 +36,6 @@ export class UserComponent {
             {attr: 'email', title: 'Email'},
             {attr: 'enrollment', title: 'Studiengang'},
         ]
-        this.users$ = this.service.getAllAtomic()
         this.subs = []
     }
 
@@ -59,7 +58,7 @@ export class UserComponent {
     }
 
     onUpdateSuccess = (res: UserSyncResult) => {
-        this.users$ = this.service.getAllAtomic()
+        this.users$.set(this.service.getAllAtomic())
 
         const html =
             '<p>sync successful</p>' +

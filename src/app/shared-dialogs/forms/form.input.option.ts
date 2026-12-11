@@ -1,3 +1,4 @@
+import {signal} from '@angular/core'
 import {EMPTY, Observable, Subscription} from 'rxjs'
 import {AbstractControl, FormGroup, ValidatorFn} from '@angular/forms'
 import {debounceTime, map, startWith} from 'rxjs/operators'
@@ -13,7 +14,13 @@ export class FormInputOption<Option> implements FormInputData<string> {
     private readonly subs: Subscription[]
     private options: Option[] = []
 
-    filteredOptions: Observable<Option[]>
+    // the stream is replaced whenever options are (re)bound, possibly from an async callback. keeping it
+    // in a signal lets templates which read `filteredOptions` (e.g. via the async pipe) pick up the new stream
+    private readonly _filteredOptions = signal<Observable<Option[]> | undefined>(undefined)
+
+    get filteredOptions(): Observable<Option[]> | undefined {
+        return this._filteredOptions()
+    }
 
     control: Readonly<AbstractControl>
 
@@ -62,13 +69,13 @@ export class FormInputOption<Option> implements FormInputData<string> {
             completion(os)
         }))
 
-        this.filteredOptions = this.control.valueChanges
+        this._filteredOptions.set(this.control.valueChanges
             .pipe(
                 debounceTime(this.debounce),
                 startWith(''),
                 map(value => typeof value === 'string' ? value : this.display(value)),
                 map(value => value ? this.filter(value) : this.options.slice())
-            )
+            ))
     }
 
     onDestroy = () => {

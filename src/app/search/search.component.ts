@@ -1,4 +1,4 @@
-import {Component, OnDestroy, OnInit, inject, input} from '@angular/core'
+import {Component, OnDestroy, OnInit, inject, input, signal} from '@angular/core'
 import {FormControl, ReactiveFormsModule, FormsModule} from '@angular/forms'
 import {UserService} from '../services/user.service'
 import {formatUser} from '../utils/component.utils'
@@ -29,12 +29,12 @@ export class SearchComponent implements OnInit, OnDestroy {
 
     users: User[] = []
     userControl = new FormControl()
-    filteredUser: Observable<User[]>
-    sub: Subscription
-    toHighlight = ''
+    readonly filteredUser = signal<Observable<User[]> | undefined>(undefined)
+    sub?: Subscription
+    readonly toHighlight = signal('')
 
     ngOnDestroy() {
-        this.sub.unsubscribe()
+        this.sub?.unsubscribe()
     }
 
     ngOnInit() {
@@ -45,12 +45,12 @@ export class SearchComponent implements OnInit, OnDestroy {
 
                 this.users = users
 
-                this.filteredUser = this.userControl.valueChanges.pipe(
+                this.filteredUser.set(this.userControl.valueChanges.pipe(
                     debounceTime(300),
                     startWith(''),
                     map(value => typeof value === 'string' ? value : this.display(value)),
                     map(value => value ? this.filter(value) : this.users.slice())
-                )
+                ))
             })
         }
     }
@@ -69,7 +69,7 @@ export class SearchComponent implements OnInit, OnDestroy {
 
     private filter = (input: string): User[] => {
         input = input.toLowerCase()
-        this.toHighlight = input
+        this.toHighlight.set(input)
         return this.users.filter(t => this.display(t).toLowerCase().indexOf(input) >= 0)
     }
 }

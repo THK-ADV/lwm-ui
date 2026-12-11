@@ -1,4 +1,4 @@
-import {Injectable} from '@angular/core'
+import {Injectable, signal} from '@angular/core'
 import {Observable} from 'rxjs'
 import {tap} from 'rxjs/operators'
 
@@ -7,17 +7,13 @@ import {tap} from 'rxjs/operators'
 })
 export class LoadingService {
 
-    private isLoading: boolean
+    private readonly isLoading = signal(false)
 
-    constructor() {
-        this.isLoading = false
-    }
+    startSpinning = () => this.isLoading.set(true)
 
-    startSpinning = () => this.isLoading = true
+    stopSpinning = () => this.isLoading.set(false)
 
-    stopSpinning = () => this.isLoading = false
-
-    isSpinning = (): boolean => this.isLoading
+    isSpinning = (): boolean => this.isLoading()
 }
 
 export const withSpinning = <A>(service: LoadingService): ($: Observable<A>) => Observable<A> => {
