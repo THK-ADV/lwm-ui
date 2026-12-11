@@ -73,7 +73,7 @@ export const updateTimetableEntry$ = (
     id: number,
     update: (e: Readonly<TimetableEntryAtom>) => Readonly<TimetableEntryAtom>
 ): Observable<TimetableAtom> => {
-    const copy = {...existing}
+    const copy = {...existing, entries: [...existing.entries]}
     copy.entries[id] = update(copy.entries[id])
     return service.update(copy.labwork.course, copy.id, toTimetableProtocol(copy))
 }
@@ -83,7 +83,7 @@ export const removeTimetableEntry$ = (
     existing: Readonly<TimetableAtom>,
     id: number
 ): Observable<TimetableAtom> => {
-    const copy = {...existing}
+    const copy = {...existing, entries: [...existing.entries]}
     copy.entries.splice(id, 1)
     return service.update(copy.labwork.course, copy.id, toTimetableProtocol(copy))
 }
@@ -96,7 +96,7 @@ export const createTimetableEntry$ = (
     start: Date,
     end: Date
 ): Observable<TimetableAtom> => {
-    const copy = {...existing}
+    const copy = {...existing, entries: [...existing.entries]}
     copy.entries.push({
         dayIndex: dayIndex(start),
         room: room,
