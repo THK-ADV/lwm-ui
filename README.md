@@ -1,7 +1,7 @@
 # LwmUi
 
-Angular 21 frontend of the Praktikumstool (standalone components, `inject()`-based DI, signal inputs/outputs/queries,
-signal-based component state with zoneless change detection, `@angular/build` application builder).
+Angular 22 frontend of the Praktikumstool (standalone components, `inject()`-based DI, signal inputs/outputs/queries,
+signal-based component state with zoneless OnPush change detection, fetch-based `HttpClient`, `@angular/build` application builder).
 
 ## Environment
 
@@ -34,4 +34,4 @@ Run `pnpm test` (`ng test`) to execute the unit tests via [Vitest](https://vites
 
 ## Further help
 
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://v21.angular.dev/cli).
+To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://v22.angular.dev/cli).
