@@ -15,17 +15,43 @@ import {
   SupervisorWorkload,
 } from './abstract-timetable-view-model'
 import {
+  AllowFunc,
   CalendarOptions,
   DateSelectArg,
   EventApi,
+  EventClickArg,
   EventDropArg,
 } from '@fullcalendar/core'
+import { EventResizeDoneArg } from '@fullcalendar/interaction'
 import { calendarPlugins } from '../../utils/calendar-plugins'
 import { FullCalendarModule } from '@fullcalendar/angular';
 import { MatDatepickerInput, MatDatepickerToggle, MatDatepicker } from '@angular/material/datepicker';
 import { MatInput } from '@angular/material/input';
 import { MatFormField, MatLabel, MatSuffix } from '@angular/material/form-field';
 import { AbstractHeaderComponent } from '../../abstract-header/abstract-header.component';
+
+// options which never change. their references stay the same, so FullCalendar won't reset them
+const staticCalendarOptions: CalendarOptions = {
+  plugins: calendarPlugins,
+  initialView: 'timeGridWeek',
+  locale: 'de',
+  weekends: false,
+  nowIndicator: false,
+  allDaySlot: false,
+  dayHeaderFormat: { weekday: 'long' },
+  slotDuration: '00:15:00',
+  slotLabelInterval: { hours: 1 },
+  slotEventOverlap: false,
+  slotMinTime: '08:00:00',
+  slotMaxTime: '22:00:00',
+  headerToolbar: false,
+  selectable: true,
+  selectMirror: true,
+  selectMinDistance: 10,
+  eventColor: color('primary'),
+  eventTextColor: '#ffffff',
+  unselectCancel: '.unselectable',
+}
 
 @Component({
     selector: 'lwm-abstract-timetable-view',
@@ -59,29 +85,9 @@ export class AbstractTimetableViewComponent implements OnInit {
 
   readonly timetable = input.required<Readonly<TimetableAtom>>()
 
-  calendarOptions: CalendarOptions = {
-    plugins: calendarPlugins,
-    initialView: 'timeGridWeek',
-    locale: 'de',
-    weekends: false,
-    nowIndicator: false,
-    allDaySlot: false,
-    dayHeaderFormat: { weekday: 'long' },
-    slotDuration: '00:15:00',
-    slotLabelInterval: { hours: 1 },
-    slotEventOverlap: false,
-    slotMinTime: '08:00:00',
-    slotMaxTime: '22:00:00',
-    headerToolbar: false,
-    selectable: true,
-    selectMirror: true,
-    selectMinDistance: 10,
-    eventColor: color('primary'),
-    eventTextColor: '#ffffff',
-    unselectCancel: '.unselectable',
-  }
-
-  headerTitle: string
+  readonly headerTitle = computed(() =>
+    `${this.canEdit() ? 'Rahmenplanbearbeitung' : 'Rahmenplan'} für ${this.labwork().label}`
+  )
   readonly formGroup: FormGroup
 
   readonly workloads = computed<SupervisorWorkload[]>(() =>
@@ -89,6 +95,29 @@ export class AbstractTimetableViewComponent implements OnInit {
       (lhs, rhs) => lhs.workload - rhs.workload,
     )
   )
+
+  // FullCalendar diffs each option by reference in ngDoCheck. The callbacks are stable
+  // class members, thus only the events change if the timetable changes.
+  // Note: makeCalendarEvents sorts the timetable entries in place. The event ids are indices
+  // into this sorted array, which is relied upon by the edit component.
+  readonly calendarOptions = computed<CalendarOptions>(() => {
+    const canEdit = this.canEdit()
+    const options: CalendarOptions = {
+      ...staticCalendarOptions,
+      editable: canEdit,
+      events: makeCalendarEvents(this.timetable()),
+    }
+
+    if (canEdit) {
+      options.selectAllow = this.onSelectAllow
+      options.select = this.onSelect
+      options.eventClick = this.onEventClick
+      options.eventDrop = this.onEventDrop
+      options.eventResize = this.onEventResize
+    }
+
+    return options
+  })
 
   constructor() {
     this.formGroup = new FormGroup({
@@ -101,50 +130,52 @@ export class AbstractTimetableViewComponent implements OnInit {
     effect(() => {
       const t = this.timetable()
       this.formGroup.controls.start.setValue(t.start, { emitEvent: false })
-      this.calendarOptions.events = makeCalendarEvents(t)
     })
   }
 
   ngOnInit() {
-    this.headerTitle = `${this.canEdit() ? 'Rahmenplanbearbeitung' : 'Rahmenplan'} für ${this.labwork().label}`
-    this.calendarOptions.editable = this.canEdit()
     if (this.canEdit()) {
       this.startDateControl().enable()
-      this.calendarOptions.selectAllow = (date, _) => {
-        return isValidTimetableEntry(date.start, date.end)
-      }
-      this.calendarOptions.select = (arg: DateSelectArg) => {
-        this.selectDate()?.(arg.start, arg.end)
-      }
-      this.calendarOptions.eventClick = (arg) => {
-        this.clickEvent()?.(this.toCalenderEvent(arg.event))
-      }
-      this.calendarOptions.eventDrop = (arg: EventDropArg) => {
-        if (arg.jsEvent.altKey) {
-          this.copyEvent()?.(this.toCalenderEvent(arg.event))
-          arg.revert
-        } else {
-          this.dropEvent()?.(this.toCalenderEvent(arg.event))
-        }
-      }
-      this.calendarOptions.eventResize = (arg) => {
-        const start = arg.event.start
-        const end = arg.event.end
-
-        if (!(start && end)) {
-          return
-        }
-
-        if (!isValidTimetableEntry(start, end)) {
-          arg.revert()
-          return
-        }
-
-        this.resizeEvent()?.(this.toCalenderEvent(arg.event))
-      }
     } else {
       this.startDateControl().disable()
     }
+  }
+
+  private onSelectAllow: AllowFunc = (date, _) => {
+    return isValidTimetableEntry(date.start, date.end)
+  }
+
+  private onSelect = (arg: DateSelectArg) => {
+    this.selectDate()?.(arg.start, arg.end)
+  }
+
+  private onEventClick = (arg: EventClickArg) => {
+    this.clickEvent()?.(this.toCalenderEvent(arg.event))
+  }
+
+  private onEventDrop = (arg: EventDropArg) => {
+    if (arg.jsEvent.altKey) {
+      this.copyEvent()?.(this.toCalenderEvent(arg.event))
+      arg.revert
+    } else {
+      this.dropEvent()?.(this.toCalenderEvent(arg.event))
+    }
+  }
+
+  private onEventResize = (arg: EventResizeDoneArg) => {
+    const start = arg.event.start
+    const end = arg.event.end
+
+    if (!(start && end)) {
+      return
+    }
+
+    if (!isValidTimetableEntry(start, end)) {
+      arg.revert()
+      return
+    }
+
+    this.resizeEvent()?.(this.toCalenderEvent(arg.event))
   }
 
   startDateControl = () => this.formGroup.controls.start

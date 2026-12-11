@@ -1,4 +1,4 @@
-import {Component, OnInit, inject, input, output} from '@angular/core'
+import {Component, OnInit, computed, inject, input, output} from '@angular/core'
 import {LabworkAtom} from '../../../models/labwork.model'
 import {ScheduleEntryAtom} from '../../../models/schedule-entry.model'
 import {makeScheduleEntryEvents, ScheduleEntryEvent, ScheduleEntryProps} from './schedule-view-model'
@@ -41,8 +41,10 @@ export class ScheduleComponent implements OnInit {
     readonly deleteReportCardsEmitter = output<void>()
     readonly updateLabworkEmitter = output<LabworkAtom>()
 
-    dates: ScheduleEntryEvent<ScheduleEntryProps>[]
-    headerTitle: string
+    readonly dates = computed<ScheduleEntryEvent<ScheduleEntryProps>[]>(() =>
+        makeScheduleEntryEvents(this.scheduleEntries())
+    )
+    readonly headerTitle = computed(() => `Staffelplan für ${this.labwork().label}`)
     private readonly subs: Subscription[]
 
     constructor() {
@@ -51,14 +53,6 @@ export class ScheduleComponent implements OnInit {
 
     ngOnInit() {
         console.log('schedule component loaded')
-
-        this.headerTitle = `Staffelplan für ${this.labwork().label}`
-        this.updateCalendar(this.scheduleEntries())
-    }
-
-    private updateCalendar = (scheduleEntries: Readonly<ScheduleEntryAtom[]>) => {
-        console.log('updating schedule cal')
-        this.dates = makeScheduleEntryEvents(scheduleEntries)
     }
 
     canDelete = (): ActionType[] => this.hasPermission() ? [{type: 'delete', label: undefined}] : []

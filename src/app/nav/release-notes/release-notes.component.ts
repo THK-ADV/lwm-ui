@@ -1,4 +1,4 @@
-import {Component, OnDestroy, OnInit, inject} from '@angular/core'
+import {Component, OnDestroy, OnInit, inject, signal} from '@angular/core'
 import {dateOrderingDESC} from '../../utils/functions'
 import {EMPTY, Subscription} from 'rxjs'
 import {HttpBackend, HttpClient} from '@angular/common/http'
@@ -24,7 +24,7 @@ export class ReleaseNotesComponent implements OnInit, OnDestroy {
     // bypasses the interceptors (auth header, backend url) because the release notes are a local asset
     private readonly http = new HttpClient(inject(HttpBackend))
 
-    notes: ReleaseNote[] = []
+    readonly notes = signal<ReleaseNote[]>([])
 
     ngOnInit(): void {
         this.sub = this.http.get('assets/release.json')
@@ -37,7 +37,7 @@ export class ReleaseNotesComponent implements OnInit, OnDestroy {
     }
 
     private updateUI = (json: Object) => {
-        this.notes = Object.values(json)
+        this.notes.set(Object.values(json)
             .map<ReleaseNote>(a => {
                 const date = new Date(a.date)
 
@@ -49,6 +49,6 @@ export class ReleaseNotesComponent implements OnInit, OnDestroy {
                 })
             })
             .filter(a => a.notes.length > 0)
-            .sort((a, b) => dateOrderingDESC(a.date, b.date))
+            .sort((a, b) => dateOrderingDESC(a.date, b.date)))
     }
 }

@@ -1,4 +1,4 @@
-import {Component, OnDestroy, OnInit, inject} from '@angular/core'
+import {Component, OnDestroy, OnInit, inject, signal} from '@angular/core'
 import {MAT_DIALOG_DATA, MatDialog, MatDialogRef, MatDialogTitle, MatDialogContent, MatDialogActions} from '@angular/material/dialog'
 import {ReportCardEntryAtom} from '../models/report-card-entry.model'
 import {DIALOG_WIDTH} from '../shared-dialogs/dialog-constants'
@@ -33,8 +33,8 @@ export class AnnotationComponent implements OnInit, OnDestroy {
     readonly formGroup: FormGroup
     readonly messageControl: FormControl
 
-    otherAnnotations: AnnotationAtom[]
-    ownAnnotation: AnnotationAtom | undefined
+    readonly otherAnnotations = signal<AnnotationAtom[]>([])
+    readonly ownAnnotation = signal<AnnotationAtom | undefined>(undefined)
     private subs: Subscription[]
 
     static instance(
@@ -52,8 +52,6 @@ export class AnnotationComponent implements OnInit, OnDestroy {
         this.title = `Annotationen für Termin ${this.reportCardEntry().assignmentIndex + 1} (${this.reportCardEntry().label}) von ${fullUserName(this.reportCardEntry().student)}`
         this.subs = []
         this.messageControl = new FormControl(undefined, Validators.required)
-        this.otherAnnotations = []
-        this.ownAnnotation = undefined
         this.formGroup = new FormGroup({
             'message': this.messageControl,
         })
@@ -64,13 +62,14 @@ export class AnnotationComponent implements OnInit, OnDestroy {
             this.service.fromReportCardEntry(this.courseId(), this.reportCardEntry().id),
             annotations => {
                 const [own, others] = partitionWith(annotations, a => a.author.id === this.user().id ? a : undefined)
-                this.ownAnnotation = first(own)
+                const ownAnnotation = first(own)
+                this.ownAnnotation.set(ownAnnotation)
 
-                if (this.ownAnnotation) {
-                    this.messageControl.setValue(this.ownAnnotation.message)
+                if (ownAnnotation) {
+                    this.messageControl.setValue(ownAnnotation.message)
                 }
 
-                this.otherAnnotations = others.sort((lhs, rhs) => dateOrderingASC(lhs.lastModified, rhs.lastModified))
+                this.otherAnnotations.set(others.sort((lhs, rhs) => dateOrderingASC(lhs.lastModified, rhs.lastModified)))
             }
         ))
     }
@@ -106,17 +105,19 @@ export class AnnotationComponent implements OnInit, OnDestroy {
     onCancel = () =>
         this.dialogRef.close(undefined)
 
-    onUpdate = () =>
-        this.formGroup.valid &&
-        this.ownAnnotation &&
-        this.finishDialog(
-            this.service.update(
-                this.courseId(),
-                this.makeProtocol(),
-                this.ownAnnotation.id
-            ),
-            AnnotationDialogAction.update
-        )
+    onUpdate = () => {
+        const ownAnnotation = this.ownAnnotation()
+        return this.formGroup.valid &&
+            ownAnnotation &&
+            this.finishDialog(
+                this.service.update(
+                    this.courseId(),
+                    this.makeProtocol(),
+                    ownAnnotation.id
+                ),
+                AnnotationDialogAction.update
+            )
+    }
 
     onCreate = () =>
         this.formGroup.valid &&
@@ -128,16 +129,18 @@ export class AnnotationComponent implements OnInit, OnDestroy {
             AnnotationDialogAction.create
         )
 
-    onDelete = () =>
-        this.ownAnnotation &&
-        this.finishDialog(
-            this.service.delete(
-                this.courseId(),
-                this.ownAnnotation.id
-            ),
-            AnnotationDialogAction.delete
-        )
+    onDelete = () => {
+        const ownAnnotation = this.ownAnnotation()
+        return ownAnnotation &&
+            this.finishDialog(
+                this.service.delete(
+                    this.courseId(),
+                    ownAnnotation.id
+                ),
+                AnnotationDialogAction.delete
+            )
+    }
 
     hasOwnAnnotation = () =>
-        this.ownAnnotation !== undefined
+        this.ownAnnotation() !== undefined
 }

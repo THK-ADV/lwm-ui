@@ -1,4 +1,4 @@
-import {Component, OnInit, inject, input} from '@angular/core'
+import {Component, computed, inject, input} from '@angular/core'
 import {ReportCardEntryAtom} from '../../../models/report-card-entry.model'
 import {CalendarView, ScheduleEntryEvent, scheduleEntryEventTitleLong} from '../../../labwork-chain/schedule/view/schedule-view-model'
 import {colorForCourse} from '../../../utils/course-colors'
@@ -23,7 +23,7 @@ type StudentDashboardCalEntry = StudentDashboardReportCardEntry | ScheduleEntryA
     styleUrls: ['./student-dashboard-cal.component.scss'],
     imports: [DashboardCalendarComponent]
 })
-export class StudentDashboardCalComponent implements OnInit {
+export class StudentDashboardCalComponent {
     private readonly router = inject(Router)
     private readonly route = inject(ActivatedRoute)
 
@@ -35,13 +35,10 @@ export class StudentDashboardCalComponent implements OnInit {
     readonly semester = input.required<Semester>()
     readonly groups = input.required<DashboardGroupLabel[]>()
 
-    scheduleEntryEvents: ScheduleEntryEvent<StudentDashboardCalEntry>[]
-    hasCalendarEntries: boolean
-
-    ngOnInit(): void {
-        this.hasCalendarEntries = this.reportCardEntries().length > 0 || this.scheduleEntries().length > 0
-        this.scheduleEntryEvents = this.makeCalendarEvents()
-    }
+    readonly hasCalendarEntries = computed(() =>
+        this.reportCardEntries().length > 0 || this.scheduleEntries().length > 0
+    )
+    readonly scheduleEntryEvents = computed(() => this.makeCalendarEvents())
 
     private makeCalendarEvents = (): ScheduleEntryEvent<StudentDashboardCalEntry>[] => {
         const go = ([entry, reschedules]: [ReportCardEntryAtom, ReportCardRescheduledAtom[]]): ScheduleEntryEvent<StudentDashboardReportCardEntry> => {

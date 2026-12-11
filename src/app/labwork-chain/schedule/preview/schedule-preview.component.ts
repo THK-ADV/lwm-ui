@@ -39,7 +39,7 @@ export class SchedulePreviewComponent implements OnInit, OnDestroy {
     readonly dates = computed<ScheduleEntryEvent<ScheduleEntryProps>[]>(() =>
         makeScheduleEntryEvents(this.entries())
     )
-    headerTitle: string
+    readonly headerTitle = computed(() => `Staffelplan-Vorschau für ${this.labwork().label}`)
     private subs: Subscription[]
 
     constructor() {
@@ -48,8 +48,6 @@ export class SchedulePreviewComponent implements OnInit, OnDestroy {
 
     ngOnInit() {
         console.log('schedule preview component loaded')
-
-        this.headerTitle = `Staffelplan-Vorschau für ${this.labwork().label}`
     }
 
     ngOnDestroy() {

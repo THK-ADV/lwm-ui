@@ -1,4 +1,4 @@
-@let content = tableContentFor()(reportCardEntry(), column());
+@let content = tableContentFor()(entry(), column());
 @if (isRescheduled() && isAffectedByRescheduled(column())) {
     @if (renderMultipleReschedules()) {
         @for (r of reschedules(); track r; let i = $index) {

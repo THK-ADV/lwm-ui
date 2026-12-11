@@ -1,5 +1,5 @@
 import {MediaMatcher} from '@angular/cdk/layout'
-import {ChangeDetectorRef, Component, OnDestroy, OnInit, inject, input} from '@angular/core'
+import {Component, DestroyRef, Signal, computed, inject, input, signal} from '@angular/core'
 import {from, identity, Subscription} from 'rxjs'
 import {AuthorityAtom} from '../models/authority.model'
 import {Config} from '../models/config.model'
@@ -25,58 +25,45 @@ import {MatToolbar} from '@angular/material/toolbar'
     styleUrls: ['./nav.component.scss'],
     imports: [MatToolbar, MatIconButton, MatIcon, SearchComponent, MatSidenavContainer, MatSidenav, RouterLink, MatNavList, MatListSubheaderCssMatStyler, MatListItem, RouterLinkActive, MatSidenavContent]
 })
-export class NavComponent implements OnInit, OnDestroy {
-    private readonly changeDetectorRef = inject(ChangeDetectorRef)
-    private readonly media = inject(MediaMatcher)
+export class NavComponent {
     private readonly route = inject(ActivatedRoute)
     private readonly router = inject(Router)
     private readonly keycloak = inject(Keycloak)
 
     readonly authorities = input.required<AuthorityAtom[]>()
 
-    private sub: Subscription
-    readonly configs: Config[]
-    readonly miscLinks: MiscLink[]
+    private sub?: Subscription
+    readonly configs: Config[] = Config.All()
+    readonly miscLinks: MiscLink[] = standardMiscLinks()
 
-    moduleAuthorities: AuthorityAtom[] = []
-    user: User
+    private readonly partitionedAuthorities = computed(() =>
+        partition(this.authorities(), a => a.course === undefined)
+    )
 
-    hasModuleAuthorities: boolean
-    isAdmin: boolean
-    initials: string
+    readonly user = computed<User>(() => this.authorities()[0].user)
+
+    readonly moduleAuthorities = computed<AuthorityAtom[]>(() =>
+        [...this.partitionedAuthorities()[1]]
+            .sort((a, b) => (a.course as CourseAtom).abbreviation.localeCompare((b.course as CourseAtom).abbreviation))
+    )
+
+    readonly hasModuleAuthorities = computed(() => this.moduleAuthorities().length > 0)
+    readonly isAdmin = computed(() => isAdmin(this.partitionedAuthorities()[0]))
+    readonly initials = computed(() => getInitials(this.user()))
+
+    readonly isMobile: Signal<boolean>
 
     constructor() {
-        this.configs = Config.All()
-        this.miscLinks = standardMiscLinks()
+        const mobileQuery = inject(MediaMatcher).matchMedia('(max-width: 600px)')
+        const isMobile = signal(mobileQuery.matches)
+        const mobileQueryListener = () => isMobile.set(mobileQuery.matches)
+        mobileQuery.addListener(mobileQueryListener)
+        this.isMobile = isMobile.asReadonly()
 
-        this.mobileQuery = this.media.matchMedia('(max-width: 600px)')
-        this._mobileQueryListener = () => this.changeDetectorRef.detectChanges()
-        this.mobileQuery.addListener(this._mobileQueryListener)
-    }
-
-    readonly mobileQuery: MediaQueryList
-    private readonly _mobileQueryListener: () => void
-
-    ngOnInit() {
-        this.updateUI()
-    }
-
-    ngOnDestroy(): void {
-        this.mobileQuery.removeListener(this._mobileQueryListener)
-        this.sub.unsubscribe()
-    }
-
-    private updateUI = () => {
-        const [roleAuths, moduleAuths] = partition(this.authorities(), a => a.course === undefined)
-
-        this.user = this.authorities()[0].user
-
-        this.moduleAuthorities = moduleAuths
-            .sort((a, b) => (a.course as CourseAtom).abbreviation.localeCompare((b.course as CourseAtom).abbreviation))
-
-        this.hasModuleAuthorities = this.moduleAuthorities.length > 0
-        this.isAdmin = isAdmin(roleAuths)
-        this.initials = getInitials(this.user)
+        inject(DestroyRef).onDestroy(() => {
+            mobileQuery.removeListener(mobileQueryListener)
+            this.sub?.unsubscribe()
+        })
     }
 
     logout = (): void => {

@@ -5,8 +5,6 @@ import {format, formatTime} from '../../utils/lwmdate-adapter'
 import {dateOrderingASC, isEmpty} from '../../utils/functions'
 import {MatIcon} from '@angular/material/icon'
 
-export type ReportCardEntryRowRescheduleModel = [ReportCardEntryAtom, ReportCardRescheduledAtom[]]
-
 @Component({
     selector: 'lwm-report-card-entry-row-reschedule',
     templateUrl: './report-card-entry-row-reschedule.component.html',
@@ -15,13 +13,13 @@ export type ReportCardEntryRowRescheduleModel = [ReportCardEntryAtom, ReportCard
 })
 export class ReportCardEntryRowRescheduleComponent {
 
-    readonly entry = input.required<ReportCardEntryRowRescheduleModel>()
+    readonly entry = input.required<Readonly<ReportCardEntryAtom>>()
+    readonly entryReschedules = input.required<Readonly<ReportCardRescheduledAtom[]>>()
     readonly column = input.required<string>()
     readonly tableContentFor = input.required<(e: Readonly<ReportCardEntryAtom>, attr: string) => string>()
 
-    readonly reportCardEntry = computed<Readonly<ReportCardEntryAtom>>(() => this.entry()[0])
     readonly reschedules = computed<Readonly<ReportCardRescheduledAtom[]>>(() =>
-        [...this.entry()[1]].sort((a, b) => dateOrderingASC(a.lastModified, b.lastModified))
+        [...this.entryReschedules()].sort((a, b) => dateOrderingASC(a.lastModified, b.lastModified))
     )
     readonly isRescheduled = computed(() => !isEmpty(this.reschedules()))
     readonly renderMultipleReschedules = computed(() => this.reschedules().length > 1)

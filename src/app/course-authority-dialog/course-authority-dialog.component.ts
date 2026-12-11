@@ -1,4 +1,4 @@
-import {Component, OnDestroy, OnInit, inject} from '@angular/core'
+import {Component, OnDestroy, OnInit, computed, inject, signal} from '@angular/core'
 import {FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms'
 import {MAT_DIALOG_DATA, MatDialog, MatDialogRef, MatDialogTitle, MatDialogContent, MatDialogActions} from '@angular/material/dialog'
 import {MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow} from '@angular/material/table'
@@ -48,6 +48,9 @@ export class CourseAuthorityUpdateDialogComponent implements OnInit, OnDestroy {
     readonly columns: TableHeaderColumn[]
 
     readonly dataSource = new MatTableDataSource<AuthorityAtom>()
+
+    // mirrors dataSource.data, because the template derives its own state (empty, counts) from it
+    private readonly authorities = signal<AuthorityAtom[]>([])
     private readonly subs: Subscription[]
 
     readonly authGroup: FormGroup
@@ -113,11 +116,8 @@ export class CourseAuthorityUpdateDialogComponent implements OnInit, OnDestroy {
         this.subs.push(subscribe(
             this.authorityService.getAuthoritiesForCourse(this.course.id),
             auths => {
-                this.dataSource.data = auths
-
-                if (this.dataSource.data.length !== 0) {
-                    this.dataSource.data.sort((lhs, rhs) => lhs.user.lastname.localeCompare(rhs.user.lastname))
-                }
+                this.dataSource.data = [...auths].sort((lhs, rhs) => lhs.user.lastname.localeCompare(rhs.user.lastname))
+                this.syncAuthorities()
             }
         ))
     }
@@ -174,6 +174,7 @@ export class CourseAuthorityUpdateDialogComponent implements OnInit, OnDestroy {
 
     private afterCreate = (auth: AuthorityAtom) => {
         addToDataSource(this.dataSource, this.alertService)(auth)
+        this.syncAuthorities()
         foreachOption(this.inputs, o => resetControl(o.control))
     }
 
@@ -188,11 +189,16 @@ export class CourseAuthorityUpdateDialogComponent implements OnInit, OnDestroy {
 
     private afterDelete = (auth: AuthorityAtom) => {
         removeFromDataSource(this.dataSource, this.alertService)(a => a.id === auth.id)
+        this.syncAuthorities()
+    }
+
+    private syncAuthorities = () => {
+        this.authorities.set(this.dataSource.data)
     }
 
     headerTitle = (): string => `${this.course.abbreviation}`
 
-    emptyData = (): boolean => this.dataSource.data.length === 0
+    readonly emptyData = computed(() => this.authorities().length === 0)
 
     private fold = (attr: string, auth: AuthorityAtom, mapUser: (User) => string, mapRole: (Role) => string): string => {
         switch (attr) {
@@ -213,9 +219,11 @@ export class CourseAuthorityUpdateDialogComponent implements OnInit, OnDestroy {
             role => role.label
         )
 
-    employeeCount = (): number =>
-        count(this.dataSource.data, auth => auth.role.label !== UserRole.courseAssistant)
+    readonly employeeCount = computed(() =>
+        count(this.authorities(), auth => auth.role.label !== UserRole.courseAssistant)
+    )
 
-    studentCount = (): number =>
-        count(this.dataSource.data, auth => auth.role.label === UserRole.courseAssistant)
+    readonly studentCount = computed(() =>
+        count(this.authorities(), auth => auth.role.label === UserRole.courseAssistant)
+    )
 }

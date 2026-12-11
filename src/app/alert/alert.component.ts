@@ -1,6 +1,6 @@
-import {Component, OnDestroy, OnInit, inject} from '@angular/core'
+import {Component, inject, signal} from '@angular/core'
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {Alert, AlertService} from '../services/alert.service'
-import {Subscription} from 'rxjs'
 import {subscribe} from '../utils/functions'
 import {debounceTime} from 'rxjs/operators'
 import {SafeHtmlPipe} from '../pipe/safe-html.pipe'
@@ -12,30 +12,25 @@ import {NgbAlert} from '@ng-bootstrap/ng-bootstrap'
     styleUrls: ['./alert.component.scss'],
     imports: [NgbAlert, SafeHtmlPipe]
 })
-export class AlertComponent implements OnInit, OnDestroy {
-    private alertService = inject(AlertService)
+export class AlertComponent {
+    private readonly alertService = inject(AlertService)
 
-    private subs: Subscription[] = []
-    alerts: Alert[] = []
+    readonly alerts = signal<Alert[]>([])
 
-    close = (alert: Alert) =>
-        this.alerts.splice(this.alerts.indexOf(alert), 1)
-
-    ngOnInit(): void {
+    constructor() {
         const alerts = this.alertService.alerts()
 
-        this.subs.push(subscribe(
-            alerts,
-            a => this.alerts.push(a)
-        ))
+        subscribe(
+            alerts.pipe(takeUntilDestroyed()),
+            a => this.alerts.update(xs => [...xs, a])
+        )
 
-        this.subs.push(subscribe(
-            alerts.pipe(debounceTime(3000)), // wait 3 seconds until closing the alert
+        subscribe(
+            alerts.pipe(debounceTime(3000), takeUntilDestroyed()), // wait 3 seconds until closing the alert
             a => this.close(a)
-        ))
+        )
     }
 
-    ngOnDestroy() {
-        this.subs.forEach(_ => _.unsubscribe())
-    }
+    close = (alert: Alert) =>
+        this.alerts.update(xs => xs.filter(x => x !== alert))
 }

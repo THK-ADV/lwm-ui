@@ -1,6 +1,6 @@
-import {Component, OnDestroy, OnInit, inject} from '@angular/core'
+import {Component, OnDestroy, OnInit, inject, signal} from '@angular/core'
 import {TableHeaderColumn} from '../abstract-crud/abstract-crud.component'
-import {Observable, Subscription} from 'rxjs'
+import {EMPTY, Observable, Subscription} from 'rxjs'
 import {LabworkApplicationAtom, LabworkApplicationProtocol} from '../models/labwork.application.model'
 import {LabworkApplicationService} from '../services/labwork-application.service'
 import {ActivatedRoute} from '@angular/router'
@@ -47,22 +47,21 @@ export class LabworkApplicationComponent implements OnInit, OnDestroy {
     private readonly dialog = inject(MatDialog)
     private readonly alert = inject(AlertService)
 
-    headerTitle: string
+    readonly headerTitle = signal('Anmeldungen')
     columns: TableHeaderColumn[]
     tableContent: (model: Readonly<LabworkApplicationAtom>, attr: string) => string
-    applications$: Observable<LabworkApplicationAtom[]>
+    readonly applications$ = signal<Observable<LabworkApplicationAtom[]>>(EMPTY)
     filterPredicate: (data: LabworkApplicationAtom, filter: string) => boolean
 
-    canCreateOrUpdate: boolean
-    canDownloadApplicants: boolean
+    readonly canCreateOrUpdate = signal(false)
+    readonly canDownloadApplicants = signal(false)
 
-    labwork: LabworkAtom
+    readonly labwork = signal<LabworkAtom | undefined>(undefined)
     private dataSource: MatTableDataSource<LabworkApplicationAtom>
     private subs: Subscription[]
 
     constructor() {
         this.subs = []
-        this.headerTitle = 'Anmeldungen'
         this.columns = [
             {attr: 'applicant.lastname', title: 'Student'},
             {attr: 'friends', title: 'Partnerwunsch'},
@@ -90,12 +89,12 @@ export class LabworkApplicationComponent implements OnInit, OnDestroy {
 
     ngOnInit(): void {
         this.subs.push(subscribe(fetchLabwork$(this.route, this.labworkService), lab => {
-            this.labwork = lab
-            this.headerTitle += ` für ${lab.label}`
+            this.labwork.set(lab)
+            this.headerTitle.update(t => t + ` für ${lab.label}`)
             const isCM = hasAnyRole(userAuths(this.route), UserRole.courseManager, UserRole.admin)
-            this.canCreateOrUpdate = !lab.published && isCM
-            this.canDownloadApplicants = isCM
-            this.applications$ = this.labworkApplicationService.getAllByLabwork(lab.course.id, lab.id)
+            this.canCreateOrUpdate.set(!lab.published && isCM)
+            this.canDownloadApplicants.set(isCM)
+            this.applications$.set(this.labworkApplicationService.getAllByLabwork(lab.course.id, lab.id))
         }))
     }
 
@@ -106,11 +105,11 @@ export class LabworkApplicationComponent implements OnInit, OnDestroy {
     actions = (): ActionType[] => {
         const actions: ActionType[] = []
 
-        if (this.canCreateOrUpdate) {
+        if (this.canCreateOrUpdate()) {
             actions.push({type: 'create', label: undefined})
         }
 
-        if (this.canDownloadApplicants) {
+        if (this.canDownloadApplicants()) {
             actions.push({type: 'download', label: undefined})
         }
 
@@ -141,8 +140,9 @@ export class LabworkApplicationComponent implements OnInit, OnDestroy {
     }
 
     private download = () => {
-        const s = subscribe(this.labworkApplicationService.download(this.courseId(), this.labwork.id), blob => {
-            initiateDownloadWithDefaultFilenameSuffix('Anmeldungen', this.labwork, blob)
+        const labwork = this.loadedLabwork()
+        const s = subscribe(this.labworkApplicationService.download(this.courseId(), labwork.id), blob => {
+            initiateDownloadWithDefaultFilenameSuffix('Anmeldungen', labwork, blob)
         })
 
         this.subs.push(s)
@@ -155,8 +155,12 @@ export class LabworkApplicationComponent implements OnInit, OnDestroy {
         ))
     }
 
+    // only called from actions which are reachable after the labwork has been loaded
+    private loadedLabwork = (): LabworkAtom =>
+        this.labwork()!
+
     private courseId = () =>
-        this.labwork.course.id
+        this.loadedLabwork().course.id
 
     private empty = (): LabworkApplicationProtocol =>
         ({applicant: '', labwork: '', friends: []})
@@ -175,7 +179,7 @@ export class LabworkApplicationComponent implements OnInit, OnDestroy {
                 } else {
                     return this.userService.getAllWithFilter({attribute: 'status', value: 'student'}, {
                         attribute: 'degree',
-                        value: this.labwork.degree.id
+                        value: this.loadedLabwork().degree.id
                     })
                 }
             }
@@ -233,7 +237,7 @@ export class LabworkApplicationComponent implements OnInit, OnDestroy {
 
         const makeProtocol = (output: FormOutputData[], existing?: LabworkApplicationAtom): LabworkApplicationProtocol => {
             return withCreateProtocol(output, this.empty(), p => {
-                p.labwork = this.labwork.id
+                p.labwork = this.loadedLabwork().id
                 p.applicant = existing?.applicant?.id ?? p.applicant
                 p.friends = [p['friends1'], p['friends2']].filter(f => f !== '' && f !== 'undefined')
                 return p

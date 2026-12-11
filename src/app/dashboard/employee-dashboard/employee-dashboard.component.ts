@@ -1,4 +1,4 @@
-import {Component, OnDestroy, OnInit, inject} from '@angular/core'
+import {Component, OnDestroy, OnInit, inject, signal} from '@angular/core'
 import {DashboardService} from '../../services/dashboard.service'
 import {Subscription} from 'rxjs'
 import {ActivatedRoute, Router} from '@angular/router'
@@ -47,9 +47,9 @@ export class EmployeeDashboardComponent implements OnInit, OnDestroy {
     private readonly route = inject(ActivatedRoute)
     private readonly router = inject(Router)
 
-    semester: Semester
-    entries: ScheduleEntryEvent<ScheduleEntryAtom>[] = []
-    currentCourses: CourseAtom[] = []
+    readonly semester = signal<Semester | undefined>(undefined)
+    readonly entries = signal<ScheduleEntryEvent<ScheduleEntryAtom>[]>([])
+    readonly currentCourses = signal<CourseAtom[]>([])
 
     private subs: Subscription[]
 
@@ -112,9 +112,9 @@ export class EmployeeDashboardComponent implements OnInit, OnDestroy {
                 }
             ),
             dashboard => {
-                this.semester = dashboard.semester
-                this.entries = employeeDashboardScheduleEntryEvents(dashboard.scheduleEntries)
-                this.currentCourses = this.getCurrentCourses(dashboard.scheduleEntries)
+                this.semester.set(dashboard.semester)
+                this.entries.set(employeeDashboardScheduleEntryEvents(dashboard.scheduleEntries))
+                this.currentCourses.set(this.getCurrentCourses(dashboard.scheduleEntries))
             }))
     }
 

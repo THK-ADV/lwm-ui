@@ -52,13 +52,11 @@ export class GroupPreviewComponent implements OnInit, OnDestroy {
 
     readonly schedulePreviewEmitter = output<SchedulePreview>()
 
-    headerTitle: string
+    readonly headerTitle = computed(() => `Gruppen-Vorschau für ${this.labwork().label}`)
     private subs: Subscription[]
 
     ngOnInit() {
         console.log('group preview component loaded')
-
-        this.headerTitle = `Gruppen-Vorschau für ${this.labwork().label}`
     }
 
     ngOnDestroy = () => this.subs.forEach(s => s.unsubscribe())

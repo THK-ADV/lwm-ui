@@ -8,10 +8,10 @@
     <mat-autocomplete #auto="matAutocomplete"
         (optionSelected)="userSelected($event.option.value)"
         [displayWith]="displayFn">
-        @for (user of filteredUser | async; track user) {
+        @for (user of filteredUser() | async; track user) {
             <mat-option
                 [value]="user">
-                <span [innerHTML]="displayFn(user) | highlight: toHighlight"></span>
+                <span [innerHTML]="displayFn(user) | highlight: toHighlight()"></span>
                 <span></span>
             </mat-option>
         }

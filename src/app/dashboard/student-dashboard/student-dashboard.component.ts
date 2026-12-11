@@ -1,4 +1,4 @@
-import {Component, OnDestroy, OnInit, inject} from '@angular/core'
+import {Component, OnDestroy, OnInit, computed, inject, signal} from '@angular/core'
 import {DashboardService} from '../../services/dashboard.service'
 import {StudentDashboard} from '../../models/dashboard.model'
 import {Subscription} from 'rxjs'
@@ -21,15 +21,18 @@ export class StudentDashboardComponent implements OnInit, OnDestroy {
     private readonly router = inject(Router)
     private readonly route = inject(ActivatedRoute)
 
-    dashboard: StudentDashboard
-    courses: CourseAtom[] = []
+    readonly dashboard = signal<StudentDashboard | undefined>(undefined)
+    readonly courses = computed<CourseAtom[]>(() => {
+        const d = this.dashboard()
+        return d ? this.dashboardCourses(d) : []
+    })
 
     private sub: Subscription
 
     ngOnInit() {
         this.sub = subscribe(
             this.service.getStudentDashboard({attribute: 'entriesSinceNow', value: 'false'}),
-            this.updateUI
+            d => this.dashboard.set(d)
         )
     }
 
@@ -37,18 +40,17 @@ export class StudentDashboardComponent implements OnInit, OnDestroy {
         this.sub.unsubscribe()
     }
 
-    private updateUI = (d: StudentDashboard) => {
-        this.dashboard = d
+    private dashboardCourses = (d: StudentDashboard): CourseAtom[] => {
         const sCourses = distinctBy(d.scheduleEntries, s => s.labwork.course.id)
             .map(a => a.labwork.course)
         const rCourses = distinctBy(d.reportCardEntries, ([e]) => e.labwork.course)
             .map(([e]) => d.labworkApplications.find(_ => _.labwork.course.id === e.labwork.course)?.labwork?.course)
 
-        this.courses = sCourses.concat(filterIsDefined(rCourses))
+        return sCourses.concat(filterIsDefined(rCourses))
     }
 
     routeToReportCards = (course: CourseAtom) => {
-        const app = this.dashboard.labworkApplications.find(a => a.labwork.course.id === course.id)
+        const app = this.dashboard()?.labworkApplications.find(a => a.labwork.course.id === course.id)
 
         if (!app) { // students can only route to their report-cards. thus, an applicant must exists.
             return

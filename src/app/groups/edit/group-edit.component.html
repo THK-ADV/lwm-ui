@@ -1,4 +1,4 @@
-@if (title) {
+@if (title(); as title) {
     <lwm-abstract-header [headerTitle]="title"></lwm-abstract-header>
 }
 
@@ -29,7 +29,7 @@
 
                 <mat-menu #swapMenu="matMenu">
                     <ng-template matMenuContent>
-                        @for (group of otherGroups; track group) {
+                        @for (group of otherGroups(); track group) {
                             <button
                                 (click)="move(element, group)"
                                 mat-menu-item>
@@ -73,22 +73,24 @@
     </table>
 </ng-container>
 
-@if (addStudentForm && studentOption) {
+@let form = addStudentForm();
+@let option = studentOption();
+@if (form && option) {
     <mat-card>
         <mat-card-content [formGroup]="addStudentFormGroup">
             <mat-form-field class="mat-form-field-modal" color="primary">
-                <mat-label>{{addStudentForm.displayTitle}}</mat-label>
+                <mat-label>{{form.displayTitle}}</mat-label>
                 <input aria-label="" type="text" matInput
-                    [formControlName]="addStudentForm.formControlName" [matAutocomplete]="auto">
-                <mat-autocomplete #auto="matAutocomplete" [displayWith]="studentOption.displayFn">
-                    @for (option of studentOption.filteredOptions | async; track option) {
-                        <mat-option [value]="option">
-                            {{studentOption.displayFn(option)}}
+                    [formControlName]="form.formControlName" [matAutocomplete]="auto">
+                <mat-autocomplete #auto="matAutocomplete" [displayWith]="option.displayFn">
+                    @for (student of option.filteredOptions | async; track student) {
+                        <mat-option [value]="student">
+                            {{option.displayFn(student)}}
                         </mat-option>
                     }
                 </mat-autocomplete>
-                @if (studentOption.hasError()) {
-                    <mat-error>{{studentOption.getErrorMessage()}}
+                @if (option.hasError()) {
+                    <mat-error>{{option.getErrorMessage()}}
                     </mat-error>
                 }
             </mat-form-field>

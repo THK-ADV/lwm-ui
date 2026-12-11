@@ -1,4 +1,4 @@
-import {Component, OnDestroy, OnInit, inject} from '@angular/core'
+import {Component, OnDestroy, OnInit, inject, signal} from '@angular/core'
 import {ActivatedRoute} from '@angular/router'
 import {EMPTY, Subscription, zip} from 'rxjs'
 import {ReportCardEntryService} from '../services/report-card-entry.service'
@@ -29,8 +29,8 @@ export class ScheduleEntryComponent implements OnInit, OnDestroy {
     private readonly scheduleEntryService = inject(ScheduleEntryService)
     private readonly reportCardService = inject(ReportCardEntryService)
 
-    reportCardEntries: Readonly<[ReportCardEntryAtom, number, ReportCardRescheduledAtom[]][]>
-    scheduleEntry: Readonly<ScheduleEntryAtom>
+    readonly reportCardEntries = signal<Readonly<[ReportCardEntryAtom, number, ReportCardRescheduledAtom[]][]> | undefined>(undefined)
+    readonly scheduleEntry = signal<Readonly<ScheduleEntryAtom> | undefined>(undefined)
 
     subs: Subscription[] = []
 
@@ -55,7 +55,7 @@ export class ScheduleEntryComponent implements OnInit, OnDestroy {
 
 
     private updateUI = (reportCardEntries: Readonly<[ReportCardEntryAtom, number, ReportCardRescheduledAtom[]][]>, scheduleEntry: Readonly<ScheduleEntryAtom>) => {
-        this.reportCardEntries = reportCardEntries
-        this.scheduleEntry = scheduleEntry
+        this.reportCardEntries.set(reportCardEntries)
+        this.scheduleEntry.set(scheduleEntry)
     }
 }

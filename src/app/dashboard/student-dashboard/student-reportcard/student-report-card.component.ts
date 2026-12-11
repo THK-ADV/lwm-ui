@@ -1,4 +1,4 @@
-import {Component, OnDestroy, OnInit, inject} from '@angular/core'
+import {Component, OnDestroy, OnInit, inject, signal} from '@angular/core'
 import {ActivatedRoute} from '@angular/router'
 import {ReportCardEntryService} from '../../../services/report-card-entry.service'
 import {EMPTY, of, Subscription, zip} from 'rxjs'
@@ -40,9 +40,9 @@ export class StudentReportCardComponent implements OnInit, OnDestroy {
     private readonly annotationService = inject(AnnotationService)
     private readonly rescheduledService = inject(RescheduleService)
 
-    tableModel: ReportCardTableModel
-    annotationDataSource: MatTableDataSource<AnnotationView>
-    labworkView: LabworkView
+    readonly tableModel = signal<ReportCardTableModel | undefined>(undefined)
+    readonly annotationDataSource = signal<MatTableDataSource<AnnotationView> | undefined>(undefined)
+    readonly labworkView = signal<LabworkView | undefined>(undefined)
     displayedColumns: string[] = ['index', 'label', 'content']
 
     private subs: Subscription[] = []
@@ -101,16 +101,16 @@ export class StudentReportCardComponent implements OnInit, OnDestroy {
     }
 
     private updateTitle = (card: ReportCardEntryAtom) =>
-        this.labworkView = {
+        this.labworkView.set({
             title: `Praktikumsdaten zu ${card.labwork.label}`,
-        }
+        })
 
     private updateReportCardEntryTableUI = (cards: [ReportCardEntryAtom, ReportCardRescheduledAtom[]][]) => {
-        this.tableModel = this.makeTableModel(cards)
+        this.tableModel.set(this.makeTableModel(cards))
     }
 
     private updateAnnotationsUI = (cards: ReportCardEntryAtom[]): (annotations: AnnotationAtom[]) => void => annotations => {
-        this.annotationDataSource = new MatTableDataSource<AnnotationView>(
+        this.annotationDataSource.set(new MatTableDataSource<AnnotationView>(
             mapMap(
                 groupBy(annotations, a => a.reportCardEntry),
                 (k, v) => {
@@ -125,7 +125,7 @@ export class StudentReportCardComponent implements OnInit, OnDestroy {
                     }
                 }
             ).sort((a, b) => a.index - b.index)
-        )
+        ))
     }
 
     private makeTableModel = (cards: [ReportCardEntryAtom, ReportCardRescheduledAtom[]][]): ReportCardTableModel => {

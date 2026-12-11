@@ -1,11 +1,11 @@
-import {Component, OnDestroy, OnInit, ViewEncapsulation, inject} from '@angular/core'
+import {Component, DestroyRef, OnInit, ViewEncapsulation, inject, signal} from '@angular/core'
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {MAT_DIALOG_DATA, MatDialog, MatDialogRef, MatDialogTitle, MatDialogContent, MatDialogActions} from '@angular/material/dialog'
 import {MatCalendarCellCssClasses, MatDatepickerInput, MatDatepickerToggle, MatDatepicker} from '@angular/material/datepicker'
 import {MatDatepickerInputEvent} from '@angular/material/datepicker'
 import {ReportCardEntryAtom} from '../models/report-card-entry.model'
 import {fullUserName} from '../utils/component.utils'
 import {ReportCardEntryService, RescheduleCandidate} from '../services/report-card-entry.service'
-import {Subscription} from 'rxjs'
 import {isInThePast, subscribe} from '../utils/functions'
 import {DIALOG_WIDTH} from '../shared-dialogs/dialog-constants'
 import {FormControl, FormGroup, Validators, ReactiveFormsModule, FormsModule} from '@angular/forms'
@@ -63,10 +63,11 @@ const allReasons = (): RescheduleReason[] => [
         MatButton,
     ]
 })
-export class RescheduleComponent implements OnInit, OnDestroy {
+export class RescheduleComponent implements OnInit {
     private dialogRef = inject<MatDialogRef<RescheduleComponent, ReportCardRescheduledAtom>>(MatDialogRef)
     private reportCardEntryService = inject(ReportCardEntryService)
     private rescheduleService = inject(RescheduleService)
+    private destroyRef = inject(DestroyRef)
     payload = inject<[ReportCardEntryAtom, ReportCardRescheduledAtom[]]>(MAT_DIALOG_DATA)
 
     readonly title: String
@@ -77,13 +78,13 @@ export class RescheduleComponent implements OnInit, OnDestroy {
     readonly modes: ReschedulePickerMode[]
     readonly reasons: string[]
 
-    datePickedMode: DatePicked
-    reschedulePickerMode: ReschedulePickerMode
+    readonly datePickedMode = signal<DatePicked>('none')
+    readonly reschedulePickerMode = signal<ReschedulePickerMode>('none')
 
-    slots: RescheduleCandidate[]
+    readonly slots = signal<RescheduleCandidate[]>([])
 
-    private subs: Subscription[]
-    private rescheduleCandidates: RescheduleCandidate[]
+    // read by the datepicker's dateClass function
+    private readonly rescheduleCandidates = signal<RescheduleCandidate[]>([])
 
     static instance(
         dialog: MatDialog,
@@ -98,11 +99,6 @@ export class RescheduleComponent implements OnInit, OnDestroy {
 
     constructor() {
         this.title = `Termin ${this.payload[0].assignmentIndex + 1} (${this.payload[0].label}) von ${fullUserName(this.payload[0].student)} verschieben`
-        this.subs = []
-        this.rescheduleCandidates = []
-        this.slots = []
-        this.datePickedMode = 'none'
-        this.reschedulePickerMode = 'none'
         this.modes = ['pick-available', 'create-custom']
         this.reasons = allReasons()
 
@@ -121,12 +117,8 @@ export class RescheduleComponent implements OnInit, OnDestroy {
         this.fetchRescheduleCandidates()
     }
 
-    ngOnDestroy(): void {
-        this.subs.forEach(_ => _.unsubscribe)
-    }
-
     dateCSSClass = (d: Date): MatCalendarCellCssClasses =>
-        this.rescheduleCandidates.find(_ => this.isSameDate(_.date, d)) ? 'example-custom-date-class' : ''
+        this.rescheduleCandidates().find(_ => this.isSameDate(_.date, d)) ? 'example-custom-date-class' : ''
 
     onCancel = () =>
         this.dialogRef.close(undefined)
@@ -173,12 +165,12 @@ export class RescheduleComponent implements OnInit, OnDestroy {
             this.reschedule(protocol)
         }
 
-        switch (this.datePickedMode) {
+        switch (this.datePickedMode()) {
             case 'other-date':
                 createOwn()
                 break
             case 'candidate-date':
-                switch (this.reschedulePickerMode) {
+                switch (this.reschedulePickerMode()) {
                     case 'pick-available':
                         createFromPick()
                         break
@@ -201,9 +193,10 @@ export class RescheduleComponent implements OnInit, OnDestroy {
             return
         }
 
-        this.slots = this.rescheduleCandidates.filter(d => this.isSameDate(d.date, date))
-        this.datePickedMode = this.slots.length > 0 ? 'candidate-date' : 'other-date'
-        this.reschedulePickerMode = 'none'
+        const slots = this.rescheduleCandidates().filter(d => this.isSameDate(d.date, date))
+        this.slots.set(slots)
+        this.datePickedMode.set(slots.length > 0 ? 'candidate-date' : 'other-date')
+        this.reschedulePickerMode.set('none')
 
         // slot picker is not required if user chooses custom slots
         this.resetSlotPickerControls()
@@ -240,12 +233,12 @@ export class RescheduleComponent implements OnInit, OnDestroy {
             end: formatTime(end, 'HH:mm:ss')
         })
 
-    private reschedule = (protocol: ReportCardRescheduledProtocol) => {
-        this.subs.push(subscribe(
+    // not bound to the dialog's lifetime: closing the dialog must not abort a pending reschedule request
+    private reschedule = (protocol: ReportCardRescheduledProtocol) =>
+        subscribe(
             this.rescheduleService.create(this.reportCardEntry().labwork.course, protocol),
             res => this.dialogRef.close(res)
-        ))
-    }
+        )
 
     private resetSlotPickerControls = () =>
         resetControl(this.slotPickerControl)
@@ -261,9 +254,10 @@ export class RescheduleComponent implements OnInit, OnDestroy {
         const filterPastDates = (xs: RescheduleCandidate[]) =>
             xs.filter(x => isInThePast(x.date))
 
-        this.subs.push(subscribe(
-            this.reportCardEntryService.rescheduleCandidates(labwork.course, labwork.semester),
-            xs => this.rescheduleCandidates = filterPastDates(xs)
-        ))
+        subscribe(
+            this.reportCardEntryService.rescheduleCandidates(labwork.course, labwork.semester)
+                .pipe(takeUntilDestroyed(this.destroyRef)),
+            xs => this.rescheduleCandidates.set(filterPastDates(xs))
+        )
     }
 }

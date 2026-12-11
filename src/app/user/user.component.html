@@ -2,7 +2,7 @@
 
 <lwm-abstract-table
         [sort]="{active: 'lastname', direction: 'asc'}"
-        [data$]="users$"
+        [data$]="users$()"
         [tableContent]="tableContent"
         [columns]="columns"
         [canEdit]="true"

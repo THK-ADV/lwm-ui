@@ -1,4 +1,4 @@
-import {Component, OnInit, effect, input, output} from '@angular/core'
+import {Component, OnInit, computed, effect, input, output} from '@angular/core'
 import {LabworkAtom} from '../../models/labwork.model'
 import {AssignmentEntry, AssignmentEntryType, sortedByEntryTypes} from '../../models/assignment-plan.model'
 import {MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow} from '@angular/material/table'
@@ -30,7 +30,9 @@ export class AbstractAssignmentPlanViewComponent implements OnInit {
     readonly deleteEmitter = output<AssignmentEntry>()
     readonly updateEmitter = output<AssignmentEntry>()
 
-    headerTitle: String
+    readonly headerTitle = computed(() =>
+        `${this.canEdit() ? 'Ablaufplanbearbeitung' : 'Ablaufplan'} für ${this.labwork().label}`
+    )
     dataSource = new MatTableDataSource<AssignmentEntry>()
 
     readonly displayedColumns: string[]
@@ -53,8 +55,6 @@ export class AbstractAssignmentPlanViewComponent implements OnInit {
 
     ngOnInit() {
         console.log('plan component loaded')
-
-        this.headerTitle = `${this.canEdit() ? 'Ablaufplanbearbeitung' : 'Ablaufplan'} für ${this.labwork().label}`
     }
 
     canCreateF = (): ActionType[] =>

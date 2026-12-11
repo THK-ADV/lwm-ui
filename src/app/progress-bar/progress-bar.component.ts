@@ -1,4 +1,4 @@
-import {Component, OnInit, inject} from '@angular/core'
+import {Component, inject} from '@angular/core'
 import {LoadingService} from '../services/loading.service'
 import {MatProgressBar} from '@angular/material/progress-bar'
 
@@ -8,12 +8,10 @@ import {MatProgressBar} from '@angular/material/progress-bar'
     styleUrls: ['./progress-bar.component.scss'],
     imports: [MatProgressBar]
 })
-export class ProgressBarComponent implements OnInit {
+export class ProgressBarComponent {
     private readonly service = inject(LoadingService)
 
-    ngOnInit() {
-    }
-
+    // reads a signal, so the template is re-rendered whenever the loading state changes
     isLoading = (): boolean =>
         this.service.isSpinning()
 }

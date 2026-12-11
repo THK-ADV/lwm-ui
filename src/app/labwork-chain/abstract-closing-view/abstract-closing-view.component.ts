@@ -1,4 +1,4 @@
-import {Component, OnInit, inject, input, linkedSignal, output} from '@angular/core'
+import {Component, OnInit, computed, inject, input, linkedSignal, output} from '@angular/core'
 import {LabworkAtom} from '../../models/labwork.model'
 import {Subscription} from 'rxjs'
 import {LabworkService} from '../../services/labwork.service'
@@ -26,7 +26,7 @@ export class AbstractClosingViewComponent implements OnInit {
     // the labwork including the updates made in this view
     private readonly currentLabwork = linkedSignal(() => this.labwork())
 
-    headerTitle: string
+    readonly headerTitle = computed(() => `${this.titlePrefix()} für ${this.labwork().label}`)
     private subs: Subscription[]
 
     constructor() {
@@ -35,8 +35,6 @@ export class AbstractClosingViewComponent implements OnInit {
 
     ngOnInit() {
         console.log('report-cards component loaded')
-
-        this.headerTitle = `${this.titlePrefix()} für ${this.labwork().label}`
     }
 
     reportCardPublished = () =>

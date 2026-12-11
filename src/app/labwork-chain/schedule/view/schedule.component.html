@@ -1,5 +1,5 @@
 <lwm-abstract-header
-        [headerTitle]="headerTitle"
+        [headerTitle]="headerTitle()"
         [actionTypes]="canDelete()"
         (performAction)="onDelete()">
 </lwm-abstract-header>
@@ -7,5 +7,5 @@
 <lwm-abstract-schedule-view
         [labwork]="labwork()"
         [timetable]="timetable()"
-        [dates]="dates">
+        [dates]="dates()">
 </lwm-abstract-schedule-view>

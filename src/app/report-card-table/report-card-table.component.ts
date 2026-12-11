@@ -1,4 +1,4 @@
-import {Component, OnDestroy, OnInit, inject, input} from '@angular/core'
+import {Component, OnDestroy, computed, inject, input} from '@angular/core'
 import {ReportCardEntryAtom} from '../models/report-card-entry.model'
 import {MatDialog} from '@angular/material/dialog'
 import {MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow} from '@angular/material/table'
@@ -14,7 +14,7 @@ import {updateDataSource} from '../shared-dialogs/dataSource.update'
 import {AlertService} from '../services/alert.service'
 import {AnnotationComponent, AnnotationDialogAction} from '../annotation/annotation.component'
 import {ReportCardRescheduledAtom} from '../models/report-card-rescheduled.model'
-import {ReportCardEntryRowRescheduleModel, ReportCardEntryRowRescheduleComponent} from './report-card-entry-row-reschedule/report-card-entry-row-reschedule.component'
+import {ReportCardEntryRowRescheduleComponent} from './report-card-entry-row-reschedule/report-card-entry-row-reschedule.component'
 import {MatBadge} from '@angular/material/badge'
 import {MatIcon} from '@angular/material/icon'
 import {MatTooltip} from '@angular/material/tooltip'
@@ -41,50 +41,36 @@ export interface ReportCardTableModel {
     styleUrls: ['./report-card-table.component.scss'],
     imports: [MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, TernaryEntryTypeToggleComponent, EntryTypeBonusFieldComponent, ReportCardEntryRowRescheduleComponent, MatButton, MatTooltip, MatIcon, MatBadge, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow]
 })
-export class ReportCardTableComponent implements OnInit, OnDestroy {
+export class ReportCardTableComponent implements OnDestroy {
     private readonly dialog = inject(MatDialog)
     private readonly alertService = inject(AlertService)
-
-    constructor() {
-        this.displayedColumns = []
-        this.subs = []
-    }
 
     // Permissions
     readonly auths = input.required<Readonly<AuthorityAtom[]>>()
     readonly allowRescheduling = input(false)
     readonly allowAnnotations = input(false)
-    canReschedule: boolean
-    canAnnotate: boolean
-    canApprove: boolean
+    readonly canReschedule = computed(() => this.allowRescheduling() && this.hasReschedulePermission(this.auths()))
+    readonly canAnnotate = computed(() => this.allowAnnotations() && this.hasAnnotationPermission(this.auths()))
+    readonly canApprove = computed(() => this.hasApprovalPermission(this.auths()))
 
     // Content
     readonly tableModel = input.required<ReportCardTableModel>()
     readonly tableContentFor = input<(e: Readonly<ReportCardEntryAtom>, attr: string) => string>((e, attr) => e[attr])
-    displayedColumns: string []
-
-    private subs: Subscription[]
-
-    ngOnInit() {
-        this.canReschedule = this.allowRescheduling() && this.hasReschedulePermission(this.auths())
-        this.canAnnotate = this.allowAnnotations() && this.hasAnnotationPermission(this.auths())
-        this.canApprove = this.hasApprovalPermission(this.auths())
-
+    readonly displayedColumns = computed(() => {
         const c = this.tableModel().columns.map(_ => _.attr)
 
-        if (this.canReschedule || this.canAnnotate) {
+        if (this.canReschedule() || this.canAnnotate()) {
             c.push('action')
         }
 
-        this.displayedColumns = c
-    }
+        return c
+    })
+
+    private readonly subs: Subscription[] = []
 
     ngOnDestroy(): void {
         this.subs.forEach(_ => _.unsubscribe())
     }
-
-    entryFor = ({entry, reschedules}: ReportCardTableEntry): ReportCardEntryRowRescheduleModel =>
-        [entry, reschedules]
 
     // permission checks
 

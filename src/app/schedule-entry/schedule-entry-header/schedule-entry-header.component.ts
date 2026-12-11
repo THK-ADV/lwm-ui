@@ -1,4 +1,4 @@
-import {Component, OnInit, input} from '@angular/core'
+import {Component, computed, input} from '@angular/core'
 import {ScheduleEntryAtom} from '../../models/schedule-entry.model'
 import {ReportCardEntryAtom} from '../../models/report-card-entry.model'
 import {shortUserName} from '../../labwork-chain/timetable/timetable-view-model'
@@ -23,10 +23,7 @@ interface HeaderView {
     templateUrl: './schedule-entry-header.component.html',
     styleUrls: ['./schedule-entry-header.component.scss']
 })
-export class ScheduleEntryHeaderComponent implements OnInit {
-
-    constructor() {
-    }
+export class ScheduleEntryHeaderComponent {
 
     readonly reportCardEntries = input.required<Readonly<[
     ReportCardEntryAtom,
@@ -34,14 +31,12 @@ export class ScheduleEntryHeaderComponent implements OnInit {
     ReportCardRescheduledAtom[]
 ][]>>()
     readonly scheduleEntry = input.required<Readonly<ScheduleEntryAtom>>()
-    headerView: HeaderView
-
-    ngOnInit(): void {
-        this.headerView = this.makeHeaderView(
+    readonly headerView = computed<HeaderView>(() =>
+        this.makeHeaderView(
             this.scheduleEntry(),
             this.reportCardEntries().map(a => [a[0], a[2]])
         )
-    }
+    )
 
     private makeHeaderView = (s: Readonly<ScheduleEntryAtom>, es: Readonly<[ReportCardEntryAtom, ReportCardRescheduledAtom[]][]>): HeaderView => ({
         title: this.headerTitle(s),
