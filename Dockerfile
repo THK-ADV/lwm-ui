@@ -1,4 +1,4 @@
-FROM node:22.13.0-alpine3.21 as node
+FROM node:22.24.0-alpine3.25 AS node
 WORKDIR /app
 RUN npm install --global pnpm@12.24.0
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
