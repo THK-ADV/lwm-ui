@@ -23,9 +23,9 @@ export class EvaluationPatternComponent implements OnInit {
     readonly courseId = input.required<string>()
 
     columns: TableHeaderColumn[]
-    evalPatterns$: Observable<ReportCardEvaluationPattern[]>
-    creatable: Creatable<ReportCardEvaluationPatternProtocol, ReportCardEvaluationPattern>
-    deletable: Deletable<ReportCardEvaluationPattern>
+    evalPatterns$!: Observable<ReportCardEvaluationPattern[]>
+    creatable!: Creatable<ReportCardEvaluationPatternProtocol, ReportCardEvaluationPattern>
+    deletable!: Deletable<ReportCardEvaluationPattern>
 
     constructor() {
         this.columns = [

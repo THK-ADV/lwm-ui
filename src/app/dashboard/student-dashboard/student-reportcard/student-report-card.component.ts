@@ -10,7 +10,7 @@ import {MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderC
 import {distinctEntryTypeColumns} from '../../../report-card-table/report-card-table-utils'
 import {format, formatTime} from '../../../utils/lwmdate-adapter'
 import {ReportCardTableModel, ReportCardTableComponent} from '../../../report-card-table/report-card-table.component'
-import {dateOrderingASC, subscribe} from '../../../utils/functions'
+import {dateOrderingASC, subscribe, propertyOf} from '../../../utils/functions'
 import {AnnotationService} from '../../../services/annotation.service'
 import {AnnotationAtom} from '../../../models/annotation'
 import {groupBy, mapMap} from '../../../utils/group-by'
@@ -159,7 +159,7 @@ export class StudentReportCardComponent implements OnInit {
             case 'room.label':
                 return e.room.label
             default:
-                return e[attr]
+                return propertyOf(e, attr)
         }
     }
 }

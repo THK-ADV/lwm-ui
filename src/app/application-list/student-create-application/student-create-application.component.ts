@@ -6,11 +6,9 @@ import {LabworkAtom} from '../../models/labwork.model'
 import {FormControl, FormGroup, ReactiveFormsModule, FormsModule} from '@angular/forms'
 import {FormInput} from '../../shared-dialogs/forms/form.input'
 import {FormInputOption} from '../../shared-dialogs/forms/form.input.option'
-import {User} from '../../models/user.model'
 import {invalidChoiceKey} from '../../utils/form.validator'
 import {Buddy, BuddyResult, isBuddy, UserService} from '../../services/user.service'
 import {LabworkApplicationAtom, LabworkApplicationProtocol} from '../../models/labwork.application.model'
-import {isOption} from '../../utils/form-control-utils'
 import {isUser} from '../../utils/type.check.utils'
 import {subscribe} from '../../utils/functions'
 import {AsyncPipe} from '@angular/common'
@@ -18,6 +16,11 @@ import {MatButton} from '@angular/material/button'
 import {MatAutocompleteTrigger, MatAutocomplete} from '@angular/material/autocomplete'
 import {MatInput} from '@angular/material/input'
 import {MatFormField, MatLabel, MatError, MatHint} from '@angular/material/form-field'
+
+interface BuddyControl {
+    input: FormInput<FormInputOption<Buddy>>
+    hint: WritableSignal<string | undefined>
+}
 
 @Component({
     selector: 'lwm-student-create-application',
@@ -33,7 +36,7 @@ export class StudentCreateApplicationComponent implements OnInit {
     payload = inject<[LabworkAtom, LabworkApplicationAtom, string]>(MAT_DIALOG_DATA)
 
     formGroup: FormGroup
-    optionControls: { input: FormInput, hint: WritableSignal<string | undefined> }[]
+    optionControls: BuddyControl[]
 
     static instance(
         dialog: MatDialog,
@@ -58,15 +61,11 @@ export class StudentCreateApplicationComponent implements OnInit {
             const fc = new FormControl(d.input.data.value, d.input.data.validator)
             this.formGroup.addControl(d.input.formControlName, fc)
 
-            if (isOption(d.input.data)) {
-                d.input.data.onInit(this.formGroup)
-            }
+            d.input.data.onInit(this.formGroup)
         })
 
     }
 
-    optionControl = (input: FormInput): FormInputOption<User> | undefined =>
-        isOption(input.data) ? input.data : undefined
 
     headerTitle = () => {
         const labworkLabel = this.labwork().label
@@ -116,7 +115,7 @@ export class StudentCreateApplicationComponent implements OnInit {
         this.payload[2]
 
     // TODO reuse instead of copy
-    inputData = (): FormInput[] => {
+    inputData = (): FormInput<FormInputOption<Buddy>>[] => {
         const fellowStudents$ =
             this.userService.getBuddies(this.labwork().degree.id)
 
@@ -163,7 +162,7 @@ export class StudentCreateApplicationComponent implements OnInit {
         ]
     }
 
-    onSelectionChange = (c: MatOptionSelectionChange, input: { input: FormInput, hint: WritableSignal<string | undefined> }) => {
+    onSelectionChange = (c: MatOptionSelectionChange, input: BuddyControl) => {
         const user = c.source.value
         if (!(c.isUserInput && isUser(user))) {
             return

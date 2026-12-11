@@ -4,7 +4,7 @@ import {FormControl, FormGroup, ValidatorFn, ReactiveFormsModule, FormsModule} f
 import {DIALOG_WIDTH} from '../dialog-constants'
 import {LWMDateAdapter} from '../../utils/lwmdate-adapter'
 import {invalidLocalTimeKey} from '../../utils/form.validator'
-import {FormDataStringType, FormDataType, FormInput, FormInputData} from '../forms/form.input'
+import {AnyFormInputData, FormDataStringType, FormDataType, FormInput} from '../forms/form.input'
 import {foreachOption, getOptionErrorMessage, hasOptionError} from '../../utils/form-control-utils'
 import {mapUndefined, parseUnsafeBoolean, parseUnsafeNumber} from '../../utils/functions'
 import {AsyncPipe} from '@angular/common'
@@ -115,11 +115,11 @@ export class CreateUpdateDialogComponent<Protocol, Model> implements OnInit, OnD
         return this.formGroup.controls[controlName].getError(invalidLocalTimeKey)
     }
 
-    hasOptionError_(formInputData: FormInputData<any>): boolean {
+    hasOptionError_(formInputData: AnyFormInputData): boolean {
         return hasOptionError(formInputData)
     }
 
-    getOptionErrorMessage_(formInputData: FormInputData<any>): string {
+    getOptionErrorMessage_(formInputData: AnyFormInputData): string {
         return getOptionErrorMessage(formInputData)
     }
 

@@ -28,15 +28,18 @@ export const mapJoin = <A>(
     f: (a: A) => string
 ) => xs.reduce((acc, t) => `${acc}${separator}${f(t)}`, '')
 
-export function _groupBy<T>(array: Readonly<T[]>, key: (t: T) => string): { key: string, value: T[] } {
-    // @ts-ignore
-    return array.reduce((acc, x) => {
+export function _groupBy<T>(array: Readonly<T[]>, key: (t: T) => string): Record<string, T[]> {
+    return array.reduce<Record<string, T[]>>((acc, x) => {
         const k = key(x)
         acc[k] = acc[k] || []
         acc[k].push(x)
         return acc
     }, {})
 }
+
+// reads an attribute of a model by its (dynamic) name, e.g. a table column
+export const propertyOf = (model: object, attr: string): any =>
+    (model as Record<string, any>)[attr]
 
 export const count = <T>(xs: Readonly<T[]>, p: (t: T) => boolean): number => {
     return xs.reduce((i, x) => p(x) ? i + 1 : i, 0)

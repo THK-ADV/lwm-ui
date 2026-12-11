@@ -53,7 +53,7 @@ export class BlacklistService implements AbstractCRUDService<BlacklistProtocol, 
         .pipe(map(mapBlacklistJSON))
 
     createFromRange = (range: BlacklistRangeProtocol): Observable<Blacklist[]> => this.http
-        .create(`${this.path}/range`, range)
+        .create<BlacklistRangeProtocol, BlacklistJSON[]>(`${this.path}/range`, range)
         .pipe(map(convertManyBlacklists))
 
     update = (protocol: BlacklistProtocol, id: string): Observable<Blacklist> => this.http

@@ -1,4 +1,4 @@
-const colors = {
+const colors: Record<string, string> = {
     'a3a0b357-39ff-4f9d-9090-ef84bf778eb2': '#6975A6',
     '01a4dd0f-742c-416b-9458-dba2d1d34a79': '#F28A30',
     'c110fc00-796f-4dc6-9fa3-74c6afaaefb8': '#F05837',

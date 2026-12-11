@@ -2,12 +2,12 @@ import {signal} from '@angular/core'
 import {EMPTY, Observable, Subscription} from 'rxjs'
 import {AbstractControl, FormGroup, ValidatorFn} from '@angular/forms'
 import {debounceTime, map, startWith} from 'rxjs/operators'
-import {FormDataStringType, FormInputData} from './form.input'
+import {FormInputData} from './form.input'
 import {mandatoryOptionsValidator, optionalOptionsValidator} from '../../utils/form.validator'
 import {foldUndefined, isEmpty, subscribe, voidF} from '../../utils/functions'
 
 export class FormInputOption<Option> implements FormInputData<string> {
-    readonly type: FormDataStringType
+    readonly type: 'options'
     readonly validator: ValidatorFn | ValidatorFn[]
     readonly value: string
 
@@ -22,7 +22,7 @@ export class FormInputOption<Option> implements FormInputData<string> {
         return this._filteredOptions()
     }
 
-    control: Readonly<AbstractControl>
+    control!: Readonly<AbstractControl>
 
     constructor(
         readonly controlName: string,
@@ -87,13 +87,9 @@ export class FormInputOption<Option> implements FormInputData<string> {
         return this.options.filter(t => this.display(t).toLowerCase().indexOf(filterValue) >= 0)
     }
 
-    displayFn = (object?: Option): string | undefined => {
-        if (!object) {
-            return undefined
-        }
-
-        return this.display(object)
-    }
+    // used as MatAutocomplete#displayWith, which also passes empty values (rendered as an empty string)
+    displayFn = (object?: Option | null): string =>
+        object ? this.display(object) : ''
 
     hasError = (): boolean => {
         return !this.control.untouched && this.control.hasError(this.errorKey)

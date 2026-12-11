@@ -7,7 +7,7 @@ import {DomSanitizer} from '@angular/platform-browser'
 export class SafeHtmlPipe implements PipeTransform {
     private dom = inject(DomSanitizer)
 
-    transform(value) {
+    transform(value: string | null): string | null {
         // NOTE: Consider using DomSanitizer#sanitize instead of DomSanitizer#bypassSecurityTrustHtml, which executes code in `<script>` tags
         return this.dom.sanitize(SecurityContext.HTML, value)
     }

@@ -9,7 +9,7 @@ import {FormInputOption} from '../../../shared-dialogs/forms/form.input.option'
 import {invalidChoiceKey} from '../../../utils/form.validator'
 import {formatUser} from '../../../utils/component.utils'
 import {map} from 'rxjs/operators'
-import {exists, foldUndefined} from '../../../utils/functions'
+import {exists, foldUndefined, propertyOf} from '../../../utils/functions'
 import {Room} from '../../../models/room.model'
 import {DialogMode, dialogSubmitTitle, dialogTitle} from '../../../shared-dialogs/dialog.mode'
 import {isRoom, isUser} from '../../../utils/type.check.utils'
@@ -101,8 +101,8 @@ export class TimetableEntryComponent implements OnInit, OnDestroy {
     readonly addAction: LWMAction
     readonly deleteAction: LWMAction
 
-    possibleSupervisors$: Observable<User[]>
-    possibleRooms$: Observable<Room[]>
+    possibleSupervisors$!: Observable<User[]>
+    possibleRooms$!: Observable<Room[]>
 
     static instance(
         dialog: MatDialog,
@@ -198,7 +198,7 @@ export class TimetableEntryComponent implements OnInit, OnDestroy {
             case 'name':
                 return `${user.lastname}, ${user.firstname}`
             default:
-                return user[attr]
+                return propertyOf(user, attr)
         }
     }
 

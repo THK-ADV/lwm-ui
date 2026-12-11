@@ -22,6 +22,10 @@ interface AreaData {
     total: number
 }
 
+export type ChartSelection = d3.Selection<SVGGElement, unknown, HTMLElement, unknown>
+export type LegendSelection = d3.Selection<d3.BaseType, unknown, HTMLElement, unknown>
+export type LinearScale = d3.ScaleLinear<number, number>
+
 type ReportCardEntryByAssignmentIndex = [number, ReportCardEntry[]][]
 
 const groupByAssignmentIndex = (data: Readonly<ReportCardEntry[]>): ReportCardEntryByAssignmentIndex =>
@@ -70,18 +74,18 @@ const toAreaData = (data: ReportCardEntryByAssignmentIndex): AreaData[] => {
     })
 }
 
-export function jsonDrawer(svg, container, scaleX, scaleY) {
+export function jsonDrawer(svg: ChartSelection, container: LegendSelection, scaleX: LinearScale, scaleY: LinearScale) {
     const allCircles = svg.selectAll('circle')
 
-    function drawLine(data, color) {
-        const line = d3.line()
+    function drawLine(data: LineData[], color: string) {
+        const line = d3.line<LineData>()
             .curve(d3.curveCardinal.tension(0.8))
             .defined(d => d.yp > 0)
             .x(function (d) {
-                return scaleX(d.x)
+                return scaleX(d.x)!
             })
             .y(function (d) {
-                return scaleY(d.yp)
+                return scaleY(d.yp)!
             })
 
         svg
@@ -93,12 +97,12 @@ export function jsonDrawer(svg, container, scaleX, scaleY) {
             .attr('d', line)
     }
 
-    function drawArea(data, color) {
-        const area = d3.area()
+    function drawArea(data: AreaData[], color: string) {
+        const area = d3.area<AreaData>()
             .defined(d => d.y0p > 0.0 && d.y1p > 0.0)
-            .x(d => scaleX(d.x))
-            .y0(d => scaleY(d.y0p))
-            .y1(d => scaleY(d.y1p))
+            .x(d => scaleX(d.x)!)
+            .y0(d => scaleY(d.y0p)!)
+            .y1(d => scaleY(d.y1p)!)
 
         svg.append('path')
             .datum(data)
@@ -109,15 +113,15 @@ export function jsonDrawer(svg, container, scaleX, scaleY) {
             .style('mix-blend-mode', 'multiply')
     }
 
-    function drawCircle(dataset, itemColor) {
+    function drawCircle(dataset: LineData[], itemColor: string) {
         const data = dataset.filter(d => d.yp > 0.0)
 
         allCircles
             .data(data)
             .enter()
             .append('circle')
-            .attr('cx', d => scaleX(d.x))
-            .attr('cy', d => scaleY(d.yp))
+            .attr('cx', d => scaleX(d.x)!)
+            .attr('cy', d => scaleY(d.yp)!)
             .attr('r', 3)
             .attr('fill', itemColor)
             .on('mouseover', function (d) {
@@ -126,13 +130,13 @@ export function jsonDrawer(svg, container, scaleX, scaleY) {
 
                 showTooltip(x, y, d)
             })
-            .on('mouseout', function (_) {
+            .on('mouseout', () => {
                 removeTooltip()
             })
     }
 
-    function showTooltip(x, y, d) {
-        const body = d.ya + ' / ' + d.total + ' (' + parseFloat(d.yp).toFixed(2) + '%)'
+    function showTooltip(x: number, y: number, d: LineData) {
+        const body = d.ya + ' / ' + d.total + ' (' + d.yp.toFixed(2) + '%)'
         const head = d.label
 
         const tt = d3.select('#tooltip')
@@ -152,7 +156,7 @@ export function jsonDrawer(svg, container, scaleX, scaleY) {
         d3.select('#tooltip').classed('hidden', true)
     }
 
-    function drawLegend(name, itemColor) {
+    function drawLegend(name: string, itemColor: string) {
         container
             .append('p')
             .text(name)

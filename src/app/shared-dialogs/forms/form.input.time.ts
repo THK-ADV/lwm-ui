@@ -1,11 +1,11 @@
-import {FormDataStringType, FormInputData} from './form.input'
+import {FormInputData} from './form.input'
 import {ValidatorFn, Validators} from '@angular/forms'
 import {Time} from '../../models/time.model'
 import {localTimeValidator} from '../../utils/form.validator'
 import {formatTime} from '../../utils/lwmdate-adapter'
 
 export class FormInputTime implements FormInputData<string> {
-    readonly type: FormDataStringType
+    readonly type: 'text' | 'time'
     readonly validator: ValidatorFn | ValidatorFn[]
     readonly value: string
 

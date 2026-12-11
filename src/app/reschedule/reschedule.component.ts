@@ -8,7 +8,7 @@ import {fullUserName} from '../utils/component.utils'
 import {ReportCardEntryService, RescheduleCandidate} from '../services/report-card-entry.service'
 import {isInThePast, subscribe} from '../utils/functions'
 import {DIALOG_WIDTH} from '../shared-dialogs/dialog-constants'
-import {FormControl, FormGroup, Validators, ReactiveFormsModule, FormsModule} from '@angular/forms'
+import {AbstractControl, FormControl, FormGroup, Validators, ReactiveFormsModule, FormsModule} from '@angular/forms'
 import {isDate} from '../utils/type.check.utils'
 import {format, formatTime, LWMDateAdapter} from '../utils/lwmdate-adapter'
 import {resetControl} from '../utils/form-control-utils'
@@ -125,7 +125,7 @@ export class RescheduleComponent implements OnInit {
         this.dialogRef.close(undefined)
 
     onSubmit = () => {
-        const isValid = (fc: FormControl): boolean =>
+        const isValid = (fc: AbstractControl): boolean =>
             fc.errors !== undefined
 
         const createOwn = () => {

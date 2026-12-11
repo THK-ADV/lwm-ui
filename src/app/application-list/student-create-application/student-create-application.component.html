@@ -6,18 +6,17 @@
             @for (input of optionControls ; track input) {
                 <mat-form-field class="mat-form-field-modal" color="primary">
                     <mat-label>{{input.input.displayTitle}}</mat-label>
-                    @if (optionControl(input.input); as option) {
-                        <input type="text" matInput
-                            [formControlName]="input.input.formControlName" [matAutocomplete]="auto">
-                        <mat-autocomplete #auto="matAutocomplete" [displayWith]="option.displayFn">
-                            @for (o of option.filteredOptions | async; track o) {
-                                <mat-option [value]="o"
-                                    (onSelectionChange)="onSelectionChange($event, input)">
-                                    {{option.displayFn(o)}}
-                                </mat-option>
-                            }
-                        </mat-autocomplete>
-                    }
+                    @let option = input.input.data;
+                    <input type="text" matInput
+                        [formControlName]="input.input.formControlName" [matAutocomplete]="auto">
+                    <mat-autocomplete #auto="matAutocomplete" [displayWith]="option.displayFn">
+                        @for (o of option.filteredOptions | async; track o) {
+                            <mat-option [value]="o"
+                                (onSelectionChange)="onSelectionChange($event, input)">
+                                {{option.displayFn(o)}}
+                            </mat-option>
+                        }
+                    </mat-autocomplete>
                     @if (input.input.data.hasError()) {
                         <mat-error>{{input.input.data.getErrorMessage()}}
                         </mat-error>

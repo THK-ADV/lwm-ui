@@ -7,8 +7,9 @@ import {Creatable, Deletable, TableHeaderColumn, AbstractCrudComponent} from '..
 import {FormInputString} from '../shared-dialogs/forms/form.input.string'
 import {FormInputDate} from '../shared-dialogs/forms/form.input.date'
 import {FormInput} from '../shared-dialogs/forms/form.input'
-import {FormGroup, ValidatorFn} from '@angular/forms'
+import {AbstractControl, ValidationErrors, ValidatorFn} from '@angular/forms'
 import {isUniqueEntity} from '../models/unique.entity.model'
+import {propertyOf} from '../utils/functions'
 
 @Component({
     selector: 'lwm-semester',
@@ -34,9 +35,9 @@ export class SemesterComponent {
             return undefined
         }
 
-        return (group: FormGroup) => {
-            const startControl = group.controls[start.formControlName]
-            const endControl = group.controls[end.formControlName]
+        return (group: AbstractControl): ValidationErrors => {
+            const startControl = group.get(start.formControlName)!
+            const endControl = group.get(end.formControlName)!
 
             if (startControl.value === '' || endControl.value === '') {
                 return {}
@@ -46,7 +47,7 @@ export class SemesterComponent {
                 return {}
             }
 
-            const error = {}
+            const error: ValidationErrors = {}
             error[start.formControlName] = `${start.displayTitle} muss vor dem ${end.displayTitle} liegen`
             startControl.setErrors(error)
             return error
@@ -71,7 +72,7 @@ export class SemesterComponent {
                     return format(s.examStart, 'dd.MM.yyyy')
 
                 default:
-                    return s[attr]
+                    return propertyOf(s, attr)
             }
         }
         this.semesters$ = this.service.getAll()

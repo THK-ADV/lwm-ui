@@ -16,7 +16,7 @@ import {DeleteDialogComponent} from '../shared-dialogs/delete/delete-dialog.comp
 import {isUniqueEntity, UniqueEntity} from '../models/unique.entity.model'
 import {addToDataSource, removeFromDataSource, updateDataSource} from '../shared-dialogs/dataSource.update'
 import {ActionType, AbstractHeaderComponent} from '../abstract-header/abstract-header.component'
-import {AbstractTableComponent} from '../abstract-table/abstract-table.component'
+import {AbstractTableComponent, defaultTableContent} from '../abstract-table/abstract-table.component'
 
 export interface TableHeaderColumn {
     attr: string
@@ -52,7 +52,7 @@ export class AbstractCrudComponent<Protocol, Model extends UniqueEntity> {
 
     readonly headerTitle = input.required<string>()
     readonly columns = input.required<TableHeaderColumn[]>()
-    readonly tableContent = input<(model: Readonly<Model>, attr: string) => string>((model, attr) => model[attr])
+    readonly tableContent = input<(model: Readonly<Model>, attr: string) => string>(defaultTableContent)
     readonly data$ = input.required<Observable<Model[]>>()
     readonly sort = input.required<Sort>()
     readonly filterPredicate = input<(data: Model, filter: string) => boolean>()
@@ -60,7 +60,8 @@ export class AbstractCrudComponent<Protocol, Model extends UniqueEntity> {
     readonly creatable = input.required<Creatable<Protocol, Model>>()
     readonly deletable = input<Deletable<Model>>()
 
-    private dataSource: MatTableDataSource<Model>
+    // emitted by the table in its ngOnInit, before any action can be triggered
+    private dataSource!: MatTableDataSource<Model>
 
     initDataSource = (ds: MatTableDataSource<Model>) =>
         this.dataSource = ds

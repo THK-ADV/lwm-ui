@@ -29,7 +29,7 @@ export class AssignmentEntryTakeoverDialogComponent implements OnInit {
     private readonly labworkService = inject(LabworkService)
     private readonly destroyRef = inject(DestroyRef)
 
-    labworks$: Observable<LabworkAtom[]>
+    labworks$!: Observable<LabworkAtom[]>
     readonly entries = signal<AssignmentEntry[]>([])
     readonly selected = signal<LabworkAtom | undefined>(undefined)
     private entriesSub?: Subscription

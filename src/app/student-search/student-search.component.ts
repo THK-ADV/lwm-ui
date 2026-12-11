@@ -19,9 +19,10 @@ import {fastForwarded, fired} from '../models/report-card-evaluation'
 import {AsyncPipe} from '@angular/common'
 import {MatAccordion, MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, MatExpansionPanelDescription, MatExpansionPanelContent} from '@angular/material/expansion'
 import {StudentMetadataComponent} from './student-metadata/student-metadata.component'
+import {propertyOf} from '../utils/functions'
 
 class DataSource {
-    dataSources: {
+    dataSources!: {
         [id: string]: ReportCardTableModel
     }
 
@@ -54,7 +55,7 @@ export class StudentSearchComponent implements OnInit {
     private readonly http = inject(HttpService)
     private readonly route = inject(ActivatedRoute)
 
-    dashboard$: Observable<StudentSearchDashboard>
+    dashboard$!: Observable<StudentSearchDashboard>
     dataSources: DataSource = new DataSource()
     readonly auths: AuthorityAtom[]
 
@@ -180,7 +181,7 @@ export class StudentSearchComponent implements OnInit {
             case 'room.label':
                 return e.room.label
             default:
-                return e[attr]
+                return propertyOf(e, attr)
         }
     }
 

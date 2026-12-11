@@ -74,12 +74,12 @@ export class TimetableEditComponent implements AfterViewInit {
         subscribe(o.pipe(takeUntilDestroyed(this.destroyRef)), this.updateCalendar)
     }
 
-    onDateSelection = (event: CalendarEvent) => {
+    onDateSelection = (start: Date, end: Date) => {
         const dialogRef = this.timetableEntryDialog(DialogMode.create, [])
 
         this.updateCalendar$(openDialog(
             dialogRef,
-            this.createIfNeeded(parseInt(event.id), event.start, event.end)
+            this.createIfNeeded(start, end)
         ))
     }
 
@@ -149,7 +149,7 @@ export class TimetableEditComponent implements AfterViewInit {
         }
     }
 
-    private createIfNeeded = (id: number, start: Date, end: Date): (reason: TimetableEntryDialogResult) => Observable<TimetableAtom> => {
+    private createIfNeeded = (start: Date, end: Date): (reason: TimetableEntryDialogResult) => Observable<TimetableAtom> => {
         return reason => {
             switch (reason.kind) {
                 case 'update':

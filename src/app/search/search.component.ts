@@ -59,8 +59,8 @@ export class SearchComponent implements OnInit {
             .catch(error => console.log(error))
     }
 
-    displayFn = (user?: User): string | undefined =>
-        user && this.display(user)
+    displayFn = (user?: User | null): string =>
+        user ? this.display(user) : ''
 
     private display = (user: User) =>
         formatUser(user)

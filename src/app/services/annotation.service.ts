@@ -45,32 +45,32 @@ export class AnnotationService {
 
     create = (courseId: string, protocol: AnnotationProtocol): Observable<Annotation> =>
         this.http
-            .create(makePath(this.resource, courseId), protocol, nonAtomicParams)
+            .create<AnnotationProtocol, AnnotationJSON>(makePath(this.resource, courseId), protocol, nonAtomicParams)
             .pipe(map(this.fromJson))
 
     update = (courseId: string, protocol: AnnotationProtocol, id: string): Observable<Annotation> =>
         this.http
-            .put(makePath(this.resource, courseId), id, protocol, atomicParams)
+            .put<AnnotationProtocol, AnnotationJSON>(makePath(this.resource, courseId), id, protocol, atomicParams)
             .pipe(map(this.fromJson))
 
     delete = (courseId: string, id: string): Observable<Annotation> =>
         this.http
-            .delete(makePath(this.resource, courseId), id)
+            .delete<AnnotationJSON>(makePath(this.resource, courseId), id)
             .pipe(map(this.fromJson))
 
     getAll = (courseId: string, ...filter: AnnotationFilter[]): Observable<AnnotationAtom[]> =>
         this.http
-            .getAll(makePath(this.resource, courseId), applyFilter(filter, atomicParams))
+            .getAll<AnnotationAtomJSON>(makePath(this.resource, courseId), applyFilter(filter, atomicParams))
             .pipe(map(_ => _.map(this.fromAtomicJson)))
 
     getForStudent = (labworkId: string): Observable<AnnotationAtom[]> =>
         this.http
-            .getAll(`labworks/${labworkId}/${this.resource}`, atomicParams)
+            .getAll<AnnotationAtomJSON>(`labworks/${labworkId}/${this.resource}`, atomicParams)
             .pipe(map(_ => _.map(this.fromAtomicJson)))
 
     count = (courseId: string, ...filter: AnnotationFilter[]): Observable<number> =>
         this.http
-            .get_(`${makePath(this.resource, courseId)}/count`, applyFilter(filter, nonAtomicParams))
+            .get_<number>(`${makePath(this.resource, courseId)}/count`, applyFilter(filter, nonAtomicParams))
 
     fromReportCardEntry = (courseId: string, reportCardEntry: string): Observable<AnnotationAtom[]> =>
         this.getAll(courseId, {attribute: 'reportCardEntry', value: reportCardEntry})

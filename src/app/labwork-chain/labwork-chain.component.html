@@ -20,15 +20,19 @@
                 }
             </div>
 
+            @let lw = labwork();
+            @let tt = timetable();
+            @let entries = assignmentEntries();
+            @let schedule = scheduleEntries();
             @switch (step) {
                 <!-- assignment plan -->
                 @case (0) {
-                    @if (labwork() && assignmentEntries()) {
+                    @if (lw && entries) {
                         @if (isStepLocked(step)) {
-                            <lwm-assignment-plan [labwork]="labwork()" [assignmentEntries]="assignmentEntries()">
+                            <lwm-assignment-plan [labwork]="lw" [assignmentEntries]="entries">
                             </lwm-assignment-plan>
                         } @else {
-                            <lwm-assignment-plan-edit [labwork]="labwork()" [assignmentEntries]="assignmentEntries()"
+                            <lwm-assignment-plan-edit [labwork]="lw" [assignmentEntries]="entries"
                                                       [hasPermission]="hasPermission()"
                                                       (assignmentEntriesUpdate)="updateAssignmentEntries($event)">
                             </lwm-assignment-plan-edit>
@@ -38,12 +42,12 @@
 
                 <!-- timetable -->
                 @case (1) {
-                    @if (labwork() && timetable()) {
+                    @if (lw && tt) {
                         @if (isStepLocked(step)) {
-                            <lwm-timetable-view [labwork]="labwork()" [timetable]="timetable()">
+                            <lwm-timetable-view [labwork]="lw" [timetable]="tt">
                             </lwm-timetable-view>
                         } @else {
-                            <lwm-timetable-edit [labwork]="labwork()" [timetable]="timetable()"
+                            <lwm-timetable-edit [labwork]="lw" [timetable]="tt"
                                                 [hasPermission]="hasPermission()"
                                                 (timetableUpdate)="updateTimetable($event)">
                             </lwm-timetable-edit>
@@ -53,12 +57,12 @@
 
                 <!-- timetable blacklist -->
                 @case (2) {
-                    @if (labwork() && timetable()) {
+                    @if (lw && tt) {
                         @if (isStepLocked(step)) {
-                            <lwm-timetable-blacklist-view [labwork]="labwork()" [timetable]="timetable()">
+                            <lwm-timetable-blacklist-view [labwork]="lw" [timetable]="tt">
                             </lwm-timetable-blacklist-view>
                         } @else {
-                            <lwm-timetable-blacklists-edit [labwork]="labwork()" [timetable]="timetable()"
+                            <lwm-timetable-blacklists-edit [labwork]="lw" [timetable]="tt"
                                                            [hasPermission]="hasPermission()"
                                                            (timetableUpdate)="updateTimetable($event)">
                             </lwm-timetable-blacklists-edit>
@@ -68,22 +72,22 @@
 
                 <!-- group -->
                 @case (3) {
-                    @if (labwork() && timetable() && scheduleEntries()) {
+                    @if (lw && tt && schedule) {
                         @switch (groupViewMode()) {
                             @case (waitingForApplications()) {
                                 <lwm-abstract-header headerTitle="Keine Anmeldungen vorhanden">
                                 </lwm-abstract-header>
                             }
                             @case (waitingForPreview()) {
-                                <lwm-group-preview [labwork]="labwork()"
-                                                   [applications]="applications()" [preview]="schedulePreview()"
+                                <lwm-group-preview [labwork]="lw"
+                                                   [applications]="applications() ?? 0" [preview]="schedulePreview()"
                                                    [hasPermission]="hasPermission()"
                                                    (schedulePreviewEmitter)="updateSchedulePreview($event)">
                                 </lwm-group-preview>
                             }
                             @case (groupsPresent()) {
-                                <lwm-group-immutable [labwork]="labwork()"
-                                                     [scheduleEntries]="scheduleEntries()">
+                                <lwm-group-immutable [labwork]="lw"
+                                                     [scheduleEntries]="schedule">
                                 </lwm-group-immutable>
                             }
                         }
@@ -92,17 +96,17 @@
 
                 <!-- schedule -->
                 @case (4) {
-                    @if (labwork() && timetable() && scheduleEntries()) {
+                    @if (lw && tt && schedule) {
                         @if (isStepLocked(step)) {
-                            <lwm-schedule [labwork]="labwork()" [timetable]="timetable()"
-                                          [hasReportCards]="hasReportCardEntries()" [scheduleEntries]="scheduleEntries()"
+                            <lwm-schedule [labwork]="lw" [timetable]="tt"
+                                          [hasReportCards]="hasReportCardEntries()" [scheduleEntries]="schedule"
                                           [hasPermission]="hasPermission()"
                                           (deleteScheduleEmitter)="deleteScheduleEntries()"
                                           (deleteReportCardsEmitter)="deleteReportCards()"
                                           (updateLabworkEmitter)="updateLabwork($event)">
                             </lwm-schedule>
                         } @else if (schedulePreview(); as schedulePreview) {
-                            <lwm-schedule-preview [labwork]="labwork()" [timetable]="timetable()"
+                            <lwm-schedule-preview [labwork]="lw" [timetable]="tt"
                                                   [entries]="schedulePreview.schedule.entries"
                                                   [hasPermission]="hasPermission()"
                                                   (createScheduleEmitter)="createScheduleEntries($event)"
@@ -114,13 +118,13 @@
 
                 <!-- report-cards -->
                 @case (5) {
-                    @if (labwork() && timetable() && scheduleEntries()) {
+                    @if (lw && tt && schedule) {
                         @if (isStepLocked(step)) {
-                            <lwm-closing [labwork]="labwork()" [reportCards]="reportCards()" [hasPermission]="hasPermission()"
+                            <lwm-closing [labwork]="lw" [reportCards]="reportCards() ?? 0" [hasPermission]="hasPermission()"
                                          (labworkUpdate)="updateLabwork($event)">
                             </lwm-closing>
                         } @else {
-                            <lwm-report-cards [labwork]="labwork()" [reportCards]="reportCards()"
+                            <lwm-report-cards [labwork]="lw" [reportCards]="reportCards() ?? 0"
                                               [hasPermission]="hasPermission()" (labworkUpdate)="updateLabwork($event)"
                                               (createReportCardEmitter)="createReportCards($event)">
                             </lwm-report-cards>
