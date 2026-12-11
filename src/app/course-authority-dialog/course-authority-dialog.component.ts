@@ -1,4 +1,5 @@
-import {Component, OnDestroy, OnInit, computed, inject, signal} from '@angular/core'
+import {Component, DestroyRef, OnDestroy, OnInit, computed, inject, signal} from '@angular/core'
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms'
 import {MAT_DIALOG_DATA, MatDialog, MatDialogRef, MatDialogTitle, MatDialogContent, MatDialogActions} from '@angular/material/dialog'
 import {MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow} from '@angular/material/table'
@@ -8,7 +9,6 @@ import {UserService} from '../services/user.service'
 import {RoleService} from '../services/role.service'
 import {AlertService} from '../services/alert.service'
 import {AuthorityAtom, AuthorityProtocol} from '../models/authority.model'
-import {Subscription} from 'rxjs'
 import {User} from '../models/user.model'
 import {Role, UserRole} from '../models/role.model'
 import {invalidChoiceKey} from '../utils/form.validator'
@@ -43,6 +43,7 @@ export class CourseAuthorityUpdateDialogComponent implements OnInit, OnDestroy {
     private userService = inject(UserService)
     private roleService = inject(RoleService)
     private alertService = inject(AlertService)
+    private readonly destroyRef = inject(DestroyRef)
 
     readonly displayedColumns: string[]
     readonly columns: TableHeaderColumn[]
@@ -51,7 +52,6 @@ export class CourseAuthorityUpdateDialogComponent implements OnInit, OnDestroy {
 
     // mirrors dataSource.data, because the template derives its own state (empty, counts) from it
     private readonly authorities = signal<AuthorityAtom[]>([])
-    private readonly subs: Subscription[]
 
     readonly authGroup: FormGroup
     inputs: FormInput[]
@@ -59,7 +59,6 @@ export class CourseAuthorityUpdateDialogComponent implements OnInit, OnDestroy {
     constructor() {
         this.displayedColumns = ['user', 'role', 'action']
         this.columns = [{attr: 'user', title: 'Nutzer'}, {attr: 'role', title: 'Rolle'}]
-        this.subs = []
 
         this.authGroup = new FormGroup({})
         this.inputs = []
@@ -113,13 +112,13 @@ export class CourseAuthorityUpdateDialogComponent implements OnInit, OnDestroy {
     }
 
     private setupAuthorities = () => {
-        this.subs.push(subscribe(
-            this.authorityService.getAuthoritiesForCourse(this.course.id),
+        subscribe(
+            this.authorityService.getAuthoritiesForCourse(this.course.id).pipe(takeUntilDestroyed(this.destroyRef)),
             auths => {
                 this.dataSource.data = [...auths].sort((lhs, rhs) => lhs.user.lastname.localeCompare(rhs.user.lastname))
                 this.syncAuthorities()
             }
-        ))
+        )
     }
 
     private setupFormControls = () => {
@@ -132,7 +131,6 @@ export class CourseAuthorityUpdateDialogComponent implements OnInit, OnDestroy {
     }
 
     ngOnDestroy(): void {
-        this.subs.forEach(s => s.unsubscribe())
         foreachOption(this.inputs, o => o.onDestroy())
     }
 
@@ -164,11 +162,9 @@ export class CourseAuthorityUpdateDialogComponent implements OnInit, OnDestroy {
     }
 
     private createAuthority = (auth: AuthorityProtocol) => {
-        this.subs.push(
-            subscribe(
-                this.authorityService.create(this.course.id, auth),
-                this.afterCreate.bind(this)
-            )
+        subscribe(
+            this.authorityService.create(this.course.id, auth).pipe(takeUntilDestroyed(this.destroyRef)),
+            this.afterCreate.bind(this)
         )
     }
 
@@ -179,11 +175,9 @@ export class CourseAuthorityUpdateDialogComponent implements OnInit, OnDestroy {
     }
 
     onDelete = (auth: AuthorityAtom) => {
-        this.subs.push(
-            subscribe(
-                this.authorityService.delete(this.course.id, auth.id),
-                _ => this.afterDelete(auth)
-            )
+        subscribe(
+            this.authorityService.delete(this.course.id, auth.id).pipe(takeUntilDestroyed(this.destroyRef)),
+            _ => this.afterDelete(auth)
         )
     }
 

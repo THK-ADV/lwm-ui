@@ -8,7 +8,6 @@ import {Router} from '@angular/router'
 import {TableHeaderColumn} from '../../abstract-crud/abstract-crud.component'
 import {ScheduleEntryAtom} from '../../models/schedule-entry.model'
 import {isRescheduledInto} from '../schedule-entry.component'
-import {Subscription} from 'rxjs'
 import {latestReportCardReschedule} from '../../models/report-card-entry-reschedules.model'
 import {ReportCardRescheduledAtom} from '../../models/report-card-rescheduled.model'
 import {MatBadge} from '@angular/material/badge'
@@ -46,7 +45,6 @@ export class ScheduleEntryTableComponent {
     readonly dataSource = computed(() => this.table().ds)
     readonly columns = computed(() => this.table().columns)
     readonly displayedColumns = computed(() => this.columns().map(_ => _.attr))
-    subs: Subscription[] = []
 
     mousePosition = {x: 0, y: 0}
 

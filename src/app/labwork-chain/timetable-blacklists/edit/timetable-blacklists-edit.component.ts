@@ -1,6 +1,6 @@
 import {Component, inject, input, linkedSignal, output} from '@angular/core'
 import {LabworkAtom} from '../../../models/labwork.model'
-import {Observable, Subscription} from 'rxjs'
+import {Observable} from 'rxjs'
 import {MatDialog} from '@angular/material/dialog'
 import {Blacklist, BlacklistProtocol} from '../../../models/blacklist.model'
 import {BlacklistService} from '../../../services/blacklist.service'
@@ -46,12 +46,6 @@ export class TimetableBlacklistsEditComponent {
 
     readonly timetableUpdate = output<TimetableAtom>()
 
-    private readonly subs: Subscription[]
-
-    constructor() {
-        this.subs = []
-    }
-
     private updateDataSource = (t: TimetableAtom) => {
         console.log('updating blacklist entries')
 
@@ -60,7 +54,8 @@ export class TimetableBlacklistsEditComponent {
     }
 
     private updateDataSource$ = (ot: Observable<TimetableAtom>) => {
-        this.subs.push(subscribe(ot, this.updateDataSource))
+        // one-shot (possibly multi-step) mutation: must not be cancelled if the view is closed meanwhile
+        subscribe(ot, this.updateDataSource)
     }
 
     canCreate = (): LWMActionType | undefined => {

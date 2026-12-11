@@ -1,6 +1,6 @@
-import {Component, OnDestroy, OnInit, inject, signal} from '@angular/core'
+import {Component, DestroyRef, OnInit, inject, signal} from '@angular/core'
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {DashboardService} from '../../services/dashboard.service'
-import {Subscription} from 'rxjs'
 import {ActivatedRoute, Router} from '@angular/router'
 import {ScheduleEntryAtom} from '../../models/schedule-entry.model'
 import {first, mapUndefined, nonEmpty, subscribe} from '../../utils/functions'
@@ -42,27 +42,18 @@ export const employeeDashboardScheduleEntryEvents = (scheduleEntries: ScheduleEn
     styleUrls: ['./employee-dashboard.component.scss'],
     imports: [DashboardCalendarSettingsComponent, DashboardCalLegendComponent, DashboardCalendarComponent]
 })
-export class EmployeeDashboardComponent implements OnInit, OnDestroy {
+export class EmployeeDashboardComponent implements OnInit {
     private readonly dashboardService = inject(DashboardService)
     private readonly route = inject(ActivatedRoute)
     private readonly router = inject(Router)
+    private readonly destroyRef = inject(DestroyRef)
 
     readonly semester = signal<Semester | undefined>(undefined)
     readonly entries = signal<ScheduleEntryEvent<ScheduleEntryAtom>[]>([])
     readonly currentCourses = signal<CourseAtom[]>([])
 
-    private subs: Subscription[]
-
-    constructor() {
-        this.subs = []
-    }
-
     ngOnInit() {
         this.fetchDashboard(true)
-    }
-
-    ngOnDestroy(): void {
-        this.subs.forEach(_ => _.unsubscribe())
     }
 
     cards = (xs: ScheduleEntryAtom[]): Card<CourseAtom, ScheduleEntryAtom>[] => {
@@ -100,7 +91,7 @@ export class EmployeeDashboardComponent implements OnInit, OnDestroy {
     }
 
     private fetchDashboard = (ownEntriesOnly: boolean) => {
-        this.subs.push(subscribe(
+        subscribe(
             this.dashboardService.getEmployeeDashboard(
                 {
                     attribute: 'ownEntriesOnly',
@@ -110,12 +101,12 @@ export class EmployeeDashboardComponent implements OnInit, OnDestroy {
                     attribute: 'entriesSinceNow',
                     value: 'false'
                 }
-            ),
+            ).pipe(takeUntilDestroyed(this.destroyRef)),
             dashboard => {
                 this.semester.set(dashboard.semester)
                 this.entries.set(employeeDashboardScheduleEntryEvents(dashboard.scheduleEntries))
                 this.currentCourses.set(this.getCurrentCourses(dashboard.scheduleEntries))
-            }))
+            })
     }
 
     private getCurrentCourses = (scheduleEntries: ScheduleEntryAtom[]) => {

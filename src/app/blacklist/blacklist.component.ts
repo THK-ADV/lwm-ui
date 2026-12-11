@@ -1,6 +1,7 @@
-import {Component, OnDestroy, inject} from '@angular/core'
+import {Component, DestroyRef, inject} from '@angular/core'
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {TableHeaderColumn} from '../abstract-crud/abstract-crud.component'
-import {identity, Observable, Subscription} from 'rxjs'
+import {identity, Observable} from 'rxjs'
 import {Blacklist, BlacklistProtocol} from '../models/blacklist.model'
 import {BlacklistRangeProtocol, BlacklistService} from '../services/blacklist.service'
 import {
@@ -38,27 +39,22 @@ import {AbstractTableComponent} from '../abstract-table/abstract-table.component
     styleUrls: ['./blacklist.component.scss'],
     imports: [AbstractHeaderComponent, AbstractTableComponent]
 })
-export class BlacklistComponent implements OnDestroy {
+export class BlacklistComponent {
     private readonly service = inject(BlacklistService)
     private readonly dialog = inject(MatDialog)
     private readonly alert = inject(AlertService)
+    private readonly destroyRef = inject(DestroyRef)
 
     columns: TableHeaderColumn[]
     tableContent: (model: Readonly<Blacklist>, attr: string) => string
     blacklists$: Observable<Blacklist[]>
 
     private dataSource: MatTableDataSource<Blacklist>
-    private subs: Subscription[]
 
     constructor() {
         this.columns = globalBlacklistColumns()
         this.blacklists$ = this.service.getAllWithFilter({attribute: 'global', value: 'true'})
         this.tableContent = formatBlacklistTableEntry
-        this.subs = []
-    }
-
-    ngOnDestroy(): void {
-        this.subs.forEach(_ => _.unsubscribe())
     }
 
     actions = (): ActionType[] => [
@@ -107,7 +103,7 @@ export class BlacklistComponent implements OnDestroy {
             }
         }
 
-        this.subs.push(subscribe($, updateUI))
+        subscribe($.pipe(takeUntilDestroyed(this.destroyRef)), updateUI)
     }
 
     private onCreate = () => {
@@ -135,12 +131,10 @@ export class BlacklistComponent implements OnDestroy {
             'Zeitraum erstellen'
         )
 
-        const s = subscribe(
-            openDialog(dialogRef, decide),
+        subscribe(
+            openDialog(dialogRef, decide).pipe(takeUntilDestroyed(this.destroyRef)),
             addManyToDataSource(this.dataSource, this.alert)
         )
-
-        this.subs.push(s)
     }
 
     onDelete = (blacklist: Blacklist) => {
@@ -152,14 +146,13 @@ export class BlacklistComponent implements OnDestroy {
             {label: `${blacklist.label}: ${format(blacklist.date, 'dd.MM.yyyy')}`, id: blacklist.id}
         )
 
-        const s = subscribeDeleteDialog(
+        subscribeDeleteDialog(
             dialogRef,
             this.service.delete,
             updateUI,
-            this.alert.reportError
+            this.alert.reportError,
+            this.destroyRef
         )
-
-        this.subs.push(s)
     }
 
     onEdit = (blacklist: Blacklist) => {
@@ -171,7 +164,7 @@ export class BlacklistComponent implements OnDestroy {
             b => this.service.update(b, blacklist.id)
         )
 
-        this.subs.push(subscribe($, updateUI))
+        subscribe($.pipe(takeUntilDestroyed(this.destroyRef)), updateUI)
     }
 
     initDataSource = (ds: MatTableDataSource<Blacklist>) =>

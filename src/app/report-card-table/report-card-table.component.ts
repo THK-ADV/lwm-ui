@@ -1,4 +1,5 @@
-import {Component, OnDestroy, computed, inject, input} from '@angular/core'
+import {Component, DestroyRef, computed, inject, input} from '@angular/core'
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {ReportCardEntryAtom} from '../models/report-card-entry.model'
 import {MatDialog} from '@angular/material/dialog'
 import {MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow} from '@angular/material/table'
@@ -8,7 +9,7 @@ import {hasAnyRole} from '../utils/role-checker'
 import {UserRole} from '../models/role.model'
 import {openDialog} from '../shared-dialogs/dialog-open-combinator'
 import {RescheduleComponent} from '../reschedule/reschedule.component'
-import {of, Subscription} from 'rxjs'
+import {of} from 'rxjs'
 import {subscribe} from '../utils/functions'
 import {updateDataSource} from '../shared-dialogs/dataSource.update'
 import {AlertService} from '../services/alert.service'
@@ -41,9 +42,10 @@ export interface ReportCardTableModel {
     styleUrls: ['./report-card-table.component.scss'],
     imports: [MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, TernaryEntryTypeToggleComponent, EntryTypeBonusFieldComponent, ReportCardEntryRowRescheduleComponent, MatButton, MatTooltip, MatIcon, MatBadge, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow]
 })
-export class ReportCardTableComponent implements OnDestroy {
+export class ReportCardTableComponent {
     private readonly dialog = inject(MatDialog)
     private readonly alertService = inject(AlertService)
+    private readonly destroyRef = inject(DestroyRef)
 
     // Permissions
     readonly auths = input.required<Readonly<AuthorityAtom[]>>()
@@ -65,12 +67,6 @@ export class ReportCardTableComponent implements OnDestroy {
 
         return c
     })
-
-    private readonly subs: Subscription[] = []
-
-    ngOnDestroy(): void {
-        this.subs.forEach(_ => _.unsubscribe())
-    }
 
     // permission checks
 
@@ -94,10 +90,10 @@ export class ReportCardTableComponent implements OnDestroy {
             )
         }
 
-        this.subs.push(subscribe(
-            openDialog(RescheduleComponent.instance(this.dialog, e.entry, e.reschedules), _ => of(_)),
+        subscribe(
+            openDialog(RescheduleComponent.instance(this.dialog, e.entry, e.reschedules), _ => of(_)).pipe(takeUntilDestroyed(this.destroyRef)),
             updateTable
-        ))
+        )
     }
 
     // annotation dialog
@@ -111,23 +107,21 @@ export class ReportCardTableComponent implements OnDestroy {
             )
         }
 
-        this.subs.push(
-            subscribe(
-                openDialog(AnnotationComponent.instance(this.dialog, e.entry, this.auths()[0].user), _ => of(_)),
-                ([_, action]) => {
-                    switch (action) {
-                        case AnnotationDialogAction.create:
-                            updateAnnotations(a => a + 1)
-                            break
-                        case AnnotationDialogAction.delete:
-                            updateAnnotations(a => a - 1)
-                            break
-                        case AnnotationDialogAction.update:
-                            break
+        subscribe(
+            openDialog(AnnotationComponent.instance(this.dialog, e.entry, this.auths()[0].user), _ => of(_)).pipe(takeUntilDestroyed(this.destroyRef)),
+            ([_, action]) => {
+                switch (action) {
+                    case AnnotationDialogAction.create:
+                        updateAnnotations(a => a + 1)
+                        break
+                    case AnnotationDialogAction.delete:
+                        updateAnnotations(a => a - 1)
+                        break
+                    case AnnotationDialogAction.update:
+                        break
 
-                    }
                 }
-            )
+            }
         )
     }
 }

@@ -1,7 +1,8 @@
-import {Component, OnDestroy, inject, input, output} from '@angular/core'
+import {Component, DestroyRef, inject, input, output} from '@angular/core'
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {LabworkAtom} from '../../../models/labwork.model'
 import {AssignmentEntry} from '../../../models/assignment-plan.model'
-import {of, Subscription} from 'rxjs'
+import {of} from 'rxjs'
 import {MatDialog} from '@angular/material/dialog'
 import {AssignmentEntriesService} from '../../../services/assignment-entries.service'
 import {DialogMode} from '../../../shared-dialogs/dialog.mode'
@@ -27,9 +28,10 @@ import {AbstractAssignmentPlanViewComponent} from '../../abstract-assignment-pla
     styleUrls: ['./assignment-plan-edit.component.scss'],
     imports: [AbstractAssignmentPlanViewComponent]
 })
-export class AssignmentPlanEditComponent implements OnDestroy {
+export class AssignmentPlanEditComponent {
     private readonly assignmentPlanService = inject(AssignmentEntriesService)
     private readonly dialog = inject(MatDialog)
+    private readonly destroyRef = inject(DestroyRef)
 
     readonly labwork = input.required<Readonly<LabworkAtom>>()
     readonly assignmentEntries = input.required<Readonly<AssignmentEntry[]>>()
@@ -37,85 +39,65 @@ export class AssignmentPlanEditComponent implements OnDestroy {
 
     readonly assignmentEntriesUpdate = output<Readonly<AssignmentEntry[]>>()
 
-    private subs: Subscription[]
-
-    constructor() {
-        this.subs = []
-    }
-
-    ngOnDestroy(): void {
-        this.subs.forEach(s => s.unsubscribe())
-    }
-
     private emit = (xs: Readonly<AssignmentEntry[]>) =>
         this.assignmentEntriesUpdate.emit(xs)
 
     onCreate = () => {
-        const addEntry = (): Subscription => {
+        const addEntry = () => {
             const protocol = assignmentEntryProtocol(this.labwork().id)
             const payload = assignmentEntryFormPayload(DialogMode.create, protocol, this.nextAssignmentIndex())
             const create$ = createAssignmentEntry$(this.labwork().course.id, this.assignmentPlanService)
             const mergeEntries = (e: Readonly<AssignmentEntry>) => this.assignmentEntries().concat(e)
-            return subscribe(openDialogFromPayload(this.dialog, payload, create$), compose(mergeEntries, this.emit))
+            subscribe(openDialogFromPayload(this.dialog, payload, create$).pipe(takeUntilDestroyed(this.destroyRef)), compose(mergeEntries, this.emit))
         }
 
-        const copyExisting = (): Subscription => {
+        const copyExisting = () => {
             const dialog = AssignmentEntryTakeoverDialogComponent.instance(
                 this.dialog,
                 this.labwork()
             )
 
             const takeover = takeoverAssignmentEntries$(this.labwork().course.id, this.assignmentPlanService, this.labwork().id)
-            return subscribe(openDialog(dialog, takeover), this.emit)
+            subscribe(openDialog(dialog, takeover).pipe(takeUntilDestroyed(this.destroyRef)), this.emit)
         }
 
         const applyCreationStrategy = (d: Decision) => {
-            const go = (): Subscription => {
-                switch (d.kind) {
-                    case 'first':
-                        return addEntry()
-                    case 'second':
-                        return copyExisting()
-                }
+            switch (d.kind) {
+                case 'first':
+                    addEntry()
+                    break
+                case 'second':
+                    copyExisting()
+                    break
             }
-
-            this.subs.push(go())
         }
 
-        const choseCreationStrategy = (): Subscription => {
+        const choseCreationStrategy = () => {
             const dialog = DecisionDialogComponent.instance(
                 this.dialog, 'Einträge selbst hinzufügen', 'Aufgabenplan eines Praktikums kopieren'
             )
-            return subscribe(openDialog(dialog, of), applyCreationStrategy)
+            subscribe(openDialog(dialog, of).pipe(takeUntilDestroyed(this.destroyRef)), applyCreationStrategy)
         }
 
-        const onCreate0 = (): Subscription => {
-            if (isEmpty(this.assignmentEntries())) {
-                return choseCreationStrategy()
-            } else {
-                return addEntry()
-            }
+        if (isEmpty(this.assignmentEntries())) {
+            choseCreationStrategy()
+        } else {
+            addEntry()
         }
-
-        this.subs.push(onCreate0())
     }
 
     onEdit = (entry: AssignmentEntry) => {
         const payload = assignmentEntryFormPayload(DialogMode.edit, {...entry}, entry.index)
         const update$ = updateAssignmentEntry$(this.labwork().course.id, this.assignmentPlanService)
         const updateEntries = (e: Readonly<AssignmentEntry>) => this.assignmentEntries().map(x => x.id === e.id ? e : x)
-        const sub = subscribe(openDialogFromPayload(this.dialog, payload, update$), compose(updateEntries, this.emit))
-
-        this.subs.push(sub)
+        subscribe(openDialogFromPayload(this.dialog, payload, update$).pipe(takeUntilDestroyed(this.destroyRef)), compose(updateEntries, this.emit))
     }
 
     onDelete = (entry: AssignmentEntry) => {
         const dialogData = {label: `Termin ${entry.index + 1}. ${entry.label}`, id: entry.id}
         const dialogRef = DeleteDialogComponent.instance(this.dialog, dialogData)
         const delete$ = deleteAndFetchAssignmentEntry$(this.labwork(), this.assignmentPlanService)
-        const sub = subscribe(openDialog(dialogRef, delete$), this.emit)
-
-        this.subs.push(sub)
+        subscribe(openDialog(dialogRef, delete$).pipe(takeUntilDestroyed(this.destroyRef)), this.emit)
     }
 
     canCreate = (): LWMActionType | undefined => {

@@ -1,9 +1,10 @@
-import {Component, OnDestroy, OnInit, inject, signal} from '@angular/core'
+import {Component, DestroyRef, OnDestroy, OnInit, inject, signal} from '@angular/core'
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {AbstractControl, FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms'
 import {MatDialog} from '@angular/material/dialog'
 import {MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow} from '@angular/material/table'
 import {GroupAtom} from '../../models/group.model'
-import {EMPTY, Observable, of, Subscription, zip} from 'rxjs'
+import {EMPTY, Observable, of, zip} from 'rxjs'
 import {User} from '../../models/user.model'
 import {FormInputOption} from '../../shared-dialogs/forms/form.input.option'
 import {exists, partition, subscribe} from '../../utils/functions'
@@ -53,8 +54,7 @@ export class GroupEditComponent implements OnInit, OnDestroy { // TODO apply ass
     private readonly lwmService = inject(LwmService)
     private readonly alertService = inject(AlertService)
     private readonly dialog = inject(MatDialog)
-
-    private subs: Subscription[]
+    private readonly destroyRef = inject(DestroyRef)
 
     // UI
 
@@ -84,7 +84,6 @@ export class GroupEditComponent implements OnInit, OnDestroy { // TODO apply ass
     fellowStudents$: Observable<User[]>
 
     constructor() {
-        this.subs = []
         this.dataSource = new MatTableDataSource()
         this.columns = [
             {attr: 'index', title: '#'},
@@ -102,9 +101,7 @@ export class GroupEditComponent implements OnInit, OnDestroy { // TODO apply ass
 
 
     ngOnInit() {
-        this.subs.push(
-            subscribe(this.fetchGroupsAndStudents(), this.updateUI)
-        )
+        subscribe(this.fetchGroupsAndStudents().pipe(takeUntilDestroyed(this.destroyRef)), this.updateUI)
     }
 
     private fetchGroupsAndStudents = (): Observable<[GroupAtom[], string]> =>
@@ -236,7 +233,8 @@ export class GroupEditComponent implements OnInit, OnDestroy { // TODO apply ass
             }
         )
 
-        const s = subscribe(result$, result => {
+        // one-shot request: completes on its own and must not be cancelled if the view is closed meanwhile
+        subscribe(result$, result => {
             removeFromDataSource(this.dataSource)(m => m.id === member.id)
 
             this.otherGroups.update(gs => gs.map(g =>
@@ -245,8 +243,6 @@ export class GroupEditComponent implements OnInit, OnDestroy { // TODO apply ass
             this.updateTitle()
             this.alertService.reportSuccess(movementMsg(result))
         })
-
-        this.subs.push(s)
     }
 
     delete = (member: User) => {
@@ -282,15 +278,14 @@ export class GroupEditComponent implements OnInit, OnDestroy { // TODO apply ass
             res => res === ConfirmationResult.ok ? delete$() : EMPTY
         )
 
-        const s = subscribe(result$, result => {
+        // one-shot request: completes on its own and must not be cancelled if the view is closed meanwhile
+        subscribe(result$, result => {
             removeFromDataSource(this.dataSource)(m => m.id === member.id)
 
             updateStudentsByAdding()
             this.updateTitle()
             this.alertService.reportSuccess(deletionMsg(result))
         })
-
-        this.subs.push(s)
     }
 
     add = (member: User) => {
@@ -320,7 +315,8 @@ export class GroupEditComponent implements OnInit, OnDestroy { // TODO apply ass
             }
         )
 
-        const s = subscribe(result$, result => {
+        // one-shot request: completes on its own and must not be cancelled if the view is closed meanwhile
+        subscribe(result$, result => {
             addToDataSource(this.dataSource)(member)
             resetControl(this.userFormControl())
 
@@ -328,8 +324,6 @@ export class GroupEditComponent implements OnInit, OnDestroy { // TODO apply ass
             this.updateTitle()
             this.alertService.reportSuccess(creationMsg(result))
         })
-
-        this.subs.push(s)
     }
 
     fastForward = (member: User) =>
@@ -372,12 +366,11 @@ export class GroupEditComponent implements OnInit, OnDestroy { // TODO apply ass
             res => res === ConfirmationResult.ok ? go() : EMPTY
         )
 
-        const s = subscribe(result$, _ => {
+        // one-shot request: completes on its own and must not be cancelled if the view is closed meanwhile
+        subscribe(result$, _ => {
             removeFromDataSource(this.dataSource)(m => m.id === member.id)
             this.updateTitle()
             this.alertService.reportSuccess(successMsg())
         })
-
-        this.subs.push(s)
     }
 }

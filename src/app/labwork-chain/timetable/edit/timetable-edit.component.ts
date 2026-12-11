@@ -1,9 +1,10 @@
-import {AfterViewInit, Component, OnDestroy, inject, input, linkedSignal, viewChild, output} from '@angular/core'
+import {AfterViewInit, Component, DestroyRef, inject, input, linkedSignal, viewChild, output} from '@angular/core'
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {LabworkAtom} from '../../../models/labwork.model'
 import {MatDialog} from '@angular/material/dialog'
 import {TimetableService} from '../../../services/timetable.service'
 import {subscribe} from '../../../utils/functions'
-import {EMPTY, Observable, Subscription} from 'rxjs'
+import {EMPTY, Observable} from 'rxjs'
 import {TimetableAtom} from '../../../models/timetable'
 import {TimetableEntryComponent, TimetableEntryDialogResult} from '../entry/timetable-entry.component'
 import {AuthorityService} from '../../../services/authority.service'
@@ -32,11 +33,12 @@ import {AbstractTimetableViewComponent} from '../../abstract-timetable-view/abst
     styleUrls: ['./timetable-edit.component.scss'],
     imports: [AbstractTimetableViewComponent]
 })
-export class TimetableEditComponent implements AfterViewInit, OnDestroy {
+export class TimetableEditComponent implements AfterViewInit {
     private readonly dialog = inject(MatDialog)
     private readonly timetableService = inject(TimetableService)
     private readonly authorityService = inject(AuthorityService)
     private readonly roomService = inject(RoomService)
+    private readonly destroyRef = inject(DestroyRef)
 
     readonly labwork = input.required<Readonly<LabworkAtom>>()
     readonly timetable = input.required<Readonly<TimetableAtom>>()
@@ -49,18 +51,8 @@ export class TimetableEditComponent implements AfterViewInit, OnDestroy {
 
     readonly timetableComponent = viewChild.required(AbstractTimetableViewComponent)
 
-    private subs: Subscription[]
-
-    constructor() {
-        this.subs = []
-    }
-
     ngAfterViewInit() {
         this.observeStartDateChanges()
-    }
-
-    ngOnDestroy() {
-        this.subs.forEach(s => s.unsubscribe())
     }
 
     private observeStartDateChanges = () => {
@@ -78,7 +70,7 @@ export class TimetableEditComponent implements AfterViewInit, OnDestroy {
     }
 
     private updateCalendar$ = (o: Observable<TimetableAtom>) => {
-        this.subs.push(subscribe(o, this.updateCalendar))
+        subscribe(o.pipe(takeUntilDestroyed(this.destroyRef)), this.updateCalendar)
     }
 
     onDateSelection = (event: CalendarEvent) => {

@@ -1,8 +1,8 @@
-import {Component, OnDestroy, OnInit, inject, input} from '@angular/core'
+import {Component, DestroyRef, OnInit, inject, input} from '@angular/core'
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {ReportCardEntryAtom, ReportCardEntryType} from '../../models/report-card-entry.model'
 import {FormControl, ReactiveFormsModule} from '@angular/forms'
 import {ReportCardEntryTypeService} from '../../services/report-card-entry-type.service'
-import {Subscription} from 'rxjs'
 import {isNumber} from '../../models/time.model'
 import {mapUndefined, subscribe} from '../../utils/functions'
 import {isString} from '../../utils/type.check.utils'
@@ -16,33 +16,25 @@ import {MatFormField} from '@angular/material/form-field'
     styleUrls: ['./entry-type-bonus-field.component.scss'],
     imports: [MatFormField, MatInput, ReactiveFormsModule]
 })
-export class EntryTypeBonusFieldComponent implements OnInit, OnDestroy {
+export class EntryTypeBonusFieldComponent implements OnInit {
     private readonly service = inject(ReportCardEntryTypeService)
+    private readonly destroyRef = inject(DestroyRef)
 
     fc?: FormControl
-    private subs: Subscription[]
 
     readonly entry = input.required<ReportCardEntryAtom>()
     readonly attr = input.required<string>()
     readonly canApprove = input.required<boolean>()
 
-    constructor() {
-        this.subs = []
-    }
-
     ngOnInit(): void {
         this.createFormControl()
-    }
-
-    ngOnDestroy(): void {
-        this.subs.forEach(_ => _.unsubscribe())
     }
 
     private createFormControl = () => {
         const updateChanges = (entry: Readonly<ReportCardEntryType>, v: number) => {
             const update$ = this.service.update(this.entry().labwork.course, entry.id, {...entry, int: v})
             const updateUI = (u: ReportCardEntryType) => this.entry().entryTypes = this.entry().entryTypes.map(x => x.id === u.id ? u : x)
-            this.subs.push(subscribe(update$, updateUI))
+            subscribe(update$.pipe(takeUntilDestroyed(this.destroyRef)), updateUI)
         }
 
         const isValidNumber = (v: any): v is number =>
@@ -56,12 +48,11 @@ export class EntryTypeBonusFieldComponent implements OnInit, OnDestroy {
                 if (!this.canApprove()) {
                     this.fc.disable()
                 }
-                const s = subscribe(this.fc.valueChanges.pipe(distinctUntilChanged()), v => {
+                subscribe(this.fc.valueChanges.pipe(distinctUntilChanged(), takeUntilDestroyed(this.destroyRef)), v => {
                     if (isValidNumber(v)) {
                         updateChanges(entry, v)
                     }
                 })
-                this.subs.push(s)
             })
     }
 

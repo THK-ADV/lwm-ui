@@ -1,6 +1,7 @@
-import {Component, OnDestroy, OnInit, inject, signal} from '@angular/core'
+import {Component, DestroyRef, OnInit, inject, signal} from '@angular/core'
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {TableHeaderColumn} from '../abstract-crud/abstract-crud.component'
-import {EMPTY, Observable, Subscription} from 'rxjs'
+import {EMPTY, Observable} from 'rxjs'
 import {LabworkApplicationAtom, LabworkApplicationProtocol} from '../models/labwork.application.model'
 import {LabworkApplicationService} from '../services/labwork-application.service'
 import {ActivatedRoute} from '@angular/router'
@@ -39,13 +40,14 @@ import {AbstractTableComponent} from '../abstract-table/abstract-table.component
     styleUrls: ['./labwork-application.component.scss'],
     imports: [AbstractHeaderComponent, AbstractTableComponent]
 })
-export class LabworkApplicationComponent implements OnInit, OnDestroy {
+export class LabworkApplicationComponent implements OnInit {
     private readonly labworkApplicationService = inject(LabworkApplicationService)
     private readonly labworkService = inject(LabworkService)
     private readonly userService = inject(UserService)
     private readonly route = inject(ActivatedRoute)
     private readonly dialog = inject(MatDialog)
     private readonly alert = inject(AlertService)
+    private readonly destroyRef = inject(DestroyRef)
 
     readonly headerTitle = signal('Anmeldungen')
     columns: TableHeaderColumn[]
@@ -58,10 +60,8 @@ export class LabworkApplicationComponent implements OnInit, OnDestroy {
 
     readonly labwork = signal<LabworkAtom | undefined>(undefined)
     private dataSource: MatTableDataSource<LabworkApplicationAtom>
-    private subs: Subscription[]
 
     constructor() {
-        this.subs = []
         this.columns = [
             {attr: 'applicant.lastname', title: 'Student'},
             {attr: 'friends', title: 'Partnerwunsch'},
@@ -88,18 +88,14 @@ export class LabworkApplicationComponent implements OnInit, OnDestroy {
     }
 
     ngOnInit(): void {
-        this.subs.push(subscribe(fetchLabwork$(this.route, this.labworkService), lab => {
+        subscribe(fetchLabwork$(this.route, this.labworkService).pipe(takeUntilDestroyed(this.destroyRef)), lab => {
             this.labwork.set(lab)
             this.headerTitle.update(t => t + ` für ${lab.label}`)
             const isCM = hasAnyRole(userAuths(this.route), UserRole.courseManager, UserRole.admin)
             this.canCreateOrUpdate.set(!lab.published && isCM)
             this.canDownloadApplicants.set(isCM)
             this.applications$.set(this.labworkApplicationService.getAllByLabwork(lab.course.id, lab.id))
-        }))
-    }
-
-    ngOnDestroy(): void {
-        this.subs.forEach(_ => _.unsubscribe())
+        })
     }
 
     actions = (): ActionType[] => {
@@ -133,26 +129,24 @@ export class LabworkApplicationComponent implements OnInit, OnDestroy {
     }
 
     private create = () => {
-        this.subs.push(subscribe(
-            this.openUpdateDialog(this.empty(), p => this.labworkApplicationService.createForOther(this.courseId(), p)),
+        subscribe(
+            this.openUpdateDialog(this.empty(), p => this.labworkApplicationService.createForOther(this.courseId(), p)).pipe(takeUntilDestroyed(this.destroyRef)),
             addToDataSource(this.dataSource, this.alert)
-        ))
+        )
     }
 
     private download = () => {
         const labwork = this.loadedLabwork()
-        const s = subscribe(this.labworkApplicationService.download(this.courseId(), labwork.id), blob => {
+        subscribe(this.labworkApplicationService.download(this.courseId(), labwork.id).pipe(takeUntilDestroyed(this.destroyRef)), blob => {
             initiateDownloadWithDefaultFilenameSuffix('Anmeldungen', labwork, blob)
         })
-
-        this.subs.push(s)
     }
 
     onEdit = (app: LabworkApplicationAtom) => {
-        this.subs.push(subscribe(
-            this.openUpdateDialog(app, p => this.labworkApplicationService.updateForOther(this.courseId(), p, app.id)),
+        subscribe(
+            this.openUpdateDialog(app, p => this.labworkApplicationService.updateForOther(this.courseId(), p, app.id)).pipe(takeUntilDestroyed(this.destroyRef)),
             u => updateDataSource(this.dataSource, this.alert)(u, (lhs, rhs) => lhs.id === rhs.id)
-        ))
+        )
     }
 
     // only called from actions which are reachable after the labwork has been loaded
@@ -263,13 +257,12 @@ export class LabworkApplicationComponent implements OnInit, OnDestroy {
             {label: `Anmeldung von ${formatUser(app.applicant)}`, id: app.id}
         )
 
-        const s = subscribeDeleteDialog(
+        subscribeDeleteDialog(
             dialogRef,
             id => this.labworkApplicationService.deleteForOther(this.courseId(), id),
             updateUI,
-            this.alert.reportError
+            this.alert.reportError,
+            this.destroyRef
         )
-
-        this.subs.push(s)
     }
 }

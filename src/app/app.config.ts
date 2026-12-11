@@ -1,4 +1,4 @@
-import {ApplicationConfig, provideBrowserGlobalErrorListeners, provideZonelessChangeDetection} from '@angular/core'
+import {ApplicationConfig, provideBrowserGlobalErrorListeners} from '@angular/core'
 import {provideRouter} from '@angular/router'
 import {provideHttpClient, withInterceptors} from '@angular/common/http'
 import {provideNativeDateAdapter} from '@angular/material/core'
@@ -17,12 +17,11 @@ const buttonToggleDefaults: MatButtonToggleDefaultOptions = {
     hideMultipleSelectionIndicator: true
 }
 
+// Change detection is zoneless (default since Angular 21): it is driven by signals, the async pipe and template events
 export const appConfig: ApplicationConfig = {
     providers: [
         // Reports uncaught errors and unhandled promise rejections to the ErrorHandler
         provideBrowserGlobalErrorListeners(),
-        // Change detection is driven by signals, the async pipe and template events instead of zone.js
-        provideZonelessChangeDetection(),
         provideRouter(routes),
         // Initializes Keycloak (login required) before the app starts
         provideLwmKeycloak(),

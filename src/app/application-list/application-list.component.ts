@@ -1,4 +1,5 @@
-import {Component, OnDestroy, computed, inject, input, output} from '@angular/core'
+import {Component, DestroyRef, computed, inject, input, output} from '@angular/core'
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {LabworkAtom} from '../models/labwork.model'
 import {LabworkApplicationAtom} from '../models/labwork.application.model'
 import {mapUndefined, subscribe, voidF} from '../utils/functions'
@@ -7,7 +8,6 @@ import {DeleteDialogComponent} from '../shared-dialogs/delete/delete-dialog.comp
 import {openDialog, subscribeDeleteDialog} from '../shared-dialogs/dialog-open-combinator'
 import {LabworkApplicationService} from '../services/labwork-application.service'
 import {AlertService} from '../services/alert.service'
-import {Subscription} from 'rxjs'
 import {MatDialog} from '@angular/material/dialog'
 import {StudentCreateApplicationComponent} from './student-create-application/student-create-application.component'
 import {StudentAtom} from '../models/user.model'
@@ -19,10 +19,11 @@ import {MatButton} from '@angular/material/button'
     styleUrls: ['./application-list.component.scss'],
     imports: [MatButton]
 })
-export class ApplicationListComponent implements OnDestroy {
+export class ApplicationListComponent {
     private readonly labworkApplicationService = inject(LabworkApplicationService)
     private readonly alert = inject(AlertService)
     private readonly dialog = inject(MatDialog)
+    private readonly destroyRef = inject(DestroyRef)
 
     readonly labworks = input.required<LabworkAtom[]>()
     readonly apps = input.required<LabworkApplicationAtom[]>()
@@ -33,7 +34,6 @@ export class ApplicationListComponent implements OnDestroy {
     'add' | 'delete' | 'update'
 ]>()
 
-    private subs: Subscription[]
     // subscribable && !published view and modify
     // !subscribable && !published
     //  -> isApplicant: read only view
@@ -41,14 +41,6 @@ export class ApplicationListComponent implements OnDestroy {
 
     // !subscribable && published no view
     readonly visibleLabworks = computed(() => this.labworks().filter(this.shouldShowApplication))
-
-    constructor() {
-        this.subs = []
-    }
-
-    ngOnDestroy(): void {
-        this.subs.forEach(s => s.unsubscribe())
-    }
 
     private labworkApplication = (labworkId: string): LabworkApplicationAtom | undefined =>
         this.apps().find(x => x.labwork.id === labworkId)
@@ -82,9 +74,7 @@ export class ApplicationListComponent implements OnDestroy {
             p => this.labworkApplicationService.updateForSelf(p, app.id)
         )
 
-        const s = subscribe($, _ => this.applicationEmitter.emit([_, 'update']))
-
-        this.subs.push(s)
+        subscribe($.pipe(takeUntilDestroyed(this.destroyRef)), _ => this.applicationEmitter.emit([_, 'update']))
     }
 
     revokeApplication = (labwork: LabworkAtom) => {
@@ -94,14 +84,13 @@ export class ApplicationListComponent implements OnDestroy {
         }
 
         const dialogData = {label: `Praktikumsanmeldung für ${labwork.label} vom ${this.applicationTimestamp(labwork)}`, id: application.id}
-        const sub = subscribeDeleteDialog(
+        subscribeDeleteDialog(
             DeleteDialogComponent.instance(this.dialog, dialogData),
             this.labworkApplicationService.deleteForSelf,
             app => this.applicationEmitter.emit([app, 'delete']),
-            voidF
+            voidF,
+            this.destroyRef
         )
-
-        this.subs.push(sub)
     }
 
     apply = (labwork: LabworkAtom) => {
@@ -110,6 +99,6 @@ export class ApplicationListComponent implements OnDestroy {
             this.labworkApplicationService.createForSelf
         )
 
-        this.subs.push(subscribe($, x => this.applicationEmitter.emit([x, 'add'])))
+        subscribe($.pipe(takeUntilDestroyed(this.destroyRef)), x => this.applicationEmitter.emit([x, 'add']))
     }
 }

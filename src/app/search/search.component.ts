@@ -1,11 +1,12 @@
-import {Component, OnDestroy, OnInit, inject, input, signal} from '@angular/core'
+import {Component, DestroyRef, OnInit, inject, input, signal} from '@angular/core'
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {FormControl, ReactiveFormsModule, FormsModule} from '@angular/forms'
 import {UserService} from '../services/user.service'
 import {formatUser} from '../utils/component.utils'
 import {User} from '../models/user.model'
 import {AuthorityAtom} from '../models/authority.model'
 import {Router} from '@angular/router'
-import {Observable, Subscription} from 'rxjs'
+import {Observable} from 'rxjs'
 import {debounceTime, map, startWith} from 'rxjs/operators'
 import {subscribe} from '../utils/functions'
 import {resetControl} from '../utils/form-control-utils'
@@ -21,26 +22,22 @@ import {MatInput} from '@angular/material/input'
     styleUrls: ['./search.component.scss'],
     imports: [ReactiveFormsModule, FormsModule, MatInput, MatAutocompleteTrigger, MatAutocomplete, MatOption, AsyncPipe, HighlightPipe]
 })
-export class SearchComponent implements OnInit, OnDestroy {
+export class SearchComponent implements OnInit {
     private readonly userService = inject(UserService)
     private readonly router = inject(Router)
+    private readonly destroyRef = inject(DestroyRef)
 
     readonly auths = input.required<AuthorityAtom[]>()
 
     users: User[] = []
     userControl = new FormControl()
     readonly filteredUser = signal<Observable<User[]> | undefined>(undefined)
-    sub?: Subscription
     readonly toHighlight = signal('')
-
-    ngOnDestroy() {
-        this.sub?.unsubscribe()
-    }
 
     ngOnInit() {
         const course = this.auths()[0].course
         if (course) {
-            this.sub = subscribe(this.userService.allStudentsRestricted(course.id), users => {
+            subscribe(this.userService.allStudentsRestricted(course.id).pipe(takeUntilDestroyed(this.destroyRef)), users => {
                 users = users.sort((a, b) => a.lastname.localeCompare(b.lastname) || a.firstname.localeCompare(b.firstname))
 
                 this.users = users

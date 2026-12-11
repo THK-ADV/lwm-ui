@@ -4,7 +4,7 @@ import {Alert, AlertService} from '../services/alert.service'
 import {subscribe} from '../utils/functions'
 import {debounceTime} from 'rxjs/operators'
 import {SafeHtmlPipe} from '../pipe/safe-html.pipe'
-import {NgbAlert} from '@ng-bootstrap/ng-bootstrap'
+import {NgbAlert} from '@ng-bootstrap/ng-bootstrap/alert'
 
 @Component({
     selector: 'app-alert',

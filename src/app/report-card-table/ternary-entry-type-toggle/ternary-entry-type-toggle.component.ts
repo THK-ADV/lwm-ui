@@ -1,7 +1,8 @@
-import {Component, OnDestroy, OnInit, inject, input} from '@angular/core'
+import {Component, DestroyRef, OnInit, inject, input} from '@angular/core'
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {ReportCardEntryAtom, ReportCardEntryType} from '../../models/report-card-entry.model'
 import {ReportCardEntryTypeService} from '../../services/report-card-entry-type.service'
-import {identity, Subscription} from 'rxjs'
+import {identity} from 'rxjs'
 import {mapUndefined, subscribe} from '../../utils/functions'
 import {MatButtonToggleGroup, MatButtonToggle} from '@angular/material/button-toggle'
 
@@ -17,10 +18,9 @@ enum TernaryState {
     styleUrls: ['./ternary-entry-type-toggle.component.scss'],
     imports: [MatButtonToggleGroup, MatButtonToggle]
 })
-export class TernaryEntryTypeToggleComponent implements OnInit, OnDestroy {
+export class TernaryEntryTypeToggleComponent implements OnInit {
     private readonly service = inject(ReportCardEntryTypeService)
-
-    private subs: Subscription[] = []
+    private readonly destroyRef = inject(DestroyRef)
 
     readonly entry = input.required<ReportCardEntryAtom>()
     readonly attr = input.required<string>()
@@ -38,7 +38,7 @@ export class TernaryEntryTypeToggleComponent implements OnInit, OnDestroy {
 
         mapUndefined(
             this.currentType(),
-            t => this.subs.push(subscribe(update$(t), identity))
+            t => subscribe(update$(t).pipe(takeUntilDestroyed(this.destroyRef)), identity)
         )
     }
 
@@ -47,10 +47,6 @@ export class TernaryEntryTypeToggleComponent implements OnInit, OnDestroy {
             this.currentType(),
             this.fromReportCardEntryType
         )
-    }
-
-    ngOnDestroy(): void {
-        this.subs.forEach(s => s.unsubscribe())
     }
 
     private currentType = (): ReportCardEntryType | undefined =>

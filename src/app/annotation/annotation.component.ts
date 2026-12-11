@@ -1,10 +1,11 @@
-import {Component, OnDestroy, OnInit, inject, signal} from '@angular/core'
+import {Component, DestroyRef, OnInit, inject, signal} from '@angular/core'
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {MAT_DIALOG_DATA, MatDialog, MatDialogRef, MatDialogTitle, MatDialogContent, MatDialogActions} from '@angular/material/dialog'
 import {ReportCardEntryAtom} from '../models/report-card-entry.model'
 import {DIALOG_WIDTH} from '../shared-dialogs/dialog-constants'
 import {Annotation, AnnotationAtom} from '../models/annotation'
 import {FormControl, FormGroup, Validators, ReactiveFormsModule} from '@angular/forms'
-import {Observable, Subscription} from 'rxjs'
+import {Observable} from 'rxjs'
 import {fullUserName} from '../utils/component.utils'
 import {AnnotationService} from '../services/annotation.service'
 import {dateOrderingASC, first, partitionWith, subscribe} from '../utils/functions'
@@ -24,9 +25,10 @@ export enum AnnotationDialogAction {
     styleUrls: ['./annotation.component.scss'],
     imports: [MatDialogTitle, MatDialogContent, ReactiveFormsModule, MatFormField, MatLabel, MatInput, MatDialogActions, MatButton]
 })
-export class AnnotationComponent implements OnInit, OnDestroy {
+export class AnnotationComponent implements OnInit {
     private dialogRef = inject<MatDialogRef<AnnotationComponent, [Annotation, AnnotationDialogAction]>>(MatDialogRef)
     private readonly service = inject(AnnotationService)
+    private readonly destroyRef = inject(DestroyRef)
     payload = inject<[ReportCardEntryAtom, User]>(MAT_DIALOG_DATA)
 
     readonly title: string
@@ -35,7 +37,6 @@ export class AnnotationComponent implements OnInit, OnDestroy {
 
     readonly otherAnnotations = signal<AnnotationAtom[]>([])
     readonly ownAnnotation = signal<AnnotationAtom | undefined>(undefined)
-    private subs: Subscription[]
 
     static instance(
         dialog: MatDialog,
@@ -50,7 +51,6 @@ export class AnnotationComponent implements OnInit, OnDestroy {
 
     constructor() {
         this.title = `Annotationen für Termin ${this.reportCardEntry().assignmentIndex + 1} (${this.reportCardEntry().label}) von ${fullUserName(this.reportCardEntry().student)}`
-        this.subs = []
         this.messageControl = new FormControl(undefined, Validators.required)
         this.formGroup = new FormGroup({
             'message': this.messageControl,
@@ -58,8 +58,8 @@ export class AnnotationComponent implements OnInit, OnDestroy {
     }
 
     ngOnInit() {
-        this.subs.push(subscribe(
-            this.service.fromReportCardEntry(this.courseId(), this.reportCardEntry().id),
+        subscribe(
+            this.service.fromReportCardEntry(this.courseId(), this.reportCardEntry().id).pipe(takeUntilDestroyed(this.destroyRef)),
             annotations => {
                 const [own, others] = partitionWith(annotations, a => a.author.id === this.user().id ? a : undefined)
                 const ownAnnotation = first(own)
@@ -71,7 +71,7 @@ export class AnnotationComponent implements OnInit, OnDestroy {
 
                 this.otherAnnotations.set(others.sort((lhs, rhs) => dateOrderingASC(lhs.lastModified, rhs.lastModified)))
             }
-        ))
+        )
     }
 
     private user = () =>
@@ -90,11 +90,7 @@ export class AnnotationComponent implements OnInit, OnDestroy {
     })
 
     private finishDialog = (annotation$: Observable<Annotation>, action: AnnotationDialogAction) =>
-        this.subs.push(subscribe(annotation$, a => this.dialogRef.close([a, action])))
-
-    ngOnDestroy() {
-        this.subs.forEach(_ => _.unsubscribe())
-    }
+        subscribe(annotation$.pipe(takeUntilDestroyed(this.destroyRef)), a => this.dialogRef.close([a, action]))
 
     showAnnotationData = (a: AnnotationAtom) =>
         a.message

@@ -1,6 +1,6 @@
 import {Component, inject, signal} from '@angular/core'
 import {TableHeaderColumn} from '../abstract-crud/abstract-crud.component'
-import {Observable, Subscription} from 'rxjs'
+import {Observable} from 'rxjs'
 import {Employee, Lecturer, StudentAtom, User} from '../models/user.model'
 import {UserService} from '../services/user.service'
 import {isStudentAtom} from '../utils/type.check.utils'
@@ -26,7 +26,6 @@ export class UserComponent {
     readonly users$ = signal<Observable<UserModel[]>>(this.service.getAllAtomic())
     dataSource: MatTableDataSource<UserModel>
     columns: TableHeaderColumn[]
-    private subs: Subscription[]
 
     constructor() {
         this.columns = [
@@ -36,14 +35,11 @@ export class UserComponent {
             {attr: 'email', title: 'Email'},
             {attr: 'enrollment', title: 'Studiengang'},
         ]
-        this.subs = []
     }
 
+    // one-shot request: completes on its own and must not be cancelled if the view is closed meanwhile
     onEdit = (user: UserModel) =>
-        this.subs.push(
-            this.userSyncService.sync(user.id)
-                .subscribe(this.onUpdateSuccess)
-        )
+        this.userSyncService.sync(user.id).subscribe(this.onUpdateSuccess)
 
     initDataSource = (ds: MatTableDataSource<UserModel>) =>
         this.dataSource = ds

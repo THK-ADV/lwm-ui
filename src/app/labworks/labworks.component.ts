@@ -1,8 +1,9 @@
-import {Component, OnDestroy, OnInit, effect, inject, signal, viewChild} from '@angular/core'
+import {Component, DestroyRef, OnInit, effect, inject, signal, viewChild} from '@angular/core'
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {ActivatedRoute, Router} from '@angular/router'
 import {groupBy, map, mergeAll, switchMap, tap, toArray} from 'rxjs/operators'
 import {CourseService} from '../services/course.service'
-import {EMPTY, identity, merge, Observable, of, Subscription, zip} from 'rxjs'
+import {EMPTY, identity, merge, Observable, of, zip} from 'rxjs'
 import {CourseAtom} from '../models/course.model'
 import {SemesterService} from '../services/semester.service'
 import {Semester} from '../models/semester.model'
@@ -68,7 +69,7 @@ interface GroupedLabwork {
     styleUrls: ['./labworks.component.scss'],
     imports: [CourseDetailComponent, AbstractHeaderComponent, MatAccordion, MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, MatExpansionPanelDescription, MatExpansionPanelContent, MatTable, MatSort, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatSortHeader, MatCellDef, MatCell, MatIcon, TableActionButtonComponent, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, AsyncPipe, KeyValuePipe]
 })
-export class LabworksComponent implements OnInit, OnDestroy {
+export class LabworksComponent implements OnInit {
     private readonly dialog = inject(MatDialog)
     private readonly alertService = inject(AlertService)
     private readonly route = inject(ActivatedRoute)
@@ -78,6 +79,7 @@ export class LabworksComponent implements OnInit, OnDestroy {
     private readonly labworkApplicationService = inject(LabworkApplicationService)
     private readonly degreeService = inject(DegreeService)
     private readonly router = inject(Router)
+    private readonly destroyRef = inject(DestroyRef)
 
     readonly columns: TableHeaderColumn[] = [
         {attr: 'labwork.label', title: 'Bezeichnung'},
@@ -96,8 +98,6 @@ export class LabworksComponent implements OnInit, OnDestroy {
     readonly displayedColumns: string[]
     readonly dataSource = new MatTableDataSource<LabworkWithApplications>()
 
-    private subs: Subscription[]
-
     private static empty(): LabworkProtocol {
         return {label: '', description: '', semester: '', course: '', degree: '', subscribable: false, published: false}
     }
@@ -107,7 +107,6 @@ export class LabworksComponent implements OnInit, OnDestroy {
 
     constructor() {
         this.displayedColumns = this.columns.map(c => c.attr).concat('action')
-        this.subs = []
         this.dataSource.sortingDataAccessor = nestedObjectSortingDataAccessor
 
         effect(() => this.dataSource.sort = this.matSort() ?? null)
@@ -146,10 +145,6 @@ export class LabworksComponent implements OnInit, OnDestroy {
                 ))
             })
         ))
-    }
-
-    ngOnDestroy(): void {
-        this.subs.forEach(s => s.unsubscribe())
     }
 
     updateCourse = (c: Readonly<CourseAtom>) =>
@@ -230,10 +225,10 @@ export class LabworksComponent implements OnInit, OnDestroy {
         const dialogRef = DeleteDialogComponent
             .instance(this.dialog, {label: `${labwork.label} - ${labwork.semester.abbreviation}`, id: labwork.id})
 
-        this.subs.push(subscribe(
-            openDialog(dialogRef, id => this.labworkService.delete(labwork.course.id, id)),
+        subscribe(
+            openDialog(dialogRef, id => this.labworkService.delete(labwork.course.id, id)).pipe(takeUntilDestroyed(this.destroyRef)),
             this.afterDelete.bind(this)
-        ))
+        )
     }
 
     private edit = (labwork: LabworkAtom) => {
@@ -260,8 +255,8 @@ export class LabworksComponent implements OnInit, OnDestroy {
             makeProtocol: output => this.commitProtocol(output, courseId, isUniqueEntity(data) ? data : undefined),
         }
 
-        const s = subscribe(
-            openDialogFromPayload(this.dialog, payload, performUpdate),
+        subscribe(
+            openDialogFromPayload(this.dialog, payload, performUpdate).pipe(takeUntilDestroyed(this.destroyRef)),
             l => {
                 const lwa = {labwork: l, semester: l.semester, applications: 0}
                 return isModel ?
@@ -269,8 +264,6 @@ export class LabworksComponent implements OnInit, OnDestroy {
                     addToDataSource(this.dataSource, this.alertService)(lwa)
             }
         )
-
-        this.subs.push(s)
     }
 
     private commitProtocol = (updatedOutput: FormOutputData[], courseId: string, existing?: LabworkAtom) =>

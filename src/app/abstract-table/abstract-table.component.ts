@@ -49,16 +49,16 @@ export class AbstractTableComponent<Model> implements OnInit {
     private dataSub?: Subscription
 
     constructor() {
+        const destroyRef = inject(DestroyRef)
         // subscribes to the latest data stream and unsubscribes from the previous one. each stream gets
         // its own subscription, so a failing request must not end the table's subscription to later streams
-        toObservable(this.data$).pipe(takeUntilDestroyed()).subscribe(data$ => {
+        toObservable(this.data$).pipe(takeUntilDestroyed(destroyRef)).subscribe(data$ => {
             this.dataSub?.unsubscribe()
-            this.dataSub = subscribe(data$, data => {
+            this.dataSub = subscribe(data$.pipe(takeUntilDestroyed(destroyRef)), data => {
                 this.dataSource.data = data
                 this.sortDataSource()
             })
         })
-        inject(DestroyRef).onDestroy(() => this.dataSub?.unsubscribe())
     }
 
     ngOnInit(): void {

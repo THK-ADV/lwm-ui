@@ -12,15 +12,10 @@
     "importHelpers": true,
     "target": "ES2022",
     "strictNullChecks": true,
-    "lib": [
-      "ES2022",
-      "dom"
-    ],
     "useDefineForClassFields": false
   },
   "angularCompilerOptions": {
     "strictInjectionParameters": true,
-    "strictStandalone": true,
-    "typeCheckHostBindings": true
+    "strictStandalone": true
   }
 }

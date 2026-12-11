@@ -8,7 +8,7 @@ import {MatDialog} from '@angular/material/dialog'
 import {ReportCardEntryService} from '../../../services/report-card-entry.service'
 import {ScheduleEntryService} from '../../../services/schedule-entry.service'
 import {subscribeDeleteDialog} from '../../../shared-dialogs/dialog-open-combinator'
-import {Observable, Subscription} from 'rxjs'
+import {Observable} from 'rxjs'
 import {deleteReportCardEntries, deleteSchedule} from '../preview/schedule-preview-view-model'
 import {switchMap} from 'rxjs/operators'
 import {updateLabwork$} from '../../../labworks/labwork-view-model'
@@ -45,11 +45,6 @@ export class ScheduleComponent implements OnInit {
         makeScheduleEntryEvents(this.scheduleEntries())
     )
     readonly headerTitle = computed(() => `Staffelplan für ${this.labwork().label}`)
-    private readonly subs: Subscription[]
-
-    constructor() {
-        this.subs = []
-    }
 
     ngOnInit() {
         console.log('schedule component loaded')
@@ -68,14 +63,12 @@ export class ScheduleComponent implements OnInit {
             }
         )
 
-        const s = subscribeDeleteDialog(
+        subscribeDeleteDialog(
             dialogRef,
             compose(this.delete$, withSpinning(this.loadingService)),
             this.emitAfterDelete,
             console.log
         )
-
-        this.subs.push(s)
     }
 
     private emitAfterDelete = () => {
