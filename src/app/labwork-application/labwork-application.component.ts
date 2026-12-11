@@ -1,11 +1,11 @@
-import {Component, DestroyRef, OnInit, inject, signal} from '@angular/core'
-import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
+import {Component, DestroyRef, computed, inject} from '@angular/core'
+import {rxResource, takeUntilDestroyed, toSignal} from '@angular/core/rxjs-interop'
 import {TableHeaderColumn} from '../abstract-crud/abstract-crud.component'
 import {EMPTY, Observable, shareReplay} from 'rxjs'
 import {LabworkApplicationAtom, LabworkApplicationProtocol} from '../models/labwork.application.model'
 import {LabworkApplicationService} from '../services/labwork-application.service'
 import {ActivatedRoute} from '@angular/router'
-import {fetchLabwork$, formatUser} from '../utils/component.utils'
+import {formatUser} from '../utils/component.utils'
 import {LabworkService} from '../services/labwork.service'
 import {format} from '../utils/lwmdate-adapter'
 import {UserService} from '../services/user.service'
@@ -40,7 +40,7 @@ import {AbstractTableComponent} from '../abstract-table/abstract-table.component
     styleUrls: ['./labwork-application.component.scss'],
     imports: [AbstractHeaderComponent, AbstractTableComponent]
 })
-export class LabworkApplicationComponent implements OnInit {
+export class LabworkApplicationComponent {
     private readonly labworkApplicationService = inject(LabworkApplicationService)
     private readonly labworkService = inject(LabworkService)
     private readonly userService = inject(UserService)
@@ -49,16 +49,22 @@ export class LabworkApplicationComponent implements OnInit {
     private readonly alert = inject(AlertService)
     private readonly destroyRef = inject(DestroyRef)
 
-    readonly headerTitle = signal('Anmeldungen')
-    columns: TableHeaderColumn[]
-    tableContent: (model: Readonly<LabworkApplicationAtom>, attr: string) => string
-    readonly applications$ = signal<Observable<LabworkApplicationAtom[]>>(EMPTY)
-    filterPredicate: (data: LabworkApplicationAtom, filter: string) => boolean
+    private readonly params = toSignal(this.route.paramMap, {requireSync: true})
+    readonly labwork = rxResource({
+        params: this.params,
+        stream: ({params}) => this.labworkService.get(params.get('cid')!, params.get('lid')!)
+    })
+    readonly applications = computed(() => {
+        const lab = this.labwork.value()
+        return lab ? this.labworkApplicationService.getAllByLabwork(lab.course.id, lab.id) : EMPTY
+    })
+    readonly canDownloadApplicants = computed(() =>
+        this.labwork.hasValue() && hasAnyRole(userAuths(this.route), UserRole.courseManager, UserRole.admin))
+    readonly canCreateOrUpdate = computed(() => this.canDownloadApplicants() && !this.labwork.value()?.published)
 
-    readonly canCreateOrUpdate = signal(false)
-    readonly canDownloadApplicants = signal(false)
-
-    readonly labwork = signal<LabworkAtom | undefined>(undefined)
+    readonly columns: TableHeaderColumn[]
+    readonly tableContent: (model: Readonly<LabworkApplicationAtom>, attr: string) => string
+    readonly filterPredicate: (data: LabworkApplicationAtom, filter: string) => boolean
     private dataSource!: MatTableDataSource<LabworkApplicationAtom>
 
     constructor() {
@@ -87,18 +93,7 @@ export class LabworkApplicationComponent implements OnInit {
             format(app.lastModified, 'dd.MM.yyyy - HH:mm').includes(filter)
     }
 
-    ngOnInit(): void {
-        subscribe(fetchLabwork$(this.route, this.labworkService).pipe(takeUntilDestroyed(this.destroyRef)), lab => {
-            this.labwork.set(lab)
-            this.headerTitle.update(t => t + ` für ${lab.label}`)
-            const isCM = hasAnyRole(userAuths(this.route), UserRole.courseManager, UserRole.admin)
-            this.canCreateOrUpdate.set(!lab.published && isCM)
-            this.canDownloadApplicants.set(isCM)
-            this.applications$.set(this.labworkApplicationService.getAllByLabwork(lab.course.id, lab.id))
-        })
-    }
-
-    actions = (): ActionType[] => {
+    readonly actions = computed(() => {
         const actions: ActionType[] = []
 
         if (this.canCreateOrUpdate()) {
@@ -110,7 +105,7 @@ export class LabworkApplicationComponent implements OnInit {
         }
 
         return actions
-    }
+    })
 
     initDataSource = (ds: MatTableDataSource<LabworkApplicationAtom>) =>
         this.dataSource = ds
@@ -151,7 +146,7 @@ export class LabworkApplicationComponent implements OnInit {
 
     // only called from actions which are reachable after the labwork has been loaded
     private loadedLabwork = (): LabworkAtom =>
-        this.labwork()!
+        this.labwork.value()!
 
     private courseId = () =>
         this.loadedLabwork().course.id

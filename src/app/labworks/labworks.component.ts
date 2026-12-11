@@ -1,25 +1,17 @@
-import {Component, DestroyRef, OnInit, effect, inject, signal, viewChild} from '@angular/core'
-import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
+import {Component, DestroyRef, computed, inject} from '@angular/core'
+import {rxResource, takeUntilDestroyed, toSignal} from '@angular/core/rxjs-interop'
 import {ActivatedRoute, Router} from '@angular/router'
-import {groupBy, map, mergeAll, switchMap, tap, toArray} from 'rxjs/operators'
+import {groupBy} from '../utils/group-by'
 import {CourseService} from '../services/course.service'
-import {EMPTY, identity, merge, Observable, of, zip} from 'rxjs'
-import {CourseAtom} from '../models/course.model'
 import {SemesterService} from '../services/semester.service'
 import {Semester} from '../models/semester.model'
-import {LabworkApplicationService} from '../services/labwork-application.service'
 import {MatDialog} from '@angular/material/dialog'
-import {MatSort, MatSortHeader} from '@angular/material/sort'
-import {MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow} from '@angular/material/table'
-import {nestedObjectSortingDataAccessor} from '../utils/sort'
 import {DeleteDialogComponent} from '../shared-dialogs/delete/delete-dialog.component'
 import {LabworkService} from '../services/labwork.service'
-import {Labwork, LabworkAtom, LabworkProtocol} from '../models/labwork.model'
+import {LabworkAtom, LabworkProtocol} from '../models/labwork.model'
 import {AlertService} from '../services/alert.service'
-import {_groupBy, dateOrderingDESC, isEmpty, subscribe} from '../utils/functions'
-import {addToDataSource, removeFromDataSource, updateDataSource} from '../shared-dialogs/dataSource.update'
+import {dateOrderingDESC, subscribe} from '../utils/functions'
 import {FormOutputData, FormPayload} from '../shared-dialogs/create-update/create-update-dialog.component'
-import {isUniqueEntity} from '../models/unique.entity.model'
 import {DialogMode, dialogSubmitTitle, dialogTitle} from '../shared-dialogs/dialog.mode'
 import {invalidChoiceKey} from '../utils/form.validator'
 import {withCreateProtocol} from '../models/protocol.model'
@@ -37,165 +29,83 @@ import {
     graduatesAction,
     groupAction,
     labworkApplicationAction,
-    LWMAction,
     LWMActionType,
     reportCardEntryTypeAction
 } from '../table-action-button/lwm-actions'
 import {openDialog, openDialogFromPayload} from '../shared-dialogs/dialog-open-combinator'
-import {userAuths} from '../security/user-authority-resolver'
-import {isAdmin, isCourseManager} from '../utils/role-checker'
-import {TableHeaderColumn} from '../abstract-crud/abstract-crud.component'
-import {ActionType, AbstractHeaderComponent} from '../abstract-header/abstract-header.component'
-import {AsyncPipe, KeyValue, KeyValuePipe} from '@angular/common'
-import {TableActionButtonComponent} from '../table-action-button/table-action-button.component'
+import {hasCourseManagerPermission, userAuths} from '../security/user-authority-resolver'
+import {isAdmin} from '../utils/role-checker'
+import {AbstractHeaderComponent} from '../abstract-header/abstract-header.component'
+import {LabworkSemesterDirective} from './labwork-semester.directive'
 import {MatIcon} from '@angular/material/icon'
-import {MatAccordion, MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, MatExpansionPanelDescription, MatExpansionPanelContent} from '@angular/material/expansion'
+import {MatSort, MatSortHeader} from '@angular/material/sort'
+import {MatTableModule} from '@angular/material/table'
+import {TableActionButtonComponent} from '../table-action-button/table-action-button.component'
+import {MatExpansionModule} from '@angular/material/expansion'
 import {CourseDetailComponent} from '../course-detail/course-detail.component'
-
-interface LabworkWithApplications {
-    labwork: LabworkAtom
-    semester: Semester
-    applications: number
-}
-
-type GroupedLabworks = Record<string, LabworkWithApplications[]>
 
 @Component({
     selector: 'app-course.detail',
     templateUrl: './labworks.component.html',
     styleUrls: ['./labworks.component.scss'],
-    imports: [CourseDetailComponent, AbstractHeaderComponent, MatAccordion, MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, MatExpansionPanelDescription, MatExpansionPanelContent, MatTable, MatSort, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatSortHeader, MatCellDef, MatCell, MatIcon, TableActionButtonComponent, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, AsyncPipe, KeyValuePipe]
+    imports: [
+        CourseDetailComponent, AbstractHeaderComponent, MatExpansionModule, LabworkSemesterDirective,
+        MatTableModule, MatSort, MatSortHeader, MatIcon, TableActionButtonComponent
+    ]
 })
-export class LabworksComponent implements OnInit {
+export class LabworksComponent {
     private readonly dialog = inject(MatDialog)
     private readonly alertService = inject(AlertService)
     private readonly route = inject(ActivatedRoute)
     private readonly courseService = inject(CourseService)
     private readonly semesterService = inject(SemesterService)
     private readonly labworkService = inject(LabworkService)
-    private readonly labworkApplicationService = inject(LabworkApplicationService)
     private readonly degreeService = inject(DegreeService)
     private readonly router = inject(Router)
     private readonly destroyRef = inject(DestroyRef)
 
-    readonly columns: TableHeaderColumn[] = [
-        {attr: 'labwork.label', title: 'Bezeichnung'},
-        {attr: 'applications', title: 'Anmeldungen'},
-        {attr: 'labwork.subscribable', title: 'Anmeldbar'},
-        {attr: 'labwork.published', title: 'Veröffentlicht'}
-    ]
+    private readonly params = toSignal(this.route.paramMap, {requireSync: true})
+    private readonly courseId = computed(() => this.params().get('cid')!)
+    readonly course = rxResource({
+        params: this.courseId,
+        stream: ({params}) => this.courseService.get(params)
+    })
+    readonly currentSemester = rxResource({stream: () => this.semesterService.current()})
+    readonly labworks = rxResource({
+        params: this.courseId,
+        stream: ({params}) => this.labworkService.getAll(params)
+    })
 
-    readonly labworkActions = signal<LWMAction[]>([])
-    readonly hasPermission = signal(false)
+    readonly semesters = computed(() => {
+        if (!this.labworks.hasValue()) return []
+        const groups = groupBy(this.labworks.value(), l => l.semester.id)
+        return [...groups.values()]
+            .map(rows => ({
+                semester: rows[0].semester,
+                labworks: rows.sort((a, b) => a.label.localeCompare(b.label))
+            }))
+            .sort((a, b) => dateOrderingDESC(a.semester.start, b.semester.start))
+    })
 
-    readonly course$ = signal<Observable<CourseAtom>>(EMPTY)
-    currentSemester$!: Observable<Semester>
-    readonly groupedLabworks$ = signal<Observable<GroupedLabworks>>(EMPTY)
-
-    readonly displayedColumns: string[]
-    readonly dataSource = new MatTableDataSource<LabworkWithApplications>()
+    readonly hasPermission = computed(() => hasCourseManagerPermission(this.route, this.courseId()))
+    readonly labworkActions = computed(() => {
+        const actions = [
+            chainAction(), labworkApplicationAction(), groupAction(),
+            graduatesAction(), chartAction(), reportCardEntryTypeAction()
+        ]
+        if (this.hasPermission()) actions.push(editAction())
+        if (isAdmin(userAuths(this.route))) actions.push(deleteAction())
+        return actions
+    })
 
     private static empty(): LabworkProtocol {
         return {label: '', description: '', semester: '', course: '', degree: '', subscribable: false, published: false}
     }
 
-    // MatSort is undefined until the asynchronously loaded data is rendered
-    private readonly matSort = viewChild(MatSort)
-
-    constructor() {
-        this.displayedColumns = this.columns.map(c => c.attr).concat('action')
-        this.dataSource.sortingDataAccessor = nestedObjectSortingDataAccessor
-
-        effect(() => this.dataSource.sort = this.matSort() ?? null)
-    }
-
-    // TODO a) group results in backend
-    // TODO b) fetch applications on demand via $lapps | async
-    ngOnInit() {
-        this.currentSemester$ = this.semesterService.current()
-
-        this.course$.set(this.route.paramMap.pipe(
-            switchMap(params => this.courseService.get(params.get('cid') || '')),
-            tap(course => {
-                this.setupPermissionChecks(course.id)
-
-                const labworksWithApps$ = this.labworkService.getAll(course.id).pipe(
-                    switchMap(ls => {
-                        return ls.map(l => zip(this.labworkApplicationService.count(l.course.id, l.id), of(l)))
-                    }),
-                    mergeAll(),
-                    map(x => ({labwork: x[1], apps: x[0]})),
-                    groupBy(z => z.labwork.semester),
-                    switchMap(group => zip(group.pipe(map(identity)), of(group.key))),
-                )
-
-                this.groupedLabworks$.set(merge(labworksWithApps$).pipe(
-                    toArray(),
-                    map(xs => {
-                        const values: LabworkWithApplications[] = xs
-                            .map(x => ({semester: x[1], labwork: x[0].labwork, applications: x[0].apps}))
-                            .sort((a, b) => a.labwork.label.localeCompare(b.labwork.label))
-
-                        return values
-                    }),
-                    map(xs => _groupBy(xs, x => x.semester.id))
-                ))
-            })
-        ))
-    }
-
-    updateCourse = (c: Readonly<CourseAtom>) =>
-        this.course$.set(of(c))
-
-    private setupPermissionChecks = (courseId: string) => {
-        const mandatory = [
-            chainAction(),
-            labworkApplicationAction(),
-            groupAction(),
-            graduatesAction(),
-            chartAction(),
-            reportCardEntryTypeAction(),
-        ]
-
-        const auths = userAuths(this.route)
-        const isCM = isCourseManager(auths, courseId)
-        const isA = isAdmin(auths)
-
-        this.hasPermission.set(isCM || isA)
-
-        if (isA) {
-            this.labworkActions.set(mandatory.concat(editAction(), deleteAction()))
-        } else if (isCM) {
-            this.labworkActions.set(mandatory.concat(editAction()))
-        } else {
-            this.labworkActions.set(mandatory)
-        }
-    }
-
-    semesterSortingFn = (lhs: KeyValue<string, LabworkWithApplications[]>, rhs: KeyValue<string, LabworkWithApplications[]>): number => {
-        if (isEmpty(lhs.value) && isEmpty(rhs.value)) {
-            return 0
-        }
-
-        return dateOrderingDESC(lhs.value[0].semester.start, rhs.value[0].semester.start)
-    }
-
-    sumApplications = (lwas: LabworkWithApplications[]): number => {
-        return lwas.reduce((acc, v) => acc + v.applications, 0)
-    }
-
-    reloadDataSource = (lwas: LabworkWithApplications[]) => {
-        this.dataSource.data = lwas
-    }
-
-    onSelect = (lwa: LabworkWithApplications) => {
-        this.onAction('chain', lwa.labwork)
-    }
-
     onAction = (action: LWMActionType, labwork: LabworkAtom) => {
         switch (action) {
             case 'edit':
-                this.edit(labwork)
+                this.openUpdateDialog(labwork)
                 break
             case 'delete':
                 this.delete(labwork)
@@ -205,18 +115,15 @@ export class LabworksComponent implements OnInit {
             case 'graduates':
             case 'applications':
             case 'reportCardEntryType':
-                this.routeTo(action, labwork)
+                this.router.navigate(['labworks', labwork.id, action], {relativeTo: this.route})
                 break
             case 'chart':
-                this.showStatistic(labwork.semester)
+                this.router.navigate(['semesters', labwork.semester.id, 'statistics'], {relativeTo: this.route})
                 break
             default:
                 break
         }
     }
-
-    private routeTo = (action: LWMActionType, labwork: LabworkAtom) =>
-        this.router.navigate(['labworks', labwork.id, action], {relativeTo: this.route})
 
     private delete = (labwork: LabworkAtom) => {
         const dialogRef = DeleteDialogComponent
@@ -224,41 +131,36 @@ export class LabworksComponent implements OnInit {
 
         subscribe(
             openDialog(dialogRef, id => this.labworkService.delete(labwork.course.id, id)).pipe(takeUntilDestroyed(this.destroyRef)),
-            this.afterDelete.bind(this)
+            deleted => {
+                if (this.courseId() !== labwork.course.id) return
+                this.labworks.update(rows => rows?.filter(l => l.id !== deleted.id))
+                this.alertService.reportSuccess(`Praktikum „${labwork.label}“ gelöscht.`)
+            }
         )
     }
 
-    private edit = (labwork: LabworkAtom) => {
-        this.openUpdateDialog(
-            labwork,
-            labwork.course.id,
-            p => this.labworkService.update(labwork.course.id, p, labwork.id)
-        )
-    }
-
-    private afterDelete = (labwork: Labwork) => {
-        removeFromDataSource(this.dataSource, this.alertService)(lwa => lwa.labwork.id === labwork.id)
-    }
-
-    private openUpdateDialog = (data: LabworkAtom | LabworkProtocol, courseId: string, performUpdate: (p: LabworkProtocol) => Observable<LabworkAtom>) => {
-        const isModel = isUniqueEntity(data)
-        const mode = isModel ? DialogMode.edit : DialogMode.create
-        const inputData: FormInput[] = this.makeFormInputData(data)
+    openUpdateDialog(existing?: LabworkAtom) {
+        const courseId = this.courseId()
+        const mode = existing ? DialogMode.edit : DialogMode.create
+        const save = (p: LabworkProtocol) => existing
+            ? this.labworkService.update(courseId, p, existing.id)
+            : this.labworkService.create(courseId, p)
 
         const payload: FormPayload<LabworkProtocol> = {
             headerTitle: dialogTitle(mode, 'Praktikum'),
             submitTitle: dialogSubmitTitle(mode),
-            data: inputData, // TODO maybe we should merge withCreateProtocol with makeProtocol and give the user the chance to catch up with disabled updates. since they are always used together. don't they?
-            makeProtocol: output => this.commitProtocol(output, courseId, isUniqueEntity(data) ? data : undefined),
+            data: this.makeFormInputData(existing),
+            makeProtocol: output => this.commitProtocol(output, courseId, existing),
         }
 
         subscribe(
-            openDialogFromPayload(this.dialog, payload, performUpdate).pipe(takeUntilDestroyed(this.destroyRef)),
-            l => {
-                const lwa = {labwork: l, semester: l.semester, applications: 0}
-                return isModel ?
-                    updateDataSource(this.dataSource, this.alertService)(lwa, (lhs, rhs) => lhs.labwork.id === rhs.labwork.id) :
-                    addToDataSource(this.dataSource, this.alertService)(lwa)
+            openDialogFromPayload(this.dialog, payload, save).pipe(takeUntilDestroyed(this.destroyRef)),
+            saved => {
+                if (this.courseId() !== courseId) return
+                this.labworks.update(rows => existing
+                    ? rows?.map(l => l.id === saved.id ? saved : l)
+                    : [...(rows ?? []), saved])
+                this.alertService.reportSuccess(`Praktikum „${saved.label}“ gespeichert.`)
             }
         )
     }
@@ -270,10 +172,10 @@ export class LabworksComponent implements OnInit {
             p.degree = existing?.degree?.id ?? p.degree
         })
 
-    private makeFormInputData(labwork: LabworkAtom | LabworkProtocol): FormInput[] {
-        const isModel = isUniqueEntity(labwork)
+    private makeFormInputData(existing?: LabworkAtom): FormInput[] {
+        const labwork = existing ?? LabworksComponent.empty()
 
-        const inputs = [
+        return [
             {
                 formControlName: 'label',
                 displayTitle: 'Bezeichnung',
@@ -289,17 +191,17 @@ export class LabworksComponent implements OnInit {
             {
                 formControlName: 'semester',
                 displayTitle: 'Semester',
-                isDisabled: isModel,
-                data: isUniqueEntity(labwork) ?
-                    new FormInputString(labwork.semester.label) :
+                isDisabled: !!existing,
+                data: existing ?
+                    new FormInputString(existing.semester.label) :
                     new FormInputOption<Semester>('semester', invalidChoiceKey, true, semester => semester.label, this.semesterService.getAll())
             },
             {
                 formControlName: 'degree',
                 displayTitle: 'Studiengang',
-                isDisabled: isModel,
-                data: isUniqueEntity(labwork) ?
-                    new FormInputString(labwork.degree.label) :
+                isDisabled: !!existing,
+                data: existing ?
+                    new FormInputString(existing.degree.label) :
                     new FormInputOption<Degree>('degree', invalidChoiceKey, true, degree => degree.label, this.degreeService.getAll())
             },
             {
@@ -315,23 +217,5 @@ export class LabworksComponent implements OnInit {
                 data: new FormInputBoolean(labwork.published)
             }
         ]
-
-        return inputs.filter(i => !(!isModel && i.formControlName === 'course'))
     }
-
-    canCreate = (): ActionType[] =>
-        this.hasPermission() ? [{type: 'create', label: undefined},] : []
-
-    // TODO labworks are currently always added to the selected data source regardless of their semester.
-    //  this is a wrong behaviour due to a single data source.
-    onCreate = (course: CourseAtom) => {
-        this.openUpdateDialog(
-            LabworksComponent.empty(),
-            course.id,
-            p => this.labworkService.create(course.id, p)
-        )
-    }
-
-    private showStatistic = (semester: Semester) =>
-        this.router.navigate([`semesters/${semester.id}/statistics`], {relativeTo: this.route})
 }

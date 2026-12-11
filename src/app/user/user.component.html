@@ -2,10 +2,9 @@
 
 <lwm-abstract-table
         [sort]="{active: 'lastname', direction: 'asc'}"
-        [data$]="users$()"
+        [data$]="users$"
         [tableContent]="tableContent"
         [columns]="columns"
         [canEdit]="true"
-        (editEmitter)="onEdit($event)"
-        (dataSourceEmitter)="initDataSource($event)">
+        (editEmitter)="onEdit($event)">
 </lwm-abstract-table>

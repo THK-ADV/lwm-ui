@@ -1,12 +1,11 @@
-import {Component, DestroyRef, OnInit, computed, inject, input, output, viewChild} from '@angular/core'
-import {takeUntilDestroyed, toObservable} from '@angular/core/rxjs-interop'
-import {Observable, Subscription} from 'rxjs'
+import {Component, OnInit, computed, effect, input, output, viewChild} from '@angular/core'
+import {Observable} from 'rxjs'
 import {MatPaginator} from '@angular/material/paginator'
 import {MatSort, Sort, MatSortHeader} from '@angular/material/sort'
 import {MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow} from '@angular/material/table'
 import {TableHeaderColumn} from '../abstract-crud/abstract-crud.component'
 import {nestedObjectSortingDataAccessor} from '../utils/sort'
-import {mapUndefined, propertyOf, subscribe} from '../utils/functions'
+import {mapUndefined, propertyOf} from '../utils/functions'
 import {MatIcon} from '@angular/material/icon'
 import {MatTooltip} from '@angular/material/tooltip'
 import {MatButton} from '@angular/material/button'
@@ -46,25 +45,17 @@ export class AbstractTableComponent<Model> implements OnInit {
     // current data of the data source and returns new data instead
     readonly dataSourceEmitter = output<MatTableDataSource<Model>>()
 
-    dataSource = new MatTableDataSource<Model>()
+    readonly dataSource = new MatTableDataSource<Model>()
 
     readonly displayedColumns = computed(() => {
         const columns = this.columns().map(_ => _.attr)
         return this.canDelete() || this.canEdit() ? [...columns, 'action'] : columns
     })
 
-    private dataSub?: Subscription
-
     constructor() {
-        const destroyRef = inject(DestroyRef)
-        // subscribes to the latest data stream and unsubscribes from the previous one. each stream gets
-        // its own subscription, so a failing request must not end the table's subscription to later streams
-        toObservable(this.data$).pipe(takeUntilDestroyed(destroyRef)).subscribe(data$ => {
-            this.dataSub?.unsubscribe()
-            this.dataSub = subscribe(data$.pipe(takeUntilDestroyed(destroyRef)), data => {
-                this.dataSource.data = data
-                this.sortDataSource()
-            })
+        effect(onCleanup => {
+            const subscription = this.data$().subscribe(rows => this.dataSource.data = rows)
+            onCleanup(() => subscription.unsubscribe())
         })
     }
 
@@ -80,8 +71,10 @@ export class AbstractTableComponent<Model> implements OnInit {
         mapUndefined(this.filterPredicate(), p => this.dataSource.filterPredicate = p)
     }
 
-    applyFilter = (filterValue: string) =>
-        this.dataSource.filter = filterValue.trim().toLowerCase() // TODO override this.dataSource.filterPredicate if needed
+    applyFilter(value: string) {
+        this.dataSource.filter = value.trim().toLowerCase()
+        this.paginator().firstPage()
+    }
 
     onEdit = (model: Model) =>
         this.editEmitter.emit(model)
@@ -95,13 +88,4 @@ export class AbstractTableComponent<Model> implements OnInit {
             this.onEdit(model)
         }
     }
-
-    private sortDataSource = () =>
-        mapUndefined(this.sort(), s => {
-            const matSort = this.matSort()
-            matSort.active = s.active
-            matSort.direction = s.direction
-            matSort.sortChange.emit(s)
-        })
-
 }
