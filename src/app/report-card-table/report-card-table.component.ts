@@ -14,7 +14,7 @@ import {updateDataSource} from '../shared-dialogs/dataSource.update'
 import {AlertService} from '../services/alert.service'
 import {AnnotationComponent, AnnotationDialogAction} from '../annotation/annotation.component'
 import {ReportCardRescheduledAtom} from '../models/report-card-rescheduled.model'
-import {ReportCardEntryRowRescheduleModel, ReportCardEntryRowRescheduleComponent} from './report-card-entry-row-reschedule/report-card-entry-row-reschedule.component'
+import {ReportCardEntryRowRescheduleComponent} from './report-card-entry-row-reschedule/report-card-entry-row-reschedule.component'
 import {MatBadge} from '@angular/material/badge'
 import {MatIcon} from '@angular/material/icon'
 import {MatTooltip} from '@angular/material/tooltip'
@@ -71,9 +71,6 @@ export class ReportCardTableComponent implements OnDestroy {
     ngOnDestroy(): void {
         this.subs.forEach(_ => _.unsubscribe())
     }
-
-    entryFor = ({entry, reschedules}: ReportCardTableEntry): ReportCardEntryRowRescheduleModel =>
-        [entry, reschedules]
 
     // permission checks
 

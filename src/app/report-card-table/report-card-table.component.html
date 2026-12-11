@@ -36,7 +36,8 @@
 
                 <lwm-report-card-entry-row-reschedule
                         [column]="column.attr"
-                        [entry]="entryFor(e)"
+                        [entry]="e.entry"
+                        [entryReschedules]="e.reschedules"
                         [tableContentFor]="tableContentFor()">
                 </lwm-report-card-entry-row-reschedule>
             </td>
