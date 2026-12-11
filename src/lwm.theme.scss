@@ -72,6 +72,55 @@ $lwm-theme: mat.m2-define-light-theme((
   }
 }
 
+// ---------------------------------------------------------------------------
+// Material 19 look
+// ---------------------------------------------------------------------------
+// Material 20 maps several M2 colors to the M3-style system colors, which shifts
+// a few defaults. Keep the previous look:
+// - unthemed buttons: label in fully opaque text color instead of on-surface (87% black),
+//   themed buttons set their own color
+// - secondary texts (form field labels, select placeholder, dialog text, inactive tabs):
+//   60% instead of 54% black
+// - sort header arrow: grey instead of on-surface
+// - chips: solid grey instead of translucent on-surface
+html {
+  @include mat.button-overrides((
+    filled-label-text-color: #000,
+    outlined-label-text-color: #000,
+    protected-label-text-color: #000,
+    text-label-text-color: #000,
+  ));
+  @include mat.form-field-overrides((
+    outlined-label-text-color: rgba(0, 0, 0, 0.6),
+    outlined-hover-label-text-color: rgba(0, 0, 0, 0.6),
+  ));
+  @include mat.select-overrides((
+    placeholder-text-color: rgba(0, 0, 0, 0.6),
+  ));
+  @include mat.dialog-overrides((
+    supporting-text-color: rgba(0, 0, 0, 0.6),
+  ));
+  @include mat.sort-overrides((
+    arrow-color: #757575,
+  ));
+}
+
+// The theme emits tab and chip tokens on the component classes, so override them there
+.mat-mdc-tab-group, .mat-mdc-tab-nav-bar {
+  @include mat.tabs-overrides((
+    inactive-label-text-color: rgba(0, 0, 0, 0.6),
+    inactive-hover-label-text-color: rgba(0, 0, 0, 0.6),
+    inactive-focus-label-text-color: rgba(0, 0, 0, 0.6),
+  ));
+}
+
+.mat-mdc-standard-chip {
+  @include mat.chips-overrides((
+    elevated-container-color: #e0e0e0,
+    label-text-color: #212121,
+  ));
+}
+
 // Icon-only buttons (e.g. the table actions) show the icon in full size and
 // centered; MDC sizes button icons for an icon + label combination.
 .mat-mdc-button-base:has(> .mdc-button__label:empty) > .mat-icon {
