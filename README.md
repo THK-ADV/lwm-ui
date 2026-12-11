@@ -1,6 +1,6 @@
 # LwmUi
 
-Angular 20 frontend of the Praktikumstool (standalone components, `inject()`-based DI, signal inputs/outputs/queries,
+Angular 21 frontend of the Praktikumstool (standalone components, `inject()`-based DI, signal inputs/outputs/queries,
 signal-based component state with zoneless change detection, `@angular/build` application builder).
 
 ## Environment
@@ -29,8 +29,9 @@ Run `pnpm prod` (`ng build --configuration production`) to build the project. Th
 
 ## Running unit tests
 
-Run `pnpm test` (`ng test`) to execute the unit tests via [Karma](https://karma-runner.github.io). Set `CHROME_BIN` if Chrome is not on your path.
+Run `pnpm test` (`ng test`) to execute the unit tests via [Vitest](https://vitest.dev) in a jsdom environment
+(no browser required). Use `pnpm test --watch=false` for a single run.
 
 ## Further help
 
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://v20.angular.dev/cli).
+To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://v21.angular.dev/cli).
