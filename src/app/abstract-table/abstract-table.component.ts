@@ -1,6 +1,6 @@
-import {Component, OnInit, input, output, viewChild} from '@angular/core'
+import {Component, DestroyRef, OnInit, inject, input, output, viewChild} from '@angular/core'
 import {takeUntilDestroyed, toObservable} from '@angular/core/rxjs-interop'
-import {Observable, switchMap} from 'rxjs'
+import {Observable, Subscription} from 'rxjs'
 import {MatPaginator} from '@angular/material/paginator'
 import {MatSort, Sort, MatSortHeader} from '@angular/material/sort'
 import {MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow} from '@angular/material/table'
@@ -46,12 +46,19 @@ export class AbstractTableComponent<Model> implements OnInit {
 
     displayedColumns: string[]
 
+    private dataSub?: Subscription
+
     constructor() {
-        // switches to the latest data stream and unsubscribes from the previous one
-        subscribe(toObservable(this.data$).pipe(switchMap(data$ => data$), takeUntilDestroyed()), data => {
-            this.dataSource.data = data
-            this.sortDataSource()
+        // subscribes to the latest data stream and unsubscribes from the previous one. each stream gets
+        // its own subscription, so a failing request must not end the table's subscription to later streams
+        toObservable(this.data$).pipe(takeUntilDestroyed()).subscribe(data$ => {
+            this.dataSub?.unsubscribe()
+            this.dataSub = subscribe(data$, data => {
+                this.dataSource.data = data
+                this.sortDataSource()
+            })
         })
+        inject(DestroyRef).onDestroy(() => this.dataSub?.unsubscribe())
     }
 
     ngOnInit(): void {
