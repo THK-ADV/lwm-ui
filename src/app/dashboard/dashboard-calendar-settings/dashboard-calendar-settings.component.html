@@ -3,9 +3,9 @@
 
     <mat-slide-toggle
             [color]="'primary'"
-            (change)="updateToggleLabel($event.checked, true)"
+            (change)="onToggleChange($event.checked)"
             [(ngModel)]="ownEntriesOnly">
-        {{toggleLabel}}
+        {{toggleLabel()}}
     </mat-slide-toggle>
 
 </div>

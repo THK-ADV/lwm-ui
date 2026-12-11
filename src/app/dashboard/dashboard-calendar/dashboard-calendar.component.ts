@@ -1,8 +1,9 @@
 import {
   Component,
   OnInit,
-  effect,
+  computed,
   input,
+  linkedSignal,
   output,
   viewChild
 } from "@angular/core";
@@ -33,11 +34,14 @@ export class DashboardCalendarComponent<A> implements OnInit {
   readonly eventClickEmitter = output<ScheduleEntryEvent<A>>();
 
 // erased generic type parameter to any due to compiler limitations
-  allDates: ScheduleEntryEvent<any>[] = [];
+  // resets to the input whenever it changes, titles are rewritten when the view changes
+  readonly allDates = linkedSignal<ScheduleEntryEvent<any>[]>(() => this.scheduleEntryEvents());
 
   readonly calendar = viewChild.required<FullCalendarComponent>("calendar");
 
-  calendarOptions: CalendarOptions = {
+  // static options, completed once in ngOnInit (inputs are needed). they are kept
+  // referentially stable so that FullCalendar's per-option diff only sees changed events.
+  private baseOptions: CalendarOptions = {
     plugins: calendarPlugins,
     initialView: "dayGridMonth",
     locale: "de",
@@ -60,27 +64,30 @@ export class DashboardCalendarComponent<A> implements OnInit {
     weekNumbers: true,
   };
 
-  constructor() {
-    effect(() => {
-      this.allDates = this.scheduleEntryEvents();
-      this.calendarOptions.events = this.allDates;
-    });
-  }
+  // a new options object whenever the events change, so that the template binding re-evaluates
+  // and FullCalendar's ngDoCheck picks up the new events (also when changed from FullCalendar callbacks)
+  readonly calendarOptions = computed<CalendarOptions>(() => ({
+    ...this.baseOptions,
+    events: this.allDates(),
+  }));
 
   ngOnInit(): void {
-    this.calendarOptions.customButtons = {
-      today: { text: "Heute", click: this.goToToday },
-      month: { text: "Monat", click: this.showMonthView },
-      list: { text: "Liste", click: this.showListView },
-    };
-    this.calendarOptions.validRange = {
-      start: this.semester().start,
-      end: this.semester().end,
-    };
-    this.calendarOptions.initialDate = this.startDate();
-    this.calendarOptions.eventClick = (arg) => {
-      const event = arg.event as ScheduleEntryEvent<any>;
-      this.eventClickEmitter.emit(event);
+    this.baseOptions = {
+      ...this.baseOptions,
+      customButtons: {
+        today: { text: "Heute", click: this.goToToday },
+        month: { text: "Monat", click: this.showMonthView },
+        list: { text: "Liste", click: this.showListView },
+      },
+      validRange: {
+        start: this.semester().start,
+        end: this.semester().end,
+      },
+      initialDate: this.startDate(),
+      eventClick: (arg) => {
+        const event = arg.event as ScheduleEntryEvent<any>;
+        this.eventClickEmitter.emit(event);
+      },
     };
   }
 
@@ -111,10 +118,9 @@ export class DashboardCalendarComponent<A> implements OnInit {
   };
 
   private updateTitle = (view: CalendarView) => {
-    this.allDates = this.allDates.map((d) => ({
+    this.allDates.update((dates) => dates.map((d) => ({
       ...d,
       title: this.eventTitleFor()(view, d),
-    }));
-    this.calendarOptions.events = this.allDates;
+    })));
   };
 }

@@ -1,4 +1,4 @@
-import {Component, OnInit, inject, input} from '@angular/core'
+import {Component, computed, inject, input} from '@angular/core'
 import {ReportCardEntryAtom, ReportCardEntryType} from '../../models/report-card-entry.model'
 import {distinctEntryTypeColumns} from '../../report-card-table/report-card-table-utils'
 import {MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow} from '@angular/material/table'
@@ -32,7 +32,7 @@ interface TableEntry {
     styleUrls: ['./schedule-entry-table.component.scss'],
     imports: [MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, TernaryEntryTypeToggleComponent, EntryTypeBonusFieldComponent, MatIcon, MatTooltip, MatBadge, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow]
 })
-export class ScheduleEntryTableComponent implements OnInit {
+export class ScheduleEntryTableComponent {
     private readonly router = inject(Router)
 
     readonly reportCardEntries = input.required<[
@@ -42,19 +42,13 @@ export class ScheduleEntryTableComponent implements OnInit {
 ][]>()
     readonly scheduleEntry = input.required<Readonly<ScheduleEntryAtom>>()
 
-    dataSource: MatTableDataSource<TableEntry>
-    columns: TableHeaderColumn[]
-    displayedColumns: string[]
+    private readonly table = computed(() => this.makeDataSource())
+    readonly dataSource = computed(() => this.table().ds)
+    readonly columns = computed(() => this.table().columns)
+    readonly displayedColumns = computed(() => this.columns().map(_ => _.attr))
     subs: Subscription[] = []
 
     mousePosition = {x: 0, y: 0}
-
-    ngOnInit(): void {
-        const ds = this.makeDataSource()
-        this.dataSource = ds.ds
-        this.columns = ds.columns
-        this.displayedColumns = ds.columns.map(_ => _.attr)
-    }
 
     private makeDataSource = (): { ds: MatTableDataSource<TableEntry>, columns: TableHeaderColumn[] } => {
         const columns = [
@@ -65,7 +59,7 @@ export class ScheduleEntryTableComponent implements OnInit {
 
         const entryTypes: ReportCardEntryType[] = []
 
-        const tableEntries: TableEntry[] = this.reportCardEntries()
+        const tableEntries: TableEntry[] = [...this.reportCardEntries()]
             .sort(([lhs], [rhs]) => compareUsers(lhs.student, rhs.student))
             .map(([entry, annotations, reschedules], i) => {
                 entryTypes.push(...entry.entryTypes)

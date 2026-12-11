@@ -1,4 +1,4 @@
-import {Component, OnInit, output} from '@angular/core'
+import {Component, computed, output, signal} from '@angular/core'
 import {ReactiveFormsModule, FormsModule} from '@angular/forms'
 import {MatSlideToggle} from '@angular/material/slide-toggle'
 
@@ -8,30 +8,16 @@ import {MatSlideToggle} from '@angular/material/slide-toggle'
     styleUrls: ['./dashboard-calendar-settings.component.scss'],
     imports: [MatSlideToggle, ReactiveFormsModule, FormsModule]
 })
-export class DashboardCalendarSettingsComponent implements OnInit {
+export class DashboardCalendarSettingsComponent {
 
-    ownEntriesOnly: boolean
-    toggleLabel: string
+    readonly ownEntriesOnly = signal(true) // defaults to true
+
+    readonly toggleLabel = computed(() =>
+        this.ownEntriesOnly() ? 'Nur meine Termine anzeigen' : 'Alle Termine anzeigen'
+    )
 
     readonly ownEntriesOnlyChange = output<boolean>()
 
-    constructor() {
-        this.ownEntriesOnly = true // defaults to true
-    }
-
-    ngOnInit() {
-        this.updateToggleLabel(this.ownEntriesOnly, false)
-    }
-
-    updateToggleLabel = (checked: boolean, emit: boolean) => {
-        if (checked) {
-            this.toggleLabel = 'Nur meine Termine anzeigen'
-        } else {
-            this.toggleLabel = 'Alle Termine anzeigen'
-        }
-
-        if (emit) {
-            this.ownEntriesOnlyChange.emit(checked)
-        }
-    }
+    onToggleChange = (checked: boolean) =>
+        this.ownEntriesOnlyChange.emit(checked)
 }

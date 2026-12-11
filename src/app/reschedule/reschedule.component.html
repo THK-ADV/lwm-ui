@@ -27,7 +27,7 @@
                 </mat-select>
             </mat-form-field>
 
-            @switch (datePickedMode) {
+            @switch (datePickedMode()) {
                 @case ('candidate-date') {
                     <label id="example-radio-group-label">Termin wählen</label>
                     <mat-radio-group
@@ -45,12 +45,12 @@
                             </mat-radio-button>
                         }
                     </mat-radio-group>
-                    @switch (reschedulePickerMode) {
+                    @switch (reschedulePickerMode()) {
                         @case ('pick-available') {
                             <mat-form-field class="mat-form-field-modal" color="primary">
                                 <mat-label>Verfügbare Termine</mat-label>
                                 <mat-select [formControl]="slotPickerControl">
-                                    @for (slot of slots; track slot) {
+                                    @for (slot of slots(); track slot) {
                                         <mat-option [value]="slot">
                                             {{slotLabel(slot)}}
                                         </mat-option>

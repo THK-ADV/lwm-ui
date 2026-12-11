@@ -3,7 +3,7 @@
 <div class="modalContainer">
     <mat-dialog-content [formGroup]="formGroup">
 
-        @for (a of otherAnnotations; track a) {
+        @for (a of otherAnnotations(); track a) {
             <div class="annotations">
                 <span class="annotationData">{{showAnnotationData(a)}}</span>
                 <span class="annotationMetadata">{{showAnnotationMetadata(a)}}</span>

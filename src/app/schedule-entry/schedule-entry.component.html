@@ -1,11 +1,13 @@
-@if (reportCardEntries && scheduleEntry) {
+@let entries = reportCardEntries();
+@let entry = scheduleEntry();
+@if (entries && entry) {
     <lwm-schedule-entry-header
-        [reportCardEntries]="reportCardEntries"
-        [scheduleEntry]="scheduleEntry">
+        [reportCardEntries]="entries"
+        [scheduleEntry]="entry">
     </lwm-schedule-entry-header>
     <lwm-schedule-entry-table
-        [reportCardEntries]="reportCardEntries"
-        [scheduleEntry]="scheduleEntry">
+        [reportCardEntries]="entries"
+        [scheduleEntry]="entry">
     </lwm-schedule-entry-table>
 } @else {
     <p>Einträge werden geladen...</p>
