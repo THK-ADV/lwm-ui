@@ -1,4 +1,4 @@
-import {Component, OnInit, computed, input, ChangeDetectionStrategy} from '@angular/core'
+import {Component, OnInit, computed, input} from '@angular/core'
 import {LabworkAtom} from '../../../models/labwork.model'
 import {ScheduleEntryAtom} from '../../../models/schedule-entry.model'
 import {AbstractGroupViewComponent} from '../../abstract-group-view/abstract-group-view.component'
@@ -8,7 +8,6 @@ import {AbstractHeaderComponent} from '../../../abstract-header/abstract-header.
     selector: 'lwm-group-immutable',
     templateUrl: './group-immutable.component.html',
     styleUrls: ['./group-immutable.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [AbstractHeaderComponent, AbstractGroupViewComponent]
 })
 export class GroupImmutableComponent implements OnInit {

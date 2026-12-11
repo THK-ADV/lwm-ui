@@ -1,4 +1,4 @@
-import {Component, OnInit, inject, input, ChangeDetectionStrategy} from '@angular/core'
+import {Component, OnInit, inject, input} from '@angular/core'
 import {FormControl, FormGroup, Validators, ReactiveFormsModule} from '@angular/forms'
 import {RoomService} from '../../services/room.service'
 import {Observable} from 'rxjs'
@@ -14,7 +14,6 @@ import {MatFormField, MatLabel, MatError} from '@angular/material/form-field'
     selector: 'lwm-reschedule-create-own',
     templateUrl: './reschedule-create-own.component.html',
     styleUrls: ['./reschedule-create-own.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatFormField, MatLabel, MatInput, ReactiveFormsModule, MatError, MatSelect, MatOption, AsyncPipe]
 })
 export class RescheduleCreateOwnComponent implements OnInit {

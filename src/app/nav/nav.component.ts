@@ -1,5 +1,5 @@
 import {MediaMatcher} from '@angular/cdk/layout'
-import {Component, DestroyRef, Signal, computed, inject, input, signal, ChangeDetectionStrategy} from '@angular/core'
+import {Component, DestroyRef, Signal, computed, inject, input, signal} from '@angular/core'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {from, identity} from 'rxjs'
 import {AuthorityAtom} from '../models/authority.model'
@@ -29,7 +29,6 @@ const isModuleAuthority = (a: AuthorityAtom): a is ModuleAuthority =>
     selector: 'app-nav',
     templateUrl: './nav.component.html',
     styleUrls: ['./nav.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatToolbar, MatIconButton, MatIcon, SearchComponent, MatSidenavContainer, MatSidenav, RouterLink, MatNavList, MatListSubheaderCssMatStyler, MatListItem, RouterLinkActive, MatSidenavContent]
 })
 export class NavComponent {

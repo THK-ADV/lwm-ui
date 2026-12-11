@@ -1,4 +1,4 @@
-import {Component, DestroyRef, OnInit, inject, signal, ChangeDetectionStrategy} from '@angular/core'
+import {Component, DestroyRef, OnInit, inject, signal} from '@angular/core'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {DashboardService} from '../../services/dashboard.service'
 import {ActivatedRoute, Router} from '@angular/router'
@@ -40,7 +40,6 @@ export const employeeDashboardScheduleEntryEvents = (scheduleEntries: ScheduleEn
     selector: 'app-employee-dashboard',
     templateUrl: './employee-dashboard.component.html',
     styleUrls: ['./employee-dashboard.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [DashboardCalendarSettingsComponent, DashboardCalLegendComponent, DashboardCalendarComponent]
 })
 export class EmployeeDashboardComponent implements OnInit {

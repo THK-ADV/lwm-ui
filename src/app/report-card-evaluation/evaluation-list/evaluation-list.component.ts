@@ -1,4 +1,4 @@
-import {Component, DestroyRef, OnInit, inject, input, signal, viewChild, ChangeDetectionStrategy} from '@angular/core'
+import {Component, DestroyRef, OnInit, inject, input, signal, viewChild} from '@angular/core'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {TableHeaderColumn} from '../../abstract-crud/abstract-crud.component'
 import {Observable} from 'rxjs'
@@ -46,7 +46,6 @@ interface Summary {
     selector: 'lwm-evaluation-list',
     templateUrl: './evaluation-list.component.html',
     styleUrls: ['./evaluation-list.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [AbstractHeaderComponent, MatChipSet, MatChip, MatFormField, MatLabel, MatInput, MatTable, MatSort, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatSortHeader, MatCellDef, MatCell, MatIcon, MatTooltip, MatButton, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatPaginator]
 })
 export class EvaluationListComponent implements OnInit {

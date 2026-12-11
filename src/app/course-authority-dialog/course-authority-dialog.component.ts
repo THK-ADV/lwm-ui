@@ -1,4 +1,4 @@
-import {Component, DestroyRef, OnDestroy, OnInit, computed, inject, signal, ChangeDetectionStrategy} from '@angular/core'
+import {Component, DestroyRef, OnDestroy, OnInit, computed, inject, signal} from '@angular/core'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms'
 import {MAT_DIALOG_DATA, MatDialog, MatDialogRef, MatDialogTitle, MatDialogContent, MatDialogActions} from '@angular/material/dialog'
@@ -34,7 +34,6 @@ import {MatCard, MatCardContent, MatCardActions} from '@angular/material/card'
     selector: 'lwm-course-authority-dialog',
     templateUrl: './course-authority-dialog.component.html',
     styleUrls: ['./course-authority-dialog.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatDialogTitle, MatDialogContent, MatCard, ReactiveFormsModule, MatCardContent, MatFormField, MatLabel, MatInput, MatAutocompleteTrigger, MatAutocomplete, MatOption, MatError, MatCardActions, MatButton, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatTooltip, MatIcon, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatDialogActions, AsyncPipe]
 })
 export class CourseAuthorityUpdateDialogComponent implements OnInit, OnDestroy {

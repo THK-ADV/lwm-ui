@@ -1,4 +1,4 @@
-import {Component, OnInit, computed, inject, input, output, ChangeDetectionStrategy} from '@angular/core'
+import {Component, OnInit, computed, inject, input, output} from '@angular/core'
 import {LabworkAtom} from '../../../models/labwork.model'
 import {ScheduleEntryAtom} from '../../../models/schedule-entry.model'
 import {makeScheduleEntryEvents, ScheduleEntryEvent, ScheduleEntryProps} from './schedule-view-model'
@@ -22,7 +22,6 @@ import {AbstractScheduleViewComponent} from '../../abstract-schedule-view/abstra
     selector: 'lwm-schedule',
     templateUrl: './schedule.component.html',
     styleUrls: ['./schedule.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [AbstractHeaderComponent, AbstractScheduleViewComponent]
 })
 export class ScheduleComponent implements OnInit {

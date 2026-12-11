@@ -1,4 +1,4 @@
-import {Component, DestroyRef, OnInit, ViewEncapsulation, inject, signal, ChangeDetectionStrategy} from '@angular/core'
+import {Component, DestroyRef, OnInit, ViewEncapsulation, inject, signal} from '@angular/core'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {MAT_DIALOG_DATA, MatDialog, MatDialogRef, MatDialogTitle, MatDialogContent, MatDialogActions} from '@angular/material/dialog'
 import {MatCalendarCellCssClasses, MatDatepickerInput, MatDatepickerToggle, MatDatepicker} from '@angular/material/datepicker'
@@ -42,7 +42,6 @@ const allReasons = (): RescheduleReason[] => [
     styleUrls: ['./reschedule.component.scss'],
     providers: LWMDateAdapter.defaultProviders(),
     encapsulation: ViewEncapsulation.None,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         MatDialogTitle,
         ReactiveFormsModule,

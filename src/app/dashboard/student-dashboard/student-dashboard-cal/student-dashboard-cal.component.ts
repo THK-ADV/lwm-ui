@@ -1,4 +1,4 @@
-import {Component, computed, inject, input, ChangeDetectionStrategy} from '@angular/core'
+import {Component, computed, inject, input} from '@angular/core'
 import {ReportCardEntryAtom} from '../../../models/report-card-entry.model'
 import {CalendarView, ScheduleEntryEvent, scheduleEntryEventTitleLong} from '../../../labwork-chain/schedule/view/schedule-view-model'
 import {colorForCourse} from '../../../utils/course-colors'
@@ -21,7 +21,6 @@ type StudentDashboardCalEntry = StudentDashboardReportCardEntry | ScheduleEntryA
     selector: 'lwm-student-dashboard-cal',
     templateUrl: './student-dashboard-cal.component.html',
     styleUrls: ['./student-dashboard-cal.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [DashboardCalendarComponent]
 })
 export class StudentDashboardCalComponent {

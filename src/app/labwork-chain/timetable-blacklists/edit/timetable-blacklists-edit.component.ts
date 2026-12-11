@@ -1,4 +1,4 @@
-import {Component, inject, input, linkedSignal, output, ChangeDetectionStrategy} from '@angular/core'
+import {Component, inject, input, linkedSignal, output} from '@angular/core'
 import {LabworkAtom} from '../../../models/labwork.model'
 import {Observable} from 'rxjs'
 import {MatDialog} from '@angular/material/dialog'
@@ -30,7 +30,6 @@ import {AbstractBlacklistTimetableViewComponent} from '../../abstract-blacklist-
     selector: 'lwm-timetable-blacklists-edit',
     templateUrl: './timetable-blacklists-edit.component.html',
     styleUrls: ['./timetable-blacklists-edit.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [AbstractBlacklistTimetableViewComponent]
 })
 export class TimetableBlacklistsEditComponent {

@@ -1,4 +1,4 @@
-import {Component, DestroyRef, OnInit, computed, inject, signal, ChangeDetectionStrategy} from '@angular/core'
+import {Component, DestroyRef, OnInit, computed, inject, signal} from '@angular/core'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {DashboardService} from '../../services/dashboard.service'
 import {StudentDashboard} from '../../models/dashboard.model'
@@ -14,7 +14,6 @@ import {StudentDashboardApplicationComponent} from './student-dashboard-applicat
     selector: 'app-student-dashboard',
     templateUrl: './student-dashboard.component.html',
     styleUrls: ['./student-dashboard.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [StudentDashboardApplicationComponent, DashboardCalLegendComponent, StudentDashboardCalComponent, StudentDashboardEvalsComponent]
 })
 export class StudentDashboardComponent implements OnInit {

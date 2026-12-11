@@ -1,4 +1,4 @@
-import {Component, input, ChangeDetectionStrategy} from '@angular/core'
+import {Component, input} from '@angular/core'
 import {LabworkAtom} from '../../../models/labwork.model'
 import {TimetableAtom} from '../../../models/timetable'
 import {AbstractTimetableViewComponent} from '../../abstract-timetable-view/abstract-timetable-view.component'
@@ -7,7 +7,6 @@ import {AbstractTimetableViewComponent} from '../../abstract-timetable-view/abst
     selector: 'lwm-timetable-view',
     templateUrl: './timetable-view.component.html',
     styleUrls: ['./timetable-view.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [AbstractTimetableViewComponent]
 })
 export class TimetableViewComponent {

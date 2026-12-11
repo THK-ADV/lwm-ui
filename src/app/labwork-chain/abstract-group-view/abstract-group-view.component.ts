@@ -1,4 +1,4 @@
-import {Component, computed, input, ChangeDetectionStrategy} from '@angular/core'
+import {Component, computed, input} from '@angular/core'
 import {Group} from '../../models/group.model'
 import {format, formatTime} from '../../utils/lwmdate-adapter'
 import {Card, CardListComponent} from '../../card-list/card-list.component'
@@ -16,7 +16,6 @@ export interface ScheduleEntryLike {
     selector: 'lwm-abstract-group-view',
     templateUrl: './abstract-group-view.component.html',
     styleUrls: ['./abstract-group-view.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [CardListComponent]
 })
 export class AbstractGroupViewComponent {

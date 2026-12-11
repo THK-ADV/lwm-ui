@@ -1,4 +1,4 @@
-import {Component, inject, input, output, ChangeDetectionStrategy} from '@angular/core'
+import {Component, inject, input, output} from '@angular/core'
 import {LabworkAtom} from '../../../models/labwork.model'
 import {ReportCardEntryService} from '../../../services/report-card-entry.service'
 import {subscribe} from '../../../utils/functions'
@@ -10,7 +10,6 @@ import {AbstractClosingViewComponent} from '../../abstract-closing-view/abstract
     selector: 'lwm-report-cards',
     templateUrl: './report-cards.component.html',
     styleUrls: ['./report-cards.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [AbstractClosingViewComponent, MatButton]
 })
 export class ReportCardsComponent {

@@ -1,4 +1,4 @@
-import {Component, inject, ChangeDetectionStrategy} from '@angular/core'
+import {Component, inject} from '@angular/core'
 import {MAT_DIALOG_DATA, MatDialog, MatDialogRef, MatDialogTitle, MatDialogContent, MatDialogActions} from '@angular/material/dialog'
 import {Html} from '../../html-builder/html-builder'
 import {SafeHtmlPipe} from '../../pipe/safe-html.pipe'
@@ -24,7 +24,6 @@ export enum ConfirmationResult {
     selector: 'lwm-confirm-dialog',
     templateUrl: './confirm-dialog.component.html',
     styleUrls: ['./confirm-dialog.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatDialogTitle, MatDialogContent, MatDialogActions, MatButton, SafeHtmlPipe]
 })
 export class ConfirmDialogComponent {

@@ -1,4 +1,4 @@
-import {Component, computed, input, output, ChangeDetectionStrategy} from '@angular/core'
+import {Component, computed, input, output} from '@angular/core'
 import {colorForCourse} from '../../utils/course-colors'
 import {CourseAtom} from '../../models/course.model'
 
@@ -11,7 +11,6 @@ interface LegendViewItem {
 @Component({
     selector: 'lwm-dashboard-cal-legend',
     templateUrl: './dashboard-cal-legend.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./dashboard-cal-legend.component.scss']
 })
 export class DashboardCalLegendComponent {

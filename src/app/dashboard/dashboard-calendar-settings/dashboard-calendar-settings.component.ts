@@ -1,4 +1,4 @@
-import {Component, computed, output, signal, ChangeDetectionStrategy} from '@angular/core'
+import {Component, computed, output, signal} from '@angular/core'
 import {ReactiveFormsModule, FormsModule} from '@angular/forms'
 import {MatSlideToggle} from '@angular/material/slide-toggle'
 
@@ -6,7 +6,6 @@ import {MatSlideToggle} from '@angular/material/slide-toggle'
     selector: 'lwm-dashboard-calendar-settings',
     templateUrl: './dashboard-calendar-settings.component.html',
     styleUrls: ['./dashboard-calendar-settings.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatSlideToggle, ReactiveFormsModule, FormsModule]
 })
 export class DashboardCalendarSettingsComponent {

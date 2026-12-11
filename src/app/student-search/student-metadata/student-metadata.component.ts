@@ -1,4 +1,4 @@
-import {Component, input, ChangeDetectionStrategy} from '@angular/core'
+import {Component, input} from '@angular/core'
 import {StudentAtom} from '../../models/user.model'
 import {formatUser} from '../../utils/component.utils'
 import {MatIcon} from '@angular/material/icon'
@@ -7,7 +7,6 @@ import {MatIcon} from '@angular/material/icon'
     selector: 'lwm-student-metadata',
     templateUrl: './student-metadata.component.html',
     styleUrls: ['./student-metadata.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatIcon]
 })
 export class StudentMetadataComponent {

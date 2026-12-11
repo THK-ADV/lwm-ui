@@ -1,4 +1,4 @@
-import {Component, inject, ChangeDetectionStrategy} from '@angular/core'
+import {Component, inject} from '@angular/core'
 import {ActivatedRoute} from '@angular/router'
 import {hasCourseManagerPermission} from '../security/user-authority-resolver'
 import {params} from '../resolver/course-labwork-param-resolver'
@@ -14,7 +14,6 @@ import {MatTabGroup, MatTab, MatTabContent} from '@angular/material/tabs'
     selector: 'lwm-report-card-evaluation',
     templateUrl: './report-card-evaluation.component.html',
     styleUrls: ['./report-card-evaluation.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatTabGroup, MatTab, MatTabContent, EvaluationListComponent, EvaluationPatternComponent, AsyncPipe]
 })
 export class ReportCardEvaluationComponent {

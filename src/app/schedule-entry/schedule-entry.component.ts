@@ -1,4 +1,4 @@
-import {Component, DestroyRef, OnInit, inject, signal, ChangeDetectionStrategy} from '@angular/core'
+import {Component, DestroyRef, OnInit, inject, signal} from '@angular/core'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {ActivatedRoute} from '@angular/router'
 import {EMPTY, zip} from 'rxjs'
@@ -23,7 +23,6 @@ export const isRescheduledInto = (s: ScheduleEntryAtom, rescheduled?: ReportCard
     selector: 'lwm-schedule-entry',
     templateUrl: './schedule-entry.component.html',
     styleUrls: ['./schedule-entry.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ScheduleEntryHeaderComponent, ScheduleEntryTableComponent]
 })
 export class ScheduleEntryComponent implements OnInit {

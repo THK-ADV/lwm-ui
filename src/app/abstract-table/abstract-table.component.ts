@@ -1,4 +1,4 @@
-import {Component, DestroyRef, OnInit, computed, inject, input, output, viewChild, ChangeDetectionStrategy} from '@angular/core'
+import {Component, DestroyRef, OnInit, computed, inject, input, output, viewChild} from '@angular/core'
 import {takeUntilDestroyed, toObservable} from '@angular/core/rxjs-interop'
 import {Observable, Subscription} from 'rxjs'
 import {MatPaginator} from '@angular/material/paginator'
@@ -21,7 +21,6 @@ export const defaultTableContent = <Model>(model: Readonly<Model>, attr: string)
     selector: 'lwm-abstract-table',
     templateUrl: './abstract-table.component.html',
     styleUrls: ['./abstract-table.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatFormField, MatLabel, MatInput, MatTable, MatSort, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatSortHeader, MatCellDef, MatCell, MatButton, MatTooltip, MatIcon, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatPaginator]
 })
 export class AbstractTableComponent<Model> implements OnInit {

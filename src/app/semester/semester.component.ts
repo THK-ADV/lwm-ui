@@ -1,4 +1,4 @@
-import {Component, inject, ChangeDetectionStrategy} from '@angular/core'
+import {Component, inject} from '@angular/core'
 import {Semester, SemesterProtocol} from '../models/semester.model'
 import {Observable} from 'rxjs'
 import {SemesterService} from '../services/semester.service'
@@ -15,7 +15,6 @@ import {propertyOf} from '../utils/functions'
     selector: 'lwm-semester',
     templateUrl: './semester.component.html',
     styleUrls: ['./semester.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [AbstractCrudComponent]
 })
 export class SemesterComponent {

@@ -1,4 +1,4 @@
-import {Component, DestroyRef, OnInit, inject, signal, ChangeDetectionStrategy} from '@angular/core'
+import {Component, DestroyRef, OnInit, inject, signal} from '@angular/core'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {dateOrderingDESC} from '../../utils/functions'
 import {EMPTY} from 'rxjs'
@@ -18,7 +18,6 @@ interface ReleaseNote {
     selector: 'lwm-release-notes',
     templateUrl: './release-notes.component.html',
     styleUrls: ['./release-notes.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [AbstractHeaderComponent]
 })
 export class ReleaseNotesComponent implements OnInit {

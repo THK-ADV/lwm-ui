@@ -1,4 +1,4 @@
-import {Component, DestroyRef, inject, ChangeDetectionStrategy} from '@angular/core'
+import {Component, DestroyRef, inject} from '@angular/core'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {TableHeaderColumn} from '../abstract-crud/abstract-crud.component'
 import {identity, Observable} from 'rxjs'
@@ -37,7 +37,6 @@ import {AbstractTableComponent} from '../abstract-table/abstract-table.component
     selector: 'lwm-blacklist',
     templateUrl: './blacklist.component.html',
     styleUrls: ['./blacklist.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [AbstractHeaderComponent, AbstractTableComponent]
 })
 export class BlacklistComponent {

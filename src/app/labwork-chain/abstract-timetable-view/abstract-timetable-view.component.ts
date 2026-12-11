@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, effect, input, ChangeDetectionStrategy } from '@angular/core'
+import { Component, OnInit, computed, effect, input } from '@angular/core'
 import { LWMDateAdapter } from '../../utils/lwmdate-adapter'
 import { LabworkAtom } from '../../models/labwork.model'
 import { TimetableAtom } from '../../models/timetable'
@@ -58,7 +58,6 @@ const staticCalendarOptions: CalendarOptions = {
     templateUrl: './abstract-timetable-view.component.html',
     styleUrls: ['./abstract-timetable-view.component.scss'],
     providers: LWMDateAdapter.defaultProviders(),
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         AbstractHeaderComponent,
         ReactiveFormsModule,

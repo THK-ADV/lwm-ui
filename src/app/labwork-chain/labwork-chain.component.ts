@@ -1,4 +1,4 @@
-import {Component, DestroyRef, OnInit, inject, signal, viewChild, ChangeDetectionStrategy} from '@angular/core'
+import {Component, DestroyRef, OnInit, inject, signal, viewChild} from '@angular/core'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {Observable} from 'rxjs'
 import {LabworkAtom} from '../models/labwork.model'
@@ -55,7 +55,6 @@ type GroupViewMode = 'waitingForApplications' | 'waitingForPreview' | 'groupsPre
     selector: 'lwm-labwork-chain',
     templateUrl: './labwork-chain.component.html',
     styleUrls: ['./labwork-chain.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatStepper, MatStep, MatButton, MatStepperPrevious, MatIcon, MatStepperNext, AssignmentPlanComponent, AssignmentPlanEditComponent, TimetableViewComponent, TimetableEditComponent, TimetableBlacklistViewComponent, TimetableBlacklistsEditComponent, AbstractHeaderComponent, GroupPreviewComponent, GroupImmutableComponent, ScheduleComponent, SchedulePreviewComponent, ClosingComponent, ReportCardsComponent]
 })
 export class LabworkChainComponent implements OnInit {

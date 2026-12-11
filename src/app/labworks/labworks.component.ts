@@ -1,4 +1,4 @@
-import {Component, DestroyRef, OnInit, effect, inject, signal, viewChild, ChangeDetectionStrategy} from '@angular/core'
+import {Component, DestroyRef, OnInit, effect, inject, signal, viewChild} from '@angular/core'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {ActivatedRoute, Router} from '@angular/router'
 import {groupBy, map, mergeAll, switchMap, tap, toArray} from 'rxjs/operators'
@@ -64,7 +64,6 @@ type GroupedLabworks = Record<string, LabworkWithApplications[]>
     selector: 'app-course.detail',
     templateUrl: './labworks.component.html',
     styleUrls: ['./labworks.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [CourseDetailComponent, AbstractHeaderComponent, MatAccordion, MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, MatExpansionPanelDescription, MatExpansionPanelContent, MatTable, MatSort, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatSortHeader, MatCellDef, MatCell, MatIcon, TableActionButtonComponent, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, AsyncPipe, KeyValuePipe]
 })
 export class LabworksComponent implements OnInit {

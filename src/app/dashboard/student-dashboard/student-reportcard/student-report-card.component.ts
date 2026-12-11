@@ -1,4 +1,4 @@
-import {Component, DestroyRef, OnInit, inject, signal, ChangeDetectionStrategy} from '@angular/core'
+import {Component, DestroyRef, OnInit, inject, signal} from '@angular/core'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {ActivatedRoute} from '@angular/router'
 import {ReportCardEntryService} from '../../../services/report-card-entry.service'
@@ -33,7 +33,6 @@ interface AnnotationView {
     selector: 'lwm-student-report-card',
     templateUrl: './student-report-card.component.html',
     styleUrls: ['./student-report-card.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [AbstractHeaderComponent, ReportCardTableComponent, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow]
 })
 export class StudentReportCardComponent implements OnInit {

@@ -1,4 +1,4 @@
-import {Component, inject, ChangeDetectionStrategy} from '@angular/core'
+import {Component, inject} from '@angular/core'
 import {Creatable, Deletable, TableHeaderColumn, AbstractCrudComponent} from '../abstract-crud/abstract-crud.component'
 import {Observable} from 'rxjs'
 import {Room, RoomProtocol} from '../models/room.model'
@@ -11,7 +11,6 @@ import {FormInputNumber} from '../shared-dialogs/forms/form.input.number'
     selector: 'lwm-room',
     templateUrl: './room.component.html',
     styleUrls: ['./room.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [AbstractCrudComponent]
 })
 export class RoomComponent {

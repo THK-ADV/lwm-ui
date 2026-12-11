@@ -1,4 +1,4 @@
-import {Component, inject, ChangeDetectionStrategy} from '@angular/core'
+import {Component, inject} from '@angular/core'
 import {Router, RouterOutlet} from '@angular/router'
 import {KeycloakTokenService} from './services/keycloak-token.service'
 import {AuthorityService} from './services/authority.service'
@@ -16,7 +16,6 @@ import {NavComponent} from './nav/nav.component'
     selector: 'app-root',
     templateUrl: './app.component.html',
     styleUrls: ['./app.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [NavComponent, ProgressBarComponent, AlertComponent, RouterOutlet, AsyncPipe]
 })
 export class AppComponent {

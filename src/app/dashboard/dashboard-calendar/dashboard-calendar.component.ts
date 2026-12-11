@@ -5,8 +5,7 @@ import {
   input,
   linkedSignal,
   output,
-  viewChild,
-  ChangeDetectionStrategy
+  viewChild
 } from "@angular/core";
 import {
   CalendarView,
@@ -23,7 +22,6 @@ import { minBy } from "../../utils/functions";
     selector: "lwm-dashboard-calendar",
     templateUrl: "./dashboard-calendar.component.html",
     styleUrls: ["./dashboard-calendar.component.scss"],
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [FullCalendarModule]
 })
 export class DashboardCalendarComponent<A> implements OnInit {

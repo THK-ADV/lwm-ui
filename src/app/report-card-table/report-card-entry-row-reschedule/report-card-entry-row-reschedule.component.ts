@@ -1,4 +1,4 @@
-import {Component, computed, input, ChangeDetectionStrategy} from '@angular/core'
+import {Component, computed, input} from '@angular/core'
 import {ReportCardEntryAtom} from '../../models/report-card-entry.model'
 import {ReportCardRescheduledAtom} from '../../models/report-card-rescheduled.model'
 import {format, formatTime} from '../../utils/lwmdate-adapter'
@@ -9,7 +9,6 @@ import {MatIcon} from '@angular/material/icon'
     selector: 'lwm-report-card-entry-row-reschedule',
     templateUrl: './report-card-entry-row-reschedule.component.html',
     styleUrls: ['./report-card-entry-row-reschedule.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatIcon]
 })
 export class ReportCardEntryRowRescheduleComponent {

@@ -1,4 +1,4 @@
-import {Component, computed, input, output, ChangeDetectionStrategy} from '@angular/core'
+import {Component, computed, input, output} from '@angular/core'
 import {action, LWMAction, LWMActionType} from '../table-action-button/lwm-actions'
 import {MatIcon} from '@angular/material/icon'
 import {MatTooltip} from '@angular/material/tooltip'
@@ -13,7 +13,6 @@ export interface ActionType {
     selector: 'lwm-abstract-header',
     templateUrl: './abstract-header.component.html',
     styleUrls: ['./abstract-header.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatButton, MatTooltip, MatIcon]
 })
 export class AbstractHeaderComponent {

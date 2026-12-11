@@ -1,4 +1,4 @@
-import {Component, DestroyRef, OnInit, inject, input, ChangeDetectionStrategy} from '@angular/core'
+import {Component, DestroyRef, OnInit, inject, input} from '@angular/core'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {ReportCardEntryAtom, ReportCardEntryType} from '../../models/report-card-entry.model'
 import {ReportCardEntryTypeService} from '../../services/report-card-entry-type.service'
@@ -16,7 +16,6 @@ enum TernaryState {
     selector: 'lwm-ternary-entry-type-toggle',
     templateUrl: './ternary-entry-type-toggle.component.html',
     styleUrls: ['./ternary-entry-type-toggle.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatButtonToggleGroup, MatButtonToggle]
 })
 export class TernaryEntryTypeToggleComponent implements OnInit {

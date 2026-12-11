@@ -1,4 +1,4 @@
-import {Component, DestroyRef, OnInit, inject, ChangeDetectionStrategy} from '@angular/core'
+import {Component, DestroyRef, OnInit, inject} from '@angular/core'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {ReportCardEntryTypeService} from '../services/report-card-entry-type.service'
 import {ActivatedRoute} from '@angular/router'
@@ -34,7 +34,6 @@ import {AbstractHeaderComponent} from '../abstract-header/abstract-header.compon
     selector: 'lwm-report-card-entry-type-batch-update',
     templateUrl: './report-card-entry-type-batch-update.component.html',
     styleUrls: ['./report-card-entry-type-batch-update.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [AbstractHeaderComponent, ReactiveFormsModule, FormsModule, MatDialogContent, MatFormField, MatLabel, MatSelect, MatOption, MatInput, MatHint, MatDialogActions, MatButton, AsyncPipe, SortPipe]
 })
 export class ReportCardEntryTypeBatchUpdateComponent implements OnInit {

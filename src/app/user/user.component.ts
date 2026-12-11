@@ -1,4 +1,4 @@
-import {Component, inject, signal, ChangeDetectionStrategy} from '@angular/core'
+import {Component, inject, signal} from '@angular/core'
 import {TableHeaderColumn} from '../abstract-crud/abstract-crud.component'
 import {Observable} from 'rxjs'
 import {Employee, Lecturer, StudentAtom, User} from '../models/user.model'
@@ -17,7 +17,6 @@ type UserModel = StudentAtom | Employee | Lecturer
     selector: 'lwm-user',
     templateUrl: './user.component.html',
     styleUrls: ['./user.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [AbstractHeaderComponent, AbstractTableComponent]
 })
 export class UserComponent {

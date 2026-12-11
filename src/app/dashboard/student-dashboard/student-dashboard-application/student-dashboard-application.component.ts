@@ -1,4 +1,4 @@
-import {Component, input, linkedSignal, ChangeDetectionStrategy} from '@angular/core'
+import {Component, input, linkedSignal} from '@angular/core'
 import {LabworkApplicationAtom} from '../../../models/labwork.application.model'
 import {StudentAtom} from '../../../models/user.model'
 import {LabworkAtom} from '../../../models/labwork.model'
@@ -8,7 +8,6 @@ import {ApplicationListComponent} from '../../../application-list/application-li
     selector: 'lwm-student-dashboard-application',
     templateUrl: './student-dashboard-application.component.html',
     styleUrls: ['./student-dashboard-application.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ApplicationListComponent]
 })
 export class StudentDashboardApplicationComponent {

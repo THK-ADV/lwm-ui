@@ -1,4 +1,4 @@
-import {Component, computed, input, ChangeDetectionStrategy} from '@angular/core'
+import {Component, computed, input} from '@angular/core'
 import {ScheduleEntryAtom} from '../../models/schedule-entry.model'
 import {ReportCardEntryAtom} from '../../models/report-card-entry.model'
 import {shortUserName} from '../../labwork-chain/timetable/timetable-view-model'
@@ -21,7 +21,6 @@ interface HeaderView {
 @Component({
     selector: 'lwm-schedule-entry-header',
     templateUrl: './schedule-entry-header.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./schedule-entry-header.component.scss']
 })
 export class ScheduleEntryHeaderComponent {
