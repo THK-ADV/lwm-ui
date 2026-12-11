@@ -1,6 +1,7 @@
 # LwmUi
 
-Angular 19 frontend of the Praktikumstool (standalone components, `inject()`-based DI, signal inputs/outputs/queries, `@angular/build` application builder).
+Angular 20 frontend of the Praktikumstool (standalone components, `inject()`-based DI, signal inputs/outputs/queries,
+signal-based component state with zoneless change detection, `@angular/build` application builder).
 
 ## Environment
 
@@ -25,4 +26,4 @@ Run `npm test` (`ng test`) to execute the unit tests via [Karma](https://karma-r
 
 ## Further help
 
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://v19.angular.dev/cli).
+To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://v20.angular.dev/cli).
