@@ -1,4 +1,4 @@
-import {Component, Input, OnInit, inject} from '@angular/core'
+import {Component, OnInit, inject, input} from '@angular/core'
 import {ReportCardEvaluationPatternService} from '../../services/report-card-evaluation-pattern.service'
 import {Creatable, Deletable, TableHeaderColumn, AbstractCrudComponent} from '../../abstract-crud/abstract-crud.component'
 import {Observable} from 'rxjs'
@@ -13,14 +13,13 @@ import {isUniqueEntity} from '../../models/unique.entity.model'
     selector: 'lwm-evaluation-pattern',
     templateUrl: './evaluation-pattern.component.html',
     styleUrls: ['./evaluation-pattern.component.scss'],
-    standalone: true,
     imports: [AbstractCrudComponent]
 })
 export class EvaluationPatternComponent implements OnInit {
     private readonly service = inject(ReportCardEvaluationPatternService)
 
-    @Input() labworkId: string
-    @Input() courseId: string
+    readonly labworkId = input.required<string>()
+    readonly courseId = input.required<string>()
 
     columns: TableHeaderColumn[]
     evalPatterns$: Observable<ReportCardEvaluationPattern[]>
@@ -36,10 +35,10 @@ export class EvaluationPatternComponent implements OnInit {
     }
 
     ngOnInit(): void {
-        this.evalPatterns$ = this.service.getAll(this.courseId, this.labworkId)
+        this.evalPatterns$ = this.service.getAll(this.courseId(), this.labworkId())
         this.creatable = {
             dialogTitle: 'Kriterium',
-            emptyProtocol: () => ({entryType: 'Testat', labwork: this.labworkId, min: 0, property: 'bool'}),
+            emptyProtocol: () => ({entryType: 'Testat', labwork: this.labworkId(), min: 0, property: 'bool'}),
             makeInput: (attr, e) => {
                 const uniqueEntity = isUniqueEntity(e)
 
@@ -68,12 +67,12 @@ export class EvaluationPatternComponent implements OnInit {
                     property: property
                 }
             },
-            create: p => this.service.create(p, this.courseId),
-            update: (p, id) => this.service.update(p, id, this.courseId)
+            create: p => this.service.create(p, this.courseId()),
+            update: (p, id) => this.service.update(p, id, this.courseId())
         }
         this.deletable = {
             titleForDialog: _ => _.entryType,
-            delete: id => this.service.delete(id, this.courseId)
+            delete: id => this.service.delete(id, this.courseId())
         }
     }
 }

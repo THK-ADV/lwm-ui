@@ -33,7 +33,6 @@ import {AbstractHeaderComponent} from '../abstract-header/abstract-header.compon
     selector: 'lwm-report-card-entry-type-batch-update',
     templateUrl: './report-card-entry-type-batch-update.component.html',
     styleUrls: ['./report-card-entry-type-batch-update.component.scss'],
-    standalone: true,
     imports: [AbstractHeaderComponent, ReactiveFormsModule, FormsModule, MatDialogContent, MatFormField, MatLabel, MatSelect, MatOption, MatInput, MatHint, MatDialogActions, MatButton, AsyncPipe, SortPipe]
 })
 export class ReportCardEntryTypeBatchUpdateComponent implements OnInit, OnDestroy {

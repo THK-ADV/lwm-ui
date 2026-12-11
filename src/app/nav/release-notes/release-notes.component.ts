@@ -17,7 +17,6 @@ interface ReleaseNote {
     selector: 'lwm-release-notes',
     templateUrl: './release-notes.component.html',
     styleUrls: ['./release-notes.component.scss'],
-    standalone: true,
     imports: [AbstractHeaderComponent]
 })
 export class ReleaseNotesComponent implements OnInit, OnDestroy {

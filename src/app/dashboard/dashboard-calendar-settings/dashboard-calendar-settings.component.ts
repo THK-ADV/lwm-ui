@@ -1,4 +1,4 @@
-import {Component, EventEmitter, OnInit, Output} from '@angular/core'
+import {Component, OnInit, output} from '@angular/core'
 import {ReactiveFormsModule, FormsModule} from '@angular/forms'
 import {MatSlideToggle} from '@angular/material/slide-toggle'
 
@@ -6,7 +6,6 @@ import {MatSlideToggle} from '@angular/material/slide-toggle'
     selector: 'lwm-dashboard-calendar-settings',
     templateUrl: './dashboard-calendar-settings.component.html',
     styleUrls: ['./dashboard-calendar-settings.component.scss'],
-    standalone: true,
     imports: [MatSlideToggle, ReactiveFormsModule, FormsModule]
 })
 export class DashboardCalendarSettingsComponent implements OnInit {
@@ -14,7 +13,7 @@ export class DashboardCalendarSettingsComponent implements OnInit {
     ownEntriesOnly: boolean
     toggleLabel: string
 
-    @Output() ownEntriesOnlyChange = new EventEmitter<boolean>()
+    readonly ownEntriesOnlyChange = output<boolean>()
 
     constructor() {
         this.ownEntriesOnly = true // defaults to true

@@ -1,3 +1,4 @@
+@use "sass:color";
 // Angular Material theme of the LWM (MDC-based components).
 // https://material.angular.io/guide/theming
 //
@@ -12,20 +13,20 @@
   $light-text: rgba(white, 0.87);
 
   @return (
-    50: lighten($color, 50%),
-    100: lighten($color, 40%),
-    200: lighten($color, 30%),
-    300: lighten($color, 20%),
-    400: lighten($color, 10%),
+    50: color.adjust($color, $lightness: 50%),
+    100: color.adjust($color, $lightness: 40%),
+    200: color.adjust($color, $lightness: 30%),
+    300: color.adjust($color, $lightness: 20%),
+    400: color.adjust($color, $lightness: 10%),
     500: $color,
-    600: darken($color, 10%),
-    700: darken($color, 20%),
-    800: darken($color, 30%),
-    900: darken($color, 40%),
-    A100: darken($color, 50%),
-    A200: darken($color, 60%),
-    A400: darken($color, 70%),
-    A700: darken($color, 80%),
+    600: color.adjust($color, $lightness: -10%),
+    700: color.adjust($color, $lightness: -20%),
+    800: color.adjust($color, $lightness: -30%),
+    900: color.adjust($color, $lightness: -40%),
+    A100: color.adjust($color, $lightness: -50%),
+    A200: color.adjust($color, $lightness: -60%),
+    A400: color.adjust($color, $lightness: -70%),
+    A700: color.adjust($color, $lightness: -80%),
     contrast: (
       50: $dark-text,
       100: $dark-text,
@@ -55,7 +56,8 @@ $lwm-theme: mat.m2-define-light-theme((
   density: 0,
 ));
 
-@include mat.core();
+@include mat.elevation-classes();
+@include mat.app-background();
 @include mat.all-component-themes($lwm-theme);
 
 // ---------------------------------------------------------------------------
@@ -65,7 +67,7 @@ $lwm-theme: mat.m2-define-light-theme((
 // class beats the border color of the component styles, which load later).
 @each $name, $color in (primary: $th-magenta, accent: $th-orange, warn: $th-red) {
   .mat-mdc-outlined-button.mat-mdc-button-base.mat-#{$name} {
-    border: 2px solid lighten($color, 40);
+    border: 2px solid color.adjust($color, $lightness: 40%);
     margin-right: $small-spacing;
   }
 }

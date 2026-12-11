@@ -19,6 +19,7 @@
     "useDefineForClassFields": false
   },
   "angularCompilerOptions": {
-    "strictInjectionParameters": true
+    "strictInjectionParameters": true,
+    "strictStandalone": true
   }
 }

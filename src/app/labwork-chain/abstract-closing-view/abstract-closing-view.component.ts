@@ -1,4 +1,4 @@
-import {Component, EventEmitter, Input, OnInit, inject} from '@angular/core'
+import {Component, OnInit, inject, input, linkedSignal, output} from '@angular/core'
 import {LabworkAtom} from '../../models/labwork.model'
 import {Subscription} from 'rxjs'
 import {LabworkService} from '../../services/labwork.service'
@@ -11,17 +11,20 @@ import {AbstractHeaderComponent} from '../../abstract-header/abstract-header.com
     selector: 'lwm-abstract-closing-view',
     templateUrl: './abstract-closing-view.component.html',
     styleUrls: ['./abstract-closing-view.component.scss'],
-    standalone: true,
     imports: [AbstractHeaderComponent, MatButton]
 })
 export class AbstractClosingViewComponent implements OnInit {
     private readonly labworkService = inject(LabworkService)
 
-    @Input() labwork: Readonly<LabworkAtom>
-    @Input() titlePrefix: Readonly<string>
-    @Input() reportCardsAvailable: Readonly<boolean>
-    @Input() labworkUpdate: EventEmitter<LabworkAtom>
-    @Input() hasPermission: Readonly<boolean>
+    readonly labwork = input.required<Readonly<LabworkAtom>>()
+    readonly titlePrefix = input.required<Readonly<string>>()
+    readonly reportCardsAvailable = input.required<Readonly<boolean>>()
+    readonly hasPermission = input.required<Readonly<boolean>>()
+
+    readonly labworkUpdate = output<LabworkAtom>()
+
+    // the labwork including the updates made in this view
+    private readonly currentLabwork = linkedSignal(() => this.labwork())
 
     headerTitle: string
     private subs: Subscription[]
@@ -33,22 +36,22 @@ export class AbstractClosingViewComponent implements OnInit {
     ngOnInit() {
         console.log('report-cards component loaded')
 
-        this.headerTitle = `${this.titlePrefix} für ${this.labwork.label}`
+        this.headerTitle = `${this.titlePrefix()} für ${this.labwork().label}`
     }
 
     reportCardPublished = () =>
-        this.labwork.published
+        this.currentLabwork().published
 
     publishReportCards = () => {
         this.subs.push(
             subscribe(
                 updateLabwork$(
                     this.labworkService,
-                    this.labwork,
+                    this.currentLabwork(),
                     u => ({...u, published: true})
                 ),
                 l => {
-                    this.labwork = l
+                    this.currentLabwork.set(l)
                     this.labworkUpdate.emit(l)
                 }
             )

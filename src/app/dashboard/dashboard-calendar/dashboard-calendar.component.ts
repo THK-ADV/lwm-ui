@@ -1,10 +1,10 @@
 import {
   Component,
-  EventEmitter,
-  Input,
   OnInit,
-  Output,
-  ViewChild,
+  effect,
+  input,
+  output,
+  viewChild
 } from "@angular/core";
 import {
   CalendarView,
@@ -21,30 +21,21 @@ import { minBy } from "../../utils/functions";
     selector: "lwm-dashboard-calendar",
     templateUrl: "./dashboard-calendar.component.html",
     styleUrls: ["./dashboard-calendar.component.scss"],
-    standalone: true,
-    imports: [FullCalendarModule],
+    imports: [FullCalendarModule]
 })
 export class DashboardCalendarComponent<A> implements OnInit {
-  @Input() eventTitleFor: (
-    view: CalendarView,
-    e: Readonly<ScheduleEntryEvent<A>>
-  ) => string;
-  @Input() semester: Semester;
-  @Input() startAtToday: boolean;
+  readonly eventTitleFor = input.required<(view: CalendarView, e: Readonly<ScheduleEntryEvent<A>>) => string>();
+  readonly semester = input.required<Semester>();
+  readonly startAtToday = input.required<boolean>();
 
-  @Input() set scheduleEntryEvents(xs: ScheduleEntryEvent<A>[]) {
-    this.allDates = xs;
-    this.calendarOptions.events = this.allDates;
-    this.setStartDate();
-  }
+  readonly scheduleEntryEvents = input.required<ScheduleEntryEvent<A>[]>();
 
-  @Output() eventClickEmitter = new EventEmitter<ScheduleEntryEvent<A>>();
+  readonly eventClickEmitter = output<ScheduleEntryEvent<A>>();
 
 // erased generic type parameter to any due to compiler limitations
   allDates: ScheduleEntryEvent<any>[] = [];
-  startDate: Date;
 
-  @ViewChild("calendar") calendar: FullCalendarComponent;
+  readonly calendar = viewChild.required<FullCalendarComponent>("calendar");
 
   calendarOptions: CalendarOptions = {
     plugins: calendarPlugins,
@@ -69,6 +60,13 @@ export class DashboardCalendarComponent<A> implements OnInit {
     weekNumbers: true,
   };
 
+  constructor() {
+    effect(() => {
+      this.allDates = this.scheduleEntryEvents();
+      this.calendarOptions.events = this.allDates;
+    });
+  }
+
   ngOnInit(): void {
     this.calendarOptions.customButtons = {
       today: { text: "Heute", click: this.goToToday },
@@ -76,10 +74,10 @@ export class DashboardCalendarComponent<A> implements OnInit {
       list: { text: "Liste", click: this.showListView },
     };
     this.calendarOptions.validRange = {
-      start: this.semester.start,
-      end: this.semester.end,
+      start: this.semester().start,
+      end: this.semester().end,
     };
-    this.calendarOptions.initialDate = this.startDate;
+    this.calendarOptions.initialDate = this.startDate();
     this.calendarOptions.eventClick = (arg) => {
       const event = arg.event as ScheduleEntryEvent<any>;
       this.eventClickEmitter.emit(event);
@@ -87,35 +85,35 @@ export class DashboardCalendarComponent<A> implements OnInit {
   }
 
   goToToday = () => {
-    this.calendar.getApi().gotoDate(new Date());
+    this.calendar().getApi().gotoDate(new Date());
   };
 
   showMonthView = () => {
     this.updateTitle("month");
-    this.calendar.getApi().changeView("dayGridMonth");
+    this.calendar().getApi().changeView("dayGridMonth");
   };
 
   showListView = () => {
     this.updateTitle("list");
-    this.calendar.getApi().changeView("listWeek");
+    this.calendar().getApi().changeView("listWeek");
   };
 
-  private setStartDate = () => {
-    if (this.startAtToday) {
-      this.startDate = new Date();
-    } else {
-      const min = minBy(
-        this.allDates,
-        (lhs, rhs) => lhs.start.getTime() < rhs.start.getTime()
-      )?.start;
-      this.startDate = min ?? new Date();
+  private startDate = (): Date => {
+    if (this.startAtToday()) {
+      return new Date();
     }
+
+    const min = minBy(
+      this.scheduleEntryEvents(),
+      (lhs, rhs) => lhs.start.getTime() < rhs.start.getTime()
+    )?.start;
+    return min ?? new Date();
   };
 
   private updateTitle = (view: CalendarView) => {
     this.allDates = this.allDates.map((d) => ({
       ...d,
-      title: this.eventTitleFor(view, d),
+      title: this.eventTitleFor()(view, d),
     }));
     this.calendarOptions.events = this.allDates;
   };

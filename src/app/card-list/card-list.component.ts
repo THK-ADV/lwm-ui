@@ -1,4 +1,4 @@
-import {Component, EventEmitter, Input, Output} from '@angular/core'
+import {Component, input, output} from '@angular/core'
 import {MatList, MatListItem} from '@angular/material/list'
 import {MatIcon} from '@angular/material/icon'
 import {MatTooltip} from '@angular/material/tooltip'
@@ -13,17 +13,16 @@ export interface Card<Value, Entry> {
     selector: 'lwm-card-list',
     templateUrl: './card-list.component.html',
     styleUrls: ['./card-list.component.scss'],
-    standalone: true,
     imports: [MatButton, MatTooltip, MatIcon, MatList, MatListItem]
 })
 export class CardListComponent<Value, Entry> {
 
-    @Input() cards: Card<Value, Entry>[] = []
-    @Input() canEdit: () => boolean = () => false
-    @Input() onEdit: (card: Value) => void = _ => {}
-    @Input() leftEntryLabel: (entry: Entry) => string = _ => ''
-    @Input() rightEntryLabel: (entry: Entry) => string = _ => ''
-    @Input() cardTitle: (card: Value) => string = _ => ''
+    readonly cards = input<Card<Value, Entry>[]>([])
+    readonly canEdit = input<() => boolean>(() => false)
+    readonly onEdit = input<(card: Value) => void>(_ => { })
+    readonly leftEntryLabel = input<(entry: Entry) => string>(_ => '')
+    readonly rightEntryLabel = input<(entry: Entry) => string>(_ => '')
+    readonly cardTitle = input<(card: Value) => string>(_ => '')
 
-    @Output() onEntryClick = new EventEmitter<Entry>()
+    readonly onEntryClick = output<Entry>()
 }

@@ -1,11 +1,11 @@
-@let content = tableContentFor(reportCardEntry, column);
-@if (isRescheduled_ && isAffectedByRescheduled(column)) {
-    @if (renderMultipleReschedules) {
-        @for (r of reschedules; track r; let i = $index) {
-            @switch (column) {
+@let content = tableContentFor()(reportCardEntry(), column());
+@if (isRescheduled() && isAffectedByRescheduled(column())) {
+    @if (renderMultipleReschedules()) {
+        @for (r of reschedules(); track r; let i = $index) {
+            @switch (column()) {
                 @case (rescheduleReasonAttr) {
-                    <p>Grund: {{rescheduledContentFor(r, column)}}</p>
-                    @if (i + 1 == reschedules.length) {
+                    <p>Grund: {{rescheduledContentFor(r, column())}}</p>
+                    @if (i + 1 == reschedules().length) {
                         <p>{{content}}</p>
                     }
                 }
@@ -27,11 +27,11 @@
                     }
                     <p>
                         @switch (i) {
-                            @case (reschedules.length - 1) {
-                                <span>{{rescheduledContentFor(r, column)}}</span>
+                            @case (reschedules().length - 1) {
+                                <span>{{rescheduledContentFor(r, column())}}</span>
                             }
                             @default {
-                                <del class="strikethroughText">{{rescheduledContentFor(r, column)}}</del>
+                                <del class="strikethroughText">{{rescheduledContentFor(r, column())}}</del>
                             }
                         }
                     </p>
@@ -39,9 +39,9 @@
             }
         }
     } @else {
-        @switch (column) {
+        @switch (column()) {
             @case (rescheduleReasonAttr) {
-                <p>Grund: {{rescheduledContentFor(reschedules[0], column)}}</p>
+                <p>Grund: {{rescheduledContentFor(reschedules()[0], column())}}</p>
                 <p>{{content}}</p>
             }
             <!-- TODO: align text with icon vertically -->
@@ -55,7 +55,7 @@
                 <p>
                     <del class="strikethroughText">{{content}}</del>
                 </p>
-                <p>{{rescheduledContentFor(reschedules[0], column)}}</p>
+                <p>{{rescheduledContentFor(reschedules()[0], column())}}</p>
             }
         }
     }

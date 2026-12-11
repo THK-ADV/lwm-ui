@@ -23,7 +23,6 @@ import {MatFormField, MatLabel, MatError, MatHint} from '@angular/material/form-
     selector: 'lwm-student-create-application',
     templateUrl: './student-create-application.component.html',
     styleUrls: ['./student-create-application.component.scss'],
-    standalone: true,
     imports: [MatDialogTitle, ReactiveFormsModule, FormsModule, MatDialogContent, MatFormField, MatLabel, MatInput, MatAutocompleteTrigger, MatAutocomplete, MatOption, MatError, MatHint, MatDialogActions, MatButton, AsyncPipe]
 })
 export class StudentCreateApplicationComponent implements OnInit, OnDestroy {

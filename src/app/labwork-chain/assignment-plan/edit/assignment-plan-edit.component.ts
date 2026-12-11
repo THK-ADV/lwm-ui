@@ -1,4 +1,4 @@
-import {Component, EventEmitter, Input, OnDestroy, Output, inject} from '@angular/core'
+import {Component, OnDestroy, inject, input, output} from '@angular/core'
 import {LabworkAtom} from '../../../models/labwork.model'
 import {AssignmentEntry} from '../../../models/assignment-plan.model'
 import {of, Subscription} from 'rxjs'
@@ -25,23 +25,21 @@ import {AbstractAssignmentPlanViewComponent} from '../../abstract-assignment-pla
     selector: 'lwm-assignment-plan-edit',
     templateUrl: './assignment-plan-edit.component.html',
     styleUrls: ['./assignment-plan-edit.component.scss'],
-    standalone: true,
     imports: [AbstractAssignmentPlanViewComponent]
 })
 export class AssignmentPlanEditComponent implements OnDestroy {
     private readonly assignmentPlanService = inject(AssignmentEntriesService)
     private readonly dialog = inject(MatDialog)
 
-    @Input() labwork: Readonly<LabworkAtom>
-    @Input() assignmentEntries: Readonly<AssignmentEntry[]>
-    @Input() hasPermission: Readonly<boolean>
+    readonly labwork = input.required<Readonly<LabworkAtom>>()
+    readonly assignmentEntries = input.required<Readonly<AssignmentEntry[]>>()
+    readonly hasPermission = input.required<Readonly<boolean>>()
 
-    @Output() assignmentEntriesUpdate: EventEmitter<Readonly<AssignmentEntry[]>>
+    readonly assignmentEntriesUpdate = output<Readonly<AssignmentEntry[]>>()
 
     private subs: Subscription[]
 
     constructor() {
-        this.assignmentEntriesUpdate = new EventEmitter<Readonly<AssignmentEntry[]>>()
         this.subs = []
     }
 
@@ -54,20 +52,20 @@ export class AssignmentPlanEditComponent implements OnDestroy {
 
     onCreate = () => {
         const addEntry = (): Subscription => {
-            const protocol = assignmentEntryProtocol(this.labwork.id)
+            const protocol = assignmentEntryProtocol(this.labwork().id)
             const payload = assignmentEntryFormPayload(DialogMode.create, protocol, this.nextAssignmentIndex())
-            const create$ = createAssignmentEntry$(this.labwork.course.id, this.assignmentPlanService)
-            const mergeEntries = (e: Readonly<AssignmentEntry>) => this.assignmentEntries.concat(e)
+            const create$ = createAssignmentEntry$(this.labwork().course.id, this.assignmentPlanService)
+            const mergeEntries = (e: Readonly<AssignmentEntry>) => this.assignmentEntries().concat(e)
             return subscribe(openDialogFromPayload(this.dialog, payload, create$), compose(mergeEntries, this.emit))
         }
 
         const copyExisting = (): Subscription => {
             const dialog = AssignmentEntryTakeoverDialogComponent.instance(
                 this.dialog,
-                this.labwork
+                this.labwork()
             )
 
-            const takeover = takeoverAssignmentEntries$(this.labwork.course.id, this.assignmentPlanService, this.labwork.id)
+            const takeover = takeoverAssignmentEntries$(this.labwork().course.id, this.assignmentPlanService, this.labwork().id)
             return subscribe(openDialog(dialog, takeover), this.emit)
         }
 
@@ -92,7 +90,7 @@ export class AssignmentPlanEditComponent implements OnDestroy {
         }
 
         const onCreate0 = (): Subscription => {
-            if (isEmpty(this.assignmentEntries)) {
+            if (isEmpty(this.assignmentEntries())) {
                 return choseCreationStrategy()
             } else {
                 return addEntry()
@@ -104,8 +102,8 @@ export class AssignmentPlanEditComponent implements OnDestroy {
 
     onEdit = (entry: AssignmentEntry) => {
         const payload = assignmentEntryFormPayload(DialogMode.edit, {...entry}, entry.index)
-        const update$ = updateAssignmentEntry$(this.labwork.course.id, this.assignmentPlanService)
-        const updateEntries = (e: Readonly<AssignmentEntry>) => this.assignmentEntries.map(x => x.id === e.id ? e : x)
+        const update$ = updateAssignmentEntry$(this.labwork().course.id, this.assignmentPlanService)
+        const updateEntries = (e: Readonly<AssignmentEntry>) => this.assignmentEntries().map(x => x.id === e.id ? e : x)
         const sub = subscribe(openDialogFromPayload(this.dialog, payload, update$), compose(updateEntries, this.emit))
 
         this.subs.push(sub)
@@ -114,16 +112,16 @@ export class AssignmentPlanEditComponent implements OnDestroy {
     onDelete = (entry: AssignmentEntry) => {
         const dialogData = {label: `Termin ${entry.index + 1}. ${entry.label}`, id: entry.id}
         const dialogRef = DeleteDialogComponent.instance(this.dialog, dialogData)
-        const delete$ = deleteAndFetchAssignmentEntry$(this.labwork, this.assignmentPlanService)
+        const delete$ = deleteAndFetchAssignmentEntry$(this.labwork(), this.assignmentPlanService)
         const sub = subscribe(openDialog(dialogRef, delete$), this.emit)
 
         this.subs.push(sub)
     }
 
     canCreate = (): LWMActionType | undefined => {
-        return this.hasPermission ? 'create' : undefined
+        return this.hasPermission() ? 'create' : undefined
     }
 
     private nextAssignmentIndex = (): number =>
-        this.assignmentEntries.length
+        this.assignmentEntries().length
 }

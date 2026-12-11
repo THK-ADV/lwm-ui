@@ -1,4 +1,5 @@
-import {Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild} from '@angular/core'
+import {Component, DestroyRef, OnInit, inject, input, output, viewChild} from '@angular/core'
+import {takeUntilDestroyed, toObservable} from '@angular/core/rxjs-interop'
 import {Observable, Subscription} from 'rxjs'
 import {MatPaginator} from '@angular/material/paginator'
 import {MatSort, Sort, MatSortHeader} from '@angular/material/sort'
@@ -16,53 +17,53 @@ import {MatFormField, MatLabel} from '@angular/material/form-field'
     selector: 'lwm-abstract-table',
     templateUrl: './abstract-table.component.html',
     styleUrls: ['./abstract-table.component.scss'],
-    standalone: true,
     imports: [MatFormField, MatLabel, MatInput, MatTable, MatSort, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatSortHeader, MatCellDef, MatCell, MatButton, MatTooltip, MatIcon, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatPaginator]
 })
-export class AbstractTableComponent<Model> implements OnInit, OnDestroy {
+export class AbstractTableComponent<Model> implements OnInit {
 
-    @Input() columns: TableHeaderColumn[]
-    @Input() tableContent: (model: Readonly<Model>, attr: string) => string
-    @Input() sort: Sort
-    @Input() pageSizeOptions: number[]
-    @Input() canEdit: boolean
-    @Input() canDelete: boolean
-    @Input() filterPredicate: (data: Model, filter: string) => boolean
-    @Input() sortingDataAccessor: (data: Model, property: string) => number
+    readonly columns = input.required<TableHeaderColumn[]>()
+    readonly tableContent = input<(model: Readonly<Model>, attr: string) => string>((model, attr) => model[attr])
+    readonly sort = input.required<Sort>()
+    readonly canEdit = input.required<boolean>()
+    readonly canDelete = input<boolean>()
+    readonly filterPredicate = input<(data: Model, filter: string) => boolean>()
+    readonly data$ = input.required<Observable<Model[]>>()
 
-    @Input() set data$($: Observable<Model[]>) { // TODO: this is the fix for the comment below. apply everywhere
-        this.subscribeAndPush($, data => {
-            this.dataSource.data = data
-            this.sortDataSource()
-        })
-    }
+    readonly pageSizeOptions = [25, 50, 100]
 
-    @ViewChild(MatSort, {static: true}) matSort: MatSort
-    @ViewChild(MatPaginator, {static: true}) paginator: MatPaginator
+    readonly matSort = viewChild.required(MatSort)
+    readonly paginator = viewChild.required(MatPaginator)
 
-    @Output() editEmitter = new EventEmitter<Readonly<Model>>()
-    @Output() deleteEmitter = new EventEmitter<Readonly<Model>>()
+    readonly editEmitter = output<Readonly<Model>>()
+    readonly deleteEmitter = output<Readonly<Model>>()
     // i don't like it that we expose internal details like the DataSource
     // to all users of this component. but the components need to update the
     // data source somehow. maybe this could be a function which takes the
     // current data of the data source and returns new data instead
-    @Output() dataSourceEmitter = new EventEmitter<MatTableDataSource<Model>>()
+    readonly dataSourceEmitter = output<MatTableDataSource<Model>>()
 
     dataSource = new MatTableDataSource<Model>()
-    private subs: Subscription[]
 
     displayedColumns: string[]
 
+    private dataSub?: Subscription
+
     constructor() {
-        this.subs = []
-        this.pageSizeOptions = [25, 50, 100]
-        this.tableContent = (model, attr) => model[attr]
-        this.sortingDataAccessor = (data, property) => data[property]
+        // subscribes to the latest data stream and unsubscribes from the previous one. each stream gets
+        // its own subscription, so a failing request must not end the table's subscription to later streams
+        toObservable(this.data$).pipe(takeUntilDestroyed()).subscribe(data$ => {
+            this.dataSub?.unsubscribe()
+            this.dataSub = subscribe(data$, data => {
+                this.dataSource.data = data
+                this.sortDataSource()
+            })
+        })
+        inject(DestroyRef).onDestroy(() => this.dataSub?.unsubscribe())
     }
 
     ngOnInit(): void {
-        this.displayedColumns = this.columns.map(_ => _.attr)
-        if (this.canDelete || this.canEdit) {
+        this.displayedColumns = this.columns().map(_ => _.attr)
+        if (this.canDelete() || this.canEdit()) {
             this.displayedColumns.push('action')
         }
 
@@ -70,16 +71,11 @@ export class AbstractTableComponent<Model> implements OnInit, OnDestroy {
         this.dataSourceEmitter.emit(this.dataSource)
     }
 
-    ngOnDestroy(): void {
-        this.subs.forEach(_ => _.unsubscribe())
-    }
-
     private setupDataSource = () => {
-        this.dataSource.sortingDataAccessor = this.sortingDataAccessor
-        this.dataSource.paginator = this.paginator
-        this.dataSource.sort = this.matSort
+        this.dataSource.paginator = this.paginator()
+        this.dataSource.sort = this.matSort()
         this.dataSource.sortingDataAccessor = nestedObjectSortingDataAccessor
-        mapUndefined(this.filterPredicate, p => this.dataSource.filterPredicate = p)
+        mapUndefined(this.filterPredicate(), p => this.dataSource.filterPredicate = p)
     }
 
     applyFilter = (filterValue: string) =>
@@ -93,20 +89,17 @@ export class AbstractTableComponent<Model> implements OnInit, OnDestroy {
     }
 
     onSelect = (model: Model) => {
-        if (this.canEdit) {
+        if (this.canEdit()) {
             this.onEdit(model)
         }
     }
 
     private sortDataSource = () =>
-        mapUndefined(this.sort, s => {
-            this.matSort.active = s.active
-            this.matSort.direction = s.direction
-            this.matSort.sortChange.emit(s)
+        mapUndefined(this.sort(), s => {
+            const matSort = this.matSort()
+            matSort.active = s.active
+            matSort.direction = s.direction
+            matSort.sortChange.emit(s)
         })
-
-    private subscribeAndPush = <T>($: Observable<T>, next: (t: T) => void) => {
-        this.subs.push(subscribe($, next))
-    }
 
 }

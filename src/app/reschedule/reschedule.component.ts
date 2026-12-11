@@ -42,7 +42,6 @@ const allReasons = (): RescheduleReason[] => [
     styleUrls: ['./reschedule.component.scss'],
     providers: LWMDateAdapter.defaultProviders(),
     encapsulation: ViewEncapsulation.None,
-    standalone: true,
     imports: [
         MatDialogTitle,
         ReactiveFormsModule,
@@ -62,7 +61,7 @@ const allReasons = (): RescheduleReason[] => [
         RescheduleCreateOwnComponent,
         MatDialogActions,
         MatButton,
-    ],
+    ]
 })
 export class RescheduleComponent implements OnInit, OnDestroy {
     private dialogRef = inject<MatDialogRef<RescheduleComponent, ReportCardRescheduledAtom>>(MatDialogRef)

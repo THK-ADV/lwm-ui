@@ -40,7 +40,6 @@ export const employeeDashboardScheduleEntryEvents = (scheduleEntries: ScheduleEn
     selector: 'app-employee-dashboard',
     templateUrl: './employee-dashboard.component.html',
     styleUrls: ['./employee-dashboard.component.scss'],
-    standalone: true,
     imports: [DashboardCalendarSettingsComponent, DashboardCalLegendComponent, DashboardCalendarComponent]
 })
 export class EmployeeDashboardComponent implements OnInit, OnDestroy {

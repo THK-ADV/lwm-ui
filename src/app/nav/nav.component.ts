@@ -1,11 +1,11 @@
 import {MediaMatcher} from '@angular/cdk/layout'
-import {ChangeDetectorRef, Component, Input, OnDestroy, OnInit, inject} from '@angular/core'
+import {ChangeDetectorRef, Component, OnDestroy, OnInit, inject, input} from '@angular/core'
 import {from, identity, Subscription} from 'rxjs'
 import {AuthorityAtom} from '../models/authority.model'
 import {Config} from '../models/config.model'
 import {User} from '../models/user.model'
 import {CourseAtom} from '../models/course.model'
-import {KeycloakService} from 'keycloak-angular'
+import Keycloak from 'keycloak-js'
 import {getInitials} from '../utils/component.utils'
 import {isAdmin} from '../utils/role-checker'
 import {ActivatedRoute, Router, RouterLink, RouterLinkActive} from '@angular/router'
@@ -23,7 +23,6 @@ import {MatToolbar} from '@angular/material/toolbar'
     selector: 'app-nav',
     templateUrl: './nav.component.html',
     styleUrls: ['./nav.component.scss'],
-    standalone: true,
     imports: [MatToolbar, MatIconButton, MatIcon, SearchComponent, MatSidenavContainer, MatSidenav, RouterLink, MatNavList, MatListSubheaderCssMatStyler, MatListItem, RouterLinkActive, MatSidenavContent]
 })
 export class NavComponent implements OnInit, OnDestroy {
@@ -31,9 +30,9 @@ export class NavComponent implements OnInit, OnDestroy {
     private readonly media = inject(MediaMatcher)
     private readonly route = inject(ActivatedRoute)
     private readonly router = inject(Router)
-    private readonly keycloakService = inject(KeycloakService)
+    private readonly keycloak = inject(Keycloak)
 
-    @Input() authorities: AuthorityAtom[]
+    readonly authorities = input.required<AuthorityAtom[]>()
 
     private sub: Subscription
     readonly configs: Config[]
@@ -68,9 +67,9 @@ export class NavComponent implements OnInit, OnDestroy {
     }
 
     private updateUI = () => {
-        const [roleAuths, moduleAuths] = partition(this.authorities, a => a.course === undefined)
+        const [roleAuths, moduleAuths] = partition(this.authorities(), a => a.course === undefined)
 
-        this.user = this.authorities[0].user
+        this.user = this.authorities()[0].user
 
         this.moduleAuthorities = moduleAuths
             .sort((a, b) => (a.course as CourseAtom).abbreviation.localeCompare((b.course as CourseAtom).abbreviation))
@@ -83,7 +82,7 @@ export class NavComponent implements OnInit, OnDestroy {
     logout = (): void => {
         this.sub = subscribe(
             from(this.router.navigate(['/']))
-                .pipe(switchMap(_ => from(this.keycloakService.logout()))),
+                .pipe(switchMap(_ => from(this.keycloak.logout()))),
             identity
         )
     }

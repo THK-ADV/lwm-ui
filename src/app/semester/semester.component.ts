@@ -14,7 +14,6 @@ import {isUniqueEntity} from '../models/unique.entity.model'
     selector: 'lwm-semester',
     templateUrl: './semester.component.html',
     styleUrls: ['./semester.component.scss'],
-    standalone: true,
     imports: [AbstractCrudComponent]
 })
 export class SemesterComponent {

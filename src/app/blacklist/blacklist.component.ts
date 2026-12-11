@@ -36,7 +36,6 @@ import {AbstractTableComponent} from '../abstract-table/abstract-table.component
     selector: 'lwm-blacklist',
     templateUrl: './blacklist.component.html',
     styleUrls: ['./blacklist.component.scss'],
-    standalone: true,
     imports: [AbstractHeaderComponent, AbstractTableComponent]
 })
 export class BlacklistComponent implements OnDestroy {

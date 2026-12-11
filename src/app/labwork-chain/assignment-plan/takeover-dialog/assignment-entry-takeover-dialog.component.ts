@@ -18,7 +18,6 @@ import {MatCard, MatCardContent} from '@angular/material/card'
     selector: 'lwm-assignment-entry-takeover-dialog',
     templateUrl: './assignment-entry-takeover-dialog.component.html',
     styleUrls: ['./assignment-entry-takeover-dialog.component.scss'],
-    standalone: true,
     imports: [MatDialogTitle, MatDialogContent, MatCard, MatCardContent, MatFormField, MatLabel, MatSelect, MatOption, MatDialogActions, MatButton, AsyncPipe]
 })
 export class AssignmentEntryTakeoverDialogComponent implements OnInit, OnDestroy {

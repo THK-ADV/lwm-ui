@@ -1,7 +1,7 @@
-import {Component, EventEmitter, Input, OnDestroy, OnInit, Output, inject} from '@angular/core'
+import {Component, OnDestroy, OnInit, computed, inject, input, linkedSignal, output} from '@angular/core'
 import {LabworkAtom} from '../../../models/labwork.model'
 import {Conflict, ScheduleEntryService, SchedulePreview} from '../../../services/schedule-entry.service'
-import {compose, foldUndefined, isEmpty, maxBy, minBy, nonEmpty, subscribe} from '../../../utils/functions'
+import {compose, foldUndefined, isEmpty, mapUndefined, maxBy, minBy, nonEmpty, subscribe} from '../../../utils/functions'
 import {MatDialog} from '@angular/material/dialog'
 import {openDialog} from '../../../shared-dialogs/dialog-open-combinator'
 import {GroupPreviewModalComponent} from './group-preview-modal/group-preview-modal.component'
@@ -22,7 +22,6 @@ interface SchedulePreviewResult {
     selector: 'lwm-group-preview',
     templateUrl: './group-preview.component.html',
     styleUrls: ['./group-preview.component.scss'],
-    standalone: true,
     imports: [AbstractHeaderComponent, AbstractGroupViewComponent, JsonPipe]
 })
 export class GroupPreviewComponent implements OnInit, OnDestroy {
@@ -31,50 +30,45 @@ export class GroupPreviewComponent implements OnInit, OnDestroy {
     private readonly loadingService = inject(LoadingService)
 
     constructor() {
-        this.schedulePreviewEmitter = new EventEmitter<SchedulePreview>()
         this.subs = []
-        this.scheduleEntries = []
     }
 
-    @Input() labwork: Readonly<LabworkAtom>
-    @Input() applications: Readonly<number>
-    @Input() hasPermission: Readonly<boolean>
+    readonly labwork = input.required<Readonly<LabworkAtom>>()
+    readonly applications = input.required<Readonly<number>>()
+    readonly hasPermission = input.required<Readonly<boolean>>()
 
-    @Input() set preview(maybePreview: Readonly<SchedulePreview> | undefined) {
-        const setPreview = (p: Readonly<SchedulePreview>) => {
-            this.scheduleEntries = p.schedule.entries
-            this.previewResult = {conflicts: p.conflicts, fitness: p.fitness}
-        }
+    readonly preview = input<Readonly<SchedulePreview>>()
 
-        const resetPreview = () => {
-            this.scheduleEntries = []
-            this.previewResult = undefined
-        }
+    // the preview is reset while a new one is fetched
+    private readonly currentPreview = linkedSignal(() => this.preview())
 
-        foldUndefined(maybePreview, setPreview, resetPreview)
-    }
+    readonly scheduleEntries = computed<Readonly<ScheduleEntryLike[]>>(() =>
+        this.currentPreview()?.schedule.entries ?? []
+    )
 
-    @Output() schedulePreviewEmitter: EventEmitter<SchedulePreview>
+    readonly previewResult = computed<SchedulePreviewResult | undefined>(() =>
+        mapUndefined(this.currentPreview(), p => ({conflicts: p.conflicts, fitness: p.fitness}))
+    )
+
+    readonly schedulePreviewEmitter = output<SchedulePreview>()
 
     headerTitle: string
-    scheduleEntries: ScheduleEntryLike[]
-    previewResult: SchedulePreviewResult | undefined
     private subs: Subscription[]
 
     ngOnInit() {
         console.log('group preview component loaded')
 
-        this.headerTitle = `Gruppen-Vorschau für ${this.labwork.label}`
+        this.headerTitle = `Gruppen-Vorschau für ${this.labwork().label}`
     }
 
     ngOnDestroy = () => this.subs.forEach(s => s.unsubscribe())
 
     canPreview = (): ActionType[] =>
-        this.hasPermission ? [{type: 'preview', label: 'Vorschau'}] : []
+        this.hasPermission() ? [{type: 'preview', label: 'Vorschau'}] : []
 
     onPreview = () => {
         const preview$ = openDialog(
-            GroupPreviewModalComponent.instance(this.dialog, this.applications),
+            GroupPreviewModalComponent.instance(this.dialog, this.applications()),
             compose(this.fetchPreview, withSpinning(this.loadingService))
         )
 
@@ -83,25 +77,25 @@ export class GroupPreviewComponent implements OnInit, OnDestroy {
     }
 
     hasConflicts = () =>
-        foldUndefined(this.previewResult, r => !isEmpty(r.conflicts), () => false)
+        foldUndefined(this.previewResult(), r => !isEmpty(r.conflicts), () => false)
 
     hasScheduleEntries = () =>
-        nonEmpty(this.scheduleEntries)
+        nonEmpty(this.scheduleEntries())
 
     firstDate = () => {
-        const min = minBy(this.scheduleEntries, (lhs, rhs) => lhs.date.getTime() < rhs.date.getTime())
+        const min = minBy(this.scheduleEntries(), (lhs, rhs) => lhs.date.getTime() < rhs.date.getTime())
         return this.getFormattedDate(min)
     }
 
     lastDate = () => {
-        const max = maxBy(this.scheduleEntries, (lhs, rhs) => lhs.date.getTime() > rhs.date.getTime())
+        const max = maxBy(this.scheduleEntries(), (lhs, rhs) => lhs.date.getTime() > rhs.date.getTime())
         return this.getFormattedDate(max)
     }
 
     private getFormattedDate = entry => foldUndefined(entry, e => format(e.date, 'dd.MM.yyyy'), () => 'Kein Eintrag')
 
     private fetchPreview = (config: SchedulePreviewConfig): Observable<SchedulePreview> => {
-        this.preview = undefined
-        return fetchPreview(this.scheduleService, this.labwork)(config)
+        this.currentPreview.set(undefined)
+        return fetchPreview(this.scheduleService, this.labwork())(config)
     }
 }

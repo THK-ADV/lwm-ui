@@ -10,7 +10,6 @@ import {FormInputString} from '../shared-dialogs/forms/form.input.string'
     selector: 'lwm-degree',
     templateUrl: './degree.component.html',
     styleUrls: ['./degree.component.scss'],
-    standalone: true,
     imports: [AbstractCrudComponent]
 })
 export class DegreeComponent {

@@ -5,7 +5,6 @@ import {AbstractHeaderComponent} from '../../abstract-header/abstract-header.com
     selector: 'lwm-privacy',
     templateUrl: './privacy.component.html',
     styleUrls: ['./privacy.component.scss'],
-    standalone: true,
     imports: [AbstractHeaderComponent]
 })
 export class PrivacyComponent implements OnInit {

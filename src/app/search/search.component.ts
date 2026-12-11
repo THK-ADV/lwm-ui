@@ -1,4 +1,4 @@
-import {Component, Input, OnDestroy, OnInit, inject} from '@angular/core'
+import {Component, OnDestroy, OnInit, inject, input} from '@angular/core'
 import {FormControl, ReactiveFormsModule, FormsModule} from '@angular/forms'
 import {UserService} from '../services/user.service'
 import {formatUser} from '../utils/component.utils'
@@ -19,14 +19,13 @@ import {MatInput} from '@angular/material/input'
     selector: 'lwm-search',
     templateUrl: './search.component.html',
     styleUrls: ['./search.component.scss'],
-    standalone: true,
     imports: [ReactiveFormsModule, FormsModule, MatInput, MatAutocompleteTrigger, MatAutocomplete, MatOption, AsyncPipe, HighlightPipe]
 })
 export class SearchComponent implements OnInit, OnDestroy {
     private readonly userService = inject(UserService)
     private readonly router = inject(Router)
 
-    @Input() auths: AuthorityAtom[]
+    readonly auths = input.required<AuthorityAtom[]>()
 
     users: User[] = []
     userControl = new FormControl()
@@ -39,7 +38,7 @@ export class SearchComponent implements OnInit, OnDestroy {
     }
 
     ngOnInit() {
-        const course = this.auths[0].course
+        const course = this.auths()[0].course
         if (course) {
             this.sub = subscribe(this.userService.allStudentsRestricted(course.id), users => {
                 users = users.sort((a, b) => a.lastname.localeCompare(b.lastname) || a.firstname.localeCompare(b.firstname))

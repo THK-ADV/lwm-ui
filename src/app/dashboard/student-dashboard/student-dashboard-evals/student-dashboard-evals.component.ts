@@ -1,17 +1,16 @@
-import {Component, Input, OnInit} from '@angular/core'
+import {Component, OnInit, input} from '@angular/core'
 import {DashboardEvaluationResult} from '../../../models/dashboard.model'
 
 @Component({
     selector: 'lwm-student-dashboard-evals',
     templateUrl: './student-dashboard-evals.component.html',
-    styleUrls: ['./student-dashboard-evals.component.scss'],
-    standalone: true
+    styleUrls: ['./student-dashboard-evals.component.scss']
 })
 export class StudentDashboardEvalsComponent implements OnInit {
 
     // TODO style
 
-    @Input() evals: DashboardEvaluationResult[]
+    readonly evals = input.required<DashboardEvaluationResult[]>()
 
     constructor() {
     }
@@ -20,5 +19,5 @@ export class StudentDashboardEvalsComponent implements OnInit {
     }
 
     hasPassedLabworks = () =>
-        this.evals.length > 0
+        this.evals().length > 0
 }

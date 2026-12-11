@@ -1,4 +1,4 @@
-import {Component, EventEmitter, Input, OnInit, Output, inject} from '@angular/core'
+import {Component, OnInit, inject, input, output} from '@angular/core'
 import {LabworkAtom} from '../../../models/labwork.model'
 import {ScheduleEntryAtom} from '../../../models/schedule-entry.model'
 import {makeScheduleEntryEvents, ScheduleEntryEvent, ScheduleEntryProps} from './schedule-view-model'
@@ -22,7 +22,6 @@ import {AbstractScheduleViewComponent} from '../../abstract-schedule-view/abstra
     selector: 'lwm-schedule',
     templateUrl: './schedule.component.html',
     styleUrls: ['./schedule.component.scss'],
-    standalone: true,
     imports: [AbstractHeaderComponent, AbstractScheduleViewComponent]
 })
 export class ScheduleComponent implements OnInit {
@@ -32,32 +31,29 @@ export class ScheduleComponent implements OnInit {
     private readonly labworkService = inject(LabworkService)
     private readonly loadingService = inject(LoadingService)
 
-    @Input() labwork: Readonly<LabworkAtom>
-    @Input() scheduleEntries: Readonly<ScheduleEntryAtom[]>
-    @Input() timetable: Readonly<TimetableAtom>
-    @Input() hasReportCards: Readonly<boolean>
-    @Input() hasPermission: Readonly<boolean>
+    readonly labwork = input.required<Readonly<LabworkAtom>>()
+    readonly scheduleEntries = input.required<Readonly<ScheduleEntryAtom[]>>()
+    readonly timetable = input.required<Readonly<TimetableAtom>>()
+    readonly hasReportCards = input.required<Readonly<boolean>>()
+    readonly hasPermission = input.required<Readonly<boolean>>()
 
-    @Output() deleteScheduleEmitter: EventEmitter<void>
-    @Output() deleteReportCardsEmitter: EventEmitter<void>
-    @Output() updateLabworkEmitter: EventEmitter<LabworkAtom>
+    readonly deleteScheduleEmitter = output<void>()
+    readonly deleteReportCardsEmitter = output<void>()
+    readonly updateLabworkEmitter = output<LabworkAtom>()
 
     dates: ScheduleEntryEvent<ScheduleEntryProps>[]
     headerTitle: string
     private readonly subs: Subscription[]
 
     constructor() {
-        this.deleteScheduleEmitter = new EventEmitter<void>()
-        this.deleteReportCardsEmitter = new EventEmitter<void>()
-        this.updateLabworkEmitter = new EventEmitter<LabworkAtom>()
         this.subs = []
     }
 
     ngOnInit() {
         console.log('schedule component loaded')
 
-        this.headerTitle = `Staffelplan für ${this.labwork.label}`
-        this.updateCalendar(this.scheduleEntries)
+        this.headerTitle = `Staffelplan für ${this.labwork().label}`
+        this.updateCalendar(this.scheduleEntries())
     }
 
     private updateCalendar = (scheduleEntries: Readonly<ScheduleEntryAtom[]>) => {
@@ -65,14 +61,14 @@ export class ScheduleComponent implements OnInit {
         this.dates = makeScheduleEntryEvents(scheduleEntries)
     }
 
-    canDelete = (): ActionType[] => this.hasPermission ? [{type: 'delete', label: undefined}] : []
+    canDelete = (): ActionType[] => this.hasPermission() ? [{type: 'delete', label: undefined}] : []
 
     onDelete = () => {
         const dialogRef = DeleteDialogComponent.instance(
             this.dialog,
             {
-                id: this.labwork.id,
-                label: this.hasReportCards ?
+                id: this.labwork().id,
+                label: this.hasReportCards() ?
                     'Staffelplan inkl. Notenhefte' :
                     'Staffelplan'
             }
@@ -94,12 +90,12 @@ export class ScheduleComponent implements OnInit {
     }
 
     private delete$ = (): Observable<unknown> => {
-        const resetSchedule$ = () => deleteSchedule(this.labwork.course.id, this.labwork.id, this.scheduleService)
+        const resetSchedule$ = () => deleteSchedule(this.labwork().course.id, this.labwork().id, this.scheduleService)
         const resetAll$ = () => resetSchedule$().pipe(
-            switchMap(_ => deleteReportCardEntries(this.labwork.course.id, this.labwork.id, this.reportCardService)),
-            switchMap(_ => updateLabwork$(this.labworkService, this.labwork, u => ({...u, published: false})))
+            switchMap(_ => deleteReportCardEntries(this.labwork().course.id, this.labwork().id, this.reportCardService)),
+            switchMap(_ => updateLabwork$(this.labworkService, this.labwork(), u => ({...u, published: false})))
         )
 
-        return this.hasReportCards ? resetAll$() : resetSchedule$()
+        return this.hasReportCards() ? resetAll$() : resetSchedule$()
     }
 }

@@ -1,4 +1,4 @@
-import {Component, Input, OnDestroy, OnInit, inject} from '@angular/core'
+import {Component, OnDestroy, OnInit, inject, input} from '@angular/core'
 import {ReportCardEntryAtom} from '../models/report-card-entry.model'
 import {MatDialog} from '@angular/material/dialog'
 import {MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow} from '@angular/material/table'
@@ -39,7 +39,6 @@ export interface ReportCardTableModel {
     selector: 'lwm-report-card-table',
     templateUrl: './report-card-table.component.html',
     styleUrls: ['./report-card-table.component.scss'],
-    standalone: true,
     imports: [MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, TernaryEntryTypeToggleComponent, EntryTypeBonusFieldComponent, ReportCardEntryRowRescheduleComponent, MatButton, MatTooltip, MatIcon, MatBadge, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow]
 })
 export class ReportCardTableComponent implements OnInit, OnDestroy {
@@ -49,32 +48,29 @@ export class ReportCardTableComponent implements OnInit, OnDestroy {
     constructor() {
         this.displayedColumns = []
         this.subs = []
-        this.tableContentFor = (e, attr) => e[attr]
-        this.allowRescheduling = false
-        this.allowAnnotations = false
     }
 
     // Permissions
-    @Input() auths: Readonly<AuthorityAtom[]>
-    @Input() allowRescheduling: boolean
-    @Input() allowAnnotations: boolean
+    readonly auths = input.required<Readonly<AuthorityAtom[]>>()
+    readonly allowRescheduling = input(false)
+    readonly allowAnnotations = input(false)
     canReschedule: boolean
     canAnnotate: boolean
     canApprove: boolean
 
     // Content
-    @Input() tableModel: ReportCardTableModel
-    @Input() tableContentFor: (e: Readonly<ReportCardEntryAtom>, attr: string) => string
+    readonly tableModel = input.required<ReportCardTableModel>()
+    readonly tableContentFor = input<(e: Readonly<ReportCardEntryAtom>, attr: string) => string>((e, attr) => e[attr])
     displayedColumns: string []
 
     private subs: Subscription[]
 
     ngOnInit() {
-        this.canReschedule = this.allowRescheduling && this.hasReschedulePermission(this.auths)
-        this.canAnnotate = this.allowAnnotations && this.hasAnnotationPermission(this.auths)
-        this.canApprove = this.hasApprovalPermission(this.auths)
+        this.canReschedule = this.allowRescheduling() && this.hasReschedulePermission(this.auths())
+        this.canAnnotate = this.allowAnnotations() && this.hasAnnotationPermission(this.auths())
+        this.canApprove = this.hasApprovalPermission(this.auths())
 
-        const c = this.tableModel.columns.map(_ => _.attr)
+        const c = this.tableModel().columns.map(_ => _.attr)
 
         if (this.canReschedule || this.canAnnotate) {
             c.push('action')
@@ -105,7 +101,7 @@ export class ReportCardTableComponent implements OnInit, OnDestroy {
 
     openRescheduleDialog = (e: ReportCardTableEntry) => {
         const updateTable = (rs: ReportCardRescheduledAtom) => {
-            const update = updateDataSource(this.tableModel.dataSource, this.alertService)
+            const update = updateDataSource(this.tableModel().dataSource, this.alertService)
             update(
                 {...e, reschedules: [...e.reschedules, rs]},
                 (lhs, rhs) => lhs.entry.id === rhs.entry.id
@@ -122,7 +118,7 @@ export class ReportCardTableComponent implements OnInit, OnDestroy {
 
     openAnnotationDialog = (e: ReportCardTableEntry) => {
         const updateAnnotations = (f: (annotations: number) => number) => {
-            const update = updateDataSource(this.tableModel.dataSource)
+            const update = updateDataSource(this.tableModel().dataSource)
             update(
                 {...e, annotationCount: f(e.annotationCount)},
                 (a, b) => a.entry.id === b.entry.id
@@ -131,7 +127,7 @@ export class ReportCardTableComponent implements OnInit, OnDestroy {
 
         this.subs.push(
             subscribe(
-                openDialog(AnnotationComponent.instance(this.dialog, e.entry, this.auths[0].user), _ => of(_)),
+                openDialog(AnnotationComponent.instance(this.dialog, e.entry, this.auths()[0].user), _ => of(_)),
                 ([_, action]) => {
                     switch (action) {
                         case AnnotationDialogAction.create:

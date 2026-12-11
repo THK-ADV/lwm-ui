@@ -1,4 +1,4 @@
-import {Component, EventEmitter, Input, Output, inject} from '@angular/core'
+import {Component, inject, input, linkedSignal, output} from '@angular/core'
 import {LabworkAtom} from '../../../models/labwork.model'
 import {Observable, Subscription} from 'rxjs'
 import {MatDialog} from '@angular/material/dialog'
@@ -30,7 +30,6 @@ import {AbstractBlacklistTimetableViewComponent} from '../../abstract-blacklist-
     selector: 'lwm-timetable-blacklists-edit',
     templateUrl: './timetable-blacklists-edit.component.html',
     styleUrls: ['./timetable-blacklists-edit.component.scss'],
-    standalone: true,
     imports: [AbstractBlacklistTimetableViewComponent]
 })
 export class TimetableBlacklistsEditComponent {
@@ -38,23 +37,25 @@ export class TimetableBlacklistsEditComponent {
     private readonly blacklistService = inject(BlacklistService)
     private readonly timetableService = inject(TimetableService)
 
-    @Input() labwork: Readonly<LabworkAtom>
-    @Input() timetable: Readonly<TimetableAtom>
-    @Input() hasPermission: Readonly<boolean>
+    readonly labwork = input.required<Readonly<LabworkAtom>>()
+    readonly timetable = input.required<Readonly<TimetableAtom>>()
+    readonly hasPermission = input.required<Readonly<boolean>>()
 
-    @Output() timetableUpdate: EventEmitter<TimetableAtom>
+    // the timetable including the updates made in this view
+    protected readonly currentTimetable = linkedSignal(() => this.timetable())
+
+    readonly timetableUpdate = output<TimetableAtom>()
 
     private readonly subs: Subscription[]
 
     constructor() {
-        this.timetableUpdate = new EventEmitter<TimetableAtom>()
         this.subs = []
     }
 
     private updateDataSource = (t: TimetableAtom) => {
         console.log('updating blacklist entries')
 
-        this.timetable = t
+        this.currentTimetable.set(t)
         this.timetableUpdate.emit(t)
     }
 
@@ -63,7 +64,7 @@ export class TimetableBlacklistsEditComponent {
     }
 
     canCreate = (): LWMActionType | undefined => {
-        return this.hasPermission ? 'create' : undefined
+        return this.hasPermission() ? 'create' : undefined
     }
 
     onCreate = () => {
@@ -71,7 +72,7 @@ export class TimetableBlacklistsEditComponent {
         const payload: FormPayload<BlacklistProtocol> = {
             headerTitle: dialogTitle(mode, 'Lokale Blacklist'),
             submitTitle: dialogSubmitTitle(mode),
-            data: localBlacklistCreationInputData(`${this.labwork.label}, ${this.labwork.semester.abbreviation}`),
+            data: localBlacklistCreationInputData(`${this.labwork().label}, ${this.labwork().semester.abbreviation}`),
             makeProtocol: createLocalBlacklistFromOutputData  // TODO maybe we should merge withCreateProtocol with makeProtocol and give the user the chance to catch up with disabled updates. since they are always used together. don't they?
         }
 
@@ -79,7 +80,7 @@ export class TimetableBlacklistsEditComponent {
             openDialogFromPayload(
                 this.dialog,
                 payload,
-                addBlacklistToTimetable$(this.timetableService, this.blacklistService, this.timetable) // TODO this should be handled by the backend (see delete)
+                addBlacklistToTimetable$(this.timetableService, this.blacklistService, this.currentTimetable()) // TODO this should be handled by the backend (see delete)
             )
         )
     }
@@ -97,7 +98,7 @@ export class TimetableBlacklistsEditComponent {
             openDialogFromPayload(
                 this.dialog,
                 payload,
-                updateBlacklistInTimetable$(this.blacklistService, this.timetable, blacklist.id)
+                updateBlacklistInTimetable$(this.blacklistService, this.currentTimetable(), blacklist.id)
             )
         )
     }
@@ -111,7 +112,7 @@ export class TimetableBlacklistsEditComponent {
         this.updateDataSource$(
             openDialog(
                 deleteRef,
-                removeBlacklistFromTimetable$(this.timetableService, this.timetable)
+                removeBlacklistFromTimetable$(this.timetableService, this.currentTimetable())
             )
         )
     }

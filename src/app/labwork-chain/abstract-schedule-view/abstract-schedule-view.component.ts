@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, ViewChild } from "@angular/core";
+import { Component, OnInit, effect, input, viewChild } from "@angular/core";
 import { FullCalendarComponent, FullCalendarModule } from "@fullcalendar/angular";
 import { CalendarOptions } from "@fullcalendar/core";
 import { calendarPlugins } from "../../utils/calendar-plugins";
@@ -16,21 +16,15 @@ import {
     selector: "lwm-abstract-schedule-view",
     templateUrl: "./abstract-schedule-view.component.html",
     styleUrls: ["./abstract-schedule-view.component.scss"],
-    standalone: true,
-    imports: [FullCalendarModule],
+    imports: [FullCalendarModule]
 })
 export class AbstractScheduleViewComponent implements OnInit {
-  @Input() labwork: Readonly<LabworkAtom>;
-  @Input() timetable: Readonly<TimetableAtom>;
+  readonly labwork = input.required<Readonly<LabworkAtom>>();
+  readonly timetable = input.required<Readonly<TimetableAtom>>();
 
-  @Input() set dates(dates: ScheduleEntryEvent<ScheduleEntryProps>[]) {
-    this.allDates = dates.concat(
-      makeBlacklistEvents(this.timetable.localBlacklist)
-    );
-    this.calendarOptions.events = this.allDates;
-  }
+  readonly dates = input.required<ScheduleEntryEvent<ScheduleEntryProps>[]>();
 
-  @ViewChild("calendar") calendar: FullCalendarComponent;
+  readonly calendar = viewChild.required<FullCalendarComponent>("calendar");
 
   allDates: ScheduleEntryEvent<ScheduleEntryProps>[] = [];
 
@@ -57,6 +51,15 @@ export class AbstractScheduleViewComponent implements OnInit {
     weekNumbers: true,
   };
 
+  constructor() {
+    effect(() => {
+      this.allDates = this.dates().concat(
+        makeBlacklistEvents(this.timetable().localBlacklist)
+      );
+      this.calendarOptions.events = this.allDates;
+    });
+  }
+
   ngOnInit() {
     this.calendarOptions.customButtons = {
       labworkStart: {
@@ -67,23 +70,23 @@ export class AbstractScheduleViewComponent implements OnInit {
       list: { text: "Liste", click: this.showListView },
     };
     this.calendarOptions.validRange = {
-      start: this.labwork.semester.start,
-      end: this.labwork.semester.end,
+      start: this.labwork().semester.start,
+      end: this.labwork().semester.end,
     };
-    this.calendarOptions.initialDate = this.timetable.start;
+    this.calendarOptions.initialDate = this.timetable().start;
   }
 
   showLabworkStartDate = () =>
-    this.calendar.getApi().gotoDate(this.timetable.start);
+    this.calendar().getApi().gotoDate(this.timetable().start);
 
   showMonthView = () => {
     this.updateTitle("month");
-    this.calendar.getApi().changeView("dayGridMonth");
+    this.calendar().getApi().changeView("dayGridMonth");
   };
 
   showListView = () => {
     this.updateTitle("list");
-    this.calendar.getApi().changeView("listWeek");
+    this.calendar().getApi().changeView("listWeek");
   };
 
   private updateTitle = (view: CalendarView) => {

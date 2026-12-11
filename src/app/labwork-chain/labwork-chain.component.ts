@@ -1,4 +1,4 @@
-import {Component, OnDestroy, OnInit, ViewChild, inject} from '@angular/core'
+import {Component, OnDestroy, OnInit, inject, viewChild} from '@angular/core'
 import {Observable, Subscription} from 'rxjs'
 import {LabworkAtom} from '../models/labwork.model'
 import {ActivatedRoute} from '@angular/router'
@@ -54,7 +54,6 @@ type GroupViewMode = 'waitingForApplications' | 'waitingForPreview' | 'groupsPre
     selector: 'lwm-labwork-chain',
     templateUrl: './labwork-chain.component.html',
     styleUrls: ['./labwork-chain.component.scss'],
-    standalone: true,
     imports: [MatStepper, MatStep, MatButton, MatStepperPrevious, MatIcon, MatStepperNext, AssignmentPlanComponent, AssignmentPlanEditComponent, TimetableViewComponent, TimetableEditComponent, TimetableBlacklistViewComponent, TimetableBlacklistsEditComponent, AbstractHeaderComponent, GroupPreviewComponent, GroupImmutableComponent, ScheduleComponent, SchedulePreviewComponent, ClosingComponent, ReportCardsComponent]
 })
 export class LabworkChainComponent implements OnInit, OnDestroy {
@@ -79,7 +78,7 @@ export class LabworkChainComponent implements OnInit, OnDestroy {
 
     steps: Step[]
 
-    @ViewChild('stepper') stepper: MatStepper
+    readonly stepper = viewChild.required<MatStepper>('stepper')
 
     constructor() {
         this.subs = []
@@ -142,7 +141,7 @@ export class LabworkChainComponent implements OnInit, OnDestroy {
         this.jumpToGroups()
     }
 
-    private jumpToGroups = () => this.stepper.selectedIndex = Step.groups.valueOf()
+    private jumpToGroups = () => this.stepper().selectedIndex = Step.groups.valueOf()
 
     private fetchChainData = () => {
         const s1 = fetchLabwork(this.route, this.labworkService, labwork => {

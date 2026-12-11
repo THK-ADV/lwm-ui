@@ -1,5 +1,5 @@
 import {Injectable, inject} from '@angular/core'
-import {KeycloakService} from 'keycloak-angular'
+import Keycloak from 'keycloak-js'
 import {mapUndefined} from '../utils/functions'
 
 export type KeycloakTokenKey = 'systemId' | 'status'
@@ -10,10 +10,10 @@ export type KeycloakUserStatus = 'employee' | 'student' | 'lecturer'
     providedIn: 'root'
 })
 export class KeycloakTokenService {
-    private keycloak = inject(KeycloakService)
+    private readonly keycloak = inject(Keycloak)
 
     get = (key: KeycloakTokenKey): string | undefined =>
-        mapUndefined(this.keycloak.getKeycloakInstance().tokenParsed, t => t[key])
+        mapUndefined(this.keycloak.tokenParsed, t => t[key])
 
     hasUserStatus = (status: KeycloakUserStatus): boolean =>
         this.get('status') === status

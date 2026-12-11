@@ -1,7 +1,7 @@
 <h2>Ausgewertete Praktika</h2>
 
 @if (hasPassedLabworks()) {
-    @for (eval of evals; track eval) {
+    @for (eval of evals(); track eval) {
         <p>
             <span>{{eval.course}} - {{eval.semester}}: </span>
             <span>{{eval.passed ? 'bestanden' : 'nicht bestanden'}}</span>

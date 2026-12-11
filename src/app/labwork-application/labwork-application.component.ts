@@ -37,7 +37,6 @@ import {AbstractTableComponent} from '../abstract-table/abstract-table.component
     selector: 'lwm-labwork-application',
     templateUrl: './labwork-application.component.html',
     styleUrls: ['./labwork-application.component.scss'],
-    standalone: true,
     imports: [AbstractHeaderComponent, AbstractTableComponent]
 })
 export class LabworkApplicationComponent implements OnInit, OnDestroy {

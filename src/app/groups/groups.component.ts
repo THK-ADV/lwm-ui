@@ -20,7 +20,6 @@ import {ActionType, AbstractHeaderComponent} from '../abstract-header/abstract-h
     selector: 'lwm-groups',
     templateUrl: './groups.component.html',
     styleUrls: ['./groups.component.scss'],
-    standalone: true,
     imports: [AbstractHeaderComponent, CardListComponent]
 })
 export class GroupsComponent implements OnInit {

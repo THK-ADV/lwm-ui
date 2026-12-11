@@ -1,4 +1,4 @@
-import {Component, OnDestroy, OnInit, ViewChild, inject} from '@angular/core'
+import {Component, OnDestroy, OnInit, effect, inject, viewChild} from '@angular/core'
 import {ActivatedRoute, Router} from '@angular/router'
 import {groupBy, map, mergeAll, switchMap, tap, toArray} from 'rxjs/operators'
 import {CourseService} from '../services/course.service'
@@ -66,7 +66,6 @@ interface GroupedLabwork {
     selector: 'app-course.detail',
     templateUrl: './labworks.component.html',
     styleUrls: ['./labworks.component.scss'],
-    standalone: true,
     imports: [CourseDetailComponent, AbstractHeaderComponent, MatAccordion, MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, MatExpansionPanelDescription, MatExpansionPanelContent, MatTable, MatSort, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatSortHeader, MatCellDef, MatCell, MatIcon, TableActionButtonComponent, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, AsyncPipe, KeyValuePipe]
 })
 export class LabworksComponent implements OnInit, OnDestroy {
@@ -103,9 +102,8 @@ export class LabworksComponent implements OnInit, OnDestroy {
         return {label: '', description: '', semester: '', course: '', degree: '', subscribable: false, published: false}
     }
 
-    @ViewChild(MatSort) set matSort(ms: MatSort) { // MatSort hasStatus undefined if data hasStatus loaded asynchronously
-        this.dataSource.sort = ms
-    }
+    // MatSort is undefined until the asynchronously loaded data is rendered
+    private readonly matSort = viewChild(MatSort)
 
     constructor() {
         this.hasPermission = false
@@ -113,6 +111,8 @@ export class LabworksComponent implements OnInit, OnDestroy {
         this.subs = []
         this.labworkActions = []
         this.dataSource.sortingDataAccessor = nestedObjectSortingDataAccessor
+
+        effect(() => this.dataSource.sort = this.matSort() ?? null)
     }
 
     // TODO a) group results in backend

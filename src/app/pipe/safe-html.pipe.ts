@@ -2,8 +2,7 @@ import {Pipe, PipeTransform, SecurityContext, inject} from '@angular/core'
 import {DomSanitizer} from '@angular/platform-browser'
 
 @Pipe({
-    name: 'safeHtml',
-    standalone: true
+    name: 'safeHtml'
 })
 export class SafeHtmlPipe implements PipeTransform {
     private dom = inject(DomSanitizer)

@@ -1,4 +1,4 @@
-import {Component, Input} from '@angular/core'
+import {Component, input} from '@angular/core'
 import {LabworkAtom} from '../../../models/labwork.model'
 import {AssignmentEntry} from '../../../models/assignment-plan.model'
 import {AbstractAssignmentPlanViewComponent} from '../../abstract-assignment-plan-view/abstract-assignment-plan-view.component'
@@ -7,10 +7,9 @@ import {AbstractAssignmentPlanViewComponent} from '../../abstract-assignment-pla
     selector: 'lwm-assignment-plan',
     templateUrl: './assignment-plan.component.html',
     styleUrls: ['./assignment-plan.component.scss'],
-    standalone: true,
     imports: [AbstractAssignmentPlanViewComponent]
 })
 export class AssignmentPlanComponent {
-    @Input() labwork: Readonly<LabworkAtom>
-    @Input() assignmentEntries: Readonly<AssignmentEntry[]>
+    readonly labwork = input.required<Readonly<LabworkAtom>>()
+    readonly assignmentEntries = input.required<Readonly<AssignmentEntry[]>>()
 }

@@ -10,7 +10,6 @@ import {UserService} from '../services/user.service'
     selector: 'lwm-course',
     templateUrl: './course.component.html',
     styleUrls: ['./course.component.scss'],
-    standalone: true,
     imports: [AbstractCrudComponent]
 })
 export class CourseComponent {

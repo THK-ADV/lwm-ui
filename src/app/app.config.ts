@@ -1,13 +1,13 @@
-import {APP_INITIALIZER, ApplicationConfig, importProvidersFrom, provideZoneChangeDetection} from '@angular/core'
+import {ApplicationConfig, provideZoneChangeDetection} from '@angular/core'
 import {provideRouter} from '@angular/router'
-import {provideHttpClient, withInterceptors, withInterceptorsFromDi} from '@angular/common/http'
+import {provideHttpClient, withInterceptors} from '@angular/common/http'
 import {provideAnimationsAsync} from '@angular/platform-browser/animations/async'
 import {provideNativeDateAdapter} from '@angular/material/core'
 import {MAT_FORM_FIELD_DEFAULT_OPTIONS, MatFormFieldDefaultOptions} from '@angular/material/form-field'
 import {MAT_BUTTON_TOGGLE_DEFAULT_OPTIONS, MatButtonToggleDefaultOptions} from '@angular/material/button-toggle'
-import {KeycloakAngularModule, KeycloakService} from 'keycloak-angular'
+import {includeBearerTokenInterceptor} from 'keycloak-angular'
 import {routes} from './app.routes'
-import {keycloakInitializer} from './security/keycloak.initializer'
+import {provideLwmKeycloak} from './security/keycloak.config'
 import {routeInterceptor} from './interceptors/route.interceptor'
 
 const formFieldDefaults: MatFormFieldDefaultOptions = {appearance: 'outline'}
@@ -23,21 +23,14 @@ export const appConfig: ApplicationConfig = {
         // Coalesce change detection of events that bubble through several handlers (default since Angular 18)
         provideZoneChangeDetection({eventCoalescing: true}),
         provideRouter(routes),
-        // KeycloakAngularModule registers the class-based KeycloakBearerInterceptor via HTTP_INTERCEPTORS
-        importProvidersFrom(KeycloakAngularModule),
+        // Initializes Keycloak (login required) before the app starts
+        provideLwmKeycloak(),
         provideHttpClient(
-            withInterceptorsFromDi(),
-            withInterceptors([routeInterceptor])
+            withInterceptors([routeInterceptor, includeBearerTokenInterceptor])
         ),
         provideAnimationsAsync(),
         provideNativeDateAdapter(),
         {provide: MAT_FORM_FIELD_DEFAULT_OPTIONS, useValue: formFieldDefaults},
         {provide: MAT_BUTTON_TOGGLE_DEFAULT_OPTIONS, useValue: buttonToggleDefaults},
-        {
-            provide: APP_INITIALIZER,
-            useFactory: keycloakInitializer,
-            multi: true,
-            deps: [KeycloakService],
-        },
     ]
 }

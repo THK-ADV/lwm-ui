@@ -1,4 +1,4 @@
-import {Component, Input, OnDestroy, inject} from '@angular/core'
+import {Component, OnDestroy, inject, input} from '@angular/core'
 import {MatDialog} from '@angular/material/dialog'
 import {MatTableDataSource} from '@angular/material/table'
 import {Sort} from '@angular/material/sort'
@@ -41,29 +41,27 @@ export interface Deletable<Model extends UniqueEntity> {
     selector: 'lwm-abstract-crud',
     templateUrl: './abstract-crud.component.html',
     styleUrls: ['./abstract-crud.component.scss'],
-    standalone: true,
     imports: [AbstractHeaderComponent, AbstractTableComponent]
 })
 export class AbstractCrudComponent<Protocol, Model extends UniqueEntity> implements OnDestroy {
     private readonly dialog = inject(MatDialog)
     private readonly alertService = inject(AlertService)
 
-    @Input() headerTitle: string
-    @Input() columns: TableHeaderColumn[]
-    @Input() tableContent: (model: Readonly<Model>, attr: string) => string
-    @Input() data$: Observable<Model[]>
-    @Input() sort: Sort
-    @Input() filterPredicate: (data: Model, filter: string) => boolean
+    readonly headerTitle = input.required<string>()
+    readonly columns = input.required<TableHeaderColumn[]>()
+    readonly tableContent = input<(model: Readonly<Model>, attr: string) => string>((model, attr) => model[attr])
+    readonly data$ = input.required<Observable<Model[]>>()
+    readonly sort = input.required<Sort>()
+    readonly filterPredicate = input<(data: Model, filter: string) => boolean>()
 
-    @Input() creatable: Creatable<Protocol, Model>
-    @Input() deletable: Deletable<Model>
+    readonly creatable = input.required<Creatable<Protocol, Model>>()
+    readonly deletable = input<Deletable<Model>>()
 
     private subs: Subscription[]
     private dataSource: MatTableDataSource<Model>
 
     constructor() {
         this.subs = []
-        this.tableContent = (model, attr) => model[attr]
     }
 
     ngOnDestroy(): void {
@@ -74,34 +72,39 @@ export class AbstractCrudComponent<Protocol, Model extends UniqueEntity> impleme
         this.dataSource = ds
 
     canCreate = (): ActionType[] =>
-        this.creatable?.create ? [{type: 'create', label: undefined}] : []
+        this.creatable()?.create ? [{type: 'create', label: undefined}] : []
 
-    canEdit = () => this.creatable?.update !== undefined
+    canEdit = () => this.creatable()?.update !== undefined
 
-    canDelete = () => this.deletable !== undefined
+    canDelete = () => this.deletable() !== undefined
 
     onCreate = () => mapUndefined(
-        this.creatable.create,
-        f => this.createOrUpdate(this.creatable.emptyProtocol(), f)
+        this.creatable().create,
+        f => this.createOrUpdate(this.creatable().emptyProtocol(), f)
     )
 
     onEdit = (model: Model) => mapUndefined(
-        this.creatable?.update,
+        this.creatable()?.update,
         f => this.createOrUpdate({...model}, p => f(p, model.id))
     )
 
     onDelete = (model: Model) => {
+        const deletable = this.deletable()
+        if (!deletable) {
+            return
+        }
+
         const updateUI = (m: Model) =>
             removeFromDataSource(this.dataSource, this.alertService)(_ => _.id === m.id)
 
         const dialogRef = DeleteDialogComponent.instance(
             this.dialog,
-            {label: this.deletable.titleForDialog(model), id: model.id}
+            {label: deletable.titleForDialog(model), id: model.id}
         )
 
         this.subs.push(subscribeDeleteDialog(
             dialogRef,
-            this.deletable.delete,
+            deletable.delete,
             updateUI,
             this.alertService.reportError
         ))
@@ -119,11 +122,11 @@ export class AbstractCrudComponent<Protocol, Model extends UniqueEntity> impleme
             addToDataSource(this.dataSource, this.alertService)(m)
 
 
-        const emptyProtocol = this.creatable.emptyProtocol()
+        const emptyProtocol = this.creatable().emptyProtocol()
         const input: FormInput[] = []
 
-        this.columns.forEach(c => {
-            const i = this.creatable.makeInput(c.attr, entity)
+        this.columns().forEach(c => {
+            const i = this.creatable().makeInput(c.attr, entity)
 
             if (i) {
                 input.push({
@@ -135,11 +138,11 @@ export class AbstractCrudComponent<Protocol, Model extends UniqueEntity> impleme
         })
 
         const formPayload: FormPayload<Protocol> = {
-            headerTitle: dialogTitle(mode, this.creatable.dialogTitle),
+            headerTitle: dialogTitle(mode, this.creatable().dialogTitle),
             submitTitle: dialogSubmitTitle(mode),
             data: input,
-            composedFromGroupValidator: mapUndefined(this.creatable.compoundFromGroupValidator, f => f(input)),
-            makeProtocol: output => this.creatable.commitProtocol( // TODO maybe we should merge withCreateProtocol with makeProtocol and give the user the chance to catch up with disabled updates. since they are always used together. don't they?
+            composedFromGroupValidator: mapUndefined(this.creatable().compoundFromGroupValidator, f => f(input)),
+            makeProtocol: output => this.creatable().commitProtocol( // TODO maybe we should merge withCreateProtocol with makeProtocol and give the user the chance to catch up with disabled updates. since they are always used together. don't they?
                 createProtocol(output, emptyProtocol),
                 isUniqueEntity(entity) ? entity : undefined
             )

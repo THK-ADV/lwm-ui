@@ -6,23 +6,23 @@
 <div class="mat-elevation-z2">
     <table mat-table [dataSource]="dataSource" matSort>
 
-        @for (column of columns; track column) {
+        @for (column of columns(); track column) {
             <ng-container [matColumnDef]="column.attr">
                 <th mat-header-cell *matHeaderCellDef mat-sort-header>{{column.title}}</th>
-                <td mat-cell *matCellDef="let element ">{{tableContent(element, column.attr)}} </td>
+                <td mat-cell *matCellDef="let element ">{{tableContent()(element, column.attr)}} </td>
             </ng-container>
         }
 
         <ng-container matColumnDef="action">
             <th mat-header-cell *matHeaderCellDef mat-sort-header></th>
             <td mat-cell *matCellDef="let element" (click)="$event.stopPropagation()">
-                @if (canEdit) {
+                @if (canEdit()) {
                     <button mat-stroked-button color="primary" (click)="onEdit(element)"
                         matTooltip="Bearbeiten" matTooltipPosition="left">
                         <mat-icon>edit</mat-icon>
                     </button>
                 }
-                @if (canDelete) {
+                @if (canDelete()) {
                     <button mat-stroked-button color="warn" (click)="onDelete(element)"
                         matTooltip="Löschen"
                         matTooltipPosition="right">

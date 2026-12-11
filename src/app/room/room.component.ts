@@ -11,7 +11,6 @@ import {FormInputNumber} from '../shared-dialogs/forms/form.input.number'
     selector: 'lwm-room',
     templateUrl: './room.component.html',
     styleUrls: ['./room.component.scss'],
-    standalone: true,
     imports: [AbstractCrudComponent]
 })
 export class RoomComponent {

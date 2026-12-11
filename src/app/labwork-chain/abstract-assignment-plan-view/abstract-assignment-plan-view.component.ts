@@ -1,4 +1,4 @@
-import {Component, EventEmitter, Input, OnInit, Output} from '@angular/core'
+import {Component, OnInit, effect, input, output} from '@angular/core'
 import {LabworkAtom} from '../../models/labwork.model'
 import {AssignmentEntry, AssignmentEntryType, sortedByEntryTypes} from '../../models/assignment-plan.model'
 import {MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow} from '@angular/material/table'
@@ -15,23 +15,20 @@ import {MatChipSet, MatChip} from '@angular/material/chips'
     selector: 'lwm-abstract-assignment-plan-view',
     templateUrl: './abstract-assignment-plan-view.component.html',
     styleUrls: ['./abstract-assignment-plan-view.component.scss'],
-    standalone: true,
     imports: [AbstractHeaderComponent, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatChipSet, MatChip, MatButton, MatTooltip, MatIcon, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow]
 })
 export class AbstractAssignmentPlanViewComponent implements OnInit {
 
-    @Input() labwork: Readonly<LabworkAtom>
-    @Input() canCreate: LWMActionType | undefined
-    @Input() canDelete: boolean
-    @Input() canEdit: boolean
+    readonly labwork = input.required<Readonly<LabworkAtom>>()
+    readonly canCreate = input<LWMActionType>()
+    readonly canDelete = input<boolean>()
+    readonly canEdit = input<boolean>()
 
-    @Input() set assignmentEntries(xs: Readonly<AssignmentEntry[]>) {
-        this.dataSource.data = [...xs].sort((lhs, rhs) => lhs.index - rhs.index)
-    }
+    readonly assignmentEntries = input.required<Readonly<AssignmentEntry[]>>()
 
-    @Output() createEmitter: EventEmitter<void>
-    @Output() deleteEmitter: EventEmitter<AssignmentEntry>
-    @Output() updateEmitter: EventEmitter<AssignmentEntry>
+    readonly createEmitter = output<void>()
+    readonly deleteEmitter = output<AssignmentEntry>()
+    readonly updateEmitter = output<AssignmentEntry>()
 
     headerTitle: String
     dataSource = new MatTableDataSource<AssignmentEntry>()
@@ -47,26 +44,27 @@ export class AbstractAssignmentPlanViewComponent implements OnInit {
             {title: 'Folgetermin', attr: 'duration'},
         ]
 
-        this.createEmitter = new EventEmitter<void>()
-        this.deleteEmitter = new EventEmitter<AssignmentEntry>()
-        this.updateEmitter = new EventEmitter<AssignmentEntry>()
         this.displayedColumns = this.columns.map(c => c.attr).concat('action') // TODO add permission check
+
+        effect(() => {
+            this.dataSource.data = [...this.assignmentEntries()].sort((lhs, rhs) => lhs.index - rhs.index)
+        })
     }
 
     ngOnInit() {
         console.log('plan component loaded')
 
-        this.headerTitle = `${this.canEdit ? 'Ablaufplanbearbeitung' : 'Ablaufplan'} für ${this.labwork.label}`
+        this.headerTitle = `${this.canEdit() ? 'Ablaufplanbearbeitung' : 'Ablaufplan'} für ${this.labwork().label}`
     }
 
     canCreateF = (): ActionType[] =>
-        foldUndefined(this.canCreate, x => [{type: x, label: undefined}], () => [])
+        foldUndefined(this.canCreate(), x => [{type: x, label: undefined}], () => [])
 
     displayedEntryTypes = (entry: AssignmentEntry): AssignmentEntryType[] =>
         sortedByEntryTypes(entry).types
 
     onSelect = (entry: AssignmentEntry) => {
-        if (this.canEdit) {
+        if (this.canEdit()) {
             this.updateEmitter.emit(entry)
         }
     }

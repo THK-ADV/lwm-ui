@@ -1,4 +1,4 @@
-import {Component, EventEmitter, Input, OnDestroy, OnInit, Output, inject} from '@angular/core'
+import {Component, OnDestroy, computed, inject, input, output} from '@angular/core'
 import {LabworkAtom} from '../models/labwork.model'
 import {LabworkApplicationAtom} from '../models/labwork.application.model'
 import {mapUndefined, subscribe, voidF} from '../utils/functions'
@@ -17,19 +17,21 @@ import {MatButton} from '@angular/material/button'
     selector: 'lwm-application-list',
     templateUrl: './application-list.component.html',
     styleUrls: ['./application-list.component.scss'],
-    standalone: true,
     imports: [MatButton]
 })
-export class ApplicationListComponent implements OnInit, OnDestroy {
+export class ApplicationListComponent implements OnDestroy {
     private readonly labworkApplicationService = inject(LabworkApplicationService)
     private readonly alert = inject(AlertService)
     private readonly dialog = inject(MatDialog)
 
-    @Input() labworks: LabworkAtom[]
-    @Input() apps: LabworkApplicationAtom[]
-    @Input() applicant: StudentAtom
+    readonly labworks = input.required<LabworkAtom[]>()
+    readonly apps = input.required<LabworkApplicationAtom[]>()
+    readonly applicant = input.required<StudentAtom>()
 
-    @Output() applicationEmitter: EventEmitter<[Readonly<LabworkApplicationAtom>, 'add' | 'delete' | 'update']>
+    readonly applicationEmitter = output<[
+    Readonly<LabworkApplicationAtom>,
+    'add' | 'delete' | 'update'
+]>()
 
     private subs: Subscription[]
     // subscribable && !published view and modify
@@ -38,14 +40,10 @@ export class ApplicationListComponent implements OnInit, OnDestroy {
     //  -> !isApplicant: no view
 
     // !subscribable && published no view
+    readonly visibleLabworks = computed(() => this.labworks().filter(this.shouldShowApplication))
 
     constructor() {
-        this.applicationEmitter = new EventEmitter()
         this.subs = []
-    }
-
-    ngOnInit() {
-        this.labworks = this.labworks.filter(this.shouldShowApplication)
     }
 
     ngOnDestroy(): void {
@@ -53,7 +51,7 @@ export class ApplicationListComponent implements OnInit, OnDestroy {
     }
 
     private labworkApplication = (labworkId: string): LabworkApplicationAtom | undefined =>
-        this.apps.find(x => x.labwork.id === labworkId)
+        this.apps().find(x => x.labwork.id === labworkId)
 
     private shouldShowApplication = (labwork: LabworkAtom) => {
         if (labwork.published) {
@@ -64,7 +62,7 @@ export class ApplicationListComponent implements OnInit, OnDestroy {
     }
 
     isApplicant = (labworkId: string) =>
-        this.apps.some(_ => _.labwork.id === labworkId)
+        this.apps().some(_ => _.labwork.id === labworkId)
 
     canModifyApplication = (labwork: LabworkAtom) =>
         labwork.subscribable && !labwork.published
@@ -108,7 +106,7 @@ export class ApplicationListComponent implements OnInit, OnDestroy {
 
     apply = (labwork: LabworkAtom) => {
         const $ = openDialog(
-            StudentCreateApplicationComponent.instance(this.dialog, labwork, this.applicant.id, undefined),
+            StudentCreateApplicationComponent.instance(this.dialog, labwork, this.applicant().id, undefined),
             this.labworkApplicationService.createForSelf
         )
 
