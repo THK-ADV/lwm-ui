@@ -3,9 +3,9 @@
     (performAction)="onAction($event)">
 </lwm-abstract-header>
 
-@if (summary) {
+@if (summary()) {
     <mat-chip-set>
-        @for (summary of summary; track summary) {
+        @for (summary of summary(); track summary) {
             <mat-chip [color]="summary.color">
                 {{summary.text}}
             </mat-chip>

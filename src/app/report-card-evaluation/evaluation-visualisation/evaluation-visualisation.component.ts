@@ -1,4 +1,4 @@
-import {Component, OnDestroy, OnInit, ViewEncapsulation, inject} from '@angular/core'
+import {Component, OnDestroy, OnInit, ViewEncapsulation, inject, signal} from '@angular/core'
 import * as d3 from 'd3'
 import {ReportCardEntryService} from '../../services/report-card-entry.service'
 import {EMPTY, Observable, Subscription, zip} from 'rxjs'
@@ -36,12 +36,11 @@ export class EvaluationVisualisationComponent implements OnInit, OnDestroy {
         '#0ABDA0'
     ]
 
-    title: string
+    readonly title = signal('Statistik')
 
     private sub: Subscription
 
     constructor() {
-        this.title = 'Statistik'
         this.margin = {top: 30, right: 60, bottom: 60, left: 60}
         this.width = window.outerWidth - this.margin.left - this.margin.right
         this.height = window.outerHeight * 0.6 - this.margin.top - this.margin.bottom
@@ -50,7 +49,7 @@ export class EvaluationVisualisationComponent implements OnInit, OnDestroy {
     ngOnInit() {
         this.sub = subscribe(this.fetchData(), ([reportCardEntries, labworks]) => {
             const {semester, course} = labworks[0]
-            this.title = `Statistik für ${course.abbreviation} im ${semester.abbreviation}`
+            this.title.set(`Statistik für ${course.abbreviation} im ${semester.abbreviation}`)
             this.renderSvg(reportCardEntries, labworks)
         })
     }

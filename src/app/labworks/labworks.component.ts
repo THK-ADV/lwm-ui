@@ -1,8 +1,8 @@
-import {Component, OnDestroy, OnInit, effect, inject, viewChild} from '@angular/core'
+import {Component, OnDestroy, OnInit, effect, inject, signal, viewChild} from '@angular/core'
 import {ActivatedRoute, Router} from '@angular/router'
 import {groupBy, map, mergeAll, switchMap, tap, toArray} from 'rxjs/operators'
 import {CourseService} from '../services/course.service'
-import {identity, merge, Observable, of, Subscription, zip} from 'rxjs'
+import {EMPTY, identity, merge, Observable, of, Subscription, zip} from 'rxjs'
 import {CourseAtom} from '../models/course.model'
 import {SemesterService} from '../services/semester.service'
 import {Semester} from '../models/semester.model'
@@ -86,12 +86,12 @@ export class LabworksComponent implements OnInit, OnDestroy {
         {attr: 'labwork.published', title: 'Veröffentlicht'}
     ]
 
-    labworkActions: LWMAction[]
-    hasPermission: Readonly<boolean>
+    readonly labworkActions = signal<LWMAction[]>([])
+    readonly hasPermission = signal(false)
 
-    course$: Observable<CourseAtom>
+    readonly course$ = signal<Observable<CourseAtom>>(EMPTY)
     currentSemester$: Observable<Semester>
-    groupedLabworks$: Observable<GroupedLabwork>
+    readonly groupedLabworks$ = signal<Observable<GroupedLabwork>>(EMPTY)
 
     readonly displayedColumns: string[]
     readonly dataSource = new MatTableDataSource<LabworkWithApplications>()
@@ -106,10 +106,8 @@ export class LabworksComponent implements OnInit, OnDestroy {
     private readonly matSort = viewChild(MatSort)
 
     constructor() {
-        this.hasPermission = false
         this.displayedColumns = this.columns.map(c => c.attr).concat('action')
         this.subs = []
-        this.labworkActions = []
         this.dataSource.sortingDataAccessor = nestedObjectSortingDataAccessor
 
         effect(() => this.dataSource.sort = this.matSort() ?? null)
@@ -120,7 +118,7 @@ export class LabworksComponent implements OnInit, OnDestroy {
     ngOnInit() {
         this.currentSemester$ = this.semesterService.current()
 
-        this.course$ = this.route.paramMap.pipe(
+        this.course$.set(this.route.paramMap.pipe(
             switchMap(params => this.courseService.get(params.get('cid') || '')),
             tap(course => {
                 this.setupPermissionChecks(course.id)
@@ -135,7 +133,7 @@ export class LabworksComponent implements OnInit, OnDestroy {
                     switchMap(group => zip(group.pipe(map(identity)), of(group.key))),
                 )
 
-                this.groupedLabworks$ = merge(labworksWithApps$).pipe(
+                this.groupedLabworks$.set(merge(labworksWithApps$).pipe(
                     toArray(),
                     map(xs => {
                         const values: LabworkWithApplications[] = xs
@@ -145,9 +143,9 @@ export class LabworksComponent implements OnInit, OnDestroy {
                         return values
                     }),
                     map(xs => _groupBy(xs, x => x.semester.id))
-                )
+                ))
             })
-        )
+        ))
     }
 
     ngOnDestroy(): void {
@@ -155,10 +153,9 @@ export class LabworksComponent implements OnInit, OnDestroy {
     }
 
     updateCourse = (c: Readonly<CourseAtom>) =>
-        this.course$ = of(c)
+        this.course$.set(of(c))
 
     private setupPermissionChecks = (courseId: string) => {
-        this.labworkActions = []
         const mandatory = [
             chainAction(),
             labworkApplicationAction(),
@@ -172,14 +169,14 @@ export class LabworksComponent implements OnInit, OnDestroy {
         const isCM = isCourseManager(auths, courseId)
         const isA = isAdmin(auths)
 
-        this.hasPermission = isCM || isA
+        this.hasPermission.set(isCM || isA)
 
         if (isA) {
-            this.labworkActions = mandatory.concat(editAction(), deleteAction())
+            this.labworkActions.set(mandatory.concat(editAction(), deleteAction()))
         } else if (isCM) {
-            this.labworkActions = mandatory.concat(editAction())
+            this.labworkActions.set(mandatory.concat(editAction()))
         } else {
-            this.labworkActions = mandatory
+            this.labworkActions.set(mandatory)
         }
     }
 
@@ -333,7 +330,7 @@ export class LabworksComponent implements OnInit, OnDestroy {
     }
 
     canCreate = (): ActionType[] =>
-        this.hasPermission ? [{type: 'create', label: undefined},] : []
+        this.hasPermission() ? [{type: 'create', label: undefined},] : []
 
     // TODO labworks are currently always added to the selected data source regardless of their semester.
     //  this is a wrong behaviour due to a single data source.

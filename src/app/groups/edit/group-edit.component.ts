@@ -1,4 +1,4 @@
-import {Component, OnDestroy, OnInit, inject} from '@angular/core'
+import {Component, OnDestroy, OnInit, inject, signal} from '@angular/core'
 import {AbstractControl, FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms'
 import {MatDialog} from '@angular/material/dialog'
 import {MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow} from '@angular/material/table'
@@ -24,7 +24,7 @@ import {
     LwmService
 } from '../../services/lwm.service'
 import {addToDataSource, removeFromDataSource} from '../../shared-dialogs/dataSource.update'
-import {isOption, resetControl} from '../../utils/form-control-utils'
+import {resetControl} from '../../utils/form-control-utils'
 import {AlertService} from '../../services/alert.service'
 import {ConfirmationResult, ConfirmDialogComponent} from '../../shared-dialogs/confirm-dialog/confirm-dialog.component'
 import {openDialog} from '../../shared-dialogs/dialog-open-combinator'
@@ -59,7 +59,7 @@ export class GroupEditComponent implements OnInit, OnDestroy { // TODO apply ass
     // UI
 
     dataSource: MatTableDataSource<User>
-    title: string
+    readonly title = signal<string | undefined>(undefined)
 
     readonly displayedColumns: string[]
     readonly columns: TableHeaderColumn[]
@@ -71,8 +71,11 @@ export class GroupEditComponent implements OnInit, OnDestroy { // TODO apply ass
     readonly honorAction: LWMAction
 
     readonly addStudentFormGroup: FormGroup
-    addStudentForm: FormInput
-    studentOption: FormInputOption<User>
+    readonly addStudentForm = signal<FormInput | undefined>(undefined)
+    readonly studentOption = signal<FormInputOption<User> | undefined>(undefined)
+    // FormInputOption reassigns its filteredOptions whenever options are (re)bound. keep the current
+    // stream in a signal, so the template picks up the new stream without relying on zone.js
+    readonly filteredStudents$ = signal<Observable<User[]>>(EMPTY)
 
     // Data
 
@@ -80,7 +83,7 @@ export class GroupEditComponent implements OnInit, OnDestroy { // TODO apply ass
     courseId: string
     groupLabel: string
     groupId: string
-    otherGroups: GroupAtom[]
+    readonly otherGroups = signal<GroupAtom[]>([])
     fellowStudents$: Observable<User[]>
 
     constructor() {
@@ -129,7 +132,7 @@ export class GroupEditComponent implements OnInit, OnDestroy { // TODO apply ass
     }
 
     private updateTitle = () => {
-        this.title = `Gruppe ${this.groupLabel} (${this.dataSource.data.length} Mitglieder) bearbeiten`
+        this.title.set(`Gruppe ${this.groupLabel} (${this.dataSource.data.length} Mitglieder) bearbeiten`)
     }
 
     private setupGroups = (data: [GroupAtom[], string]) => {
@@ -144,33 +147,37 @@ export class GroupEditComponent implements OnInit, OnDestroy { // TODO apply ass
         this.dataSource.data = selectedGroup[0].members
             .sort((a, b) => a.lastname.localeCompare(b.lastname))
 
-        this.otherGroups = otherGroups
-            .sort((a, b) => a.label.localeCompare(b.label))
+        this.otherGroups.set(otherGroups
+            .sort((a, b) => a.label.localeCompare(b.label)))
         return allGroups
     }
 
     private setupStudents = (allGroups: GroupAtom[]) => {
         const setupStudentFormGroup = () => {
             const addStudentFcName = 'member'
-            this.studentOption = new FormInputOption<User>(
+            const studentOption = new FormInputOption<User>(
                 addStudentFcName,
                 invalidChoiceKey,
                 true,
                 formatUser,
                 this.fellowStudents$
             )
-            this.addStudentForm = {
+            const addStudentForm: FormInput = {
                 formControlName: addStudentFcName,
                 displayTitle: 'Student hinzufügen',
                 isDisabled: false,
-                data: this.studentOption
+                data: studentOption
             }
             this.addStudentFormGroup.addControl(
-                this.addStudentForm.formControlName,
-                new FormControl(this.addStudentForm.data.value, this.addStudentForm.data.validator)
+                addStudentForm.formControlName,
+                new FormControl(addStudentForm.data.value, addStudentForm.data.validator)
             )
 
-            this.studentOption.onInit(this.addStudentFormGroup)
+            studentOption.onInit(this.addStudentFormGroup)
+
+            this.studentOption.set(studentOption)
+            this.addStudentForm.set(addStudentForm)
+            this.filteredStudents$.set(studentOption.filteredOptions)
         }
 
         const allStudentsInGroup = allGroups.flatMap(g => g.members)
@@ -183,7 +190,16 @@ export class GroupEditComponent implements OnInit, OnDestroy { // TODO apply ass
     }
 
     ngOnDestroy() {
-        this.studentOption.onDestroy()
+        this.studentOption()?.onDestroy()
+    }
+
+    private rebindStudentOptions = () => {
+        const studentOption = this.studentOption()
+
+        if (studentOption) {
+            studentOption.bindOptions(this.fellowStudents$)
+            this.filteredStudents$.set(studentOption.filteredOptions)
+        }
     }
 
     prepareTableContent = (user: User, index: number, attr: string): string => {
@@ -198,13 +214,13 @@ export class GroupEditComponent implements OnInit, OnDestroy { // TODO apply ass
     }
 
     userFormControl = (): AbstractControl =>
-        this.addStudentFormGroup.controls[this.addStudentForm.formControlName]
+        this.addStudentFormGroup.controls[this.addStudentForm()!.formControlName]
 
     userFromControl = (): User =>
         this.userFormControl().value as User
 
     shouldAllowSwapping = (): boolean =>
-        this.otherGroups.length > 0
+        this.otherGroups().length > 0
 
     move = (member: User, dest: GroupAtom) => {
         const movementMsg = (result: GroupMovementResult): string => {
@@ -229,7 +245,9 @@ export class GroupEditComponent implements OnInit, OnDestroy { // TODO apply ass
         const s = subscribe(result$, result => {
             removeFromDataSource(this.dataSource)(m => m.id === member.id)
 
-            dest.members.push(member)
+            this.otherGroups.update(gs => gs.map(g =>
+                g.id === dest.id ? {...g, members: [...g.members, member]} : g
+            ))
             this.updateTitle()
             this.alertService.reportSuccess(movementMsg(result))
         })
@@ -253,9 +271,7 @@ export class GroupEditComponent implements OnInit, OnDestroy { // TODO apply ass
                 tap(xs => xs.push(member))
             )
 
-            if (isOption(this.addStudentForm.data)) {
-                this.addStudentForm.data.bindOptions(this.fellowStudents$)
-            }
+            this.rebindStudentOptions()
         }
 
         const delete$ = () => this.lwmService.removeStudentFromGroup(
@@ -298,9 +314,7 @@ export class GroupEditComponent implements OnInit, OnDestroy { // TODO apply ass
                 map(xs => xs.filter(x => x.id !== member.id))
             )
 
-            if (isOption(this.addStudentForm.data)) {
-                this.addStudentForm.data.bindOptions(this.fellowStudents$)
-            }
+            this.rebindStudentOptions()
         }
 
         const result$ = this.lwmService.insertStudentIntoGroup(

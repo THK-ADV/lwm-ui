@@ -1,12 +1,12 @@
-@if (course$ | async; as course) {
+@if (course$() | async; as course) {
     <lwm-course-detail
             [course]="course"
-            [hasPermission]="hasPermission"
+            [hasPermission]="hasPermission()"
             (courseUpdateEmitter)="updateCourse($event)">
     </lwm-course-detail>
 
     @if (currentSemester$ | async; as currentSemester) {
-        @if (groupedLabworks$ | async; as xs) {
+        @if (groupedLabworks$() | async; as xs) {
             <lwm-abstract-header
                     headerTitle="Praktika"
                     [actionTypes]="canCreate()"
@@ -57,7 +57,7 @@
                                         <th mat-header-cell *matHeaderCellDef mat-sort-header></th>
                                         <td mat-cell *matCellDef="let lwa" (click)="$event.stopPropagation()">
                                             <lwm-table-action-button
-                                                    [actions]="labworkActions"
+                                                    [actions]="labworkActions()"
                                                     (performAction)="onAction($event, lwa.labwork)">
                                             </lwm-table-action-button>
                                         </td>

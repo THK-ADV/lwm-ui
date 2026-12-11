@@ -1,4 +1,4 @@
-import {Component, OnDestroy, OnInit, inject} from '@angular/core'
+import {Component, OnDestroy, OnInit, WritableSignal, inject, signal} from '@angular/core'
 import {MAT_DIALOG_DATA, MatDialog, MatDialogRef, MatDialogTitle, MatDialogContent, MatDialogActions} from '@angular/material/dialog'
 import {MatOptionSelectionChange, MatOption} from '@angular/material/core'
 import {LabworkAtom} from '../../models/labwork.model'
@@ -31,7 +31,7 @@ export class StudentCreateApplicationComponent implements OnInit, OnDestroy {
     payload = inject<[LabworkAtom, LabworkApplicationAtom, string]>(MAT_DIALOG_DATA)
 
     formGroup: FormGroup
-    optionControls: { input: FormInput, hint: string | undefined }[]
+    optionControls: { input: FormInput, hint: WritableSignal<string | undefined> }[]
 
     private subs: Subscription[] = []
 
@@ -53,7 +53,7 @@ export class StudentCreateApplicationComponent implements OnInit, OnDestroy {
     }
 
     ngOnInit(): void {
-        this.optionControls = this.inputData().map(i => ({input: i, hint: undefined}))
+        this.optionControls = this.inputData().map(i => ({input: i, hint: signal<string | undefined>(undefined)}))
         this.optionControls.forEach(d => {
             const fc = new FormControl(d.input.data.value, d.input.data.validator)
             this.formGroup.addControl(d.input.formControlName, fc)
@@ -167,14 +167,14 @@ export class StudentCreateApplicationComponent implements OnInit, OnDestroy {
         ]
     }
 
-    onSelectionChange = (c: MatOptionSelectionChange, input: { input: FormInput, hint: string | undefined }) => {
+    onSelectionChange = (c: MatOptionSelectionChange, input: { input: FormInput, hint: WritableSignal<string | undefined> }) => {
         const user = c.source.value
         if (!(c.isUserInput && isUser(user))) {
             return
         }
 
         const updateHint = (res: BuddyResult) => {
-            input.hint = res.message
+            input.hint.set(res.message)
         }
 
         this.subs.push(subscribe(

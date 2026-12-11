@@ -1,4 +1,4 @@
-import {Component, OnInit, inject} from '@angular/core'
+import {Component, OnInit, computed, inject, signal} from '@angular/core'
 import {LabworkService} from '../services/labwork.service'
 import {ActivatedRoute, Router} from '@angular/router'
 import {fetchLabwork$} from '../utils/component.utils'
@@ -29,27 +29,26 @@ export class GroupsComponent implements OnInit {
     private readonly route = inject(ActivatedRoute)
     private readonly router = inject(Router)
 
-    headerTitle: String
-    actionTypes: ActionType[]
-    labwork: Readonly<LabworkAtom>
+    readonly headerTitle = signal('Gruppen')
+    readonly labwork = signal<Readonly<LabworkAtom> | undefined>(undefined)
 
     private subs: Subscription[]
-    private hasPermission: Readonly<boolean>
+    private readonly hasPermission = signal(false)
 
-    groups: Card<GroupAtom, User>[]
+    readonly actionTypes = computed((): ActionType[] =>
+        this.hasPermission() ? [{type: 'download', label: undefined}] : []
+    )
+
+    readonly groups = signal<Card<GroupAtom, User>[]>([])
 
     constructor() {
         this.subs = []
-        this.groups = []
-        this.headerTitle = 'Gruppen'
-        this.hasPermission = false
-        this.actionTypes = []
     }
 
     ngOnInit() {
         const s = subscribe(fetchLabwork$(this.route, this.labworkService), labwork => {
-            this.headerTitle += ` für ${labwork.label}`
-            this.labwork = labwork
+            this.headerTitle.update(t => t + ` für ${labwork.label}`)
+            this.labwork.set(labwork)
 
             this.setupPermissionChecks(labwork.course.id)
             this.fetchGroups(labwork)
@@ -59,11 +58,7 @@ export class GroupsComponent implements OnInit {
     }
 
     private setupPermissionChecks = (courseId: string) => {
-        this.hasPermission = hasCourseManagerPermission(this.route, courseId)
-
-        if (this.hasPermission) {
-            this.actionTypes.push({type: 'download', label: undefined})
-        }
+        this.hasPermission.set(hasCourseManagerPermission(this.route, courseId))
     }
 
     private fetchGroups(l: LabworkAtom) {
@@ -76,7 +71,7 @@ export class GroupsComponent implements OnInit {
         )
 
         const s = subscribe(groups$, groups => {
-            this.groups = groups.map(g => ({value: g, entries: g.members}))
+            this.groups.set(groups.map(g => ({value: g, entries: g.members})))
         })
         this.subs.push(s)
     }
@@ -92,8 +87,13 @@ export class GroupsComponent implements OnInit {
     }
 
     private download = () => {
-        const s = subscribe(this.groupService.download(this.labwork.course.id, this.labwork.id), blob => {
-            initiateDownloadWithDefaultFilenameSuffix('Gruppen', this.labwork, blob)
+        const labwork = this.labwork()
+        if (!labwork) {
+            return
+        }
+
+        const s = subscribe(this.groupService.download(labwork.course.id, labwork.id), blob => {
+            initiateDownloadWithDefaultFilenameSuffix('Gruppen', labwork, blob)
         })
 
         this.subs.push(s)
@@ -107,7 +107,7 @@ export class GroupsComponent implements OnInit {
         this.router.navigate([group.id], {relativeTo: this.route})
 
     canEdit = (): boolean => {
-        return this.hasPermission
+        return this.hasPermission()
     }
 
     cardTitle = (group: GroupAtom): string => `${group.label} - ${group.members.length} Teilnehmer`

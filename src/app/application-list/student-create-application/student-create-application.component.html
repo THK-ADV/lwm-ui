@@ -22,8 +22,8 @@
                         <mat-error>{{input.input.data.getErrorMessage()}}
                         </mat-error>
                     }
-                    @if (input.hint && !input.input.data.hasError()) {
-                        <mat-hint align="start">{{input.hint}}</mat-hint>
+                    @if (input.hint() && !input.input.data.hasError()) {
+                        <mat-hint align="start">{{input.hint()}}</mat-hint>
                     }
                 </mat-form-field>
             }

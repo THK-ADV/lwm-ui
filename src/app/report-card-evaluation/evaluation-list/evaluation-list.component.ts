@@ -1,4 +1,4 @@
-import {Component, OnDestroy, OnInit, inject, input, viewChild} from '@angular/core'
+import {Component, OnDestroy, OnInit, inject, input, signal, viewChild} from '@angular/core'
 import {TableHeaderColumn} from '../../abstract-crud/abstract-crud.component'
 import {Observable, Subscription} from 'rxjs'
 import {explicitEvaluationKind, ReportCardEvaluationAtom} from '../../models/report-card-evaluation'
@@ -72,12 +72,11 @@ export class EvaluationListComponent implements OnInit, OnDestroy {
     readonly tableContent: (model: Readonly<Eval>, attr: string) => string
     readonly sort: Sort = {active: 'lastModified', direction: 'desc'}
 
-    summary: Summary[]
+    readonly summary = signal<Summary[]>([])
 
     private subs: Subscription[] = []
 
     constructor() {
-        this.summary = []
         this.columns = [
             {title: 'GMID', attr: 'systemId'},
             {title: 'Nachname', attr: 'lastName'},
@@ -234,11 +233,11 @@ export class EvaluationListComponent implements OnInit, OnDestroy {
             const passedPercent = passed / attendees
             const failedPercent = 1.0 - passedPercent
 
-            this.summary = [
+            this.summary.set([
                 {color: 'primary', text: `Teilnehmer ${attendees}`},
                 {color: 'primary', text: `Bestanden ${passed} (${formatPercent(passedPercent)} %)`},
                 {color: 'primary', text: `Durchgefallen ${failed} (${formatPercent(failedPercent)} %)`},
-            ]
+            ])
         }
 
         const go = (evals: Readonly<ReportCardEvaluationAtom[]>): Eval[] => mapMap(
