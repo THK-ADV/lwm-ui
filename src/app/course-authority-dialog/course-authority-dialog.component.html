@@ -36,7 +36,7 @@
     @if (!emptyData()) {
         <h2 mat-dialog-title>Mitarbeiter ({{employeeCount()}}) und Hilfskräfte ({{studentCount()}})</h2>
         <mat-dialog-content>
-            <table mat-table [dataSource]="dataSource">
+            <table mat-table [dataSource]="authorities()">
                 @for (column of columns; track column) {
                     <ng-container [matColumnDef]="column.attr">
                         <th mat-header-cell *matHeaderCellDef>{{column.title}}</th>

@@ -8,12 +8,13 @@
     <mat-autocomplete #auto="matAutocomplete"
         (optionSelected)="userSelected($event.option.value)"
         [displayWith]="displayFn">
-        @for (user of filteredUser() | async; track user) {
-            <mat-option
-                [value]="user">
-                <span [innerHTML]="displayFn(user) | highlight: toHighlight()"></span>
-                <span></span>
+        @for (item of suggestions(); track item.user.id) {
+            <mat-option [value]="item.user">
+                <span [innerHTML]="item.label | highlight: query()"></span>
             </mat-option>
+        }
+        @if (matches().length > limit) {
+            <mat-option disabled>Erste {{limit}} von {{matches().length}} Treffern. Suche eingrenzen.</mat-option>
         }
     </mat-autocomplete>
 </form>

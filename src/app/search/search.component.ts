@@ -1,17 +1,11 @@
-import {Component, DestroyRef, OnInit, inject, input, signal} from '@angular/core'
-import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
-import {FormControl, ReactiveFormsModule, FormsModule} from '@angular/forms'
+import {Component, computed, inject, input} from '@angular/core'
+import {rxResource, toSignal} from '@angular/core/rxjs-interop'
+import {FormControl, ReactiveFormsModule} from '@angular/forms'
+import {Router} from '@angular/router'
 import {UserService} from '../services/user.service'
 import {formatUser} from '../utils/component.utils'
 import {User} from '../models/user.model'
-import {AuthorityAtom} from '../models/authority.model'
-import {Router} from '@angular/router'
-import {Observable} from 'rxjs'
-import {debounceTime, map, startWith} from 'rxjs/operators'
-import {subscribe} from '../utils/functions'
-import {resetControl} from '../utils/form-control-utils'
 import {HighlightPipe} from '../pipe/highlight.pipe'
-import {AsyncPipe} from '@angular/common'
 import {MatOption} from '@angular/material/core'
 import {MatAutocompleteTrigger, MatAutocomplete} from '@angular/material/autocomplete'
 import {MatInput} from '@angular/material/input'
@@ -20,53 +14,49 @@ import {MatInput} from '@angular/material/input'
     selector: 'lwm-search',
     templateUrl: './search.component.html',
     styleUrls: ['./search.component.scss'],
-    imports: [ReactiveFormsModule, FormsModule, MatInput, MatAutocompleteTrigger, MatAutocomplete, MatOption, AsyncPipe, HighlightPipe]
+    imports: [ReactiveFormsModule, MatInput, MatAutocompleteTrigger, MatAutocomplete, MatOption, HighlightPipe]
 })
-export class SearchComponent implements OnInit {
+export class SearchComponent {
     private readonly userService = inject(UserService)
     private readonly router = inject(Router)
-    private readonly destroyRef = inject(DestroyRef)
 
-    readonly auths = input.required<AuthorityAtom[]>()
+    readonly courseId = input.required<string>()
+    readonly userControl = new FormControl<User | string>('', {nonNullable: true})
+    readonly displayFn = (user: User | null) => user ? formatUser(user) : ''
+    readonly limit = 50
 
-    users: User[] = []
-    userControl = new FormControl()
-    readonly filteredUser = signal<Observable<User[]> | undefined>(undefined)
-    readonly toHighlight = signal('')
+    private readonly value = toSignal(this.userControl.valueChanges)
+    readonly query = computed(() => {
+        const value = this.value()
+        return typeof value === 'string' ? value.trim().toLowerCase() : ''
+    })
 
-    ngOnInit() {
-        const course = this.auths()[0].course
-        if (course) {
-            subscribe(this.userService.allStudentsRestricted(course.id).pipe(takeUntilDestroyed(this.destroyRef)), users => {
-                users = users.sort((a, b) => a.lastname.localeCompare(b.lastname) || a.firstname.localeCompare(b.firstname))
+    private readonly students = rxResource({
+        params: this.courseId,
+        stream: ({params}) => this.userService.allStudentsRestricted(params)
+    })
 
-                this.users = users
+    private readonly index = computed(() => {
+        if (!this.students.hasValue()) return []
 
-                this.filteredUser.set(this.userControl.valueChanges.pipe(
-                    debounceTime(300),
-                    startWith(''),
-                    map(value => typeof value === 'string' ? value : this.display(value)),
-                    map(value => value ? this.filter(value) : this.users.slice())
-                ))
+        return [...this.students.value()]
+            .sort((a, b) => a.lastname.localeCompare(b.lastname) || a.firstname.localeCompare(b.firstname))
+            .map(user => {
+                const label = formatUser(user)
+                return {user, label, search: label.toLowerCase()}
             })
+    })
+
+    readonly matches = computed(() => {
+        const query = this.query()
+        return query ? this.index().filter(item => item.search.includes(query)) : this.index()
+    })
+
+    readonly suggestions = computed(() => this.matches().slice(0, this.limit))
+
+    async userSelected(student: User) {
+        if (await this.router.navigate(['students', student.id])) {
+            this.userControl.reset()
         }
-    }
-
-    userSelected = (student: User) => {
-        this.router.navigate(['students', student.id])
-            .then(a => a && resetControl(this.userControl))
-            .catch(error => console.log(error))
-    }
-
-    displayFn = (user?: User | null): string =>
-        user ? this.display(user) : ''
-
-    private display = (user: User) =>
-        formatUser(user)
-
-    private filter = (input: string): User[] => {
-        input = input.toLowerCase()
-        this.toHighlight.set(input)
-        return this.users.filter(t => this.display(t).toLowerCase().indexOf(input) >= 0)
     }
 }

@@ -1,8 +1,8 @@
-import {Component, DestroyRef, OnDestroy, OnInit, computed, inject, signal} from '@angular/core'
+import {Component, DestroyRef, OnInit, computed, inject, signal} from '@angular/core'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms'
 import {MAT_DIALOG_DATA, MatDialog, MatDialogRef, MatDialogTitle, MatDialogContent, MatDialogActions} from '@angular/material/dialog'
-import {MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow} from '@angular/material/table'
+import {MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow} from '@angular/material/table'
 import {CourseAtom} from '../models/course.model'
 import {AuthorityService} from '../services/authority.service'
 import {UserService} from '../services/user.service'
@@ -13,7 +13,6 @@ import {User} from '../models/user.model'
 import {Role, UserRole} from '../models/role.model'
 import {invalidChoiceKey} from '../utils/form.validator'
 import {count, subscribe} from '../utils/functions'
-import {addToDataSource, removeFromDataSource} from '../shared-dialogs/dataSource.update'
 import {emptyAuthorityProtocol, formatUser} from '../utils/component.utils'
 import {FormInputOption} from '../shared-dialogs/forms/form.input.option'
 import {FormInput} from '../shared-dialogs/forms/form.input'
@@ -36,7 +35,7 @@ import {MatCard, MatCardContent, MatCardActions} from '@angular/material/card'
     styleUrls: ['./course-authority-dialog.component.scss'],
     imports: [MatDialogTitle, MatDialogContent, MatCard, ReactiveFormsModule, MatCardContent, MatFormField, MatLabel, MatInput, MatAutocompleteTrigger, MatAutocomplete, MatOption, MatError, MatCardActions, MatButton, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatTooltip, MatIcon, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatDialogActions, AsyncPipe]
 })
-export class CourseAuthorityUpdateDialogComponent implements OnInit, OnDestroy {
+export class CourseAuthorityUpdateDialogComponent implements OnInit {
     private dialogRef = inject<MatDialogRef<CourseAuthorityUpdateDialogComponent>>(MatDialogRef)
     private course = inject<CourseAtom>(MAT_DIALOG_DATA)
     private authorityService = inject(AuthorityService)
@@ -48,10 +47,7 @@ export class CourseAuthorityUpdateDialogComponent implements OnInit, OnDestroy {
     readonly displayedColumns: string[]
     readonly columns: TableHeaderColumn[]
 
-    readonly dataSource = new MatTableDataSource<AuthorityAtom>()
-
-    // mirrors dataSource.data, because the template derives its own state (empty, counts) from it
-    private readonly authorities = signal<AuthorityAtom[]>([])
+    readonly authorities = signal<AuthorityAtom[]>([])
 
     readonly authGroup: FormGroup
     inputs: FormInput<FormInputOption<any>>[]
@@ -114,10 +110,7 @@ export class CourseAuthorityUpdateDialogComponent implements OnInit, OnDestroy {
     private setupAuthorities = () => {
         subscribe(
             this.authorityService.getAuthoritiesForCourse(this.course.id).pipe(takeUntilDestroyed(this.destroyRef)),
-            auths => {
-                this.dataSource.data = [...auths].sort((lhs, rhs) => lhs.user.lastname.localeCompare(rhs.user.lastname))
-                this.syncAuthorities()
-            }
+            auths => this.authorities.set([...auths].sort((a, b) => a.user.lastname.localeCompare(b.user.lastname)))
         )
     }
 
@@ -128,10 +121,6 @@ export class CourseAuthorityUpdateDialogComponent implements OnInit, OnDestroy {
 
             o.onInit(this.authGroup)
         })
-    }
-
-    ngOnDestroy(): void {
-        foreachOption(this.inputs, o => o.onDestroy())
     }
 
     onCancel = (): void => {
@@ -164,13 +153,13 @@ export class CourseAuthorityUpdateDialogComponent implements OnInit, OnDestroy {
     private createAuthority = (auth: AuthorityProtocol) => {
         subscribe(
             this.authorityService.create(this.course.id, auth).pipe(takeUntilDestroyed(this.destroyRef)),
-            this.afterCreate.bind(this)
+            this.afterCreate
         )
     }
 
     private afterCreate = (auth: AuthorityAtom) => {
-        addToDataSource(this.dataSource, this.alertService)(auth)
-        this.syncAuthorities()
+        this.authorities.update(auths => [...auths, auth])
+        this.alertService.reportSuccess('created: ' + JSON.stringify(auth))
         foreachOption(this.inputs, o => resetControl(o.control))
     }
 
@@ -182,12 +171,8 @@ export class CourseAuthorityUpdateDialogComponent implements OnInit, OnDestroy {
     }
 
     private afterDelete = (auth: AuthorityAtom) => {
-        removeFromDataSource(this.dataSource, this.alertService)(a => a.id === auth.id)
-        this.syncAuthorities()
-    }
-
-    private syncAuthorities = () => {
-        this.authorities.set(this.dataSource.data)
+        this.authorities.update(auths => auths.filter(a => a.id !== auth.id))
+        this.alertService.reportSuccess('deleted: ' + JSON.stringify(auth))
     }
 
     headerTitle = (): string => `${this.course.abbreviation}`

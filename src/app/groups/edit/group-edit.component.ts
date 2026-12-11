@@ -1,21 +1,19 @@
-import {Component, DestroyRef, OnDestroy, OnInit, inject, signal} from '@angular/core'
-import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
-import {AbstractControl, FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms'
+import {Component, inject, signal} from '@angular/core'
+import {takeUntilDestroyed, toObservable} from '@angular/core/rxjs-interop'
+import {FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms'
 import {MatDialog} from '@angular/material/dialog'
-import {MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow} from '@angular/material/table'
+import {MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow} from '@angular/material/table'
 import {GroupAtom} from '../../models/group.model'
-import {EMPTY, Observable, of, zip} from 'rxjs'
+import {combineLatest, EMPTY, map, switchMap} from 'rxjs'
 import {User} from '../../models/user.model'
 import {FormInputOption} from '../../shared-dialogs/forms/form.input.option'
-import {exists, partition, subscribe, propertyOf} from '../../utils/functions'
-import {FormInput} from '../../shared-dialogs/forms/form.input'
-import {map, switchMap, tap} from 'rxjs/operators'
-import {createAction, deleteAction, fireAction, honorAction, LWMAction, swapAction} from '../../table-action-button/lwm-actions'
-import {TableHeaderColumn} from '../../abstract-crud/abstract-crud.component'
+import {subscribe} from '../../utils/functions'
+import {createAction, deleteAction, fireAction, honorAction, swapAction} from '../../table-action-button/lwm-actions'
 import {ActivatedRoute} from '@angular/router'
 import {GroupService} from '../../services/group.service'
 import {UserService} from '../../services/user.service'
 import {invalidChoiceKey} from '../../utils/form.validator'
+import {isUser} from '../../utils/type.check.utils'
 import {formatUser} from '../../utils/component.utils'
 import {
     ExplicitEvaluationKind,
@@ -24,7 +22,6 @@ import {
     GroupMovementResult,
     LwmService
 } from '../../services/lwm.service'
-import {addToDataSource, removeFromDataSource} from '../../shared-dialogs/dataSource.update'
 import {resetControl} from '../../utils/form-control-utils'
 import {AlertService} from '../../services/alert.service'
 import {ConfirmationResult, ConfirmDialogComponent} from '../../shared-dialogs/confirm-dialog/confirm-dialog.component'
@@ -47,173 +44,64 @@ import {AbstractHeaderComponent} from '../../abstract-header/abstract-header.com
     styleUrls: ['./group-edit.component.scss'],
     imports: [AbstractHeaderComponent, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatButton, MatTooltip, MatMenuTrigger, MatIcon, MatMenu, MatMenuContent, MatMenuItem, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatCard, MatCardContent, ReactiveFormsModule, MatFormField, MatLabel, MatInput, MatAutocompleteTrigger, MatAutocomplete, MatOption, MatError, MatCardActions, AsyncPipe]
 })
-export class GroupEditComponent implements OnInit, OnDestroy { // TODO apply assignment index changes
+export class GroupEditComponent {
     private readonly route = inject(ActivatedRoute)
     private readonly groupService = inject(GroupService)
     private readonly userService = inject(UserService)
     private readonly lwmService = inject(LwmService)
     private readonly alertService = inject(AlertService)
     private readonly dialog = inject(MatDialog)
-    private readonly destroyRef = inject(DestroyRef)
 
-    // UI
-
-    dataSource: MatTableDataSource<User>
-    readonly title = signal<string | undefined>(undefined)
-
-    readonly displayedColumns: string[]
-    readonly columns: TableHeaderColumn[]
-
-    readonly addAction: LWMAction
-    readonly deleteAction: LWMAction
-    readonly swapAction: LWMAction
-    readonly fireAction: LWMAction
-    readonly honorAction: LWMAction
-
-    readonly addStudentFormGroup: FormGroup
-    readonly addStudentForm = signal<FormInput | undefined>(undefined)
-    readonly studentOption = signal<FormInputOption<User> | undefined>(undefined)
-
-    // Data
-
-    labworkId!: string
-    courseId!: string
-    groupLabel!: string
-    groupId!: string
+    readonly group = signal<GroupAtom | undefined>(undefined)
     readonly otherGroups = signal<GroupAtom[]>([])
-    fellowStudents$!: Observable<User[]>
+    readonly displayedColumns = ['index', 'name', 'systemId', 'action']
+    readonly deleteAction = deleteAction()
+    readonly swapAction = swapAction()
+    readonly addAction = createAction()
+    readonly fireAction = fireAction()
+    readonly honorAction = honorAction()
+
+    // Moving or grading a student does not make them eligible for a new membership.
+    private readonly assigned = signal(new Set<string>())
+    private readonly available$ = combineLatest([
+        this.userService.getAllWithFilter({attribute: 'status', value: 'student'}),
+        toObservable(this.assigned)
+    ]).pipe(map(([students, assigned]) => students.filter(s => !assigned.has(s.id))))
+
+    readonly studentOption = new FormInputOption<User>('member', invalidChoiceKey, true, formatUser, this.available$)
+    readonly addStudentFormGroup = new FormGroup({
+        member: new FormControl<User | string>('', this.studentOption.validator)
+    })
 
     constructor() {
-        this.dataSource = new MatTableDataSource()
-        this.columns = [
-            {attr: 'index', title: '#'},
-            {attr: 'name', title: 'Name, Vorname'},
-            {attr: 'systemId', title: 'GMID'}
-        ]
-        this.displayedColumns = this.columns.map(c => c.attr).concat('action')
-        this.deleteAction = deleteAction()
-        this.swapAction = swapAction()
-        this.addAction = createAction()
-        this.fireAction = fireAction()
-        this.honorAction = honorAction()
-        this.addStudentFormGroup = new FormGroup({})
-    }
-
-
-    ngOnInit() {
-        subscribe(this.fetchGroupsAndStudents().pipe(takeUntilDestroyed(this.destroyRef)), this.updateUI)
-    }
-
-    private fetchGroupsAndStudents = (): Observable<[GroupAtom[], string]> =>
+        this.studentOption.onInit(this.addStudentFormGroup)
         this.route.paramMap.pipe(
             switchMap(params => {
-                const cid = params.get('cid')
-                const lid = params.get('lid')
-                const gid = params.get('gid')
+                const course = params.get('cid')
+                const labwork = params.get('lid')
+                this.group.set(undefined)
+                resetControl(this.addStudentFormGroup.controls.member)
+                return course && labwork ? this.groupService.getAllWithFilter(course, labwork).pipe(
+                    map(groups => ({groups, id: params.get('gid')}))
+                ) : EMPTY
+            }),
+            takeUntilDestroyed()
+        ).subscribe(({groups, id}) => {
+            const group = groups.find(g => g.id === id)
+            if (!group) return
 
-                return cid && lid && gid &&
-                    zip(
-                        this.groupService.getAllWithFilter(cid, lid),
-                        of(gid)
-                    ) || EMPTY
-            })
-        )
-
-    private updateUI = (data: [GroupAtom[], string]) => {
-        const allGroups = this.setupGroups(data)
-        this.setupStudents(allGroups)
-        this.updateTitle()
+            this.group.set({...group, members: [...group.members].sort((a, b) => a.lastname.localeCompare(b.lastname))})
+            this.otherGroups.set(groups.filter(g => g.id !== id).sort((a, b) => a.label.localeCompare(b.label)))
+            this.assigned.set(new Set(groups.flatMap(g => g.members.map(m => m.id))))
+        })
     }
 
-    private updateTitle = () => {
-        this.title.set(`Gruppe ${this.groupLabel} (${this.dataSource.data.length} Mitglieder) bearbeiten`)
+    private removeMember(member: User) {
+        this.group.update(group => group && {...group, members: group.members.filter(m => m.id !== member.id)})
     }
 
-    private setupGroups = (data: [GroupAtom[], string]) => {
-        const allGroups = data[0]
-        const selectedGroupId = data[1]
-
-        const [selectedGroup, otherGroups] = partition(allGroups, g => g.id === selectedGroupId)
-        this.groupId = selectedGroup[0].id
-        this.labworkId = selectedGroup[0].labwork.id
-        this.courseId = selectedGroup[0].labwork.course
-        this.groupLabel = selectedGroup[0].label
-        this.dataSource.data = selectedGroup[0].members
-            .sort((a, b) => a.lastname.localeCompare(b.lastname))
-
-        this.otherGroups.set(otherGroups
-            .sort((a, b) => a.label.localeCompare(b.label)))
-        return allGroups
-    }
-
-    private setupStudents = (allGroups: GroupAtom[]) => {
-        const setupStudentFormGroup = () => {
-            const addStudentFcName = 'member'
-            const studentOption = new FormInputOption<User>(
-                addStudentFcName,
-                invalidChoiceKey,
-                true,
-                formatUser,
-                this.fellowStudents$
-            )
-            const addStudentForm: FormInput = {
-                formControlName: addStudentFcName,
-                displayTitle: 'Student hinzufügen',
-                isDisabled: false,
-                data: studentOption
-            }
-            this.addStudentFormGroup.addControl(
-                addStudentForm.formControlName,
-                new FormControl(addStudentForm.data.value, addStudentForm.data.validator)
-            )
-
-            studentOption.onInit(this.addStudentFormGroup)
-
-            this.studentOption.set(studentOption)
-            this.addStudentForm.set(addStudentForm)
-        }
-
-        const allStudentsInGroup = allGroups.flatMap(g => g.members)
-        // TODO remove those who are already applied to related labworks
-        this.fellowStudents$ = this.userService.getAllWithFilter({attribute: 'status', value: 'student'}).pipe(
-            map(students => students.filter(s => !exists(allStudentsInGroup, x => x.id === s.id)))
-        )
-
-        setupStudentFormGroup()
-    }
-
-    ngOnDestroy() {
-        this.studentOption()?.onDestroy()
-    }
-
-    private rebindStudentOptions = () => {
-        const studentOption = this.studentOption()
-
-        // filteredOptions is signal-backed, so the template picks up the rebound stream
-        studentOption?.bindOptions(this.fellowStudents$)
-    }
-
-    prepareTableContent = (user: User, index: number, attr: string): string => {
-        switch (attr) {
-            case 'index':
-                return (index + 1).toString()
-            case 'name':
-                return `${user.lastname}, ${user.firstname}`
-            default:
-                return propertyOf(user, attr)
-        }
-    }
-
-    userFormControl = (): AbstractControl =>
-        this.addStudentFormGroup.controls[this.addStudentForm()!.formControlName]
-
-    userFromControl = (): User =>
-        this.userFormControl().value as User
-
-    shouldAllowSwapping = (): boolean =>
-        this.otherGroups().length > 0
-
-    move = (member: User, dest: GroupAtom) => {
+    // Let writes finish after navigation, but only update the group they belong to.
+    move = (group: GroupAtom, member: User, dest: GroupAtom) => {
         const movementMsg = (result: GroupMovementResult): string => {
             const cardsUpdated = result.updatedReportCardEntries.length !== 0
             let msg = result.changedMembership ? `moved into group ${result.newMembership.group}` : 'failed to move into dest group'
@@ -224,28 +112,28 @@ export class GroupEditComponent implements OnInit, OnDestroy { // TODO apply ass
         }
 
         const result$ = this.lwmService.moveStudentToGroup(
-            this.courseId,
+            group.labwork.course,
             {
-                labwork: this.labworkId,
+                labwork: group.labwork.id,
                 student: member.id,
-                srcGroup: this.groupId,
+                srcGroup: group.id,
                 destGroup: dest.id
             }
         )
 
-        // one-shot request: completes on its own and must not be cancelled if the view is closed meanwhile
         subscribe(result$, result => {
-            removeFromDataSource(this.dataSource)(m => m.id === member.id)
+            if (this.group()?.id !== group.id) return
+            if (!result.changedMembership) return this.alertService.reportError(new Error(movementMsg(result)))
+            this.removeMember(member)
 
             this.otherGroups.update(gs => gs.map(g =>
                 g.id === dest.id ? {...g, members: [...g.members, member]} : g
             ))
-            this.updateTitle()
             this.alertService.reportSuccess(movementMsg(result))
         })
     }
 
-    delete = (member: User) => {
+    delete = (group: GroupAtom, member: User) => {
         const deletionMsg = (result: GroupDeletionResult): string => {
             const cardsCreated = result.reportCardEntries.length !== 0
             let msg = result.changedMembership ? 'removed group membership' : 'not removed group membership'
@@ -256,19 +144,11 @@ export class GroupEditComponent implements OnInit, OnDestroy { // TODO apply ass
             return msg
         }
 
-        const updateStudentsByAdding = () => {
-            this.fellowStudents$ = this.fellowStudents$.pipe(
-                tap(xs => xs.push(member))
-            )
-
-            this.rebindStudentOptions()
-        }
-
         const delete$ = () => this.lwmService.removeStudentFromGroup(
-            this.courseId,
+            group.labwork.course,
             {
-                labwork: this.labworkId,
-                group: this.groupId,
+                labwork: group.labwork.id,
+                group: group.id,
                 student: member.id
             }
         )
@@ -278,17 +158,24 @@ export class GroupEditComponent implements OnInit, OnDestroy { // TODO apply ass
             res => res === ConfirmationResult.ok ? delete$() : EMPTY
         )
 
-        // one-shot request: completes on its own and must not be cancelled if the view is closed meanwhile
         subscribe(result$, result => {
-            removeFromDataSource(this.dataSource)(m => m.id === member.id)
+            if (this.group()?.id !== group.id) return
+            if (!result.changedMembership) return this.alertService.reportError(new Error(deletionMsg(result)))
+            this.removeMember(member)
 
-            updateStudentsByAdding()
-            this.updateTitle()
+            this.assigned.update(ids => {
+                const updated = new Set(ids)
+                updated.delete(member.id)
+                return updated
+            })
             this.alertService.reportSuccess(deletionMsg(result))
         })
     }
 
-    add = (member: User) => {
+    add = (group: GroupAtom) => {
+        const member = this.addStudentFormGroup.controls.member.value
+        if (!isUser(member) || this.assigned().has(member.id)) return
+
         const creationMsg = (result: GroupInsertionResult): string => {
             const cardsCreated = result.reportCardEntries.length !== 0
             let msg = `created group membership ${JSON.stringify(result.membership)}`
@@ -298,79 +185,50 @@ export class GroupEditComponent implements OnInit, OnDestroy { // TODO apply ass
             return msg
         }
 
-        const updateStudentsByRemoving = () => {
-            this.fellowStudents$ = this.fellowStudents$.pipe(
-                map(xs => xs.filter(x => x.id !== member.id))
-            )
-
-            this.rebindStudentOptions()
-        }
-
         const result$ = this.lwmService.insertStudentIntoGroup(
-            this.courseId,
+            group.labwork.course,
             {
-                labwork: this.labworkId,
-                group: this.groupId,
+                labwork: group.labwork.id,
+                group: group.id,
                 student: member.id
             }
         )
 
-        // one-shot request: completes on its own and must not be cancelled if the view is closed meanwhile
         subscribe(result$, result => {
-            addToDataSource(this.dataSource)(member)
-            resetControl(this.userFormControl())
-
-            updateStudentsByRemoving()
-            this.updateTitle()
+            if (this.group()?.id !== group.id) return
+            this.group.update(g => g && {...g, members: [...g.members, member]})
+            this.assigned.update(ids => new Set(ids).add(member.id))
+            resetControl(this.addStudentFormGroup.controls.member)
             this.alertService.reportSuccess(creationMsg(result))
         })
     }
 
-    fastForward = (member: User) =>
-        this.evalExplicit(member, 'fastForward')
-
-    fire = (member: User) =>
-        this.evalExplicit(member, 'fire')
-
-    private evalExplicit = (member: User, kind: ExplicitEvaluationKind) => {
+    evalExplicit = (group: GroupAtom, member: User, kind: ExplicitEvaluationKind) => {
         const go = () => this.lwmService.evaluateExplicit(
-            this.courseId,
+            group.labwork.course,
             {
                 student: member.id,
-                labwork: this.labworkId,
-                group: this.groupId,
-                kind: kind
+                labwork: group.labwork.id,
+                group: group.id,
+                kind
             }
         )
 
-        const title = () => {
-            switch (kind) {
-                case 'fastForward':
-                    return `${formatUser(member)} das Praktikum vorzeitig anerkennen?`
-                case 'fire':
-                    return `${formatUser(member)} endgültig aus dem Praktikum werfen?`
-            }
-        }
-
-        const successMsg = () => {
-            switch (kind) {
-                case 'fastForward':
-                    return `Praktikum von ${formatUser(member)} vorzeitig anerkannt.`
-                case 'fire':
-                    return `${formatUser(member)} aus dem Praktikum geworfen`
-            }
-        }
-
+        const name = formatUser(member)
+        const title = kind === 'fastForward'
+            ? `${name} das Praktikum vorzeitig anerkennen?`
+            : `${name} endgültig aus dem Praktikum werfen?`
         const result$ = openDialog(
-            ConfirmDialogComponent.instance(this.dialog, {title: title()}),
+            ConfirmDialogComponent.instance(this.dialog, {title}),
             res => res === ConfirmationResult.ok ? go() : EMPTY
         )
 
-        // one-shot request: completes on its own and must not be cancelled if the view is closed meanwhile
-        subscribe(result$, _ => {
-            removeFromDataSource(this.dataSource)(m => m.id === member.id)
-            this.updateTitle()
-            this.alertService.reportSuccess(successMsg())
+        subscribe(result$, () => {
+            if (this.group()?.id !== group.id) return
+            this.removeMember(member)
+            this.alertService.reportSuccess(kind === 'fastForward'
+                ? `Praktikum von ${name} vorzeitig anerkannt.`
+                : `${name} aus dem Praktikum geworfen`)
         })
     }
 }

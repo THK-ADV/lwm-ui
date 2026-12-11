@@ -5,7 +5,7 @@
                 <mat-icon>menu</mat-icon>
             </button>
             @if (moduleAuthorities().length) {
-                <lwm-search [auths]="moduleAuthorities()"></lwm-search>
+                <lwm-search [courseId]="moduleAuthorities()[0].course.id"></lwm-search>
             }
             <span class="example-spacer"></span>
         </mat-toolbar>

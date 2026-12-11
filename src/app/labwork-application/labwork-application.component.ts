@@ -1,7 +1,7 @@
 import {Component, DestroyRef, OnInit, inject, signal} from '@angular/core'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {TableHeaderColumn} from '../abstract-crud/abstract-crud.component'
-import {EMPTY, Observable} from 'rxjs'
+import {EMPTY, Observable, shareReplay} from 'rxjs'
 import {LabworkApplicationAtom, LabworkApplicationProtocol} from '../models/labwork.application.model'
 import {LabworkApplicationService} from '../services/labwork-application.service'
 import {ActivatedRoute} from '@angular/router'
@@ -178,31 +178,16 @@ export class LabworkApplicationComponent implements OnInit {
                 }
             }
 
-            const fellowStudents$ = makeRequest()
+            const fellowStudents$ = makeRequest().pipe(shareReplay({bufferSize: 1, refCount: true}))
 
             const friendFormInputAt = (i: 0 | 1) => {
                 const controlName = i === 0 ? 'friends1' : 'friends2'
 
-                if (isUniqueEntity(app) && app.friends.length >= i + 1) {
-                    return new FormInputOption<User>(
-                        controlName,
-                        invalidChoiceKey,
-                        false,
-                        formatUser,
-                        fellowStudents$,
-                        0,
-                        opts => opts.find(_ => _.id === app.friends[i].id)
-                    )
-                } else {
-                    return new FormInputOption<User>(
-                        controlName,
-                        invalidChoiceKey,
-                        false,
-                        formatUser,
-                        fellowStudents$,
-                        0
-                    )
-                }
+                const friendId = isUniqueEntity(app) ? app.friends[i]?.id : undefined
+                return new FormInputOption<User>(
+                    controlName, invalidChoiceKey, false, formatUser, fellowStudents$, 0,
+                    opts => opts.find(user => user.id === friendId)
+                )
             }
 
             return [

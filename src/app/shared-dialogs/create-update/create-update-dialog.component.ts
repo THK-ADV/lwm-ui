@@ -1,4 +1,4 @@
-import {Component, OnDestroy, OnInit, inject} from '@angular/core'
+import {Component, OnInit, inject} from '@angular/core'
 import {MAT_DIALOG_DATA, MatDialog, MatDialogRef, MatDialogTitle, MatDialogContent, MatDialogActions} from '@angular/material/dialog'
 import {FormControl, FormGroup, ValidatorFn, ReactiveFormsModule, FormsModule} from '@angular/forms'
 import {DIALOG_WIDTH} from '../dialog-constants'
@@ -37,7 +37,7 @@ export interface FormPayload<Protocol> {
     providers: LWMDateAdapter.defaultProviders(),
     imports: [MatDialogTitle, ReactiveFormsModule, FormsModule, MatDialogContent, MatSlideToggle, MatFormField, MatLabel, MatInput, MatDatepickerInput, MatDatepickerToggle, MatSuffix, MatDatepicker, MatAutocompleteTrigger, MatAutocomplete, MatOption, MatSelect, MatError, MatDialogActions, MatButton, AsyncPipe]
 })
-export class CreateUpdateDialogComponent<Protocol, Model> implements OnInit, OnDestroy {
+export class CreateUpdateDialogComponent<Protocol, Model> implements OnInit {
     private dialogRef = inject<MatDialogRef<CreateUpdateDialogComponent<Protocol, Model>, Protocol>>(MatDialogRef)
     payload = inject<FormPayload<Protocol>>(MAT_DIALOG_DATA)
 
@@ -71,10 +71,6 @@ export class CreateUpdateDialogComponent<Protocol, Model> implements OnInit, OnD
 
     ngOnInit(): void {
         foreachOption(this.payload.data, o => o.onInit(this.formGroup))
-    }
-
-    ngOnDestroy(): void {
-        foreachOption(this.payload.data, o => o.onDestroy())
     }
 
     onCancel(): void {

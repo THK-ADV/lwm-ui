@@ -3,19 +3,19 @@
 <div class="modalContainer">
     <mat-dialog-content [formGroup]="formGroup" class="unselectable">
         <mat-form-field class="mat-form-field-modal unselectable" color="primary">
-            <mat-label>{{supervisorInput.displayTitle}}</mat-label>
+            <mat-label>Mitarbeiter</mat-label>
             <input aria-label="" class="unselectable" type="text" matInput
-                [formControlName]="supervisorInput.formControlName" [matAutocomplete]="auto">
-            <mat-autocomplete #auto="matAutocomplete" [displayWith]="supervisorInputOption.displayFn"
+                formControlName="supervisor" [matAutocomplete]="auto">
+            <mat-autocomplete #auto="matAutocomplete" [displayWith]="supervisor.displayFn"
                 class="unselectable">
-                @for (option of supervisorInputOption.filteredOptions | async; track option) {
+                @for (option of supervisor.filteredOptions | async; track option) {
                     <mat-option
                         [value]="option" class="unselectable">
-                        {{supervisorInputOption.displayFn(option)}}
+                        {{supervisor.displayFn(option)}}
                     </mat-option>
                 }
             </mat-autocomplete>
-            @if (validUserInControl()) {
+            @if (canAdd(formGroup.controls.supervisor.value)) {
                 <button matSuffix mat-icon-button aria-label="add"
                     style="margin-left: 8px; margin-right: 8px"
                     (click)="add()"
@@ -23,34 +23,36 @@
                     <mat-icon>add</mat-icon>
                 </button>
             }
-            @if (supervisorInputOption.hasError()) {
-                <mat-error class="unselectable">{{supervisorInputOption.getErrorMessage()}}</mat-error>
+            @if (supervisor.hasError()) {
+                <mat-error class="unselectable">{{supervisor.getErrorMessage()}}</mat-error>
             }
         </mat-form-field>
         <mat-form-field class="mat-form-field-modal unselectable" color="primary">
-            <mat-label>{{roomInput.displayTitle}}</mat-label>
+            <mat-label>Raum</mat-label>
             <input aria-label="" class="unselectable" type="text" matInput
-                [formControlName]="roomInput.formControlName" [matAutocomplete]="auto2">
-            <mat-autocomplete #auto2="matAutocomplete" [displayWith]="roomInputOption.displayFn" class="unselectable">
-                @for (option of roomInputOption.filteredOptions | async; track option) {
+                formControlName="room" [matAutocomplete]="auto2">
+            <mat-autocomplete #auto2="matAutocomplete" [displayWith]="room.displayFn" class="unselectable">
+                @for (option of room.filteredOptions | async; track option) {
                     <mat-option
                         [value]="option" class="unselectable">
-                        {{roomInputOption.displayFn(option)}}
+                        {{room.displayFn(option)}}
                     </mat-option>
                 }
             </mat-autocomplete>
-            @if (roomInputOption.hasError()) {
-                <mat-error class="unselectable">{{roomInputOption.getErrorMessage()}}</mat-error>
+            @if (room.hasError()) {
+                <mat-error class="unselectable">{{room.getErrorMessage()}}</mat-error>
             }
         </mat-form-field>
 
-        <table mat-table [dataSource]="dataSource" class="mat-elevation-z2 unselectable">
-            @for (column of columns; track column) {
-                <ng-container [matColumnDef]="column.attr">
-                    <th mat-header-cell *matHeaderCellDef>{{column.title}}</th>
-                    <td mat-cell *matCellDef="let element ">{{prepareTableContent(element, column.attr)}} </td>
-                </ng-container>
-            }
+        <table mat-table [dataSource]="supervisors()" class="mat-elevation-z2 unselectable">
+            <ng-container matColumnDef="name">
+                <th mat-header-cell *matHeaderCellDef>Name, Vorname</th>
+                <td mat-cell *matCellDef="let user">{{user.lastname}}, {{user.firstname}}</td>
+            </ng-container>
+            <ng-container matColumnDef="systemId">
+                <th mat-header-cell *matHeaderCellDef>GMID</th>
+                <td mat-cell *matCellDef="let user">{{user.systemId}}</td>
+            </ng-container>
 
             <ng-container matColumnDef="action">
                 <th mat-header-cell *matHeaderCellDef></th>
@@ -74,12 +76,12 @@
             color="primary"
             class="unselectable"
         (click)="submit()">{{submitTitle}}</button>
-        @if (canDelete()) {
+        @if (canDelete) {
             <button
                 mat-flat-button
                 color="warn"
                 class="unselectable"
-            (click)="delete()">{{deleteTitle}}</button>
+            (click)="delete()">Entfernen</button>
         }
     </mat-dialog-actions>
 </div>

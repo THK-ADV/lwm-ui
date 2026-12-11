@@ -11,6 +11,7 @@ import {Buddy, BuddyResult, isBuddy, UserService} from '../../services/user.serv
 import {LabworkApplicationAtom, LabworkApplicationProtocol} from '../../models/labwork.application.model'
 import {isUser} from '../../utils/type.check.utils'
 import {subscribe} from '../../utils/functions'
+import {shareReplay} from 'rxjs'
 import {AsyncPipe} from '@angular/common'
 import {MatButton} from '@angular/material/button'
 import {MatAutocompleteTrigger, MatAutocomplete} from '@angular/material/autocomplete'
@@ -116,33 +117,18 @@ export class StudentCreateApplicationComponent implements OnInit {
     // TODO reuse instead of copy
     inputData = (): FormInput<FormInputOption<Buddy>>[] => {
         const fellowStudents$ =
-            this.userService.getBuddies(this.labwork().degree.id)
+            this.userService.getBuddies(this.labwork().degree.id).pipe(shareReplay({bufferSize: 1, refCount: true}))
 
         const friendFormInputAt = (i: 0 | 1) => {
             const controlName = i === 0 ? 'friends1' : 'friends2'
             const app = this.existingApplication()
             const showBuddy = (b: Buddy) => b.systemId
 
-            if (app && app.friends.length >= i + 1) {
-                return new FormInputOption<Buddy>(
-                    controlName,
-                    invalidChoiceKey,
-                    false,
-                    showBuddy,
-                    fellowStudents$,
-                    0,
-                    opts => opts.find((systemId) => systemId.id === app.friends[i].id)
-                )
-            } else {
-                return new FormInputOption<Buddy>(
-                    controlName,
-                    invalidChoiceKey,
-                    false,
-                    showBuddy,
-                    fellowStudents$,
-                    0
-                )
-            }
+            const friendId = app?.friends[i]?.id
+            return new FormInputOption<Buddy>(
+                controlName, invalidChoiceKey, false, showBuddy, fellowStudents$, 0,
+                opts => opts.find(buddy => buddy.id === friendId)
+            )
         }
 
         return [
