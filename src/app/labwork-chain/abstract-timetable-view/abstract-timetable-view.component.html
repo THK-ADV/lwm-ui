@@ -1,4 +1,4 @@
-<lwm-abstract-header [headerTitle]="headerTitle"> </lwm-abstract-header>
+<lwm-abstract-header [headerTitle]="headerTitle()"> </lwm-abstract-header>
 
 <ng-container [formGroup]="formGroup">
     <mat-form-field>
@@ -14,7 +14,7 @@
     </mat-form-field>
 </ng-container>
 
-<full-calendar [options]="calendarOptions"></full-calendar>
+<full-calendar [options]="calendarOptions()"></full-calendar>
 
 @for (workload of workloads(); track workload) {
     <p>

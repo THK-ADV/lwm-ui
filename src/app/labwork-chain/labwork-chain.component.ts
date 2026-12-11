@@ -1,4 +1,4 @@
-import {Component, OnDestroy, OnInit, inject, viewChild} from '@angular/core'
+import {Component, OnDestroy, OnInit, inject, signal, viewChild} from '@angular/core'
 import {Observable, Subscription} from 'rxjs'
 import {LabworkAtom} from '../models/labwork.model'
 import {ActivatedRoute} from '@angular/router'
@@ -68,13 +68,13 @@ export class LabworkChainComponent implements OnInit, OnDestroy {
 
     private subs: Subscription[]
 
-    labwork: Readonly<LabworkAtom>
-    timetable: Readonly<TimetableAtom>
-    assignmentEntries: Readonly<AssignmentEntry[]>
-    schedulePreview: Readonly<SchedulePreview> | undefined
-    scheduleEntries: Readonly<ScheduleEntryAtom[]>
-    applications: Readonly<number>
-    reportCards: Readonly<number>
+    readonly labwork = signal<Readonly<LabworkAtom> | undefined>(undefined)
+    readonly timetable = signal<Readonly<TimetableAtom> | undefined>(undefined)
+    readonly assignmentEntries = signal<Readonly<AssignmentEntry[]> | undefined>(undefined)
+    readonly schedulePreview = signal<Readonly<SchedulePreview> | undefined>(undefined)
+    readonly scheduleEntries = signal<Readonly<ScheduleEntryAtom[]> | undefined>(undefined)
+    readonly applications = signal<Readonly<number> | undefined>(undefined)
+    readonly reportCards = signal<Readonly<number> | undefined>(undefined)
 
     steps: Step[]
 
@@ -103,41 +103,41 @@ export class LabworkChainComponent implements OnInit, OnDestroy {
     }
 
     updateLabwork = (l: LabworkAtom) => {
-        this.labwork = l
+        this.labwork.set(l)
     }
 
     updateTimetable = (t: TimetableAtom) => {
-        this.timetable = t
+        this.timetable.set(t)
     }
 
     updateAssignmentEntries = (xs: AssignmentEntry[]) => {
-        this.assignmentEntries = xs
+        this.assignmentEntries.set(xs)
     }
 
     updateSchedulePreview = (p: SchedulePreview) => {
-        this.schedulePreview = p
+        this.schedulePreview.set(p)
     }
 
     deleteScheduleEntries = () => {
-        this.scheduleEntries = []
+        this.scheduleEntries.set([])
         this.jumpToGroups()
     }
 
     deleteReportCards = () => {
-        this.reportCards = 0
+        this.reportCards.set(0)
     }
 
     createScheduleEntries = (es: ScheduleEntryAtom[]) => {
-        this.scheduleEntries = es
-        this.schedulePreview = undefined
+        this.scheduleEntries.set(es)
+        this.schedulePreview.set(undefined)
     }
 
     createReportCards = (n: number) => {
-        this.reportCards = n
+        this.reportCards.set(n)
     }
 
     deleteSchedulePreview = () => {
-        this.schedulePreview = undefined
+        this.schedulePreview.set(undefined)
         this.jumpToGroups()
     }
 
@@ -145,13 +145,13 @@ export class LabworkChainComponent implements OnInit, OnDestroy {
 
     private fetchChainData = () => {
         const s1 = fetchLabwork(this.route, this.labworkService, labwork => {
-            this.labwork = labwork
+            this.labwork.set(labwork)
 
-            this.subscribeAndPush(fetchAssignmentEntries(this.assignmentPlanService, labwork), xs => this.assignmentEntries = xs)
-            this.subscribeAndPush(fetchOrCreateTimetable(this.timetableService, this.blacklistService, labwork), tt => this.timetable = tt)
-            this.subscribeAndPush(fetchApplicationCount(this.labworkApplicationService, labwork), a => this.applications = a)
-            this.subscribeAndPush(fetchScheduleEntries(this.scheduleEntryService, labwork), s => this.scheduleEntries = s)
-            this.subscribeAndPush(fetchReportCardEntryCount(this.reportCardService, labwork), n => this.reportCards = n)
+            this.subscribeAndPush(fetchAssignmentEntries(this.assignmentPlanService, labwork), xs => this.assignmentEntries.set(xs))
+            this.subscribeAndPush(fetchOrCreateTimetable(this.timetableService, this.blacklistService, labwork), tt => this.timetable.set(tt))
+            this.subscribeAndPush(fetchApplicationCount(this.labworkApplicationService, labwork), a => this.applications.set(a))
+            this.subscribeAndPush(fetchScheduleEntries(this.scheduleEntryService, labwork), s => this.scheduleEntries.set(s))
+            this.subscribeAndPush(fetchReportCardEntryCount(this.reportCardService, labwork), n => this.reportCards.set(n))
         })
 
         this.subs.push(s1)
@@ -209,7 +209,7 @@ export class LabworkChainComponent implements OnInit, OnDestroy {
         }
     }
 
-    hasPermission = (): boolean => hasCourseManagerPermission(this.route, this.labwork.course.id)
+    hasPermission = (): boolean => hasCourseManagerPermission(this.route, this.labwork()!.course.id)
 
     isStepLocked = (step: Step): boolean => {
         if (!this.hasPermission()) {
@@ -230,14 +230,14 @@ export class LabworkChainComponent implements OnInit, OnDestroy {
         }
     }
 
-    hasReportCardEntries = () => this.reportCards > 0
+    hasReportCardEntries = () => (this.reportCards() ?? 0) > 0
 
-    private hasScheduleEntries = () => foldUndefined(this.scheduleEntries, xs => xs.length > 0, () => false)
+    private hasScheduleEntries = () => foldUndefined(this.scheduleEntries(), xs => xs.length > 0, () => false)
 
-    private hasSchedulePreview = () => foldUndefined(this.schedulePreview, () => true, () => false)
+    private hasSchedulePreview = () => foldUndefined(this.schedulePreview(), () => true, () => false)
 
     groupViewMode = (): GroupViewMode => {
-        if (this.applications > 0) {
+        if ((this.applications() ?? 0) > 0) {
             if (this.hasScheduleEntries()) {
                 return this.groupsPresent()
             } else {

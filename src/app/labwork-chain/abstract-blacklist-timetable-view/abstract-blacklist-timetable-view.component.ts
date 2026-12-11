@@ -1,4 +1,4 @@
-import {Component, OnInit, effect, input, output} from '@angular/core'
+import {Component, OnInit, computed, effect, input, output} from '@angular/core'
 import {LabworkAtom} from '../../models/labwork.model'
 import {TimetableAtom} from '../../models/timetable'
 import {MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow} from '@angular/material/table'
@@ -29,19 +29,33 @@ export class AbstractBlacklistTimetableViewComponent implements OnInit {
     readonly deleteEmitter = output<Blacklist>()
     readonly updateEmitter = output<Blacklist>()
 
-    headerTitle: string
+    readonly headerTitle = computed(() =>
+        `${this.canEdit() ? 'Bearbeitung geblockter' : 'Geblockte'}  Tage für ${this.labwork().label}`
+    )
     dataSource = new MatTableDataSource<Blacklist>()
 
     readonly displayedColumns: string[]
     readonly columns: TableHeaderColumn[]
-    readonly actions: LWMAction[]
+    // TODO permission
+    readonly actions = computed<LWMAction[]>(() => {
+        const actions: LWMAction[] = []
+
+        if (this.canEdit()) {
+            actions.push(editAction())
+        }
+
+        if (this.canDelete()) {
+            actions.push(deleteAction())
+        }
+
+        return actions
+    })
     private readonly prepareTableContent = formatBlacklistTableEntry // TODO apply this pattern everywhere
 
     constructor() {
 
         this.columns = localBlacklistsColumns()
         this.displayedColumns = this.columns.map(c => c.attr).concat('action') // TODO add permission check
-        this.actions = []
 
         effect(() => {
             this.dataSource.data = [...this.timetable().localBlacklist]
@@ -51,16 +65,6 @@ export class AbstractBlacklistTimetableViewComponent implements OnInit {
 
     ngOnInit() {
         console.log('timetable blacklist component loaded')
-        this.headerTitle = `${this.canEdit() ? 'Bearbeitung geblockter' : 'Geblockte'}  Tage für ${this.labwork().label}`
-
-        // TODO permission
-        if (this.canEdit()) {
-            this.actions.push(editAction())
-        }
-
-        if (this.canDelete()) {
-            this.actions.push(deleteAction())
-        }
     }
 
     canCreateF = () =>

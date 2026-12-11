@@ -1,5 +1,5 @@
 <lwm-abstract-header
-    [headerTitle]="headerTitle"
+    [headerTitle]="headerTitle()"
     [actionTypes]="canCreateF()"
     (performAction)="onCreate()">
 </lwm-abstract-header>
@@ -18,7 +18,7 @@
             <th mat-header-cell *matHeaderCellDef></th>
             <td mat-cell *matCellDef="let element" (click)="$event.stopPropagation()">
                 <lwm-table-action-button
-                    [actions]="actions"
+                    [actions]="actions()"
                     (performAction)="performAction($event, element)">
                 </lwm-table-action-button>
             </td>

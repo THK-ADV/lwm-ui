@@ -1,4 +1,4 @@
-import {Component, inject} from '@angular/core'
+import {Component, inject, signal} from '@angular/core'
 import {FormControl, FormGroup, ValidationErrors, ValidatorFn, Validators, ReactiveFormsModule} from '@angular/forms'
 import {MAT_DIALOG_DATA, MatDialog, MatDialogRef, MatDialogTitle, MatDialogContent, MatDialogActions} from '@angular/material/dialog'
 import {GroupStrategy, SchedulePreviewConfig} from '../group-preview-view-model'
@@ -28,7 +28,7 @@ export class GroupPreviewModalComponent {
     formGroup: FormGroup
     readonly title: string
     readonly strategies: StrategyOption[]
-    selectedValue: string
+    readonly selectedValue = signal<string | undefined>(undefined)
 
     private readonly countOption = ({value: 'count', viewValue: 'Gruppenanzahl'})
     private readonly minMaxOption = ({value: 'min-max', viewValue: 'Gruppengröße'})
@@ -78,11 +78,13 @@ export class GroupPreviewModalComponent {
     considerSemesterIndexValue = () => parseUnsafeBoolean(this.formGroup.controls.considerSemesterIndex.value)
 
     private foldSelectedValue = <T>(count: (count: number) => T, minMax: (min: number, max: number) => T, nil: () => T): T => {
-        if (!this.selectedValue) {
+        const selectedValue = this.selectedValue()
+
+        if (!selectedValue) {
             return nil()
         }
 
-        switch (this.selectedValue) {
+        switch (selectedValue) {
             case this.countOption.value:
                 return count(parseUnsafeNumber(this.formGroup.controls.count.value))
             case this.minMaxOption.value:

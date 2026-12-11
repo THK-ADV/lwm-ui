@@ -1,4 +1,4 @@
-import {Component, OnDestroy, OnInit, inject} from '@angular/core'
+import {Component, OnDestroy, OnInit, inject, signal} from '@angular/core'
 import {MAT_DIALOG_DATA, MatDialog, MatDialogRef, MatDialogTitle, MatDialogContent, MatDialogActions} from '@angular/material/dialog'
 import {AssignmentEntry} from '../../../models/assignment-plan.model'
 import {AssignmentEntriesService} from '../../../services/assignment-entries.service'
@@ -27,24 +27,26 @@ export class AssignmentEntryTakeoverDialogComponent implements OnInit, OnDestroy
     private readonly labworkService = inject(LabworkService)
 
     constructor() {
-        this.entries = []
         this.subs = []
     }
 
     labworks$: Observable<LabworkAtom[]>
-    entries: AssignmentEntry[]
-    selected_: LabworkAtom
+    readonly entries = signal<AssignmentEntry[]>([])
+    readonly selected = signal<LabworkAtom | undefined>(undefined)
     private subs: Subscription[]
+    private entriesSub?: Subscription
 
-    set selected(labwork: LabworkAtom) {
-        this.selected_ = labwork
-        this.entries = []
+    select = (labwork: LabworkAtom) => {
+        this.selected.set(labwork)
+        this.entries.set([])
 
         const entries$ = this.assignmentEntryService
             .getAllWithFilter(labwork.course.id, {attribute: 'labwork', value: labwork.id})
             .pipe(map(xs => xs.sort((lhs, rhs) => lhs.index - rhs.index)))
 
-        subscribe(entries$, xs => this.entries = xs)
+        // only the entries of the latest selection are of interest
+        this.entriesSub?.unsubscribe()
+        this.entriesSub = subscribe(entries$, xs => this.entries.set(xs))
     }
 
     static instance(
@@ -69,11 +71,12 @@ export class AssignmentEntryTakeoverDialogComponent implements OnInit, OnDestroy
 
     ngOnDestroy(): void {
         this.subs.forEach(s => s.unsubscribe())
+        this.entriesSub?.unsubscribe()
     }
 
     cancel = () => this.dialogRef.close(undefined)
 
     display = (e: AssignmentEntry): string => e.label
 
-    takeOver = () => this.dialogRef.close(this.selected_.id)
+    takeOver = () => this.dialogRef.close(this.selected()?.id)
 }

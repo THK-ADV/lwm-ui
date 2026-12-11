@@ -13,8 +13,8 @@
             </mat-select>
         </mat-form-field>
 
-        @if (selectedValue) {
-            @switch (selectedValue) {
+        @if (selectedValue()) {
+            @switch (selectedValue()) {
                 @case (countOption.value) {
                     <mat-form-field class="mat-form-field-modal">
                         <mat-label>Anzahl</mat-label>
