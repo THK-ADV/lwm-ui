@@ -1,6 +1,7 @@
 import {MediaMatcher} from '@angular/cdk/layout'
 import {Component, DestroyRef, Signal, computed, inject, input, signal} from '@angular/core'
-import {from, identity, Subscription} from 'rxjs'
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
+import {from, identity} from 'rxjs'
 import {AuthorityAtom} from '../models/authority.model'
 import {Config} from '../models/config.model'
 import {User} from '../models/user.model'
@@ -29,10 +30,10 @@ export class NavComponent {
     private readonly route = inject(ActivatedRoute)
     private readonly router = inject(Router)
     private readonly keycloak = inject(Keycloak)
+    private readonly destroyRef = inject(DestroyRef)
 
     readonly authorities = input.required<AuthorityAtom[]>()
 
-    private sub?: Subscription
     readonly configs: Config[] = Config.All()
     readonly miscLinks: MiscLink[] = standardMiscLinks()
 
@@ -60,16 +61,15 @@ export class NavComponent {
         mobileQuery.addListener(mobileQueryListener)
         this.isMobile = isMobile.asReadonly()
 
-        inject(DestroyRef).onDestroy(() => {
-            mobileQuery.removeListener(mobileQueryListener)
-            this.sub?.unsubscribe()
-        })
+        this.destroyRef.onDestroy(() => mobileQuery.removeListener(mobileQueryListener))
     }
 
     logout = (): void => {
-        this.sub = subscribe(
-            from(this.router.navigate(['/']))
-                .pipe(switchMap(_ => from(this.keycloak.logout()))),
+        subscribe(
+            from(this.router.navigate(['/'])).pipe(
+                switchMap(_ => from(this.keycloak.logout())),
+                takeUntilDestroyed(this.destroyRef)
+            ),
             identity
         )
     }

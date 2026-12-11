@@ -1,4 +1,5 @@
-import {Component, OnDestroy, OnInit, WritableSignal, inject, signal} from '@angular/core'
+import {Component, DestroyRef, OnInit, WritableSignal, inject, signal} from '@angular/core'
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {MAT_DIALOG_DATA, MatDialog, MatDialogRef, MatDialogTitle, MatDialogContent, MatDialogActions} from '@angular/material/dialog'
 import {MatOptionSelectionChange, MatOption} from '@angular/material/core'
 import {LabworkAtom} from '../../models/labwork.model'
@@ -11,7 +12,6 @@ import {Buddy, BuddyResult, isBuddy, UserService} from '../../services/user.serv
 import {LabworkApplicationAtom, LabworkApplicationProtocol} from '../../models/labwork.application.model'
 import {isOption} from '../../utils/form-control-utils'
 import {isUser} from '../../utils/type.check.utils'
-import {Subscription} from 'rxjs'
 import {subscribe} from '../../utils/functions'
 import {AsyncPipe} from '@angular/common'
 import {MatButton} from '@angular/material/button'
@@ -25,15 +25,14 @@ import {MatFormField, MatLabel, MatError, MatHint} from '@angular/material/form-
     styleUrls: ['./student-create-application.component.scss'],
     imports: [MatDialogTitle, ReactiveFormsModule, FormsModule, MatDialogContent, MatFormField, MatLabel, MatInput, MatAutocompleteTrigger, MatAutocomplete, MatOption, MatError, MatHint, MatDialogActions, MatButton, AsyncPipe]
 })
-export class StudentCreateApplicationComponent implements OnInit, OnDestroy {
+export class StudentCreateApplicationComponent implements OnInit {
     private dialogRef = inject<MatDialogRef<StudentCreateApplicationComponent, LabworkApplicationProtocol>>(MatDialogRef)
     private readonly userService = inject(UserService)
+    private readonly destroyRef = inject(DestroyRef)
     payload = inject<[LabworkAtom, LabworkApplicationAtom, string]>(MAT_DIALOG_DATA)
 
     formGroup: FormGroup
     optionControls: { input: FormInput, hint: WritableSignal<string | undefined> }[]
-
-    private subs: Subscription[] = []
 
     static instance(
         dialog: MatDialog,
@@ -63,10 +62,6 @@ export class StudentCreateApplicationComponent implements OnInit, OnDestroy {
             }
         })
 
-    }
-
-    ngOnDestroy(): void {
-        this.subs.forEach(_ => _.unsubscribe())
     }
 
     optionControl = (input: FormInput): FormInputOption<User> | undefined =>
@@ -177,9 +172,9 @@ export class StudentCreateApplicationComponent implements OnInit, OnDestroy {
             input.hint.set(res.message)
         }
 
-        this.subs.push(subscribe(
-            this.userService.buddy(this.labwork().id, this.applicantId(), user.systemId),
+        subscribe(
+            this.userService.buddy(this.labwork().id, this.applicantId(), user.systemId).pipe(takeUntilDestroyed(this.destroyRef)),
             updateHint
-        ))
+        )
     }
 }

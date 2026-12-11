@@ -1,6 +1,7 @@
-import {Component, OnDestroy, OnInit, inject, input, signal, viewChild} from '@angular/core'
+import {Component, DestroyRef, OnInit, inject, input, signal, viewChild} from '@angular/core'
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {TableHeaderColumn} from '../../abstract-crud/abstract-crud.component'
-import {Observable, Subscription} from 'rxjs'
+import {Observable} from 'rxjs'
 import {explicitEvaluationKind, ReportCardEvaluationAtom} from '../../models/report-card-evaluation'
 import {ReportCardEvaluationService} from '../../services/report-card-evaluation.service'
 import {format} from '../../utils/lwmdate-adapter'
@@ -47,11 +48,12 @@ interface Summary {
     styleUrls: ['./evaluation-list.component.scss'],
     imports: [AbstractHeaderComponent, MatChipSet, MatChip, MatFormField, MatLabel, MatInput, MatTable, MatSort, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatSortHeader, MatCellDef, MatCell, MatIcon, MatTooltip, MatButton, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatPaginator]
 })
-export class EvaluationListComponent implements OnInit, OnDestroy {
+export class EvaluationListComponent implements OnInit {
     private readonly evalService = inject(ReportCardEvaluationService)
     private readonly reportCardService = inject(ReportCardEntryService)
     private readonly loadingService = inject(LoadingService)
     private readonly router = inject(Router)
+    private readonly destroyRef = inject(DestroyRef)
 
     private static readonly evalLabel = 'Evaluieren'
 
@@ -73,8 +75,6 @@ export class EvaluationListComponent implements OnInit, OnDestroy {
     readonly sort: Sort = {active: 'lastModified', direction: 'desc'}
 
     readonly summary = signal<Summary[]>([])
-
-    private subs: Subscription[] = []
 
     constructor() {
         this.columns = [
@@ -108,18 +108,14 @@ export class EvaluationListComponent implements OnInit, OnDestroy {
         }
     }
 
-    ngOnDestroy() {
-        this.subs.forEach(_ => _.unsubscribe())
-    }
-
     private updateUI = (evals: Observable<Eval[]>) => {
-        this.subs.push(subscribe(
-            evals,
+        subscribe(
+            evals.pipe(takeUntilDestroyed(this.destroyRef)),
             xs => {
                 this.dataSource.data = xs
                 this.sortDataSource()
             }
-        ))
+        )
     }
 
     private setupDataSource = () => {
@@ -201,19 +197,15 @@ export class EvaluationListComponent implements OnInit, OnDestroy {
         this.router.navigate(['students', e.studentId])
 
     private downloadGraduates = () => {
-        const s = subscribe(this.evalService.download(this.courseId(), this.labworkId()), blob => {
+        subscribe(this.evalService.download(this.courseId(), this.labworkId()).pipe(takeUntilDestroyed(this.destroyRef)), blob => {
             initiateDownloadWithDefaultFilenameSuffix('Absolventen', this.labwork(), blob)
         })
-
-        this.subs.push(s)
     }
 
     private downloadReportCardStats = () => {
-        const s = subscribe(this.reportCardService.download(this.courseId(), this.labworkId()), blob => {
+        subscribe(this.reportCardService.download(this.courseId(), this.labworkId()).pipe(takeUntilDestroyed(this.destroyRef)), blob => {
             initiateDownloadWithDefaultFilenameSuffix('Notenhefte', this.labwork(), blob)
         })
-
-        this.subs.push(s)
     }
 
     private evaluate = () =>

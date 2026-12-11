@@ -1,11 +1,12 @@
-import {Component, OnDestroy, OnInit, computed, inject, input, linkedSignal, output} from '@angular/core'
+import {Component, DestroyRef, OnInit, computed, inject, input, linkedSignal, output} from '@angular/core'
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {LabworkAtom} from '../../../models/labwork.model'
 import {Conflict, ScheduleEntryService, SchedulePreview} from '../../../services/schedule-entry.service'
 import {compose, foldUndefined, isEmpty, mapUndefined, maxBy, minBy, nonEmpty, subscribe} from '../../../utils/functions'
 import {MatDialog} from '@angular/material/dialog'
 import {openDialog} from '../../../shared-dialogs/dialog-open-combinator'
 import {GroupPreviewModalComponent} from './group-preview-modal/group-preview-modal.component'
-import {Observable, Subscription} from 'rxjs'
+import {Observable} from 'rxjs'
 import {fetchPreview, SchedulePreviewConfig} from './group-preview-view-model'
 import {ScheduleEntryLike, AbstractGroupViewComponent} from '../../abstract-group-view/abstract-group-view.component'
 import {format} from '../../../utils/lwmdate-adapter'
@@ -24,14 +25,11 @@ interface SchedulePreviewResult {
     styleUrls: ['./group-preview.component.scss'],
     imports: [AbstractHeaderComponent, AbstractGroupViewComponent, JsonPipe]
 })
-export class GroupPreviewComponent implements OnInit, OnDestroy {
+export class GroupPreviewComponent implements OnInit {
     private readonly dialog = inject(MatDialog)
     private readonly scheduleService = inject(ScheduleEntryService)
     private readonly loadingService = inject(LoadingService)
-
-    constructor() {
-        this.subs = []
-    }
+    private readonly destroyRef = inject(DestroyRef)
 
     readonly labwork = input.required<Readonly<LabworkAtom>>()
     readonly applications = input.required<Readonly<number>>()
@@ -53,13 +51,10 @@ export class GroupPreviewComponent implements OnInit, OnDestroy {
     readonly schedulePreviewEmitter = output<SchedulePreview>()
 
     readonly headerTitle = computed(() => `Gruppen-Vorschau für ${this.labwork().label}`)
-    private subs: Subscription[]
 
     ngOnInit() {
         console.log('group preview component loaded')
     }
-
-    ngOnDestroy = () => this.subs.forEach(s => s.unsubscribe())
 
     canPreview = (): ActionType[] =>
         this.hasPermission() ? [{type: 'preview', label: 'Vorschau'}] : []
@@ -70,8 +65,7 @@ export class GroupPreviewComponent implements OnInit, OnDestroy {
             compose(this.fetchPreview, withSpinning(this.loadingService))
         )
 
-        const s = subscribe(preview$, p => this.schedulePreviewEmitter.emit(p))
-        this.subs.push(s)
+        subscribe(preview$.pipe(takeUntilDestroyed(this.destroyRef)), p => this.schedulePreviewEmitter.emit(p))
     }
 
     hasConflicts = () =>

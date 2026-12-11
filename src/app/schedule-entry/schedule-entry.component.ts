@@ -1,6 +1,7 @@
-import {Component, OnDestroy, OnInit, inject, signal} from '@angular/core'
+import {Component, DestroyRef, OnInit, inject, signal} from '@angular/core'
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {ActivatedRoute} from '@angular/router'
-import {EMPTY, Subscription, zip} from 'rxjs'
+import {EMPTY, zip} from 'rxjs'
 import {ReportCardEntryService} from '../services/report-card-entry.service'
 import {switchMap} from 'rxjs/operators'
 import {ScheduleEntryService} from '../services/schedule-entry.service'
@@ -24,18 +25,17 @@ export const isRescheduledInto = (s: ScheduleEntryAtom, rescheduled?: ReportCard
     styleUrls: ['./schedule-entry.component.scss'],
     imports: [ScheduleEntryHeaderComponent, ScheduleEntryTableComponent]
 })
-export class ScheduleEntryComponent implements OnInit, OnDestroy {
+export class ScheduleEntryComponent implements OnInit {
     private readonly route = inject(ActivatedRoute)
     private readonly scheduleEntryService = inject(ScheduleEntryService)
     private readonly reportCardService = inject(ReportCardEntryService)
+    private readonly destroyRef = inject(DestroyRef)
 
     readonly reportCardEntries = signal<Readonly<[ReportCardEntryAtom, number, ReportCardRescheduledAtom[]][]> | undefined>(undefined)
     readonly scheduleEntry = signal<Readonly<ScheduleEntryAtom> | undefined>(undefined)
 
-    subs: Subscription[] = []
-
     ngOnInit(): void {
-        this.subs.push(subscribe(
+        subscribe(
             this.route.paramMap.pipe(
                 switchMap(map => {
                     const cid = map.get('cid')
@@ -43,14 +43,11 @@ export class ScheduleEntryComponent implements OnInit, OnDestroy {
                     return cid && sid
                         ? zip(this.reportCardService.fromScheduleEntry(cid, sid), this.scheduleEntryService.get(cid, sid))
                         : EMPTY
-                })
+                }),
+                takeUntilDestroyed(this.destroyRef)
             ),
             data => this.updateUI(data[0], data[1])
-        ))
-    }
-
-    ngOnDestroy() {
-        this.subs.forEach(_ => _.unsubscribe())
+        )
     }
 
 

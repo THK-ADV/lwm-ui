@@ -1,7 +1,8 @@
-import {Component, OnDestroy, OnInit, inject, signal} from '@angular/core'
+import {Component, DestroyRef, OnInit, inject, signal} from '@angular/core'
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {ActivatedRoute} from '@angular/router'
 import {ReportCardEntryService} from '../../../services/report-card-entry.service'
-import {EMPTY, of, Subscription, zip} from 'rxjs'
+import {EMPTY, of, zip} from 'rxjs'
 import {ReportCardEntryAtom} from '../../../models/report-card-entry.model'
 import {mergeAll, switchMap, toArray} from 'rxjs/operators'
 import {TableHeaderColumn} from '../../../abstract-crud/abstract-crud.component'
@@ -34,18 +35,17 @@ interface AnnotationView {
     styleUrls: ['./student-report-card.component.scss'],
     imports: [AbstractHeaderComponent, ReportCardTableComponent, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow]
 })
-export class StudentReportCardComponent implements OnInit, OnDestroy {
+export class StudentReportCardComponent implements OnInit {
     private readonly route = inject(ActivatedRoute)
     private readonly reportCardEntryService = inject(ReportCardEntryService)
     private readonly annotationService = inject(AnnotationService)
     private readonly rescheduledService = inject(RescheduleService)
+    private readonly destroyRef = inject(DestroyRef)
 
     readonly tableModel = signal<ReportCardTableModel | undefined>(undefined)
     readonly annotationDataSource = signal<MatTableDataSource<AnnotationView> | undefined>(undefined)
     readonly labworkView = signal<LabworkView | undefined>(undefined)
     displayedColumns: string[] = ['index', 'label', 'content']
-
-    private subs: Subscription[] = []
 
     ngOnInit(): void {
         this.fetchReportCards(cards => {
@@ -54,50 +54,47 @@ export class StudentReportCardComponent implements OnInit, OnDestroy {
         })
     }
 
-    ngOnDestroy() {
-        this.subs.forEach(_ => _.unsubscribe())
-    }
-
     private fetchReschedules = (cards: ReportCardEntryAtom[], completion: (rs: [ReportCardEntryAtom, ReportCardRescheduledAtom[]][]) => void) => {
-        this.subs.push(
-            subscribe(
-                of(cards).pipe(
-                    switchMap(xs => xs.map(x => zip(of(x), this.rescheduledService.all(x.id)))),
-                    mergeAll(),
-                    toArray()
-                ),
-                rs => completion(rs)
-            )
+        subscribe(
+            of(cards).pipe(
+                switchMap(xs => xs.map(x => zip(of(x), this.rescheduledService.all(x.id)))),
+                mergeAll(),
+                toArray(),
+                takeUntilDestroyed(this.destroyRef)
+            ),
+            rs => completion(rs)
         )
     }
 
     private fetchReportCards = (completion: (cards: ReportCardEntryAtom[]) => void) => {
-        this.subs.push(subscribe(
+        subscribe(
             this.route.paramMap.pipe(
                 switchMap(map => {
                     const labwork = map.get('lid')
                     const student = map.get('sid')
 
                     return labwork && student ? this.reportCardEntryService.fromStudent(student, labwork) : EMPTY
-                })
+                }),
+                takeUntilDestroyed(this.destroyRef)
             ),
             cards => {
                 this.updateTitle(cards[0])
                 completion(cards)
             }
-        ))
+        )
     }
 
     private fetchAnnotations = (cards: ReportCardEntryAtom[]) => {
-        this.subs.push(subscribe(
+        subscribe(
             this.route.paramMap.pipe(
                 switchMap(map => {
                     const labwork = map.get('lid')
                     return labwork ? this.annotationService.getForStudent(labwork) : EMPTY
-                })
+                }),
+                takeUntilDestroyed(this.destroyRef)
             ),
             this.updateAnnotationsUI(cards)
-        ))
+        )
     }
 
     private updateTitle = (card: ReportCardEntryAtom) =>

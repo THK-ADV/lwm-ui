@@ -1,7 +1,7 @@
-import {Component, OnDestroy, OnInit, computed, inject, signal} from '@angular/core'
+import {Component, DestroyRef, OnInit, computed, inject, signal} from '@angular/core'
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {DashboardService} from '../../services/dashboard.service'
 import {StudentDashboard} from '../../models/dashboard.model'
-import {Subscription} from 'rxjs'
 import {distinctBy, filterIsDefined, subscribe} from '../../utils/functions'
 import {CourseAtom} from '../../models/course.model'
 import {ActivatedRoute, Router} from '@angular/router'
@@ -16,10 +16,11 @@ import {StudentDashboardApplicationComponent} from './student-dashboard-applicat
     styleUrls: ['./student-dashboard.component.scss'],
     imports: [StudentDashboardApplicationComponent, DashboardCalLegendComponent, StudentDashboardCalComponent, StudentDashboardEvalsComponent]
 })
-export class StudentDashboardComponent implements OnInit, OnDestroy {
+export class StudentDashboardComponent implements OnInit {
     private readonly service = inject(DashboardService)
     private readonly router = inject(Router)
     private readonly route = inject(ActivatedRoute)
+    private readonly destroyRef = inject(DestroyRef)
 
     readonly dashboard = signal<StudentDashboard | undefined>(undefined)
     readonly courses = computed<CourseAtom[]>(() => {
@@ -27,17 +28,11 @@ export class StudentDashboardComponent implements OnInit, OnDestroy {
         return d ? this.dashboardCourses(d) : []
     })
 
-    private sub: Subscription
-
     ngOnInit() {
-        this.sub = subscribe(
-            this.service.getStudentDashboard({attribute: 'entriesSinceNow', value: 'false'}),
+        subscribe(
+            this.service.getStudentDashboard({attribute: 'entriesSinceNow', value: 'false'}).pipe(takeUntilDestroyed(this.destroyRef)),
             d => this.dashboard.set(d)
         )
-    }
-
-    ngOnDestroy() {
-        this.sub.unsubscribe()
     }
 
     private dashboardCourses = (d: StudentDashboard): CourseAtom[] => {

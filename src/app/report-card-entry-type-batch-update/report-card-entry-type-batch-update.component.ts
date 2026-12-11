@@ -1,4 +1,5 @@
-import {Component, OnDestroy, OnInit, inject} from '@angular/core'
+import {Component, DestroyRef, OnInit, inject} from '@angular/core'
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {ReportCardEntryTypeService} from '../services/report-card-entry-type.service'
 import {ActivatedRoute} from '@angular/router'
 import {params} from '../resolver/course-labwork-param-resolver'
@@ -6,7 +7,7 @@ import {userAuths} from '../security/user-authority-resolver'
 import {hasAnyRole} from '../utils/role-checker'
 import {UserRole} from '../models/role.model'
 import {AssignmentEntriesService} from '../services/assignment-entries.service'
-import {identity, Observable, of, Subscription} from 'rxjs'
+import {identity, Observable, of} from 'rxjs'
 import {AssignmentEntry, AssignmentEntryType} from '../models/assignment-plan.model'
 import {FormControl, FormGroup, Validators, ReactiveFormsModule, FormsModule} from '@angular/forms'
 import {partitionWith, subscribe} from '../utils/functions'
@@ -35,7 +36,7 @@ import {AbstractHeaderComponent} from '../abstract-header/abstract-header.compon
     styleUrls: ['./report-card-entry-type-batch-update.component.scss'],
     imports: [AbstractHeaderComponent, ReactiveFormsModule, FormsModule, MatDialogContent, MatFormField, MatLabel, MatSelect, MatOption, MatInput, MatHint, MatDialogActions, MatButton, AsyncPipe, SortPipe]
 })
-export class ReportCardEntryTypeBatchUpdateComponent implements OnInit, OnDestroy {
+export class ReportCardEntryTypeBatchUpdateComponent implements OnInit {
     private readonly entryTypeService = inject(ReportCardEntryTypeService)
     private readonly labworkService = inject(LabworkService)
     private readonly assignmentEntryService = inject(AssignmentEntriesService)
@@ -43,6 +44,7 @@ export class ReportCardEntryTypeBatchUpdateComponent implements OnInit, OnDestro
     private readonly route = inject(ActivatedRoute)
     private readonly dialog = inject(MatDialog)
     private readonly alertService = inject(AlertService)
+    private readonly destroyRef = inject(DestroyRef)
 
     private readonly attTrue = 'Anwesend'
     private readonly certTrue = 'Bestanden'
@@ -50,8 +52,6 @@ export class ReportCardEntryTypeBatchUpdateComponent implements OnInit, OnDestro
     private readonly attFalse = 'nicht anwesend'
     private readonly certFalse = 'nicht bestanden'
     private readonly suppFalse = 'nicht erhalten'
-
-    private subs: Subscription[]
 
     private readonly labworkId: string
     private readonly courseId: string
@@ -88,16 +88,12 @@ export class ReportCardEntryTypeBatchUpdateComponent implements OnInit, OnDestro
             entryTypeValue: this.entryTypeValueFc,
             students: this.studentsFc
         })
-        this.subs = []
     }
 
     ngOnInit(): void {
 
     }
 
-    ngOnDestroy() {
-        this.subs.forEach(_ => _.unsubscribe())
-    }
 
     entryTypes = () =>
         (this.assignmentEntryFc.value as AssignmentEntry).types
@@ -168,7 +164,7 @@ export class ReportCardEntryTypeBatchUpdateComponent implements OnInit, OnDestro
                 }
             )
 
-            this.subs.push(subscribe(openConfirmationDialog(dialogRef, of), identity))
+            subscribe(openConfirmationDialog(dialogRef, of).pipe(takeUntilDestroyed(this.destroyRef)), identity)
             return
         }
 
@@ -191,7 +187,7 @@ export class ReportCardEntryTypeBatchUpdateComponent implements OnInit, OnDestro
     }
 
     private go = ($: Observable<number>) =>
-        this.subs.push(subscribe($, number => this.alertService.reportSuccess(`${number} Einträge aktualisiert`)))
+        subscribe($.pipe(takeUntilDestroyed(this.destroyRef)), number => this.alertService.reportSuccess(`${number} Einträge aktualisiert`))
 
     private update = (students: User[]): Observable<number> =>
         this.entryTypeService.updateMany(

@@ -1,6 +1,5 @@
 import {Component, OnInit, computed, inject, input, linkedSignal, output} from '@angular/core'
 import {LabworkAtom} from '../../models/labwork.model'
-import {Subscription} from 'rxjs'
 import {LabworkService} from '../../services/labwork.service'
 import {subscribe} from '../../utils/functions'
 import {updateLabwork$} from '../../labworks/labwork-view-model'
@@ -27,11 +26,6 @@ export class AbstractClosingViewComponent implements OnInit {
     private readonly currentLabwork = linkedSignal(() => this.labwork())
 
     readonly headerTitle = computed(() => `${this.titlePrefix()} für ${this.labwork().label}`)
-    private subs: Subscription[]
-
-    constructor() {
-        this.subs = []
-    }
 
     ngOnInit() {
         console.log('report-cards component loaded')
@@ -41,18 +35,17 @@ export class AbstractClosingViewComponent implements OnInit {
         this.currentLabwork().published
 
     publishReportCards = () => {
-        this.subs.push(
-            subscribe(
-                updateLabwork$(
-                    this.labworkService,
-                    this.currentLabwork(),
-                    u => ({...u, published: true})
-                ),
-                l => {
-                    this.currentLabwork.set(l)
-                    this.labworkUpdate.emit(l)
-                }
-            )
+        // one-shot request: completes on its own and must not be cancelled if the view is closed meanwhile
+        subscribe(
+            updateLabwork$(
+                this.labworkService,
+                this.currentLabwork(),
+                u => ({...u, published: true})
+            ),
+            l => {
+                this.currentLabwork.set(l)
+                this.labworkUpdate.emit(l)
+            }
         )
     }
 }

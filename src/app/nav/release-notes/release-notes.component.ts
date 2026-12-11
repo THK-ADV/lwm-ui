@@ -1,6 +1,7 @@
-import {Component, OnDestroy, OnInit, inject, signal} from '@angular/core'
+import {Component, DestroyRef, OnInit, inject, signal} from '@angular/core'
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {dateOrderingDESC} from '../../utils/functions'
-import {EMPTY, Subscription} from 'rxjs'
+import {EMPTY} from 'rxjs'
 import {HttpBackend, HttpClient} from '@angular/common/http'
 import {format} from '../../utils/lwmdate-adapter'
 import {catchError} from 'rxjs/operators'
@@ -19,21 +20,20 @@ interface ReleaseNote {
     styleUrls: ['./release-notes.component.scss'],
     imports: [AbstractHeaderComponent]
 })
-export class ReleaseNotesComponent implements OnInit, OnDestroy {
-    private sub: Subscription
+export class ReleaseNotesComponent implements OnInit {
+    private readonly destroyRef = inject(DestroyRef)
     // bypasses the interceptors (auth header, backend url) because the release notes are a local asset
     private readonly http = new HttpClient(inject(HttpBackend))
 
     readonly notes = signal<ReleaseNote[]>([])
 
     ngOnInit(): void {
-        this.sub = this.http.get('assets/release.json')
-            .pipe(catchError(_ => EMPTY))
+        this.http.get('assets/release.json')
+            .pipe(
+                catchError(_ => EMPTY),
+                takeUntilDestroyed(this.destroyRef)
+            )
             .subscribe(this.updateUI)
-    }
-
-    ngOnDestroy(): void {
-        this.sub.unsubscribe()
     }
 
     private updateUI = (json: Object) => {

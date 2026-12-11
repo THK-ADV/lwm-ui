@@ -1,4 +1,5 @@
-import {Component, OnDestroy, OnInit, inject, signal} from '@angular/core'
+import {Component, DestroyRef, OnInit, inject, signal} from '@angular/core'
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {MAT_DIALOG_DATA, MatDialog, MatDialogRef, MatDialogTitle, MatDialogContent, MatDialogActions} from '@angular/material/dialog'
 import {AssignmentEntry} from '../../../models/assignment-plan.model'
 import {AssignmentEntriesService} from '../../../services/assignment-entries.service'
@@ -20,20 +21,16 @@ import {MatCard, MatCardContent} from '@angular/material/card'
     styleUrls: ['./assignment-entry-takeover-dialog.component.scss'],
     imports: [MatDialogTitle, MatDialogContent, MatCard, MatCardContent, MatFormField, MatLabel, MatSelect, MatOption, MatDialogActions, MatButton, AsyncPipe]
 })
-export class AssignmentEntryTakeoverDialogComponent implements OnInit, OnDestroy {
+export class AssignmentEntryTakeoverDialogComponent implements OnInit {
     private dialogRef = inject<MatDialogRef<AssignmentEntryTakeoverDialogComponent, Readonly<string>>>(MatDialogRef)
     private current = inject<LabworkAtom>(MAT_DIALOG_DATA)
     private readonly assignmentEntryService = inject(AssignmentEntriesService)
     private readonly labworkService = inject(LabworkService)
-
-    constructor() {
-        this.subs = []
-    }
+    private readonly destroyRef = inject(DestroyRef)
 
     labworks$: Observable<LabworkAtom[]>
     readonly entries = signal<AssignmentEntry[]>([])
     readonly selected = signal<LabworkAtom | undefined>(undefined)
-    private subs: Subscription[]
     private entriesSub?: Subscription
 
     select = (labwork: LabworkAtom) => {
@@ -42,7 +39,10 @@ export class AssignmentEntryTakeoverDialogComponent implements OnInit, OnDestroy
 
         const entries$ = this.assignmentEntryService
             .getAllWithFilter(labwork.course.id, {attribute: 'labwork', value: labwork.id})
-            .pipe(map(xs => xs.sort((lhs, rhs) => lhs.index - rhs.index)))
+            .pipe(
+                map(xs => xs.sort((lhs, rhs) => lhs.index - rhs.index)),
+                takeUntilDestroyed(this.destroyRef)
+            )
 
         // only the entries of the latest selection are of interest
         this.entriesSub?.unsubscribe()
@@ -67,11 +67,6 @@ export class AssignmentEntryTakeoverDialogComponent implements OnInit, OnDestroy
                 .sort((lhs, rhs) => lhs.label.localeCompare(rhs.label))
             )
         )
-    }
-
-    ngOnDestroy(): void {
-        this.subs.forEach(s => s.unsubscribe())
-        this.entriesSub?.unsubscribe()
     }
 
     cancel = () => this.dialogRef.close(undefined)

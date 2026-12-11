@@ -1,8 +1,9 @@
-import {Component, OnDestroy, inject, input} from '@angular/core'
+import {Component, DestroyRef, inject, input} from '@angular/core'
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {MatDialog} from '@angular/material/dialog'
 import {MatTableDataSource} from '@angular/material/table'
 import {Sort} from '@angular/material/sort'
-import {Observable, Subscription} from 'rxjs'
+import {Observable} from 'rxjs'
 import {mapUndefined, subscribe} from '../utils/functions'
 import {FormPayload} from '../shared-dialogs/create-update/create-update-dialog.component'
 import {FormInput} from '../shared-dialogs/forms/form.input'
@@ -43,9 +44,10 @@ export interface Deletable<Model extends UniqueEntity> {
     styleUrls: ['./abstract-crud.component.scss'],
     imports: [AbstractHeaderComponent, AbstractTableComponent]
 })
-export class AbstractCrudComponent<Protocol, Model extends UniqueEntity> implements OnDestroy {
+export class AbstractCrudComponent<Protocol, Model extends UniqueEntity> {
     private readonly dialog = inject(MatDialog)
     private readonly alertService = inject(AlertService)
+    private readonly destroyRef = inject(DestroyRef)
 
     readonly headerTitle = input.required<string>()
     readonly columns = input.required<TableHeaderColumn[]>()
@@ -57,16 +59,7 @@ export class AbstractCrudComponent<Protocol, Model extends UniqueEntity> impleme
     readonly creatable = input.required<Creatable<Protocol, Model>>()
     readonly deletable = input<Deletable<Model>>()
 
-    private subs: Subscription[]
     private dataSource: MatTableDataSource<Model>
-
-    constructor() {
-        this.subs = []
-    }
-
-    ngOnDestroy(): void {
-        this.subs.forEach(_ => _.unsubscribe())
-    }
 
     initDataSource = (ds: MatTableDataSource<Model>) =>
         this.dataSource = ds
@@ -102,12 +95,13 @@ export class AbstractCrudComponent<Protocol, Model extends UniqueEntity> impleme
             {label: deletable.titleForDialog(model), id: model.id}
         )
 
-        this.subs.push(subscribeDeleteDialog(
+        subscribeDeleteDialog(
             dialogRef,
             deletable.delete,
             updateUI,
-            this.alertService.reportError
-        ))
+            this.alertService.reportError,
+            this.destroyRef
+        )
     }
 
     private createOrUpdate = (
@@ -148,15 +142,13 @@ export class AbstractCrudComponent<Protocol, Model extends UniqueEntity> impleme
             )
         }
 
-        const s = subscribe(
+        subscribe(
             openDialogFromPayload(
                 this.dialog,
                 formPayload,
                 performRequest
-            ),
+            ).pipe(takeUntilDestroyed(this.destroyRef)),
             updateUI
         )
-
-        this.subs.push(s)
     }
 }

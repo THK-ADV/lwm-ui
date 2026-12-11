@@ -1,11 +1,11 @@
-import {Component, OnDestroy, inject, input, output} from '@angular/core'
+import {Component, DestroyRef, inject, input, output} from '@angular/core'
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {CourseAtom} from '../models/course.model'
 import {MatDialog} from '@angular/material/dialog'
 import {DialogMode, dialogSubmitTitle, dialogTitle} from '../shared-dialogs/dialog.mode'
 import {FormPayload} from '../shared-dialogs/create-update/create-update-dialog.component'
 import {emptyCourseProtocol, fullCourseFormInputData, getInitials} from '../utils/component.utils'
 import {UserService} from '../services/user.service'
-import {Subscription} from 'rxjs'
 import {subscribe} from '../utils/functions'
 import {CourseProtocol, CourseService} from '../services/course.service'
 import {AlertService} from '../services/alert.service'
@@ -20,22 +20,17 @@ import {MatButton} from '@angular/material/button'
     styleUrls: ['./course-detail.component.scss'],
     imports: [MatButton]
 })
-export class CourseDetailComponent implements OnDestroy {
+export class CourseDetailComponent {
     private readonly dialog = inject(MatDialog)
     private readonly userService = inject(UserService)
     private readonly courseService = inject(CourseService)
     private readonly alertService = inject(AlertService)
+    private readonly destroyRef = inject(DestroyRef)
 
     readonly course = input.required<Readonly<CourseAtom>>()
     readonly hasPermission = input.required<Readonly<boolean>>()
 
     readonly courseUpdateEmitter = output<Readonly<CourseAtom>>()
-
-    private readonly subs: Subscription[]
-
-    constructor() {
-        this.subs = []
-    }
 
     getInitials_(): string {
         return getInitials(this.course().lecturer)
@@ -67,11 +62,6 @@ export class CourseDetailComponent implements OnDestroy {
             p => this.courseService.update(p, this.course().id)
         )
 
-        const s = subscribe(dialog$, c => this.courseUpdateEmitter.emit(c))
-        this.subs.push(s)
-    }
-
-    ngOnDestroy(): void {
-        this.subs.forEach(s => s.unsubscribe())
+        subscribe(dialog$.pipe(takeUntilDestroyed(this.destroyRef)), c => this.courseUpdateEmitter.emit(c))
     }
 }

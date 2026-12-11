@@ -1,4 +1,4 @@
-import {Component, OnDestroy, OnInit, computed, inject, input, output} from '@angular/core'
+import {Component, DestroyRef, OnInit, computed, inject, input, output} from '@angular/core'
 import {LabworkAtom} from '../../../models/labwork.model'
 import {TimetableAtom} from '../../../models/timetable'
 import {ScheduleEntryEvent, ScheduleEntryProps} from '../view/schedule-view-model'
@@ -7,7 +7,7 @@ import {LWMActionType} from '../../../table-action-button/lwm-actions'
 import {ConfirmDialogComponent} from '../../../shared-dialogs/confirm-dialog/confirm-dialog.component'
 import {MatDialog} from '@angular/material/dialog'
 import {subscribeConfirmationDialog, subscribeDeleteDialog} from '../../../shared-dialogs/dialog-open-combinator'
-import {of, Subscription} from 'rxjs'
+import {of} from 'rxjs'
 import {createSchedule, makeScheduleEntryEvents} from './schedule-preview-view-model'
 import {ScheduleEntryAtom} from '../../../models/schedule-entry.model'
 import {DeleteDialogComponent} from '../../../shared-dialogs/delete/delete-dialog.component'
@@ -22,10 +22,11 @@ import {AbstractScheduleViewComponent} from '../../abstract-schedule-view/abstra
     styleUrls: ['./schedule-preview.component.scss'],
     imports: [AbstractHeaderComponent, AbstractScheduleViewComponent]
 })
-export class SchedulePreviewComponent implements OnInit, OnDestroy {
+export class SchedulePreviewComponent implements OnInit {
     private readonly dialog = inject(MatDialog)
     private readonly service = inject(ScheduleEntryService)
     private readonly loadingService = inject(LoadingService)
+    private readonly destroyRef = inject(DestroyRef)
 
     readonly labwork = input.required<Readonly<LabworkAtom>>()
     readonly timetable = input.required<Readonly<TimetableAtom>>()
@@ -40,18 +41,9 @@ export class SchedulePreviewComponent implements OnInit, OnDestroy {
         makeScheduleEntryEvents(this.entries())
     )
     readonly headerTitle = computed(() => `Staffelplan-Vorschau für ${this.labwork().label}`)
-    private subs: Subscription[]
-
-    constructor() {
-        this.subs = []
-    }
 
     ngOnInit() {
         console.log('schedule preview component loaded')
-    }
-
-    ngOnDestroy() {
-        this.subs.forEach(s => s.unsubscribe())
     }
 
     canDeleteAndCommit = (): ActionType[] =>
@@ -79,14 +71,13 @@ export class SchedulePreviewComponent implements OnInit, OnDestroy {
             }
         )
 
-        const s = subscribeDeleteDialog(
+        subscribeDeleteDialog(
             dialogRef,
             of,
             () => this.deleteSchedulePreviewEmitter.emit(),
-            console.log
+            console.log,
+            this.destroyRef
         )
-
-        this.subs.push(s)
     }
 
     private commit = () => {
@@ -97,13 +88,12 @@ export class SchedulePreviewComponent implements OnInit, OnDestroy {
 
         const spinning = withSpinning<ScheduleEntryAtom[]>(this.loadingService)
 
-        const s = subscribeConfirmationDialog(
+        subscribeConfirmationDialog(
             dialogRef,
             () => spinning(createSchedule(this.labwork().course.id, this.labwork().id, this.entries(), this.service)),
             xs => this.createScheduleEmitter.emit(xs),
-            voidF
+            voidF,
+            this.destroyRef
         )
-
-        this.subs.push(s)
     }
 }

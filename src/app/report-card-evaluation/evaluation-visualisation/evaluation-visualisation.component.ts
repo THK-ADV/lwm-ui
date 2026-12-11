@@ -1,7 +1,8 @@
-import {Component, OnDestroy, OnInit, ViewEncapsulation, inject, signal} from '@angular/core'
+import {Component, DestroyRef, OnInit, ViewEncapsulation, inject, signal} from '@angular/core'
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import * as d3 from 'd3'
 import {ReportCardEntryService} from '../../services/report-card-entry.service'
-import {EMPTY, Observable, Subscription, zip} from 'rxjs'
+import {EMPTY, Observable, zip} from 'rxjs'
 import {ReportCardEntry} from '../../services/lwm.service'
 import {subscribe} from '../../utils/functions'
 import {switchMap} from 'rxjs/operators'
@@ -19,10 +20,11 @@ import {AbstractHeaderComponent} from '../../abstract-header/abstract-header.com
     encapsulation: ViewEncapsulation.None,
     imports: [AbstractHeaderComponent]
 })
-export class EvaluationVisualisationComponent implements OnInit, OnDestroy {
+export class EvaluationVisualisationComponent implements OnInit {
     private readonly reportCardEntryService = inject(ReportCardEntryService)
     private readonly labworkService = inject(LabworkService)
     private readonly route = inject(ActivatedRoute)
+    private readonly destroyRef = inject(DestroyRef)
 
     // d3 constants
     private readonly width
@@ -38,8 +40,6 @@ export class EvaluationVisualisationComponent implements OnInit, OnDestroy {
 
     readonly title = signal('Statistik')
 
-    private sub: Subscription
-
     constructor() {
         this.margin = {top: 30, right: 60, bottom: 60, left: 60}
         this.width = window.outerWidth - this.margin.left - this.margin.right
@@ -47,15 +47,11 @@ export class EvaluationVisualisationComponent implements OnInit, OnDestroy {
     }
 
     ngOnInit() {
-        this.sub = subscribe(this.fetchData(), ([reportCardEntries, labworks]) => {
+        subscribe(this.fetchData().pipe(takeUntilDestroyed(this.destroyRef)), ([reportCardEntries, labworks]) => {
             const {semester, course} = labworks[0]
             this.title.set(`Statistik für ${course.abbreviation} im ${semester.abbreviation}`)
             this.renderSvg(reportCardEntries, labworks)
         })
-    }
-
-    ngOnDestroy() {
-        this.sub.unsubscribe()
     }
 
     private fetchData = (): Observable<[ReportCardEntry[], LabworkAtom[]]> => {

@@ -1,5 +1,7 @@
+import {DestroyRef} from '@angular/core'
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {MatDialog, MatDialogRef} from '@angular/material/dialog'
-import {EMPTY, Observable, Subscription} from 'rxjs'
+import {EMPTY, identity, MonoTypeOperatorFunction, Observable, Subscription} from 'rxjs'
 import {switchMap} from 'rxjs/operators'
 import {CreateUpdateDialogComponent, FormPayload} from './create-update/create-update-dialog.component'
 import {ConfirmationResult, ConfirmDialogComponent} from './confirm-dialog/confirm-dialog.component'
@@ -33,18 +35,26 @@ export const openConfirmationDialog = <A>(
         }
     }))
 
+// without a DestroyRef, the request triggered by the dialog completes even if the calling view is destroyed meanwhile
+const untilDestroyed = <A>(destroyRef?: DestroyRef): MonoTypeOperatorFunction<A> =>
+    destroyRef ? takeUntilDestroyed<A>(destroyRef) : identity
+
 export const subscribeConfirmationDialog = <A>(
     dialog: MatDialogRef<ConfirmDialogComponent, ConfirmationResult>,
     andThen: () => Observable<A>,
     success: (a: A) => void,
-    failure: (e?: Error) => void
+    failure: (e?: Error) => void,
+    destroyRef?: DestroyRef
 ): Subscription => openConfirmationDialog(dialog, andThen)
+    .pipe(untilDestroyed(destroyRef))
     .subscribe(a => foldUndefined(a, success, failure), failure)
 
 export const subscribeDeleteDialog = <A>(
     dialog: MatDialogRef<DeleteDialogComponent, string>,
     andThen: (id: string) => Observable<A>,
     success: (a: A) => void,
-    failure: (e?: Error) => void
+    failure: (e?: Error) => void,
+    destroyRef?: DestroyRef
 ): Subscription => openDialog(dialog, andThen)
+    .pipe(untilDestroyed(destroyRef))
     .subscribe(a => foldUndefined(a, success, failure), failure)

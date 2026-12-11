@@ -1,11 +1,7 @@
 import {TimetableService} from '../services/timetable.service'
 import {LabworkAtom} from '../models/labwork.model'
 import {TimetableAtom, TimetableProtocol} from '../models/timetable'
-import {Observable, of, Subscription} from 'rxjs'
-import {subscribe} from '../utils/functions'
-import {fetchLabwork$} from '../utils/component.utils'
-import {ActivatedRoute} from '@angular/router'
-import {LabworkService} from '../services/labwork.service'
+import {Observable, of} from 'rxjs'
 import {ScheduleEntryService} from '../services/schedule-entry.service'
 import {ScheduleEntryAtom} from '../models/schedule-entry.model'
 import {AssignmentEntry} from '../models/assignment-plan.model'
@@ -17,14 +13,6 @@ import {Blacklist} from '../models/blacklist.model'
 import {Semester} from '../models/semester.model'
 import {LabworkApplicationService} from '../services/labwork-application.service'
 import {ReportCardEntryService} from '../services/report-card-entry.service'
-
-export const fetchLabwork = (
-    route: ActivatedRoute,
-    labworkService: LabworkService,
-    completion: (l: LabworkAtom) => void
-): Subscription => {
-    return subscribe(fetchLabwork$(route, labworkService), completion)
-}
 
 export const fetchScheduleEntries = (
     service: ScheduleEntryService,

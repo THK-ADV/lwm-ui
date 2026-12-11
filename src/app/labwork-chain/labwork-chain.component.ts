@@ -1,5 +1,6 @@
-import {Component, OnDestroy, OnInit, inject, signal, viewChild} from '@angular/core'
-import {Observable, Subscription} from 'rxjs'
+import {Component, DestroyRef, OnInit, inject, signal, viewChild} from '@angular/core'
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
+import {Observable} from 'rxjs'
 import {LabworkAtom} from '../models/labwork.model'
 import {ActivatedRoute} from '@angular/router'
 import {LabworkService} from '../services/labwork.service'
@@ -8,11 +9,11 @@ import {TimetableAtom} from '../models/timetable'
 import {
     fetchApplicationCount,
     fetchAssignmentEntries,
-    fetchLabwork,
     fetchOrCreateTimetable,
     fetchReportCardEntryCount,
     fetchScheduleEntries
 } from './labwork-chain-view-model'
+import {fetchLabwork$} from '../utils/component.utils'
 import {TimetableService} from '../services/timetable.service'
 import {ScheduleEntryService, SchedulePreview} from '../services/schedule-entry.service'
 import {ScheduleEntryAtom} from '../models/schedule-entry.model'
@@ -56,7 +57,7 @@ type GroupViewMode = 'waitingForApplications' | 'waitingForPreview' | 'groupsPre
     styleUrls: ['./labwork-chain.component.scss'],
     imports: [MatStepper, MatStep, MatButton, MatStepperPrevious, MatIcon, MatStepperNext, AssignmentPlanComponent, AssignmentPlanEditComponent, TimetableViewComponent, TimetableEditComponent, TimetableBlacklistViewComponent, TimetableBlacklistsEditComponent, AbstractHeaderComponent, GroupPreviewComponent, GroupImmutableComponent, ScheduleComponent, SchedulePreviewComponent, ClosingComponent, ReportCardsComponent]
 })
-export class LabworkChainComponent implements OnInit, OnDestroy {
+export class LabworkChainComponent implements OnInit {
     private readonly route = inject(ActivatedRoute)
     private readonly labworkService = inject(LabworkService)
     private readonly timetableService = inject(TimetableService)
@@ -65,8 +66,7 @@ export class LabworkChainComponent implements OnInit, OnDestroy {
     private readonly assignmentPlanService = inject(AssignmentEntriesService)
     private readonly labworkApplicationService = inject(LabworkApplicationService)
     private readonly reportCardService = inject(ReportCardEntryService)
-
-    private subs: Subscription[]
+    private readonly destroyRef = inject(DestroyRef)
 
     readonly labwork = signal<Readonly<LabworkAtom> | undefined>(undefined)
     readonly timetable = signal<Readonly<TimetableAtom> | undefined>(undefined)
@@ -81,7 +81,6 @@ export class LabworkChainComponent implements OnInit, OnDestroy {
     readonly stepper = viewChild.required<MatStepper>('stepper')
 
     constructor() {
-        this.subs = []
         this.steps = [
             Step.application,
             Step.timetable,
@@ -96,10 +95,6 @@ export class LabworkChainComponent implements OnInit, OnDestroy {
         console.log('chain loaded')
 
         this.fetchChainData()
-    }
-
-    ngOnDestroy(): void {
-        this.subs.forEach(s => s.unsubscribe())
     }
 
     updateLabwork = (l: LabworkAtom) => {
@@ -144,21 +139,19 @@ export class LabworkChainComponent implements OnInit, OnDestroy {
     private jumpToGroups = () => this.stepper().selectedIndex = Step.groups.valueOf()
 
     private fetchChainData = () => {
-        const s1 = fetchLabwork(this.route, this.labworkService, labwork => {
+        this.subscribeUntilDestroyed(fetchLabwork$(this.route, this.labworkService), labwork => {
             this.labwork.set(labwork)
 
-            this.subscribeAndPush(fetchAssignmentEntries(this.assignmentPlanService, labwork), xs => this.assignmentEntries.set(xs))
-            this.subscribeAndPush(fetchOrCreateTimetable(this.timetableService, this.blacklistService, labwork), tt => this.timetable.set(tt))
-            this.subscribeAndPush(fetchApplicationCount(this.labworkApplicationService, labwork), a => this.applications.set(a))
-            this.subscribeAndPush(fetchScheduleEntries(this.scheduleEntryService, labwork), s => this.scheduleEntries.set(s))
-            this.subscribeAndPush(fetchReportCardEntryCount(this.reportCardService, labwork), n => this.reportCards.set(n))
+            this.subscribeUntilDestroyed(fetchAssignmentEntries(this.assignmentPlanService, labwork), xs => this.assignmentEntries.set(xs))
+            this.subscribeUntilDestroyed(fetchOrCreateTimetable(this.timetableService, this.blacklistService, labwork), tt => this.timetable.set(tt))
+            this.subscribeUntilDestroyed(fetchApplicationCount(this.labworkApplicationService, labwork), a => this.applications.set(a))
+            this.subscribeUntilDestroyed(fetchScheduleEntries(this.scheduleEntryService, labwork), s => this.scheduleEntries.set(s))
+            this.subscribeUntilDestroyed(fetchReportCardEntryCount(this.reportCardService, labwork), n => this.reportCards.set(n))
         })
-
-        this.subs.push(s1)
     }
 
-    private subscribeAndPush = <T>(o: Observable<T>, f: (t: T) => void) => {
-        this.subs.push(subscribe(o, f))
+    private subscribeUntilDestroyed = <T>(o: Observable<T>, f: (t: T) => void) => {
+        subscribe(o.pipe(takeUntilDestroyed(this.destroyRef)), f)
     }
 
     label = (step: Step): string => {

@@ -1,8 +1,8 @@
-import {Component, OnInit, computed, inject, signal} from '@angular/core'
+import {Component, DestroyRef, OnInit, computed, inject, signal} from '@angular/core'
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {LabworkService} from '../services/labwork.service'
 import {ActivatedRoute, Router} from '@angular/router'
 import {fetchLabwork$} from '../utils/component.utils'
-import {Subscription} from 'rxjs'
 import {GroupService} from '../services/group.service'
 import {map} from 'rxjs/operators'
 import {GroupAtom} from '../models/group.model'
@@ -28,11 +28,11 @@ export class GroupsComponent implements OnInit {
     private readonly labworkService = inject(LabworkService)
     private readonly route = inject(ActivatedRoute)
     private readonly router = inject(Router)
+    private readonly destroyRef = inject(DestroyRef)
 
     readonly headerTitle = signal('Gruppen')
     readonly labwork = signal<Readonly<LabworkAtom> | undefined>(undefined)
 
-    private subs: Subscription[]
     private readonly hasPermission = signal(false)
 
     readonly actionTypes = computed((): ActionType[] =>
@@ -41,20 +41,14 @@ export class GroupsComponent implements OnInit {
 
     readonly groups = signal<Card<GroupAtom, User>[]>([])
 
-    constructor() {
-        this.subs = []
-    }
-
     ngOnInit() {
-        const s = subscribe(fetchLabwork$(this.route, this.labworkService), labwork => {
+        subscribe(fetchLabwork$(this.route, this.labworkService).pipe(takeUntilDestroyed(this.destroyRef)), labwork => {
             this.headerTitle.update(t => t + ` für ${labwork.label}`)
             this.labwork.set(labwork)
 
             this.setupPermissionChecks(labwork.course.id)
             this.fetchGroups(labwork)
         })
-
-        this.subs.push(s)
     }
 
     private setupPermissionChecks = (courseId: string) => {
@@ -70,10 +64,9 @@ export class GroupsComponent implements OnInit {
             }))
         )
 
-        const s = subscribe(groups$, groups => {
+        subscribe(groups$.pipe(takeUntilDestroyed(this.destroyRef)), groups => {
             this.groups.set(groups.map(g => ({value: g, entries: g.members})))
         })
-        this.subs.push(s)
     }
 
     onAction = (action: LWMActionType) => {
@@ -92,11 +85,10 @@ export class GroupsComponent implements OnInit {
             return
         }
 
-        const s = subscribe(this.groupService.download(labwork.course.id, labwork.id), blob => {
+        // one-shot request: completes on its own and must not be cancelled if the view is closed meanwhile
+        subscribe(this.groupService.download(labwork.course.id, labwork.id), blob => {
             initiateDownloadWithDefaultFilenameSuffix('Gruppen', labwork, blob)
         })
-
-        this.subs.push(s)
     }
 
     displayUser = (user: User): string => `${user.lastname}, ${user.firstname}`
