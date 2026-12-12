@@ -1,4 +1,4 @@
-import {Component, OnInit, computed, effect, input, output} from '@angular/core'
+import {Component, computed, effect, input, output} from '@angular/core'
 import {LabworkAtom} from '../../models/labwork.model'
 import {TimetableAtom} from '../../models/timetable'
 import {MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow} from '@angular/material/table'
@@ -16,7 +16,7 @@ import {AbstractHeaderComponent} from '../../abstract-header/abstract-header.com
     styleUrls: ['./abstract-blacklist-timetable-view.component.scss'],
     imports: [AbstractHeaderComponent, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, TableActionButtonComponent, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow]
 })
-export class AbstractBlacklistTimetableViewComponent implements OnInit {
+export class AbstractBlacklistTimetableViewComponent {
 
     readonly labwork = input.required<Readonly<LabworkAtom>>()
     readonly canCreate = input<LWMActionType>()
@@ -50,7 +50,7 @@ export class AbstractBlacklistTimetableViewComponent implements OnInit {
 
         return actions
     })
-    private readonly prepareTableContent = formatBlacklistTableEntry // TODO apply this pattern everywhere
+    protected readonly prepareTableContent = formatBlacklistTableEntry
 
     constructor() {
 
@@ -61,10 +61,6 @@ export class AbstractBlacklistTimetableViewComponent implements OnInit {
             this.dataSource.data = [...this.timetable().localBlacklist]
                 .sort((lhs, rhs) => dateOrderingASC(lhs.date, rhs.date))
         })
-    }
-
-    ngOnInit() {
-        console.log('timetable blacklist component loaded')
     }
 
     canCreateF = () =>

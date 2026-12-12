@@ -1,11 +1,8 @@
-import {Component, DestroyRef, OnInit, inject} from '@angular/core'
+import {Component, DestroyRef, inject} from '@angular/core'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {ReportCardEntryTypeService} from '../services/report-card-entry-type.service'
 import {ActivatedRoute} from '@angular/router'
 import {params} from '../resolver/course-labwork-param-resolver'
-import {userAuths} from '../security/user-authority-resolver'
-import {hasAnyRole} from '../utils/role-checker'
-import {UserRole} from '../models/role.model'
 import {AssignmentEntriesService} from '../services/assignment-entries.service'
 import {identity, Observable, of} from 'rxjs'
 import {AssignmentEntry, AssignmentEntryType} from '../models/assignment-plan.model'
@@ -36,7 +33,7 @@ import {AbstractHeaderComponent} from '../abstract-header/abstract-header.compon
     styleUrls: ['./report-card-entry-type-batch-update.component.scss'],
     imports: [AbstractHeaderComponent, ReactiveFormsModule, FormsModule, MatDialogContent, MatFormField, MatLabel, MatSelect, MatOption, MatInput, MatHint, MatDialogActions, MatButton, AsyncPipe, SortPipe]
 })
-export class ReportCardEntryTypeBatchUpdateComponent implements OnInit {
+export class ReportCardEntryTypeBatchUpdateComponent {
     private readonly entryTypeService = inject(ReportCardEntryTypeService)
     private readonly labworkService = inject(LabworkService)
     private readonly assignmentEntryService = inject(AssignmentEntriesService)
@@ -55,7 +52,6 @@ export class ReportCardEntryTypeBatchUpdateComponent implements OnInit {
 
     private readonly labworkId: string
     private readonly courseId: string
-    private readonly hasPermission: boolean
     readonly assignmentEntries: Observable<AssignmentEntry[]>
     readonly students: Observable<User[]>
     readonly labwork: Observable<LabworkAtom>
@@ -70,7 +66,6 @@ export class ReportCardEntryTypeBatchUpdateComponent implements OnInit {
         const p = params(this.route)
         this.labworkId = p.labwork
         this.courseId = p.course
-        this.hasPermission = hasAnyRole(userAuths(this.route), UserRole.courseManager, UserRole.courseAssistant, UserRole.courseAssistant)
 
         this.labwork = this.labworkService.get(p.course, p.labwork)
         this.assignmentEntries = this.assignmentEntryService.getAllWithFilter(p.course, {attribute: 'labwork', value: p.labwork})
@@ -90,11 +85,6 @@ export class ReportCardEntryTypeBatchUpdateComponent implements OnInit {
         })
     }
 
-    ngOnInit(): void {
-
-    }
-
-
     entryTypes = () =>
         (this.assignmentEntryFc.value as AssignmentEntry).types
 
@@ -108,7 +98,6 @@ export class ReportCardEntryTypeBatchUpdateComponent implements OnInit {
 
         return false
     }
-
 
     entryTypeValues = () => {
         switch ((this.entryTypeFc.value as AssignmentEntryType).entryType) {

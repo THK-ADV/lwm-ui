@@ -33,7 +33,7 @@
                     <mat-radio-group
                         aria-labelledby="example-radio-group-label"
                         class="example-radio-group"
-                        (ngModelChange)="reschedulePickerModeDidChange($event)"
+                        (ngModelChange)="resetSlotPickerControls()"
                         [(ngModel)]="reschedulePickerMode"
                         [ngModelOptions]="{standalone: true}">
                         @for (m of modes; track m) {

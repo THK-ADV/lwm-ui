@@ -1,4 +1,4 @@
-import {Component, OnInit, computed, input} from '@angular/core'
+import {Component, computed, input} from '@angular/core'
 import {LabworkAtom} from '../../../models/labwork.model'
 import {ScheduleEntryAtom} from '../../../models/schedule-entry.model'
 import {AbstractGroupViewComponent} from '../../abstract-group-view/abstract-group-view.component'
@@ -10,14 +10,10 @@ import {AbstractHeaderComponent} from '../../../abstract-header/abstract-header.
     styleUrls: ['./group-immutable.component.scss'],
     imports: [AbstractHeaderComponent, AbstractGroupViewComponent]
 })
-export class GroupImmutableComponent implements OnInit {
+export class GroupImmutableComponent {
 
     readonly labwork = input.required<Readonly<LabworkAtom>>()
     readonly scheduleEntries = input<Readonly<ScheduleEntryAtom[]>>([])
 
     readonly headerTitle = computed(() => `Gruppen für ${this.labwork().label}`)
-
-    ngOnInit() {
-        console.log('group immutable component loaded')
-    }
 }

@@ -1,4 +1,4 @@
-import {Component, DestroyRef, OnInit, computed, inject, input, output} from '@angular/core'
+import {Component, DestroyRef, computed, inject, input, output} from '@angular/core'
 import {LabworkAtom} from '../../../models/labwork.model'
 import {TimetableAtom} from '../../../models/timetable'
 import {ScheduleEntryEvent, ScheduleEntryProps} from '../view/schedule-view-model'
@@ -22,7 +22,7 @@ import {AbstractScheduleViewComponent} from '../../abstract-schedule-view/abstra
     styleUrls: ['./schedule-preview.component.scss'],
     imports: [AbstractHeaderComponent, AbstractScheduleViewComponent]
 })
-export class SchedulePreviewComponent implements OnInit {
+export class SchedulePreviewComponent {
     private readonly dialog = inject(MatDialog)
     private readonly service = inject(ScheduleEntryService)
     private readonly loadingService = inject(LoadingService)
@@ -41,10 +41,6 @@ export class SchedulePreviewComponent implements OnInit {
         makeScheduleEntryEvents(this.entries())
     )
     readonly headerTitle = computed(() => `Staffelplan-Vorschau für ${this.labwork().label}`)
-
-    ngOnInit() {
-        console.log('schedule preview component loaded')
-    }
 
     canDeleteAndCommit = (): ActionType[] =>
         this.hasPermission() ? [{type: 'delete', label: undefined}, {type: 'upload', label: undefined}] : []

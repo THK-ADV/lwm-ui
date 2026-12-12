@@ -16,26 +16,6 @@ export interface BuddyResult {
     message: string
 }
 
-export interface StudentProtocol {
-    systemId: string
-    lastname: string
-    firstname: string
-    email: string
-    registrationId: string
-    enrollment: string
-}
-
-export interface EmployeeProtocol {
-    systemId: string
-    lastname: string
-    firstname: string
-    email: string
-}
-
-export const isStudentProtocol = (any: any): any is StudentProtocol => {
-    return (any as StudentProtocol)?.enrollment !== undefined
-}
-
 export interface Buddy {
     systemId: string
     id: string

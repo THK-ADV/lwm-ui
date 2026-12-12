@@ -92,8 +92,6 @@ export class LabworkChainComponent implements OnInit {
     }
 
     ngOnInit() {
-        console.log('chain loaded')
-
         this.fetchChainData()
     }
 

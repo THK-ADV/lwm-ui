@@ -26,11 +26,6 @@ export class AbstractGroupViewComponent {
 
     cardTitle = (group: Group) => `${group.label} - ${group.members.length} Teilnehmer`
 
-    canEdit = () => false
-
-    onEdit = (group: Group) => {
-    }
-
     displayDate = (e: ScheduleEntryLike) => format(e.date, 'dd.MM.yyyy')
 
     displayTime = (e: ScheduleEntryLike) => `${formatTime(e.start, 'HH:mm')} - ${formatTime(e.end, 'HH:mm')}`

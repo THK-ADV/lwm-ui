@@ -63,8 +63,6 @@ export class TimetableEditComponent implements AfterViewInit {
     }
 
     private updateCalendar = (t: TimetableAtom) => {
-        console.log('updating cal')
-
         this.currentTimetable.set(t)
         this.timetableUpdate.emit(t)
     }

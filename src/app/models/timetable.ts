@@ -35,14 +35,6 @@ export interface TimetableEntryProtocol {
     end: string
 }
 
-export interface TimetableEntry {
-    supervisor: string[]
-    room: string
-    dayIndex: number
-    start: Time
-    end: Time
-}
-
 export interface TimetableAtomJSON {
     labwork: Labwork
     entries: TimetableEntryAtomJSON[]

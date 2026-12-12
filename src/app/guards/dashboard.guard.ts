@@ -4,7 +4,7 @@ import {KeycloakTokenService} from '../services/keycloak-token.service'
 
 export const dashboardGuard: CanActivateFn = () => {
     const router = inject(Router)
-    const status = inject(KeycloakTokenService).getUserStatus()
+    const status = inject(KeycloakTokenService).get('status')
 
     switch (status) {
         case 'student':

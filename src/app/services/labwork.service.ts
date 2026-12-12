@@ -1,5 +1,5 @@
 import {Injectable, inject} from '@angular/core'
-import {atomicParams, HttpService, nonAtomicParams} from './http.service'
+import {atomicParams, HttpService} from './http.service'
 import {Observable} from 'rxjs'
 import {HttpParams} from '@angular/common/http'
 import {Labwork, LabworkAtom, LabworkAtomJSON, LabworkProtocol} from '../models/labwork.model'

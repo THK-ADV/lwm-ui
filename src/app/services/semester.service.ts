@@ -1,5 +1,4 @@
 import {Injectable, inject} from '@angular/core'
-import {AbstractCRUDService} from '../abstract-crud/abstract-crud.service'
 import {Observable} from 'rxjs'
 import {HttpService} from './http.service'
 import {map, take} from 'rxjs/operators'
@@ -10,7 +9,7 @@ import {convertManySemesters, mapSemesterJSON} from '../utils/http-utils'
 @Injectable({
     providedIn: 'root'
 })
-export class SemesterService implements AbstractCRUDService<SemesterProtocol, Semester> {
+export class SemesterService {
     private http = inject(HttpService)
 
     private path = 'semesters'

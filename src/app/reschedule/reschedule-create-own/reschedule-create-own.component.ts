@@ -3,7 +3,7 @@ import {FormControl, FormGroup, Validators, ReactiveFormsModule} from '@angular/
 import {RoomService} from '../../services/room.service'
 import {Observable} from 'rxjs'
 import {Room} from '../../models/room.model'
-import {resetControl, resetControls} from '../../utils/form-control-utils'
+import {resetControls} from '../../utils/form-control-utils'
 import {AsyncPipe} from '@angular/common'
 import {MatOption} from '@angular/material/core'
 import {MatSelect} from '@angular/material/select'

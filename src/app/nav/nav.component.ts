@@ -9,7 +9,7 @@ import {CourseAtom} from '../models/course.model'
 import Keycloak from 'keycloak-js'
 import {getInitials} from '../utils/component.utils'
 import {isAdmin} from '../utils/role-checker'
-import {ActivatedRoute, Router, RouterLink, RouterLinkActive} from '@angular/router'
+import {Router, RouterLink, RouterLinkActive} from '@angular/router'
 import {partition, subscribe} from '../utils/functions'
 import {switchMap} from 'rxjs/operators'
 import {MiscLink, standardMiscLinks} from './misc-links'
@@ -32,7 +32,6 @@ const isModuleAuthority = (a: AuthorityAtom): a is ModuleAuthority =>
     imports: [MatToolbar, MatIconButton, MatIcon, SearchComponent, MatSidenavContainer, MatSidenav, RouterLink, MatNavList, MatListSubheaderCssMatStyler, MatListItem, RouterLinkActive, MatSidenavContent]
 })
 export class NavComponent {
-    private readonly route = inject(ActivatedRoute)
     private readonly router = inject(Router)
     private readonly keycloak = inject(Keycloak)
     private readonly destroyRef = inject(DestroyRef)

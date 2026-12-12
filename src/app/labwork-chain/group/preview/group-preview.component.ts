@@ -1,4 +1,4 @@
-import {Component, DestroyRef, OnInit, computed, inject, input, linkedSignal, output} from '@angular/core'
+import {Component, DestroyRef, computed, inject, input, linkedSignal, output} from '@angular/core'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {LabworkAtom} from '../../../models/labwork.model'
 import {Conflict, ScheduleEntryService, SchedulePreview} from '../../../services/schedule-entry.service'
@@ -25,7 +25,7 @@ interface SchedulePreviewResult {
     styleUrls: ['./group-preview.component.scss'],
     imports: [AbstractHeaderComponent, AbstractGroupViewComponent, JsonPipe]
 })
-export class GroupPreviewComponent implements OnInit {
+export class GroupPreviewComponent {
     private readonly dialog = inject(MatDialog)
     private readonly scheduleService = inject(ScheduleEntryService)
     private readonly loadingService = inject(LoadingService)
@@ -51,10 +51,6 @@ export class GroupPreviewComponent implements OnInit {
     readonly schedulePreviewEmitter = output<SchedulePreview>()
 
     readonly headerTitle = computed(() => `Gruppen-Vorschau für ${this.labwork().label}`)
-
-    ngOnInit() {
-        console.log('group preview component loaded')
-    }
 
     canPreview = (): ActionType[] =>
         this.hasPermission() ? [{type: 'preview', label: 'Vorschau'}] : []

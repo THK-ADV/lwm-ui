@@ -1,6 +1,5 @@
 import {Injectable, inject} from '@angular/core'
 import {Observable} from 'rxjs'
-import {AbstractCRUDService} from '../abstract-crud/abstract-crud.service'
 import {Blacklist, BlacklistJSON, BlacklistProtocol} from '../models/blacklist.model'
 import {HttpService, PartialResult} from './http.service'
 import {map} from 'rxjs/operators'
@@ -21,7 +20,7 @@ export interface BlacklistRangeProtocol {
 @Injectable({
     providedIn: 'root'
 })
-export class BlacklistService implements AbstractCRUDService<BlacklistProtocol, Blacklist> {
+export class BlacklistService {
     private http = inject(HttpService)
 
     private path = 'blacklists'
@@ -30,10 +29,6 @@ export class BlacklistService implements AbstractCRUDService<BlacklistProtocol, 
 
     getAllWithFilter = (...filter: BlacklistFilter[]): Observable<Blacklist[]> => this.http
         .getAll<BlacklistJSON>(this.path, applyFilter(filter))
-        .pipe(map(convertManyBlacklists))
-
-    getAll = (): Observable<Blacklist[]> => this.http
-        .getAll<BlacklistJSON>(this.path)
         .pipe(map(convertManyBlacklists))
 
     download = (year: number): Observable<PartialResult<Blacklist>> => this.http

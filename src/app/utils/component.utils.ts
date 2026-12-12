@@ -1,7 +1,7 @@
 import {ActivatedRoute} from '@angular/router'
 import {LabworkService} from '../services/labwork.service'
 import {Observable, zip} from 'rxjs'
-import {Labwork, LabworkAtom} from '../models/labwork.model'
+import {LabworkAtom} from '../models/labwork.model'
 import {map, switchMap} from 'rxjs/operators'
 import {User} from '../models/user.model'
 import {UserService} from '../services/user.service'
@@ -39,19 +39,6 @@ export const formatUser = (user: User): string => {
 
 export const fullUserName = (user: User): string =>
     `${user.lastname}, ${user.firstname}`
-
-export const toLabwork = (atom: LabworkAtom): Labwork => {
-    return {
-        label: atom.label,
-        course: atom.course.id,
-        degree: atom.degree.id,
-        semester: atom.semester.id,
-        description: atom.description,
-        id: atom.id,
-        published: atom.published,
-        subscribable: atom.subscribable
-    }
-}
 
 const getAllEmployees = (userService: UserService) =>
     userService.getAllWithFilter({

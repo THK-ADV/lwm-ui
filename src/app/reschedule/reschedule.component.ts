@@ -220,9 +220,6 @@ export class RescheduleComponent implements OnInit {
         }
     }
 
-    reschedulePickerModeDidChange = (mode: ReschedulePickerMode) =>
-        this.resetSlotPickerControls()
-
     private createProtocol = (room: string, date: Date, start: Time, end: Time, reason: RescheduleReason): ReportCardRescheduledProtocol =>
         ({
             reportCardEntry: this.reportCardEntry().id,
@@ -240,7 +237,7 @@ export class RescheduleComponent implements OnInit {
             res => this.dialogRef.close(res)
         )
 
-    private resetSlotPickerControls = () =>
+    protected resetSlotPickerControls = () =>
         resetControl(this.slotPickerControl)
 
     private isSameDate = (lhs: Date, rhs: Date) =>

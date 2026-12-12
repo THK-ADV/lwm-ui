@@ -2,12 +2,11 @@ import {Injectable, inject} from '@angular/core'
 import {Observable} from 'rxjs'
 import {Room, RoomProtocol} from '../models/room.model'
 import {HttpService} from './http.service'
-import {AbstractCRUDService} from '../abstract-crud/abstract-crud.service'
 
 @Injectable({
     providedIn: 'root'
 })
-export class RoomService implements AbstractCRUDService<RoomProtocol, Room> {
+export class RoomService {
     private http = inject(HttpService)
 
     private path = 'rooms'

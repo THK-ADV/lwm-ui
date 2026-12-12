@@ -32,9 +32,6 @@ export class AlertService {
 
     private _alerts = new Subject<Alert>()
 
-    constructor() {
-    }
-
     alerts = () =>
         this._alerts.asObservable()
 

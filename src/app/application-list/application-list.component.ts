@@ -7,7 +7,6 @@ import {format} from '../utils/lwmdate-adapter'
 import {DeleteDialogComponent} from '../shared-dialogs/delete/delete-dialog.component'
 import {openDialog, subscribeDeleteDialog} from '../shared-dialogs/dialog-open-combinator'
 import {LabworkApplicationService} from '../services/labwork-application.service'
-import {AlertService} from '../services/alert.service'
 import {MatDialog} from '@angular/material/dialog'
 import {StudentCreateApplicationComponent} from './student-create-application/student-create-application.component'
 import {StudentAtom} from '../models/user.model'
@@ -21,7 +20,6 @@ import {MatButton} from '@angular/material/button'
 })
 export class ApplicationListComponent {
     private readonly labworkApplicationService = inject(LabworkApplicationService)
-    private readonly alert = inject(AlertService)
     private readonly dialog = inject(MatDialog)
     private readonly destroyRef = inject(DestroyRef)
 

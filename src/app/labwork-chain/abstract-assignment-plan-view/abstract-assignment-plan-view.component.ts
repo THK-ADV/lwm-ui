@@ -1,4 +1,4 @@
-import {Component, OnInit, computed, effect, input, output} from '@angular/core'
+import {Component, computed, effect, input, output} from '@angular/core'
 import {LabworkAtom} from '../../models/labwork.model'
 import {AssignmentEntry, AssignmentEntryType, sortedByEntryTypes} from '../../models/assignment-plan.model'
 import {MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow} from '@angular/material/table'
@@ -17,7 +17,7 @@ import {MatChipSet, MatChip} from '@angular/material/chips'
     styleUrls: ['./abstract-assignment-plan-view.component.scss'],
     imports: [AbstractHeaderComponent, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatChipSet, MatChip, MatButton, MatTooltip, MatIcon, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow]
 })
-export class AbstractAssignmentPlanViewComponent implements OnInit {
+export class AbstractAssignmentPlanViewComponent {
 
     readonly labwork = input.required<Readonly<LabworkAtom>>()
     readonly canCreate = input<LWMActionType>()
@@ -51,10 +51,6 @@ export class AbstractAssignmentPlanViewComponent implements OnInit {
         effect(() => {
             this.dataSource.data = [...this.assignmentEntries()].sort((lhs, rhs) => lhs.index - rhs.index)
         })
-    }
-
-    ngOnInit() {
-        console.log('plan component loaded')
     }
 
     canCreateF = (): ActionType[] =>

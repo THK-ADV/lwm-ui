@@ -47,8 +47,6 @@ export class TimetableBlacklistsEditComponent {
     readonly timetableUpdate = output<TimetableAtom>()
 
     private updateDataSource = (t: TimetableAtom) => {
-        console.log('updating blacklist entries')
-
         this.currentTimetable.set(t)
         this.timetableUpdate.emit(t)
     }

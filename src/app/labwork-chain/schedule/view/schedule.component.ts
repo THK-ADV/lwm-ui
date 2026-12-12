@@ -1,4 +1,4 @@
-import {Component, OnInit, computed, inject, input, output} from '@angular/core'
+import {Component, computed, inject, input, output} from '@angular/core'
 import {LabworkAtom} from '../../../models/labwork.model'
 import {ScheduleEntryAtom} from '../../../models/schedule-entry.model'
 import {makeScheduleEntryEvents, ScheduleEntryEvent, ScheduleEntryProps} from './schedule-view-model'
@@ -24,7 +24,7 @@ import {AbstractScheduleViewComponent} from '../../abstract-schedule-view/abstra
     styleUrls: ['./schedule.component.scss'],
     imports: [AbstractHeaderComponent, AbstractScheduleViewComponent]
 })
-export class ScheduleComponent implements OnInit {
+export class ScheduleComponent {
     private readonly dialog = inject(MatDialog)
     private readonly scheduleService = inject(ScheduleEntryService)
     private readonly reportCardService = inject(ReportCardEntryService)
@@ -45,10 +45,6 @@ export class ScheduleComponent implements OnInit {
         makeScheduleEntryEvents(this.scheduleEntries())
     )
     readonly headerTitle = computed(() => `Staffelplan für ${this.labwork().label}`)
-
-    ngOnInit() {
-        console.log('schedule component loaded')
-    }
 
     canDelete = (): ActionType[] => this.hasPermission() ? [{type: 'delete', label: undefined}] : []
 

@@ -1,5 +1,4 @@
 import {Observable, Subscription} from 'rxjs'
-import {isNumber} from '../models/time.model'
 
 export const compose = <A, B, C>(f: (a: A) => B, g: (b: B) => C): (a: A) => C => a => g(f(a))
 
@@ -11,22 +10,6 @@ export const exists = <T>(array: Readonly<T[]>, p: (t: T) => boolean): boolean =
     }
     return false
 }
-
-export function zip<A extends {}, B>(first: Array<A>, second: Array<B>): Array<A & B> {
-    if (first.length !== second.length) {
-        return []
-    }
-
-    return first.map((e, i) => {
-        return Object.assign(e, second[i])
-    })
-}
-
-export const mapJoin = <A>(
-    xs: Array<A>,
-    separator: string,
-    f: (a: A) => string
-) => xs.reduce((acc, t) => `${acc}${separator}${f(t)}`, '')
 
 export function _groupBy<T>(array: Readonly<T[]>, key: (t: T) => string): Record<string, T[]> {
     return array.reduce<Record<string, T[]>>((acc, x) => {
@@ -50,13 +33,8 @@ export function NotImplementedError(data: string = ''): never {
 }
 
 export function subscribe<T>(observable: Observable<T>, next: (t: T) => void): Subscription {
-    return observable.subscribe(e => {
-        if (isNumber(e)) {
-            next(e)
-        } else {
-            foldUndefined(e, next, () => {
-            })
-        }
+    return observable.subscribe(value => {
+        if (value !== undefined) next(value)
     })
 }
 
@@ -97,11 +75,6 @@ export const minBy = <T>(xs: Readonly<Array<T>>, lower: (lhs: T, rhs: T) => bool
     return xs.reduce((lhs, rhs) => lower(lhs, rhs) ? lhs : rhs)
 }
 
-export const assertNotUndefined = (...values: Array<any>) => {
-    const msg = () => values.map((v, i) => v === undefined ? i : -1).filter(v => v !== -1).join(', ')
-    console.assert(values.every(v => v !== undefined), `values at index ${msg()} are undefined`)
-}
-
 export const dateOrderingASC = (lhs: Date, rhs: Date): number => lhs.getTime() - rhs.getTime()
 
 export const dateOrderingDESC = (lhs: Date, rhs: Date): number => rhs.getTime() - lhs.getTime()
@@ -127,7 +100,7 @@ export const partitionWith = <A, B>(xs: Readonly<Array<A>>, p: (t: A) => B | und
     return [match, noMatch]
 }
 
-export const partition = <A, B>(xs: Readonly<Array<A>>, p: (t: A) => boolean): [A[], A[]] => {
+export const partition = <A>(xs: Readonly<Array<A>>, p: (t: A) => boolean): [A[], A[]] => {
     const match: A[] = []
     const noMatch: A[] = []
 

@@ -1,4 +1,4 @@
-import {Component, OnInit, computed, inject, input, linkedSignal, output} from '@angular/core'
+import {Component, computed, inject, input, linkedSignal, output} from '@angular/core'
 import {LabworkAtom} from '../../models/labwork.model'
 import {LabworkService} from '../../services/labwork.service'
 import {subscribe} from '../../utils/functions'
@@ -12,7 +12,7 @@ import {AbstractHeaderComponent} from '../../abstract-header/abstract-header.com
     styleUrls: ['./abstract-closing-view.component.scss'],
     imports: [AbstractHeaderComponent, MatButton]
 })
-export class AbstractClosingViewComponent implements OnInit {
+export class AbstractClosingViewComponent {
     private readonly labworkService = inject(LabworkService)
 
     readonly labwork = input.required<Readonly<LabworkAtom>>()
@@ -26,10 +26,6 @@ export class AbstractClosingViewComponent implements OnInit {
     private readonly currentLabwork = linkedSignal(() => this.labwork())
 
     readonly headerTitle = computed(() => `${this.titlePrefix()} für ${this.labwork().label}`)
-
-    ngOnInit() {
-        console.log('report-cards component loaded')
-    }
 
     reportCardPublished = () =>
         this.currentLabwork().published
