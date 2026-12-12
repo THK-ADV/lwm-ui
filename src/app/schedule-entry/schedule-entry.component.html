@@ -1,15 +1,80 @@
-@let entries = reportCardEntries();
-@let entry = scheduleEntry();
-@if (entries && entry) {
-    <lwm-schedule-entry-header
-        [reportCardEntries]="entries"
-        [scheduleEntry]="entry">
-    </lwm-schedule-entry-header>
-    <lwm-schedule-entry-table
-        [reportCardEntries]="entries"
-        [scheduleEntry]="entry">
-    </lwm-schedule-entry-table>
+@if (view(); as model) {
+    <div class="jumbotron">
+        <h1>{{model.title}}</h1>
+        <dl>
+            @for (detail of model.details; track detail[0]) {
+                <dt>{{detail[0]}}:</dt>
+                <dd>{{detail[1]}}</dd>
+            }
+        </dl>
+    </div>
+
+    @if (model.rows.length) {
+        <table mat-table [dataSource]="model.rows">
+            @for (column of model.columns; track column.attr) {
+                <ng-container [matColumnDef]="column.attr">
+                    <th mat-header-cell *matHeaderCellDef>{{column.title}}</th>
+                    <td mat-cell *matCellDef="let row; let index = index" (mousedown)="onMouseDown($event)"
+                        (click)="onClick($event, row.entry.student.id)">
+                        @let removed = row.moved === 'out';
+                        @switch (column.attr) {
+                            @case ('index') {
+                                <span class="text-with-icon">
+                                    {{index + 1}}
+                                    @if (row.moved) {
+                                        <mat-icon [matTooltip]="removed ? 'Aus diesem Termin verschoben' : 'In diesen Termin verschoben'"
+                                                  [color]="removed ? 'warn' : 'primary'">
+                                            {{removed ? 'person_remove' : 'person_add'}}
+                                        </mat-icon>
+                                    }
+                                </span>
+                            }
+                            @case ('name') {
+                                @if (removed) {
+                                    <del class="strikethroughText">{{row.name}}</del>
+                                } @else if (row.annotations) {
+                                    <span class="text-with-icon">
+                                        {{row.name}}
+                                        <mat-icon matTooltip="Annotationen für Studierende" color="primary"
+                                                  [matBadge]="row.annotations" matBadgePosition="above after"
+                                                  matBadgeSize="medium" matBadgeColor="primary"
+                                                  fontSet="material-icons-outlined">message</mat-icon>
+                                    </span>
+                                } @else {
+                                    {{row.name}}
+                                }
+                            }
+                            @case ('systemId') {
+                                @if (removed) {
+                                    <del class="strikethroughText">{{row.entry.student.systemId}}</del>
+                                } @else {
+                                    {{row.entry.student.systemId}}
+                                }
+                            }
+                            @case ('Bonus') {
+                                @if (!removed) {
+                                    <lwm-entry-type-bonus-field [entry]="row.entry" [attr]="column.attr"
+                                        [canApprove]="true" (click)="$event.stopPropagation()" />
+                                }
+                            }
+                            @default {
+                                @if (!removed) {
+                                    <lwm-ternary-entry-type-toggle [entry]="row.entry" [attr]="column.attr"
+                                        [canApprove]="true" (click)="$event.stopPropagation()" />
+                                }
+                            }
+                        }
+                    </td>
+                </ng-container>
+            }
+            <tr mat-header-row *matHeaderRowDef="model.displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: model.displayedColumns"></tr>
+        </table>
+    } @else {
+        <h3>Keine Studierenden in diesem Termin</h3>
+    }
+} @else if (view() === null) {
+    <p>Termin konnte nicht geladen werden.</p>
 } @else {
     <p>Einträge werden geladen...</p>
 }
-
