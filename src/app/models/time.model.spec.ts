@@ -1,56 +1,25 @@
-import {Time} from './time.model'
+import {calendarRange, compareByEnd, Time} from './time.model'
+import {formatTime} from '../utils/lwmdate-adapter'
 
-describe('A Time Object', () => {
-    it('should be instantiated successfully from a valid time string with a given date', () => {
-        const now = new Date()
-        const time = Time.fromTimeString('13:37:00', now)
+it.each([
+    ['13:37:05', '13:37:05'], ['13:37', '13:37:00'], ['13', '13:00:00'], ['', '00:00:00'], ['bad', '00:00:00']
+])('parses "%s" with zero defaults', (input, expected) => {
+    const time = Time.fromTimeString(input)
+    expect(formatTime(time)).toBe(expected)
+    expect(formatTime(time, 'HH:mm')).toBe(expected.slice(0, 5))
+})
 
-        expect(time.date).toEqual(now)
-        expect(time.hour).toEqual(13)
-        expect(time.minute).toEqual(37)
-        expect(time.seconds).toEqual(0)
-    })
+it.each([[2, 29], [9, 25], [2, 8], [10, 1]])('combines local times on clock-change days without mutating the day (%i/%i)', (month, day) => {
+    const date = new Date(2026, month, day)
+    const range = {date, start: Time.fromTimeString('01:15'), end: Time.fromTimeString('04:30:01')}
+    const result = calendarRange(range)
+    expect(result.start).toEqual(new Date(2026, month, day, 1, 15))
+    expect(result.end).toEqual(new Date(2026, month, day, 4, 30, 1))
+    expect(date).toEqual(new Date(2026, month, day))
+    expect(Time.fromDate(result.end).equals(range.end)).toBe(true)
+})
 
-    it('should be instantiated successfully from a valid time string with fallback date to 01.01.1970', () => {
-        const time = Time.fromTimeString('13:37:00')
-
-        expect(time.date.getFullYear()).toEqual(1970)
-        expect(time.date.getMonth()).toEqual(0)
-        expect(time.date.getDate()).toEqual(1)
-        expect(time.hour).toEqual(13)
-        expect(time.minute).toEqual(37)
-        expect(time.seconds).toEqual(0)
-    })
-
-    it('should be filled with zeros if seconds hasStatus missing', () => {
-        const time = Time.fromTimeString('13:37')
-
-        expect(time.hour).toEqual(13)
-        expect(time.minute).toEqual(37)
-        expect(time.seconds).toEqual(0)
-    })
-
-    it('should be filled with zeros if minutes hasStatus missing', () => {
-        const time = Time.fromTimeString('13')
-
-        expect(time.hour).toEqual(13)
-        expect(time.minute).toEqual(0)
-        expect(time.seconds).toEqual(0)
-    })
-
-    it('should be filled with zeros if entire time string hasStatus missing', () => {
-        const time = Time.fromTimeString('')
-
-        expect(time.hour).toEqual(0)
-        expect(time.minute).toEqual(0)
-        expect(time.seconds).toEqual(0)
-    })
-
-    it('should be filled with zeros even if time string hasStatus bad', () => {
-        const time = Time.fromTimeString('bad')
-
-        expect(time.hour).toEqual(0)
-        expect(time.minute).toEqual(0)
-        expect(time.seconds).toEqual(0)
-    })
+it('orders slots on the same day by their end time', () => {
+    const range = {date: new Date(2026, 2, 30), start: Time.startOfTheDay(), end: Time.endOfTheDay()}
+    expect(compareByEnd({...range, end: Time.fromTimeString('09:30')}, range)).toBeLessThan(0)
 })

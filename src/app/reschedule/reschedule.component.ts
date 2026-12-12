@@ -6,7 +6,7 @@ import {MatDatepickerInputEvent} from '@angular/material/datepicker'
 import {ReportCardEntryAtom} from '../models/report-card-entry.model'
 import {fullUserName} from '../utils/component.utils'
 import {ReportCardEntryService, RescheduleCandidate} from '../services/report-card-entry.service'
-import {isInThePast, subscribe} from '../utils/functions'
+import {subscribe} from '../utils/functions'
 import {DIALOG_WIDTH} from '../shared-dialogs/dialog-constants'
 import {AbstractControl, FormControl, FormGroup, Validators, ReactiveFormsModule, FormsModule} from '@angular/forms'
 import {isDate} from '../utils/type.check.utils'
@@ -140,8 +140,8 @@ export class RescheduleComponent implements OnInit {
             const protocol = this.createProtocol(
                 (room.value as Room).id,
                 date,
-                Time.fromTimeString(start.value, date),
-                Time.fromTimeString(end.value, date),
+                Time.fromTimeString(start.value),
+                Time.fromTimeString(end.value),
                 this.reasonControl.value
             )
             this.reschedule(protocol)
@@ -241,20 +241,18 @@ export class RescheduleComponent implements OnInit {
         resetControl(this.slotPickerControl)
 
     private isSameDate = (lhs: Date, rhs: Date) =>
-        lhs.getMonth() === rhs.getMonth() && lhs.getDate() === rhs.getDate()
+        lhs.getFullYear() === rhs.getFullYear() && lhs.getMonth() === rhs.getMonth() && lhs.getDate() === rhs.getDate()
 
     private reportCardEntry = () => this.payload[0]
 
     private fetchRescheduleCandidates = () => {
         const labwork = this.reportCardEntry().labwork
 
-        const filterPastDates = (xs: RescheduleCandidate[]) =>
-            xs.filter(x => isInThePast(x.date))
-
-        subscribe(
-            this.reportCardEntryService.rescheduleCandidates(labwork.course, labwork.semester)
-                .pipe(takeUntilDestroyed(this.destroyRef)),
-            xs => this.rescheduleCandidates.set(filterPastDates(xs))
-        )
+        this.reportCardEntryService.rescheduleCandidates(labwork.course, labwork.semester)
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(slots => {
+                const now = new Date()
+                this.rescheduleCandidates.set(slots.filter(slot => slot.end.at(slot.date) > now))
+            })
     }
 }

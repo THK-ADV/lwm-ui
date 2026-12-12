@@ -20,8 +20,12 @@ registerLocaleData(localDE, 'de')
 export const format = (date: Date, pattern: DateTimePattern | TimePattern): string =>
     formatDate(date, pattern, 'de')
 
-export const formatTime = (time: Time, pattern: TimePattern = 'HH:mm:ss'): string =>
-    format(time.date, pattern)
+const twoDigits = (n: number) => String(n).padStart(2, '0')
+
+export function formatTime(time: Time, pattern: TimePattern = 'HH:mm:ss'): string {
+    const hoursMinutes = `${twoDigits(time.hour)}:${twoDigits(time.minute)}`
+    return pattern === 'HH:mm' ? hoursMinutes : `${hoursMinutes}:${twoDigits(time.seconds)}`
+}
 
 @Injectable()
 export class LWMDateAdapter extends NativeDateAdapter {

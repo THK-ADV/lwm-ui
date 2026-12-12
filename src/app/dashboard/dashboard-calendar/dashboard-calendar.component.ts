@@ -8,7 +8,7 @@ import {latestReportCardReschedule} from '../../models/report-card-entry-resched
 import {ReportCardEntryAtom} from '../../models/report-card-entry.model'
 import {ScheduleEntryAtom} from '../../models/schedule-entry.model'
 import {Semester} from '../../models/semester.model'
-import {TimeRange} from '../../models/time.model'
+import {calendarRange, TimeRange} from '../../models/time.model'
 import {calendarPlugins} from '../../utils/calendar-plugins'
 import {whiteColor} from '../../utils/colors'
 import {colorForCourse} from '../../utils/course-colors'
@@ -18,8 +18,7 @@ function calendarEvent(slot: TimeRange, courseId: string, title: string, path: s
     const backgroundColor = colorForCourse(courseId)
     return {
         allDay: false,
-        start: slot.start.date,
-        end: slot.end.date,
+        ...calendarRange(slot),
         title,
         borderColor: backgroundColor,
         backgroundColor,

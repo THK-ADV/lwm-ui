@@ -1,7 +1,7 @@
 import {ScheduleEntryGen, ScheduleEntryGenProtocol, ScheduleEntryService} from '../../../services/schedule-entry.service'
 import {scheduleEntryEventTitleShort, ScheduleEntryEvent, ScheduleEntryProps} from '../view/schedule-view-model'
 import {color, whiteColor} from '../../../utils/colors'
-import {Time} from '../../../models/time.model'
+import {calendarRange} from '../../../models/time.model'
 import {isEmpty} from '../../../utils/functions'
 import {EMPTY, Observable} from 'rxjs'
 import {ScheduleEntryAtom} from '../../../models/schedule-entry.model'
@@ -22,8 +22,7 @@ export const makeScheduleEntryEvents = (entries: Readonly<ScheduleEntryGen[]>): 
         }
         return {
             allDay: false,
-            start: Time.withNewDate(e.date, e.start).date,
-            end: Time.withNewDate(e.date, e.end).date,
+            ...calendarRange(e),
             title: scheduleEntryEventTitleShort('month', props),
             borderColor: backgroundColor,
             backgroundColor,

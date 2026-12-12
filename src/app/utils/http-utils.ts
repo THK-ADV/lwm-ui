@@ -4,13 +4,15 @@ import {TimetableAtom, TimetableAtomJSON} from '../models/timetable'
 import {LabworkAtom, LabworkAtomJSON} from '../models/labwork.model'
 import {ReportCardRescheduledAtom, ReportCardRescheduledAtomJSON} from '../models/report-card-rescheduled.model'
 
+// Date-only ISO strings describe a local calendar day. Date.parse would interpret them as UTC.
+const calendarDay = (value: string) => new Date(/^\d{4}-\d{2}-\d{2}$/.test(value) ? value + 'T00:00:00' : value)
+
 export function mapTimeRange<T extends TimeRangeJSON>(entry: T): Omit<T, keyof TimeRangeJSON> & TimeRange {
-    const date = new Date(entry.date)
     return {
         ...entry,
-        date,
-        start: Time.fromTimeString(entry.start, date),
-        end: Time.fromTimeString(entry.end, date)
+        date: calendarDay(entry.date),
+        start: Time.fromTimeString(entry.start),
+        end: Time.fromTimeString(entry.end)
     }
 }
 
@@ -23,9 +25,9 @@ export const mapReportCardRescheduledAtomJSON = (entry: ReportCardRescheduledAto
 
 export const mapSemesterJSON = (semester: SemesterJSON): Semester => ({
     ...semester,
-    start: new Date(semester.start),
-    end: new Date(semester.end),
-    examStart: new Date(semester.examStart)
+    start: calendarDay(semester.start),
+    end: calendarDay(semester.end),
+    examStart: calendarDay(semester.examStart)
 })
 
 export const mapLabworkJSON = (labwork: LabworkAtomJSON): LabworkAtom => ({
@@ -33,16 +35,13 @@ export const mapLabworkJSON = (labwork: LabworkAtomJSON): LabworkAtom => ({
     semester: mapSemesterJSON(labwork.semester)
 })
 
-export const mapTimetableAtomJSON = (timetable: TimetableAtomJSON): TimetableAtom => {
-    const start = new Date(timetable.start)
-    return {
-        ...timetable,
-        start,
-        entries: timetable.entries.map(entry => ({
-            ...entry,
-            start: Time.fromTimeString(entry.start, start),
-            end: Time.fromTimeString(entry.end, start)
-        })),
-        localBlacklist: timetable.localBlacklist.map(mapTimeRange)
-    }
-}
+export const mapTimetableAtomJSON = (timetable: TimetableAtomJSON): TimetableAtom => ({
+    ...timetable,
+    start: calendarDay(timetable.start),
+    entries: timetable.entries.map(entry => ({
+        ...entry,
+        start: Time.fromTimeString(entry.start),
+        end: Time.fromTimeString(entry.end)
+    })),
+    localBlacklist: timetable.localBlacklist.map(mapTimeRange)
+})

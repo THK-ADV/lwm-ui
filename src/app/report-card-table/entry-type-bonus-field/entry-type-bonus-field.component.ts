@@ -3,7 +3,6 @@ import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {ReportCardEntryAtom, ReportCardEntryType} from '../../models/report-card-entry.model'
 import {FormControl, ReactiveFormsModule} from '@angular/forms'
 import {ReportCardEntryTypeService} from '../../services/report-card-entry-type.service'
-import {isNumber} from '../../models/time.model'
 import {mapUndefined, subscribe} from '../../utils/functions'
 import {isString} from '../../utils/type.check.utils'
 import {distinctUntilChanged} from 'rxjs/operators'
@@ -38,7 +37,7 @@ export class EntryTypeBonusFieldComponent implements OnInit {
         }
 
         const isValidNumber = (v: any): v is number =>
-            v !== null && v !== undefined && isNumber(v)
+            Number.isFinite(v)
 
         mapUndefined(
             this.maybeBonus(),

@@ -2,9 +2,8 @@ import {Component, computed, input} from '@angular/core'
 import {Group} from '../../models/group.model'
 import {format, formatTime} from '../../utils/lwmdate-adapter'
 import {Card, CardListComponent} from '../../card-list/card-list.component'
-import {TimeRange} from '../../models/time.model'
+import {compareByEnd, TimeRange} from '../../models/time.model'
 import {groupBy} from '../../utils/group-by'
-import {dateOrderingASC} from '../../utils/functions'
 
 export interface ScheduleEntryLike extends TimeRange {
     group: Group
@@ -32,7 +31,7 @@ export class AbstractGroupViewComponent {
         const groups = groupBy(entries, entry => entry.group.id)
         return Array.from(groups.values(), rows => ({
             value: rows[0].group,
-            entries: rows.sort((a, b) => dateOrderingASC(a.date, b.date))
+            entries: rows.sort(compareByEnd)
         })).sort((lhs, rhs) => lhs.value.label.localeCompare(rhs.value.label))
     }
 }

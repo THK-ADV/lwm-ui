@@ -20,12 +20,13 @@ const makeCalendarEvent = (
     e: Readonly<TimetableEntryAtom>,
     i: number,
 ) => {
-    shiftToWeekday(now, e.dayIndex)
+    const day = new Date(now)
+    if (between(e.dayIndex, 1, 5)) day.setDate(now.getDate() + e.dayIndex - now.getDay())
 
     return {
         title: `${e.room.label}\n\n${supervisorLabel(e.supervisor)}`,
-        start: Time.withNewDate(now, e.start).date,
-        end: Time.withNewDate(now, e.end).date,
+        start: e.start.at(day),
+        end: e.end.at(day),
         extendedProps: {room: e.room},
         id: i.toString(),
     }
@@ -36,16 +37,6 @@ const supervisorLabel = (supervisors: User[]): string => {
         .sort((lhs, rhs) => lhs.lastname.localeCompare(rhs.lastname))
         .map(shortUserName)
         .join('\n')
-}
-
-const shiftToWeekday = (date: Readonly<Date>, wd: Readonly<number>) => {
-    if (!between(wd, 1, 5)) {
-        return
-    }
-
-    const currentDay = dayIndex(date)
-    const distance = wd - currentDay
-    date.setDate(date.getDate() + distance)
 }
 
 export const shortUserName = (u: User): string => {
@@ -83,7 +74,7 @@ export const createTimetableEntry$ = (
 ): Observable<TimetableAtom> => {
     const copy = {...existing, entries: [...existing.entries]}
     copy.entries.push({
-        dayIndex: dayIndex(start),
+        dayIndex: start.getDay(),
         room: room,
         supervisor: [...supervisor],
         start: Time.fromDate(start),
@@ -122,7 +113,7 @@ const toTimetableEntry = (e: TimetableEntryAtom): TimetableEntryProtocol => {
 
 export const updateTime = (start: Date, end: Date): (entry: Readonly<TimetableEntryAtom>) => Readonly<TimetableEntryAtom> => {
     return entry => {
-        return {...entry, start: Time.fromDate(start), end: Time.fromDate(end), dayIndex: dayIndex(start)}
+        return {...entry, start: Time.fromDate(start), end: Time.fromDate(end), dayIndex: start.getDay()}
     }
 }
 
@@ -137,9 +128,5 @@ export const updateStartDate = (date: Date): (t: Readonly<TimetableAtom>) => Rea
 }
 
 export const isValidTimetableEntry = (start: Date, end: Date): boolean => {
-    return dayIndex(start) === dayIndex(end)
-}
-
-const dayIndex = (date: Readonly<Date>): number => {
-    return date.getDay()
+    return start.getDay() === end.getDay()
 }

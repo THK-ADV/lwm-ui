@@ -1,5 +1,5 @@
 import {ScheduleEntryAtom} from '../../../models/schedule-entry.model'
-import {Time} from '../../../models/time.model'
+import {calendarRange} from '../../../models/time.model'
 import {Blacklist} from '../../../models/blacklist.model'
 import {color, whiteColor} from '../../../utils/colors'
 import {User} from '../../../models/user.model'
@@ -40,8 +40,7 @@ export const makeScheduleEntryEvents = (entries: Readonly<ScheduleEntryAtom[]>):
 
         return {
             allDay: false,
-            start: Time.withNewDate(e.date, e.start).date,
-            end: Time.withNewDate(e.date, e.end).date,
+            ...calendarRange(e),
             title: scheduleEntryEventTitleLong('month', e),
             borderColor: backgroundColor,
             backgroundColor: backgroundColor,
@@ -78,8 +77,7 @@ export const makeBlacklistEvents = (blacklists: Blacklist[]): ScheduleEntryEvent
 
         return {
             allDay: true,
-            start: Time.withNewDate(b.date, b.start).date,
-            end: Time.withNewDate(b.date, b.end).date,
+            ...calendarRange(b),
             title: b.label,
             borderColor: backgroundColor,
             backgroundColor: backgroundColor,

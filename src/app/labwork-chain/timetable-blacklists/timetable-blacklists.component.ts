@@ -1,10 +1,10 @@
+import {compareByEnd} from '../../models/time.model'
 import {Component, computed, DestroyRef, inject, input, output} from '@angular/core'
 import {LabworkAtom} from '../../models/labwork.model'
 import {TimetableAtom} from '../../models/timetable'
 import {MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow} from '@angular/material/table'
 import {Blacklist} from '../../models/blacklist.model'
 import {deleteAction, editAction} from '../../table-action-button/lwm-actions'
-import {dateOrderingASC} from '../../utils/functions'
 import {blacklistForm, formatBlacklistTableEntry, localBlacklistsColumns} from '../../blacklist/blacklist-view-model'
 import {TableActionButtonComponent} from '../../table-action-button/table-action-button.component'
 import {ActionType, AbstractHeaderComponent} from '../../abstract-header/abstract-header.component'
@@ -43,7 +43,7 @@ export class TimetableBlacklistsComponent {
     readonly actions = computed(() => this.canEdit() ? [editAction(), deleteAction()] : [])
     readonly columns = localBlacklistsColumns()
     readonly displayedColumns = [...this.columns.map(c => c.attr), 'action']
-    readonly rows = computed(() => [...this.timetable().localBlacklist].sort((a, b) => dateOrderingASC(a.date, b.date)))
+    readonly rows = computed(() => [...this.timetable().localBlacklist].sort(compareByEnd))
     readonly prepareTableContent = formatBlacklistTableEntry
 
     private readonly destroyRef = inject(DestroyRef)

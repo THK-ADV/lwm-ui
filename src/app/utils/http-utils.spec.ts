@@ -6,10 +6,10 @@ const range = {date: '2026-03-30', start: '08:15', end: '10:00:30'}
 it('maps both times on the supplied day and preserves the other fields', () => {
     const source = Object.freeze({...range, id: 'entry', members: 0})
     const entry = mapTimeRange(source)
-    expect(entry).toMatchObject({id: 'entry', members: 0, date: expect.any(Date)})
+    expect(entry).toMatchObject({id: 'entry', members: 0, date: new Date(2026, 2, 30)})
     expect(entry.start).toBeInstanceOf(Time)
-    expect(entry.start.date).toEqual(new Date(2026, 2, 30, 8, 15))
-    expect(entry.end.date).toEqual(new Date(2026, 2, 30, 10, 0, 30))
+    expect(entry.start.at(entry.date)).toEqual(new Date(2026, 2, 30, 8, 15))
+    expect(entry.end.at(entry.date)).toEqual(new Date(2026, 2, 30, 10, 0, 30))
 })
 
 it('preserves the modification instant independently of the rescheduled slot', () => {
