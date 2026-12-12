@@ -10,7 +10,7 @@ import {UserContext} from './user-context'
 function setup() {
     const user = {systemId: 'one', id: '1'}
     const token = {get: vi.fn(() => 'one')}
-    const getAuthorities = vi.fn(systemId => of([{user: {...user, systemId}, role: {label: UserRole.employee}}]))
+    const getAuthorities = vi.fn(systemId => of([{id: 'employee', user: {...user, systemId}, role: {label: UserRole.employee}}]))
     const createFromToken = vi.fn(() => of(user))
     TestBed.configureTestingModule({providers: [
         {provide: KeycloakTokenService, useValue: token},
@@ -25,11 +25,12 @@ it('shares parent and child resolution but reloads for a new navigation or ident
     const [role] = await firstValueFrom(context.load(1))
     await firstValueFrom(context.load(1))
     expect(getAuthorities).toHaveBeenCalledTimes(1)
-    const admin = {...role, role: {id: 'admin', label: UserRole.admin}}
+    const admin = {...role, id: 'admin-grant', role: {id: 'admin', label: UserRole.admin}}
     context.updateRole(admin)
     expect(context.canManageCourse('course')).toBe(true)
     context.updateRole(admin, true)
     expect(context.canManageCourse('course')).toBe(false)
+    expect(context.authorities()).toEqual([role])
     await firstValueFrom(context.load(2))
     token.get.mockReturnValue('two')
     await firstValueFrom(context.load(2))
