@@ -1,10 +1,9 @@
+import {dialogForm, textField} from '../shared-dialogs/forms/form.input'
 import {Component, inject} from '@angular/core'
 import {AbstractCrudComponent} from '../abstract-crud/abstract-crud.component'
 import {CrudForm} from '../abstract-crud/crud-form'
-import {createProtocol} from '../models/protocol.model'
 import {Degree, DegreeProtocol} from '../models/degree.model'
 import {DegreeService} from '../services/degree.service'
-import {FormInputString} from '../shared-dialogs/forms/form.input.string'
 
 @Component({
     selector: 'lwm-degree',
@@ -17,12 +16,10 @@ export class DegreeComponent {
 
     readonly degrees$ = this.service.getAll()
     readonly form: CrudForm<DegreeProtocol, Degree> = {
-        title: 'Studiengang',
-        fields: [
-            {attr: 'label', title: 'Bezeichnung', input: d => new FormInputString(d?.label ?? '')},
-            {attr: 'abbreviation', title: 'Abkürzung', fixedOnEdit: true, input: d => new FormInputString(d?.abbreviation ?? '')}
-        ],
-        makeProtocol: (output, degree) => createProtocol(output, {label: '', abbreviation: degree?.abbreviation ?? ''}),
+        dialog: (mode, degree) => dialogForm(mode, 'Studiengang', {
+            label: textField('Bezeichnung', degree?.label),
+            abbreviation: textField('Abkürzung', degree?.abbreviation, !!degree)
+        }, values => values),
         update: this.service.update
     }
 }

@@ -2,7 +2,7 @@ import {Component, inject, input, linkedSignal, output} from '@angular/core'
 import {LabworkAtom} from '../../../models/labwork.model'
 import {Observable} from 'rxjs'
 import {MatDialog} from '@angular/material/dialog'
-import {Blacklist, BlacklistProtocol} from '../../../models/blacklist.model'
+import {Blacklist} from '../../../models/blacklist.model'
 import {BlacklistService} from '../../../services/blacklist.service'
 import {TimetableAtom} from '../../../models/timetable'
 import {DeleteDialogComponent} from '../../../shared-dialogs/delete/delete-dialog.component'
@@ -14,16 +14,9 @@ import {
 } from '../timetable-blacklists-view-model'
 import {TimetableService} from '../../../services/timetable.service'
 import {subscribe} from '../../../utils/functions'
-import {FormPayload} from '../../../shared-dialogs/create-update/create-update-dialog.component'
-import {DialogMode, dialogSubmitTitle, dialogTitle} from '../../../shared-dialogs/dialog.mode'
 import {openDialog, openDialogFromPayload} from '../../../shared-dialogs/dialog-open-combinator'
 import {LWMActionType} from '../../../table-action-button/lwm-actions'
-import {
-    createLocalBlacklistFromOutputData,
-    localBlacklistCreationInputData,
-    localBlacklistInputData,
-    updateLocalBlacklistFromOutputData
-} from '../../../blacklist/blacklist-view-model'
+import {blacklistForm} from '../../../blacklist/blacklist-view-model'
 import {AbstractBlacklistTimetableViewComponent} from '../../abstract-blacklist-timetable-view/abstract-blacklist-timetable-view.component'
 
 @Component({
@@ -60,40 +53,19 @@ export class TimetableBlacklistsEditComponent {
         return this.hasPermission() ? 'create' : undefined
     }
 
-    onCreate = () => {
-        const mode = DialogMode.create
-        const payload: FormPayload<BlacklistProtocol> = {
-            headerTitle: dialogTitle(mode, 'Lokale Blacklist'),
-            submitTitle: dialogSubmitTitle(mode),
-            data: localBlacklistCreationInputData(`${this.labwork().label}, ${this.labwork().semester.abbreviation}`),
-            makeProtocol: createLocalBlacklistFromOutputData  // TODO maybe we should merge withCreateProtocol with makeProtocol and give the user the chance to catch up with disabled updates. since they are always used together. don't they?
-        }
-
-        this.updateDataSource$(
-            openDialogFromPayload(
-                this.dialog,
-                payload,
-                addBlacklistToTimetable$(this.timetableService, this.blacklistService, this.currentTimetable()) // TODO this should be handled by the backend (see delete)
-            )
-        )
+    onCreate() {
+        const {label, semester} = this.labwork()
+        this.updateDataSource$(openDialogFromPayload(
+            this.dialog, blacklistForm(false, undefined, `${label}, ${semester.abbreviation}`),
+            addBlacklistToTimetable$(this.timetableService, this.blacklistService, this.currentTimetable())
+        ))
     }
 
-    onEdit = (blacklist: Blacklist) => {
-        const mode = DialogMode.edit
-        const payload: FormPayload<BlacklistProtocol> = {
-            headerTitle: dialogTitle(mode, 'Lokale Blacklist'),
-            submitTitle: dialogSubmitTitle(mode),
-            data: localBlacklistInputData(blacklist, true),
-            makeProtocol: updateLocalBlacklistFromOutputData(blacklist) // TODO maybe we should merge withCreateProtocol with makeProtocol and give the user the chance to catch up with disabled updates. since they are always used together. don't they?
-        }
-
-        this.updateDataSource$(
-            openDialogFromPayload(
-                this.dialog,
-                payload,
-                updateBlacklistInTimetable$(this.blacklistService, this.currentTimetable(), blacklist.id)
-            )
-        )
+    onEdit(blacklist: Blacklist) {
+        this.updateDataSource$(openDialogFromPayload(
+            this.dialog, blacklistForm(false, blacklist),
+            updateBlacklistInTimetable$(this.blacklistService, this.currentTimetable(), blacklist.id)
+        ))
     }
 
     onDelete = (blacklist: Blacklist) => {

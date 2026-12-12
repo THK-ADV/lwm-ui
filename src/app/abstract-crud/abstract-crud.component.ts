@@ -1,3 +1,4 @@
+import {DialogMode} from '../shared-dialogs/dialog.mode'
 import {Component, DestroyRef, computed, inject, input} from '@angular/core'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {MatDialog} from '@angular/material/dialog'
@@ -37,6 +38,7 @@ export class AbstractCrudComponent<Protocol, Model extends UniqueEntity> {
     readonly data$ = input.required<Observable<Model[]>>()
     readonly sort = input.required<Sort>()
     readonly form = input.required<CrudForm<Protocol, Model>>()
+    readonly columns = computed(() => this.form().dialog(DialogMode.create).fields.map(({attr, title}) => ({attr, title})))
     readonly deletable = input<Deletable<Model>>()
     readonly rows = editableRows(this.data$)
 

@@ -1,11 +1,9 @@
+import {dialogForm, numberField, textField} from '../shared-dialogs/forms/form.input'
 import {Component, inject} from '@angular/core'
 import {AbstractCrudComponent, Deletable} from '../abstract-crud/abstract-crud.component'
 import {CrudForm} from '../abstract-crud/crud-form'
-import {createProtocol} from '../models/protocol.model'
 import {Room, RoomProtocol} from '../models/room.model'
 import {RoomService} from '../services/room.service'
-import {FormInputString} from '../shared-dialogs/forms/form.input.string'
-import {FormInputNumber} from '../shared-dialogs/forms/form.input.number'
 
 @Component({
     selector: 'lwm-room',
@@ -18,13 +16,11 @@ export class RoomComponent {
 
     readonly rooms$ = this.service.getAll()
     readonly form: CrudForm<RoomProtocol, Room> = {
-        title: 'Raum',
-        fields: [
-            {attr: 'label', title: 'Bezeichnung', fixedOnEdit: true, input: r => new FormInputString(r?.label ?? '')},
-            {attr: 'description', title: 'Beschreibung', input: r => new FormInputString(r?.description ?? '')},
-            {attr: 'capacity', title: 'Kapazität', input: r => new FormInputNumber(r?.capacity ?? 0)}
-        ],
-        makeProtocol: (output, room) => createProtocol(output, {label: room?.label ?? '', description: '', capacity: 0}),
+        dialog: (mode, room) => dialogForm(mode, 'Raum', {
+            label: textField('Bezeichnung', room?.label, !!room),
+            description: textField('Beschreibung', room?.description),
+            capacity: numberField('Kapazität', room?.capacity)
+        }, values => values),
         create: this.service.create,
         update: this.service.update
     }

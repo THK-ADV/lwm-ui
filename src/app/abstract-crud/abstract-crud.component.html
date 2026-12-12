@@ -6,7 +6,7 @@
 <lwm-abstract-table [sort]="sort()"
                     [rows]="rows.values()"
                     [tableContent]="tableContent()"
-                    [columns]="form().fields"
+                    [columns]="columns()"
                     [canEdit]="true"
                     [canDelete]="!!deletable()"
                     (deleteEmitter)="onDelete($event)"

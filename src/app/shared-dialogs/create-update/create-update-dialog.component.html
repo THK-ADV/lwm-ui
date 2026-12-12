@@ -3,66 +3,59 @@
 <div class="modalContainer">
     <form [formGroup]="formGroup" (ngSubmit)="onSubmit()">
         <mat-dialog-content>
-            @for (d of payload.data; track d) {
-                @if (d.data.type === 'boolean') {
+            @for (field of fields; track field.attr) {
+                @if (field.type === 'boolean') {
                     <div class="lwm-toggle-field">
-                        <mat-slide-toggle color="primary" [formControlName]="d.formControlName"
-                                          [checked]="d.data.value">{{d.displayTitle}}</mat-slide-toggle>
+                        <mat-slide-toggle color="primary" [formControlName]="field.attr">{{field.title}}</mat-slide-toggle>
                     </div>
                 } @else {
                     <mat-form-field class="mat-form-field-modal" color="primary">
-                        <mat-label>{{d.displayTitle}}</mat-label>
-                        @switch (d.data.type) {
+                        <mat-label>{{field.title}}</mat-label>
+                        @switch (field.type) {
                             @case ('date') {
                                 <div class="lwmDatepicker">
                                     <input matInput readonly [matDatepicker]="dp"
-                                           [formControlName]="d.formControlName" (click)="dp.open()">
+                                           [formControlName]="field.attr" (click)="dp.open()">
                                     <mat-datepicker-toggle matSuffix [for]="dp"></mat-datepicker-toggle>
                                 </div>
                                 <mat-datepicker #dp color="primary"></mat-datepicker>
                             }
-                            @case ('time') {
-                                <input matInput [type]="d.data.type"
-                                       [formControlName]="d.formControlName">
-                            }
                             @case ('options') {
                                 <input type="text" matInput
-                                       [formControlName]="d.formControlName" [matAutocomplete]="auto">
-                                <mat-autocomplete #auto="matAutocomplete" [displayWith]="d.data.displayFn">
-                                    @for (option of d.data.filteredOptions | async; track option) {
+                                       [formControlName]="field.attr" [matAutocomplete]="auto">
+                                <mat-autocomplete #auto="matAutocomplete" [displayWith]="field.option.displayFn">
+                                    @for (option of field.option.filteredOptions | async; track option) {
                                         <mat-option [value]="option">
-                                            {{d.data.displayFn(option)}}
+                                            {{field.option.displayFn(option)}}
                                         </mat-option>
                                     }
                                 </mat-autocomplete>
                             }
                             @case ('textArea') {
-                                <textarea matInput [type]="d.data.type"
-                                          [formControlName]="d.formControlName"></textarea>
+                                <textarea matInput
+                                          [formControlName]="field.attr"></textarea>
                             }
                             @case ('select') {
-                                <mat-select [formControlName]="d.formControlName">
-                                    @for (value of d.data.allValues; track value) {
+                                <mat-select [formControlName]="field.attr">
+                                    @for (value of field.choices; track value) {
                                         <mat-option [value]="value">
                                             {{value}}
                                         </mat-option>
                                     }
                                 </mat-select>
                             }
+                            @case ('number') {
+                                <input matInput type="number" [formControlName]="field.attr">
+                            }
                             @default {
-                                <input matInput [type]="d.data.type"
-                                       [formControlName]="d.formControlName">
+                                <input matInput type="text" [formControlName]="field.attr">
                             }
                         }
-                        @let control = formGroup.controls[d.formControlName];
-                        @if (control.touched && control.hasError(invalidTime)) {
-                            <mat-error>{{control.getError(invalidTime)}}</mat-error>
-                        }
-                        @if (d.data.type === 'options' && d.data.hasError()) {
-                            <mat-error>{{d.data.getErrorMessage()}}</mat-error>
+                        @if (field.type === 'options' && field.option.hasError()) {
+                            <mat-error>{{field.option.getErrorMessage()}}</mat-error>
                         }
                     </mat-form-field>
-                    @if (formGroup.getError(d.formControlName); as error) {
+                    @if (formGroup.getError(field.attr); as error) {
                         <mat-error role="alert">{{error}}</mat-error>
                     }
                 }

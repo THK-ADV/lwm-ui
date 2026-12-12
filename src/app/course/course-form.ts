@@ -1,15 +1,11 @@
+import {dialogForm, autocomplete, numberField, textArea, textField} from '../shared-dialogs/forms/form.input'
 import {forkJoin, map} from 'rxjs'
 import {CrudForm} from '../abstract-crud/crud-form'
 import {CourseAtom} from '../models/course.model'
-import {createProtocol} from '../models/protocol.model'
 import {User} from '../models/user.model'
 import {CourseProtocol, CourseService} from '../services/course.service'
 import {UserService} from '../services/user.service'
-import {FormInputNumber} from '../shared-dialogs/forms/form.input.number'
-import {FormInputOption} from '../shared-dialogs/forms/form.input.option'
-import {FormInputString, FormInputTextArea} from '../shared-dialogs/forms/form.input.string'
 import {fullUserName} from '../utils/component.utils'
-import {invalidChoiceKey} from '../utils/form.validator'
 
 export function courseForm(courses: CourseService, users: UserService): CrudForm<CourseProtocol, CourseAtom> {
     const teachingStaff = () => forkJoin([
@@ -18,22 +14,15 @@ export function courseForm(courses: CourseService, users: UserService): CrudForm
     ]).pipe(map(groups => groups.flat()))
 
     return {
-        title: 'Modul',
-        fields: [
-            {attr: 'label', title: 'Bezeichnung', fixedOnEdit: true, input: c => new FormInputString(c?.label ?? '')},
-            {attr: 'description', title: 'Beschreibung', input: c => new FormInputTextArea(c?.description ?? '')},
-            {attr: 'abbreviation', title: 'Abkürzung', input: c => new FormInputString(c?.abbreviation ?? '')},
-            {
-                attr: 'lecturer', title: 'Dozent', fixedOnEdit: true,
-                input: c => c
-                    ? new FormInputString(fullUserName(c.lecturer))
-                    : new FormInputOption<User>('lecturer', invalidChoiceKey, true, fullUserName, teachingStaff())
-            },
-            {attr: 'semesterIndex', title: 'Fachsemester', input: c => new FormInputNumber(c?.semesterIndex ?? 0)}
-        ],
-        makeProtocol: (output, course) => createProtocol(output, {
-            label: course?.label ?? '', description: '', abbreviation: '', lecturer: course?.lecturer.id ?? '', semesterIndex: 0
-        }),
+        dialog: (mode, course) => dialogForm(mode, 'Modul', {
+            label: textField('Bezeichnung', course?.label, !!course),
+            description: textArea('Beschreibung', course?.description),
+            abbreviation: textField('Abkürzung', course?.abbreviation),
+            lecturer: autocomplete<User>('Dozent', fullUserName, teachingStaff, course?.lecturer),
+            semesterIndex: numberField('Fachsemester', course?.semesterIndex)
+        }, ({lecturer, ...values}) => ({
+            ...values, lecturer: lecturer.id
+        })),
         create: courses.create,
         update: courses.update
     }

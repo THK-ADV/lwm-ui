@@ -1,21 +1,16 @@
 import {TestBed} from '@angular/core/testing'
 import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog'
 import {vi} from 'vitest'
-import {FormInputString} from '../forms/form.input.string'
-import {FormInputNumber} from '../forms/form.input.number'
-import {CreateUpdateDialogComponent, FormPayload, FormOutputData} from './create-update-dialog.component'
+import {dialogForm, numberField, textField} from '../forms/form.input'
+import {DialogMode} from '../dialog.mode'
+import {CreateUpdateDialogComponent} from './create-update-dialog.component'
 
-it('prevents native form navigation and submits only valid editable values', async () => {
+it('prevents native navigation and submits only valid editable values', async () => {
     const close = vi.fn()
-    const payload: FormPayload<FormOutputData[]> = {
-        headerTitle: 'Raum bearbeiten',
-        submitTitle: 'Aktualisieren',
-        data: [
-            {formControlName: 'label', displayTitle: 'Raum', isDisabled: true, data: new FormInputString('Halle')},
-            {formControlName: 'capacity', displayTitle: 'Kapazität', isDisabled: false, data: new FormInputNumber(-1)}
-        ],
-        makeProtocol: output => output
-    }
+    const payload = dialogForm(DialogMode.edit, 'Raum', {
+        label: textField('Raum', 'Halle', true),
+        capacity: numberField('Kapazität', -1)
+    }, ({capacity}) => ({capacity}))
     TestBed.configureTestingModule({providers: [
         {provide: MAT_DIALOG_DATA, useValue: payload},
         {provide: MatDialogRef, useValue: {close}}
@@ -26,7 +21,9 @@ it('prevents native form navigation and submits only valid editable values', asy
     const submit = () => form.dispatchEvent(new Event('submit', {bubbles: true, cancelable: true}))
     expect(submit()).toBe(false)
     expect(close).not.toHaveBeenCalled()
-    fixture.componentInstance.formGroup.controls.capacity.setValue('0')
+    const input = form.querySelector('input[type=number]')
+    input.value = '0'
+    input.dispatchEvent(new Event('input'))
     expect(submit()).toBe(false)
-    expect(close).toHaveBeenCalledExactlyOnceWith([{attr: 'capacity', value: 0}])
+    expect(close).toHaveBeenCalledExactlyOnceWith({capacity: 0})
 })
