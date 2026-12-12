@@ -11,7 +11,7 @@ import {partitionWith, subscribe} from '../utils/functions'
 import {User} from '../models/user.model'
 import {ReportCardEntryService} from '../services/report-card-entry.service'
 import {map} from 'rxjs/operators'
-import {groupBy, mapMap} from '../utils/group-by'
+import {firstByKey} from '../utils/group-by'
 import {openConfirmationDialog} from '../shared-dialogs/dialog-open-combinator'
 import {MatDialog, MatDialogContent, MatDialogActions} from '@angular/material/dialog'
 import {ConfirmDialogComponent} from '../shared-dialogs/confirm-dialog/confirm-dialog.component'
@@ -70,7 +70,7 @@ export class ReportCardEntryTypeBatchUpdateComponent {
         this.labwork = this.labworkService.get(p.course, p.labwork)
         this.assignmentEntries = this.assignmentEntryService.getAllWithFilter(p.course, {attribute: 'labwork', value: p.labwork})
         this.students = this.reportCardEntryService.getAllWithFilter(p.course, {attribute: 'labwork', value: p.labwork}).pipe(
-            map(xs => mapMap(groupBy(xs, e => e.student.id), (_, v) => v[0].student))
+            map(rows => Array.from(firstByKey(rows, e => e.student.id).values(), e => e.student))
         )
 
         this.assignmentEntryFc = new FormControl(undefined, Validators.required)
@@ -139,7 +139,8 @@ export class ReportCardEntryTypeBatchUpdateComponent {
     private validateStudents = (students: User[]) => {
         const gmids = (this.studentsFc.value as string).split(',')
 
-        const [valid, invalid] = partitionWith(gmids, gmid => students.find(s => s.systemId.toLowerCase() === gmid.toLowerCase()))
+        const bySystemId = firstByKey(students, student => student.systemId.toLowerCase())
+        const [valid, invalid] = partitionWith(gmids, gmid => bySystemId.get(gmid.toLowerCase()))
 
         if (valid.length === 0) {
             const dialogRef = ConfirmDialogComponent.instance(

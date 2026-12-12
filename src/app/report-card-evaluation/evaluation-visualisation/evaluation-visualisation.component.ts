@@ -8,7 +8,7 @@ import {subscribe} from '../../utils/functions'
 import {switchMap} from 'rxjs/operators'
 import {ActivatedRoute} from '@angular/router'
 import {ChartSelection, jsonDrawer, LegendSelection, LinearScale} from './d3-drawer'
-import {forEachMap, groupBy} from '../../utils/group-by'
+import {firstByKey, groupBy} from '../../utils/group-by'
 import {LabworkService} from '../../services/labwork.service'
 import {LabworkAtom} from '../../models/labwork.model'
 import {AbstractHeaderComponent} from '../../abstract-header/abstract-header.component'
@@ -74,12 +74,11 @@ export class EvaluationVisualisationComponent implements OnInit {
         const data = groupBy(reportCardEntries, _ => _.labwork)
         const draw = this.prepareSvg(data.size + 1)
 
-        forEachMap(data, (k, v, i) => {
-            const labworkLabel = labworks.find(_ => _.id === k)?.label ?? k
-            const color = this.colors[i]
-
-            draw(v, labworkLabel, color)
-        })
+        const byId = firstByKey(labworks, labwork => labwork.id)
+        let i = 0
+        for (const [id, entries] of data) {
+            draw(entries, byId.get(id)?.label ?? id, this.colors[i++])
+        }
     }
 
     private prepareSvg = (numberOfAssignments: number) => {

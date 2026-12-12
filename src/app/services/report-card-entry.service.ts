@@ -5,7 +5,6 @@ import {Observable} from 'rxjs'
 import {map} from 'rxjs/operators'
 import {ReportCardEntryAtom, ReportCardEntryAtomJSON, ReportCardEntryJSON} from '../models/report-card-entry.model'
 import {makePath} from '../utils/component.utils'
-import {_groupBy} from '../utils/functions'
 import {mapReportCardRescheduledAtomJSON, mapTimeRange} from '../utils/http-utils'
 import {ReportCardEntry} from './lwm.service'
 import {TimeRange, TimeRangeJSON} from '../models/time.model'
@@ -49,7 +48,7 @@ export class ReportCardEntryService {
         labworkId: string
     ): Observable<number> => this.http
         .create<{}, ReportCardEntryJSON[]>(makePath(this.path, courseId, labworkId), {})
-        .pipe(map(xs => Object.keys(_groupBy(xs, e => e.student)).length))
+        .pipe(map(xs => new Set(xs.map(e => e.student)).size))
 
     getAllWithFilter = (courseId: string, ...filter: ReportCardEntryFilter[]): Observable<ReportCardEntryAtom[]> => this.http
         .getAll<ReportCardEntryAtomJSON>(makePath(this.path, courseId), applyFilter(filter))

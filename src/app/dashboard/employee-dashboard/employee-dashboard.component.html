@@ -3,7 +3,7 @@
         <h1>{{semester.label}}</h1>
     </div>
     <lwm-dashboard-calendar-settings
-        (ownEntriesOnlyChange)="ownEntriesOnlyDidChange($event)">
+        (ownEntriesOnlyChange)="fetchDashboard($event)">
     </lwm-dashboard-calendar-settings>
     <lwm-dashboard-cal-legend
         [title]="'Termine'"

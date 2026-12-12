@@ -2,7 +2,8 @@ import {Component, DestroyRef, OnInit, computed, inject, signal} from '@angular/
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {DashboardService} from '../../services/dashboard.service'
 import {StudentDashboard} from '../../models/dashboard.model'
-import {distinctBy, filterIsDefined, subscribe} from '../../utils/functions'
+import {firstByKey} from '../../utils/group-by'
+import {subscribe} from '../../utils/functions'
 import {CourseAtom} from '../../models/course.model'
 import {ActivatedRoute, Router} from '@angular/router'
 import {StudentDashboardEvalsComponent} from './student-dashboard-evals/student-dashboard-evals.component'
@@ -23,9 +24,22 @@ export class StudentDashboardComponent implements OnInit {
     private readonly destroyRef = inject(DestroyRef)
 
     readonly dashboard = signal<StudentDashboard | undefined>(undefined)
-    readonly courses = computed<CourseAtom[]>(() => {
-        const d = this.dashboard()
-        return d ? this.dashboardCourses(d) : []
+    private readonly applications = computed(() =>
+        firstByKey(this.dashboard()?.labworkApplications ?? [], app => app.labwork.course.id)
+    )
+    readonly courses = computed(() => {
+        const dashboard = this.dashboard()
+        if (!dashboard) return []
+
+        const schedule = firstByKey(dashboard.scheduleEntries, entry => entry.labwork.course.id)
+        const courses = Array.from(schedule.values(), entry => entry.labwork.course)
+        const applications = this.applications()
+        const reports = new Set(dashboard.reportCardEntries.map(([entry]) => entry.labwork.course))
+        for (const id of reports) {
+            const app = applications.get(id)
+            if (app) courses.push(app.labwork.course)
+        }
+        return courses
     })
 
     ngOnInit() {
@@ -35,19 +49,10 @@ export class StudentDashboardComponent implements OnInit {
         )
     }
 
-    private dashboardCourses = (d: StudentDashboard): CourseAtom[] => {
-        const sCourses = distinctBy(d.scheduleEntries, s => s.labwork.course.id)
-            .map(a => a.labwork.course)
-        const rCourses = distinctBy(d.reportCardEntries, ([e]) => e.labwork.course)
-            .map(([e]) => d.labworkApplications.find(_ => _.labwork.course.id === e.labwork.course)?.labwork?.course)
-
-        return sCourses.concat(filterIsDefined(rCourses))
-    }
-
     routeToReportCards = (course: CourseAtom) => {
-        const app = this.dashboard()?.labworkApplications.find(a => a.labwork.course.id === course.id)
+        const app = this.applications().get(course.id)
 
-        if (!app) { // students can only route to their report-cards. thus, an applicant must exists.
+        if (!app) {
             return
         }
 

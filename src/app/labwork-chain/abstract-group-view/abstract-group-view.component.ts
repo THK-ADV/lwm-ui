@@ -3,7 +3,8 @@ import {Group} from '../../models/group.model'
 import {format, formatTime} from '../../utils/lwmdate-adapter'
 import {Card, CardListComponent} from '../../card-list/card-list.component'
 import {TimeRange} from '../../models/time.model'
-import {_groupBy, dateOrderingASC} from '../../utils/functions'
+import {groupBy} from '../../utils/group-by'
+import {dateOrderingASC} from '../../utils/functions'
 
 export interface ScheduleEntryLike extends TimeRange {
     group: Group
@@ -28,16 +29,10 @@ export class AbstractGroupViewComponent {
     displayTime = (e: ScheduleEntryLike) => `${formatTime(e.start, 'HH:mm')} - ${formatTime(e.end, 'HH:mm')}`
 
     private toCardGroups = (entries: Readonly<ScheduleEntryLike[]>): Card<Group, ScheduleEntryLike>[] => {
-        return Object
-            .entries(_groupBy(entries, x => x.group.id))
-            .map(([_, value]) => {
-                const es = value as ScheduleEntryLike[]
-
-                return {
-                    value: es[0].group,
-                    entries: es.sort((lhs, rhs) => dateOrderingASC(lhs.date, rhs.date))
-                }
-            })
-            .sort((lhs, rhs) => lhs.value.label.localeCompare(rhs.value.label))
+        const groups = groupBy(entries, entry => entry.group.id)
+        return Array.from(groups.values(), rows => ({
+            value: rows[0].group,
+            entries: rows.sort((a, b) => dateOrderingASC(a.date, b.date))
+        })).sort((lhs, rhs) => lhs.value.label.localeCompare(rhs.value.label))
     }
 }

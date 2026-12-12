@@ -2,24 +2,6 @@ import {Observable, Subscription} from 'rxjs'
 
 export const compose = <A, B, C>(f: (a: A) => B, g: (b: B) => C): (a: A) => C => a => g(f(a))
 
-export const exists = <T>(array: Readonly<T[]>, p: (t: T) => boolean): boolean => {
-    for (const x of array) {
-        if (p(x)) {
-            return true
-        }
-    }
-    return false
-}
-
-export function _groupBy<T>(array: Readonly<T[]>, key: (t: T) => string): Record<string, T[]> {
-    return array.reduce<Record<string, T[]>>((acc, x) => {
-        const k = key(x)
-        acc[k] = acc[k] || []
-        acc[k].push(x)
-        return acc
-    }, {})
-}
-
 // reads an attribute of a model by its (dynamic) name, e.g. a table column
 export const propertyOf = (model: object, attr: string): any =>
     (model as Record<string, any>)[attr]
@@ -112,21 +94,3 @@ export const partition = <A>(xs: Readonly<Array<A>>, p: (t: A) => boolean): [A[]
 
     return [match, noMatch]
 }
-
-export const distinctBy = <A, B>(xs: Readonly<A[]>, f: (a: A) => B): A[] => {
-    const distinct: A[] = []
-
-    xs.forEach(x => {
-        if (!exists(distinct, a => f(a) === f(x))) {
-            distinct.push(x)
-        }
-    })
-
-    return distinct
-}
-
-export const isDefined = <A>(a: A | undefined): a is A =>
-    a !== undefined
-
-export const filterIsDefined = <A>(xs: Readonly<Array<A | undefined>>): A[] =>
-    xs.filter(isDefined)

@@ -4,7 +4,7 @@ import {FormOutputData, FormPayload} from '../../../shared-dialogs/create-update
 import {FormInputString} from '../../../shared-dialogs/forms/form.input.string'
 import {FormInputBoolean} from '../../../shared-dialogs/forms/form.input.boolean'
 import {FormInputNumber} from '../../../shared-dialogs/forms/form.input.number'
-import {exists, parseUnsafeBoolean} from '../../../utils/functions'
+import {parseUnsafeBoolean} from '../../../utils/functions'
 import {AssignmentEntriesService} from '../../../services/assignment-entries.service'
 import {Observable} from 'rxjs'
 import {FormDataType} from '../../../shared-dialogs/forms/form.input'
@@ -35,7 +35,7 @@ const updateProtocol = <P extends AssignmentEntryProtocol>(p: P): (data: FormOut
     // tslint:disable-next-line:no-shadowed-variable
     const updateEntryTypeIfNeeded = (t: EntryType, p: AssignmentEntryProtocol, data: FormDataType) => {
         if (parseUnsafeBoolean(data)) {
-            if (!exists(p.types, x => x.entryType === t)) {
+            if (!p.types.some(x => x.entryType === t)) {
                 p.types.push({entryType: t})
             }
         } else {
@@ -88,7 +88,7 @@ const bonusFcName = () => 'bonus'
 
 const formInputData = (p: AssignmentEntryProtocol) => {
     const hasEntryType = (e: EntryType): boolean =>
-        exists(p.types, _ => _.entryType === e)
+        p.types.some(_ => _.entryType === e)
 
     return [
         {

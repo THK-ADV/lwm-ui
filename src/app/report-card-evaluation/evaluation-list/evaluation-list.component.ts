@@ -7,7 +7,7 @@ import {ReportCardEvaluationService} from '../../services/report-card-evaluation
 import {format} from '../../utils/lwmdate-adapter'
 import {map, tap} from 'rxjs/operators'
 import {LoadingService, withSpinning} from '../../services/loading.service'
-import {groupBy, mapMap} from '../../utils/group-by'
+import {groupBy} from '../../utils/group-by'
 import {count, isEmpty, maxBy, subscribe, propertyOf} from '../../utils/functions'
 import {LWMColor} from '../../utils/colors'
 import {initiateDownloadWithDefaultFilenameSuffix} from '../../xls-download/xls-download'
@@ -187,12 +187,6 @@ export class EvaluationListComponent implements OnInit {
         }
     }
 
-    onDelete = (e: Readonly<Eval>) => {
-    }
-
-    onEdit = (e: Readonly<Eval>) => {
-    }
-
     onSelect = (e: Readonly<Eval>) =>
         this.router.navigate(['students', e.studentId])
 
@@ -232,11 +226,11 @@ export class EvaluationListComponent implements OnInit {
             ])
         }
 
-        const go = (evals: Readonly<ReportCardEvaluationAtom[]>): Eval[] => mapMap(
-            groupBy([...evals], _ => _.student.id),
-            (_, xs) => {
+        const go = (evals: Readonly<ReportCardEvaluationAtom[]>): Eval[] => Array.from(
+            groupBy(evals, e => e.student.id).values(),
+            xs => {
                 const first = xs[0]
-                const passed = xs.reduce((acc, x) => acc && x.bool, true)
+                const passed = xs.every(x => x.bool)
                 // tslint:disable-next-line:no-non-null-assertion
                 const latest = maxBy(xs, (lhs, rhs) => lhs.lastModified.getTime() > rhs.lastModified.getTime())!!.lastModified
 

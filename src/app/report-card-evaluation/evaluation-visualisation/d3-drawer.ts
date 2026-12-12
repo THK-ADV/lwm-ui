@@ -1,4 +1,4 @@
-import {groupBy, toTupleArray} from '../../utils/group-by'
+import {groupBy} from '../../utils/group-by'
 import {ReportCardEntry} from '../../services/lwm.service'
 import {EntryType} from '../../models/assignment-plan.model'
 import * as d3 from 'd3'
@@ -29,7 +29,7 @@ export type LinearScale = d3.ScaleLinear<number, number>
 type ReportCardEntryByAssignmentIndex = [number, ReportCardEntry[]][]
 
 const groupByAssignmentIndex = (data: Readonly<ReportCardEntry[]>): ReportCardEntryByAssignmentIndex =>
-    toTupleArray(groupBy(data, _ => _.assignmentIndex))
+    [...groupBy(data, entry => entry.assignmentIndex)]
         .sort((a, b) => a[0] - b[0])
 
 const accIfEntryType = (entryType: EntryType): (acc: number, x: ReportCardEntry) => number => {
