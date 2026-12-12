@@ -8,7 +8,7 @@ import {format} from '../../utils/lwmdate-adapter'
 import {map, tap} from 'rxjs/operators'
 import {LoadingService} from '../../services/loading.service'
 import {groupBy} from '../../utils/group-by'
-import {count, isEmpty, subscribe, propertyOf} from '../../utils/functions'
+import {count, propertyOf} from '../../utils/functions'
 import {LWMColor} from '../../utils/colors'
 import {initiateDownloadWithDefaultFilenameSuffix} from '../../xls-download/xls-download'
 import {ActionType, AbstractHeaderComponent} from '../../abstract-header/abstract-header.component'
@@ -104,13 +104,10 @@ export class EvaluationListComponent implements OnInit {
     }
 
     private updateUI = (evals: Observable<Eval[]>) => {
-        subscribe(
-            evals.pipe(takeUntilDestroyed(this.destroyRef)),
-            xs => {
-                this.dataSource.data = xs
-                this.sortDataSource()
-            }
-        )
+        evals.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(xs => {
+            this.dataSource.data = xs
+            this.sortDataSource()
+        })
     }
 
     private setupDataSource = () => {
@@ -175,13 +172,13 @@ export class EvaluationListComponent implements OnInit {
         this.router.navigate(['students', e.studentId])
 
     private downloadGraduates = () => {
-        subscribe(this.evalService.download(this.courseId(), this.labworkId()).pipe(takeUntilDestroyed(this.destroyRef)), blob => {
+        this.evalService.download(this.courseId(), this.labworkId()).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(blob => {
             initiateDownloadWithDefaultFilenameSuffix('Absolventen', this.labwork(), blob)
         })
     }
 
     private downloadReportCardStats = () => {
-        subscribe(this.reportCardService.download(this.courseId(), this.labworkId()).pipe(takeUntilDestroyed(this.destroyRef)), blob => {
+        this.reportCardService.download(this.courseId(), this.labworkId()).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(blob => {
             initiateDownloadWithDefaultFilenameSuffix('Notenhefte', this.labwork(), blob)
         })
     }
@@ -191,7 +188,7 @@ export class EvaluationListComponent implements OnInit {
 
     private toEval = (evals$: Observable<ReportCardEvaluationAtom[]>): Observable<Eval[]> => {
         const updateStats = (evals: Eval[]) => {
-            if (isEmpty(evals)) {
+            if (!evals.length) {
                 return
             }
 

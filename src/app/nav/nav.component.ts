@@ -1,7 +1,7 @@
 import {MediaMatcher} from '@angular/cdk/layout'
 import {Component, DestroyRef, Signal, computed, inject, input, signal} from '@angular/core'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
-import {from, identity} from 'rxjs'
+import {from} from 'rxjs'
 import {AuthorityAtom} from '../models/authority.model'
 import {Config} from '../models/config.model'
 import {User} from '../models/user.model'
@@ -10,7 +10,7 @@ import Keycloak from 'keycloak-js'
 import {getInitials} from '../utils/component.utils'
 import {isAdmin} from '../utils/role-checker'
 import {Router, RouterLink, RouterLinkActive} from '@angular/router'
-import {partition, subscribe} from '../utils/functions'
+import {partition} from '../utils/functions'
 import {switchMap} from 'rxjs/operators'
 import {MiscLink, standardMiscLinks} from './misc-links'
 import {MatNavList, MatListSubheaderCssMatStyler, MatListItem} from '@angular/material/list'
@@ -70,13 +70,10 @@ export class NavComponent {
     }
 
     logout = (): void => {
-        subscribe(
-            from(this.router.navigate(['/'])).pipe(
-                switchMap(_ => from(this.keycloak.logout())),
-                takeUntilDestroyed(this.destroyRef)
-            ),
-            identity
-        )
+        from(this.router.navigate(['/'])).pipe(
+            switchMap(_ => from(this.keycloak.logout())),
+            takeUntilDestroyed(this.destroyRef)
+        ).subscribe()
     }
 
     openLink = (link: MiscLink) => {

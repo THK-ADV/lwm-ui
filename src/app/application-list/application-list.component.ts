@@ -1,9 +1,9 @@
+import {noop} from 'rxjs'
 import {Component, DestroyRef, computed, inject, input, linkedSignal} from '@angular/core'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {LabworkAtom} from '../models/labwork.model'
 import {LabworkApplicationAtom} from '../models/labwork.application.model'
 import {firstByKey} from '../utils/group-by'
-import {subscribe, voidF} from '../utils/functions'
 import {format} from '../utils/lwmdate-adapter'
 import {DeleteDialogComponent} from '../shared-dialogs/delete/delete-dialog.component'
 import {openDialog, subscribeDeleteDialog} from '../shared-dialogs/dialog-open-combinator'
@@ -48,7 +48,7 @@ export class ApplicationListComponent {
             ? this.labworkApplicationService.updateForSelf(protocol, app.id)
             : this.labworkApplicationService.createForSelf(protocol))
 
-        subscribe(save.pipe(takeUntilDestroyed(this.destroyRef)), saved => {
+        save.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(saved => {
             this.applications.update(rows => app
                 ? rows.map(row => row.id === saved.id ? saved : row)
                 : [...rows, saved])
@@ -61,7 +61,7 @@ export class ApplicationListComponent {
             DeleteDialogComponent.instance(this.dialog, data),
             this.labworkApplicationService.deleteForSelf,
             deleted => this.applications.update(rows => rows.filter(row => row.id !== deleted.id)),
-            voidF,
+            noop,
             this.destroyRef
         )
     }

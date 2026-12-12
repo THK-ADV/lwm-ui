@@ -4,10 +4,10 @@ import {ReportCardEntryTypeService} from '../services/report-card-entry-type.ser
 import {ActivatedRoute} from '@angular/router'
 import {params} from '../resolver/course-labwork-param-resolver'
 import {AssignmentEntriesService} from '../services/assignment-entries.service'
-import {identity, Observable, of} from 'rxjs'
+import {Observable} from 'rxjs'
 import {AssignmentEntry, AssignmentEntryType} from '../models/assignment-plan.model'
 import {FormControl, FormGroup, Validators, ReactiveFormsModule, FormsModule} from '@angular/forms'
-import {partitionWith, subscribe} from '../utils/functions'
+import {partitionWith} from '../utils/functions'
 import {User} from '../models/user.model'
 import {ReportCardEntryService} from '../services/report-card-entry.service'
 import {map} from 'rxjs/operators'
@@ -143,7 +143,7 @@ export class ReportCardEntryTypeBatchUpdateComponent {
         const [valid, invalid] = partitionWith(gmids, gmid => bySystemId.get(gmid.toLowerCase()))
 
         if (valid.length === 0) {
-            const dialogRef = ConfirmDialogComponent.instance(
+            ConfirmDialogComponent.instance(
                 this.dialog,
                 {
                     title: 'Keine validen Studierende gefunden',
@@ -153,8 +153,6 @@ export class ReportCardEntryTypeBatchUpdateComponent {
                     }
                 }
             )
-
-            subscribe(openConfirmationDialog(dialogRef, of).pipe(takeUntilDestroyed(this.destroyRef)), identity)
             return
         }
 
@@ -177,7 +175,7 @@ export class ReportCardEntryTypeBatchUpdateComponent {
     }
 
     private go = ($: Observable<number>) =>
-        subscribe($.pipe(takeUntilDestroyed(this.destroyRef)), number => this.alertService.reportSuccess(`${number} Einträge aktualisiert`))
+        $.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(number => this.alertService.reportSuccess(`${number} Einträge aktualisiert`))
 
     private update = (students: User[]): Observable<number> =>
         this.entryTypeService.updateMany(

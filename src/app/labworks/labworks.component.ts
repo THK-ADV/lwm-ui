@@ -12,7 +12,7 @@ import {DeleteDialogComponent} from '../shared-dialogs/delete/delete-dialog.comp
 import {LabworkService} from '../services/labwork.service'
 import {LabworkAtom, LabworkProtocol} from '../models/labwork.model'
 import {AlertService} from '../services/alert.service'
-import {dateOrderingDESC, subscribe} from '../utils/functions'
+import {dateOrderingDESC} from '../utils/functions'
 import {Degree} from '../models/degree.model'
 import {DegreeService} from '../services/degree.service'
 import {LWMActionType} from '../table-action-button/lwm-actions'
@@ -109,14 +109,11 @@ export class LabworksComponent {
         const dialogRef = DeleteDialogComponent
             .instance(this.dialog, {label: `${labwork.label} - ${labwork.semester.abbreviation}`, id: labwork.id})
 
-        subscribe(
-            openDialog(dialogRef, id => this.labworkService.delete(labwork.course.id, id)).pipe(takeUntilDestroyed(this.destroyRef)),
-            deleted => {
-                if (this.courseId() !== labwork.course.id) return
-                this.labworks.update(rows => rows?.filter(l => l.id !== deleted.id))
-                this.alertService.reportSuccess(`Praktikum „${labwork.label}“ gelöscht.`)
-            }
-        )
+        openDialog(dialogRef, id => this.labworkService.delete(labwork.course.id, id)).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(deleted => {
+            if (this.courseId() !== labwork.course.id) return
+            this.labworks.update(rows => rows?.filter(l => l.id !== deleted.id))
+            this.alertService.reportSuccess(`Praktikum „${labwork.label}“ gelöscht.`)
+        })
     }
 
     openUpdateDialog(existing?: LabworkAtom) {
@@ -139,15 +136,12 @@ export class LabworksComponent {
             degree: degree.id
         }))
 
-        subscribe(
-            openDialogFromPayload(this.dialog, payload, save).pipe(takeUntilDestroyed(this.destroyRef)),
-            saved => {
-                if (this.courseId() !== courseId) return
-                this.labworks.update(rows => existing
-                    ? rows?.map(l => l.id === saved.id ? saved : l)
-                    : [...(rows ?? []), saved])
-                this.alertService.reportSuccess(`Praktikum „${saved.label}“ gespeichert.`)
-            }
-        )
+        openDialogFromPayload(this.dialog, payload, save).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(saved => {
+            if (this.courseId() !== courseId) return
+            this.labworks.update(rows => existing
+                ? rows?.map(l => l.id === saved.id ? saved : l)
+                : [...(rows ?? []), saved])
+            this.alertService.reportSuccess(`Praktikum „${saved.label}“ gespeichert.`)
+        })
     }
 }

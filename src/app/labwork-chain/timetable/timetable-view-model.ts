@@ -1,7 +1,6 @@
 import {TimetableAtom, TimetableEntryAtom, TimetableEntryProtocol, TimetableProtocol} from '../../models/timetable'
 import {Time} from '../../models/time.model'
 import {User} from '../../models/user.model'
-import {between} from '../../utils/functions'
 import {Room} from '../../models/room.model'
 import {Observable} from 'rxjs'
 import {TimetableService} from '../../services/timetable.service'
@@ -21,7 +20,7 @@ const makeCalendarEvent = (
     i: number,
 ) => {
     const day = new Date(now)
-    if (between(e.dayIndex, 1, 5)) day.setDate(now.getDate() + e.dayIndex - now.getDay())
+    if (e.dayIndex >= 1 && e.dayIndex <= 5) day.setDate(now.getDate() + e.dayIndex - now.getDay())
 
     return {
         title: `${e.room.label}\n\n${supervisorLabel(e.supervisor)}`,

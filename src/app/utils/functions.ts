@@ -1,7 +1,3 @@
-import {Observable, Subscription} from 'rxjs'
-
-export const compose = <A, B, C>(f: (a: A) => B, g: (b: B) => C): (a: A) => C => a => g(f(a))
-
 // reads an attribute of a model by its (dynamic) name, e.g. a table column
 export const propertyOf = (model: object, attr: string): any =>
     (model as Record<string, any>)[attr]
@@ -10,52 +6,9 @@ export const count = <T>(xs: Readonly<T[]>, p: (t: T) => boolean): number => {
     return xs.reduce((i, x) => p(x) ? i + 1 : i, 0)
 }
 
-export function subscribe<T>(observable: Observable<T>, next: (t: T) => void): Subscription {
-    return observable.subscribe(value => {
-        if (value !== undefined) next(value)
-    })
-}
-
-export const foldUndefined = <T, U>(t: T | undefined, f: (t: T) => U, nil: () => U): U =>
-    t !== undefined ? f(t) : nil()
-
-export const mapUndefined = <T, U>(t: T | undefined, f: (t: T) => U): U | undefined =>
-    foldUndefined(t, f, () => undefined)
-
-export const parseUnsafeBoolean = (any: any): boolean => !!any
-
-export const parseUnsafeNumber = (any: any): number => +any
-
-export const between = (x: number, min: number, max: number): boolean => x >= min && x <= max
-
-export const voidF = () => {
-}
-
-export const isEmpty = <T>(xs: Readonly<Array<T>>): boolean => xs.length === 0
-
-export const nonEmpty = <T>(xs: Readonly<Array<T>>): boolean => !isEmpty(xs)
-
-export const maxBy = <T>(xs: Readonly<Array<T>>, higher: (lhs: T, rhs: T) => boolean): T | undefined => {
-    if (isEmpty(xs)) {
-        return undefined
-    }
-
-    return xs.reduce((lhs, rhs) => higher(lhs, rhs) ? lhs : rhs)
-}
-
-export const minBy = <T>(xs: Readonly<Array<T>>, lower: (lhs: T, rhs: T) => boolean): T | undefined => {
-    if (isEmpty(xs)) {
-        return undefined
-    }
-
-    return xs.reduce((lhs, rhs) => lower(lhs, rhs) ? lhs : rhs)
-}
-
 export const dateOrderingASC = (lhs: Date, rhs: Date): number => lhs.getTime() - rhs.getTime()
 
 export const dateOrderingDESC = (lhs: Date, rhs: Date): number => rhs.getTime() - lhs.getTime()
-
-export const first = <T>(xs: Readonly<Array<T>>): T | undefined => isEmpty(xs) ? undefined : xs[0]
 
 export const partitionWith = <A, B>(xs: Readonly<Array<A>>, p: (t: A) => B | undefined): [B[], A[]] => {
     const match: B[] = []

@@ -4,7 +4,6 @@ import {CourseAtom} from '../models/course.model'
 import {MatDialog} from '@angular/material/dialog'
 import {getInitials} from '../utils/component.utils'
 import {UserService} from '../services/user.service'
-import {subscribe} from '../utils/functions'
 import {CourseService} from '../services/course.service'
 import {CourseAuthorityUpdateDialogComponent} from '../course-authority-dialog/course-authority-dialog.component'
 import {courseForm} from '../course/course-form'
@@ -37,6 +36,6 @@ export class CourseDetailComponent {
 
     onEdit() {
         const save = openCrudDialog(this.dialog, this.form, this.course())
-        subscribe(save.pipe(takeUntilDestroyed(this.destroyRef)), course => this.courseUpdateEmitter.emit(course))
+        save.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(course => this.courseUpdateEmitter.emit(course))
     }
 }

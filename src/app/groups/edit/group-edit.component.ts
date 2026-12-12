@@ -7,7 +7,6 @@ import {GroupAtom} from '../../models/group.model'
 import {combineLatest, EMPTY, map, switchMap} from 'rxjs'
 import {User} from '../../models/user.model'
 import {FormInputOption} from '../../shared-dialogs/forms/form.input.option'
-import {subscribe} from '../../utils/functions'
 import {actions} from '../../table-action-button/lwm-actions'
 import {ActivatedRoute} from '@angular/router'
 import {GroupService} from '../../services/group.service'
@@ -117,7 +116,7 @@ export class GroupEditComponent {
             }
         )
 
-        subscribe(result$, result => {
+        result$.subscribe(result => {
             if (this.group()?.id !== group.id) return
             if (!result.changedMembership) return this.alertService.reportError(new Error(movementMsg(result)))
             this.removeMember(member)
@@ -154,7 +153,7 @@ export class GroupEditComponent {
             res => res === ConfirmationResult.ok ? delete$() : EMPTY
         )
 
-        subscribe(result$, result => {
+        result$.subscribe(result => {
             if (this.group()?.id !== group.id) return
             if (!result.changedMembership) return this.alertService.reportError(new Error(deletionMsg(result)))
             this.removeMember(member)
@@ -190,7 +189,7 @@ export class GroupEditComponent {
             }
         )
 
-        subscribe(result$, result => {
+        result$.subscribe(result => {
             if (this.group()?.id !== group.id) return
             this.group.update(g => g && {...g, members: [...g.members, member]})
             this.assigned.update(ids => new Set(ids).add(member.id))
@@ -219,7 +218,7 @@ export class GroupEditComponent {
             res => res === ConfirmationResult.ok ? go() : EMPTY
         )
 
-        subscribe(result$, () => {
+        result$.subscribe(() => {
             if (this.group()?.id !== group.id) return
             this.removeMember(member)
             this.alertService.reportSuccess(kind === 'fastForward'

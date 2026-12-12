@@ -8,7 +8,6 @@ import {LWMActionType} from '../table-action-button/lwm-actions'
 import {MatDialog} from '@angular/material/dialog'
 import {Decision, DecisionDialogComponent} from '../shared-dialogs/decision-dialog/decision-dialog.component'
 import {openConfirmationDialog, openDialog, openDialogFromPayload, subscribeDeleteDialog} from '../shared-dialogs/dialog-open-combinator'
-import {nonEmpty, subscribe} from '../utils/functions'
 import {editableRows} from '../abstract-table/editable-rows'
 import {AlertService} from '../services/alert.service'
 import {DeleteDialogComponent} from '../shared-dialogs/delete/delete-dialog.component'
@@ -73,16 +72,16 @@ export class BlacklistComponent {
         )
 
         const updateUI = (r: PartialResult<Blacklist>) => {
-            if (nonEmpty(r.failed)) {
+            if (r.failed.length) {
                 this.alert.reportAlert({type: 'danger', body: makeHtmlParagraphs(r.failed, identity)})
             }
 
-            if (nonEmpty(r.created)) {
+            if (r.created.length) {
                 this.rows.addMany(r.created)
             }
         }
 
-        subscribe($.pipe(takeUntilDestroyed(this.destroyRef)), updateUI)
+        $.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(updateUI)
     }
 
     private onCreate = () => {
@@ -98,10 +97,7 @@ export class BlacklistComponent {
             'Zeitraum erstellen'
         )
 
-        subscribe(
-            openDialog(dialogRef, decide).pipe(takeUntilDestroyed(this.destroyRef)),
-            this.rows.addMany
-        )
+        openDialog(dialogRef, decide).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(this.rows.addMany)
     }
 
     onDelete = (blacklist: Blacklist) => {

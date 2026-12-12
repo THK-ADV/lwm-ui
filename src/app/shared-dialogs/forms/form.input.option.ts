@@ -3,8 +3,6 @@ import {combineLatest, debounce, map, Observable, of, startWith, tap, timer} fro
 import {mandatoryOptionsValidator, optionalOptionsValidator} from '../../utils/form.validator'
 
 export class FormInputOption<Option> {
-    readonly type = 'options'
-    readonly value = ''
     readonly validator: ValidatorFn
     control!: AbstractControl
     filteredOptions!: Observable<Option[]>

@@ -21,7 +21,6 @@ import {
 import {User} from '../../../models/user.model'
 import {Room} from '../../../models/room.model'
 import {DialogMode} from '../../../shared-dialogs/dialog.mode'
-import {isDate} from '../../../utils/type.check.utils'
 import {openDialog} from '../../../shared-dialogs/dialog-open-combinator'
 import {AbstractTimetableViewComponent} from '../../abstract-timetable-view/abstract-timetable-view.component'
 
@@ -48,8 +47,7 @@ export class TimetableEditComponent implements AfterViewInit {
 
     ngAfterViewInit() {
         this.applyChanges(this.timetableComponent().startDate.valueChanges.pipe(
-            filter(isDate),
-            filter(() => this.canEdit()),
+            filter((date): date is Date => date !== null && this.canEdit()),
             switchMap(date => updateTimetable$(this.timetableService, this.timetable(), updateStartDate(date)))
         ))
     }

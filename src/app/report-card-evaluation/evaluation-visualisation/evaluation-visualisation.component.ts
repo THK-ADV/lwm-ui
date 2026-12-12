@@ -4,7 +4,6 @@ import * as d3 from 'd3'
 import {ReportCardEntryService} from '../../services/report-card-entry.service'
 import {EMPTY, Observable, zip} from 'rxjs'
 import {ReportCardEntry} from '../../services/lwm.service'
-import {subscribe} from '../../utils/functions'
 import {switchMap} from 'rxjs/operators'
 import {ActivatedRoute} from '@angular/router'
 import {ChartSelection, jsonDrawer, LegendSelection, LinearScale} from './d3-drawer'
@@ -47,7 +46,7 @@ export class EvaluationVisualisationComponent implements OnInit {
     }
 
     ngOnInit() {
-        subscribe(this.fetchData().pipe(takeUntilDestroyed(this.destroyRef)), ([reportCardEntries, labworks]) => {
+        this.fetchData().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(([reportCardEntries, labworks]) => {
             const {semester, course} = labworks[0]
             this.title.set(`Statistik für ${course.abbreviation} im ${semester.abbreviation}`)
             this.renderSvg(reportCardEntries, labworks)

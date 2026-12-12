@@ -2,7 +2,6 @@ import {ScheduleEntryGen, ScheduleEntryGenProtocol, ScheduleEntryService} from '
 import {scheduleEntryEventTitleShort, ScheduleEntryEvent, ScheduleEntryProps} from '../view/schedule-view-model'
 import {color, whiteColor} from '../../../utils/colors'
 import {calendarRange} from '../../../models/time.model'
-import {isEmpty} from '../../../utils/functions'
 import {EMPTY, Observable} from 'rxjs'
 import {ScheduleEntryAtom} from '../../../models/schedule-entry.model'
 import {format, formatTime} from '../../../utils/lwmdate-adapter'
@@ -38,14 +37,8 @@ export const createSchedule = (
     entries: Readonly<ScheduleEntryGen[]>,
     service: ScheduleEntryService
 ): Observable<ScheduleEntryAtom[]> => {
-    if (isEmpty(entries)) {
-        return EMPTY
-    } else {
-        return service.create(
-            courseId,
-            {labwork: labworkId, entries: scheduleEntryGenProtocol(entries)}
-        )
-    }
+    if (!entries.length) return EMPTY
+    return service.create(courseId, {labwork: labworkId, entries: scheduleEntryGenProtocol(entries)})
 }
 
 const scheduleEntryGenProtocol = (

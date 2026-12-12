@@ -17,11 +17,3 @@ export const isRole = (any: any): any is Role => {
 export const isRoom = (any: any): any is Room => {
     return (any as Room)?.capacity !== undefined
 }
-
-export const isDate = (any: any): any is Date => {
-    return (any as Date)?.getDay() !== undefined
-}
-
-export const isString = (any: any): any is string => {
-    return (any as string)?.charAt !== undefined
-}

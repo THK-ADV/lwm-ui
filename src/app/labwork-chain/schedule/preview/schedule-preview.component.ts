@@ -6,12 +6,11 @@ import {ScheduleEntryGen, ScheduleEntryService} from '../../../services/schedule
 import {LWMActionType} from '../../../table-action-button/lwm-actions'
 import {ConfirmDialogComponent} from '../../../shared-dialogs/confirm-dialog/confirm-dialog.component'
 import {MatDialog} from '@angular/material/dialog'
-import {subscribeConfirmationDialog, subscribeDeleteDialog} from '../../../shared-dialogs/dialog-open-combinator'
-import {of} from 'rxjs'
+import {openConfirmationDialog} from '../../../shared-dialogs/dialog-open-combinator'
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {createSchedule, makeScheduleEntryEvents} from './schedule-preview-view-model'
 import {ScheduleEntryAtom} from '../../../models/schedule-entry.model'
 import {DeleteDialogComponent} from '../../../shared-dialogs/delete/delete-dialog.component'
-import {voidF} from '../../../utils/functions'
 import {LoadingService} from '../../../services/loading.service'
 import {ActionType, AbstractHeaderComponent} from '../../../abstract-header/abstract-header.component'
 import {AbstractScheduleViewComponent} from '../../abstract-schedule-view/abstract-schedule-view.component'
@@ -67,13 +66,9 @@ export class SchedulePreviewComponent {
             }
         )
 
-        subscribeDeleteDialog(
-            dialogRef,
-            of,
-            () => this.deleteSchedulePreviewEmitter.emit(),
-            console.log,
-            this.destroyRef
-        )
+        dialogRef.afterClosed().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(id => {
+            if (id !== undefined) this.deleteSchedulePreviewEmitter.emit()
+        })
     }
 
     private commit = () => {
@@ -82,13 +77,9 @@ export class SchedulePreviewComponent {
             {title: 'Staffelplan erstellen', body: {kind: 'text', value: 'Möchten Sie den Staffelplan erstellen?'}},
         )
 
-        subscribeConfirmationDialog(
-            dialogRef,
-            () => createSchedule(this.labwork().course.id, this.labwork().id, this.entries(), this.service)
-                .pipe(this.loadingService.withSpinning()),
-            xs => this.createScheduleEmitter.emit(xs),
-            voidF,
-            this.destroyRef
-        )
+        openConfirmationDialog(dialogRef, () =>
+            createSchedule(this.labwork().course.id, this.labwork().id, this.entries(), this.service)
+                .pipe(this.loadingService.withSpinning())
+        ).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(entries => this.createScheduleEmitter.emit(entries))
     }
 }
