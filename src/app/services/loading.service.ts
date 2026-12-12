@@ -1,24 +1,15 @@
-import {Injectable, signal} from '@angular/core'
-import {Observable} from 'rxjs'
-import {tap} from 'rxjs/operators'
+import {computed, Injectable, signal} from '@angular/core'
+import {defer, finalize, MonoTypeOperatorFunction} from 'rxjs'
 
-@Injectable({
-    providedIn: 'root'
-})
+@Injectable({providedIn: 'root'})
 export class LoadingService {
+    private readonly pending = signal(0)
+    readonly isSpinning = computed(() => this.pending() > 0)
 
-    private readonly isLoading = signal(false)
-
-    startSpinning = () => this.isLoading.set(true)
-
-    stopSpinning = () => this.isLoading.set(false)
-
-    isSpinning = (): boolean => this.isLoading()
-}
-
-export const withSpinning = <A>(service: LoadingService): ($: Observable<A>) => Observable<A> => {
-    return $ => {
-        service.startSpinning()
-        return $.pipe(tap(() => service.stopSpinning(), () => service.stopSpinning()))
+    withSpinning<T>(): MonoTypeOperatorFunction<T> {
+        return source => defer(() => {
+            this.pending.update(count => count + 1)
+            return source.pipe(finalize(() => this.pending.update(count => count - 1)))
+        })
     }
 }

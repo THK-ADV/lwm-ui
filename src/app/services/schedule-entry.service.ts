@@ -8,7 +8,7 @@ import {makePath} from '../utils/component.utils'
 import {TimeRange, TimeRangeJSON} from '../models/time.model'
 import {Group} from '../models/group.model'
 import {applyFilter, ParamFilter} from './http.filter'
-import {GroupStrategy} from '../labwork-chain/group/preview/group-preview-view-model'
+import {GroupStrategy} from '../models/group-strategy.model'
 
 export interface SchedulePreview<Schedule = ScheduleGen> {
     schedule: Schedule

@@ -40,7 +40,6 @@ const staticCalendarOptions: CalendarOptions = {
   slotMinTime: '08:00:00',
   slotMaxTime: '22:00:00',
   headerToolbar: false,
-  selectable: true,
   selectMirror: true,
   selectMinDistance: 10,
   eventColor: color('primary'),
@@ -95,6 +94,7 @@ export class AbstractTimetableViewComponent {
     const canEdit = this.canEdit()
     const options: CalendarOptions = {
       ...staticCalendarOptions,
+      selectable: canEdit,
       editable: canEdit,
       events: makeCalendarEvents(this.timetable()),
     }

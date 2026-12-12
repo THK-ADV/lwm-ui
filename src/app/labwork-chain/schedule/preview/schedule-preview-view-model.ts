@@ -6,7 +6,6 @@ import {isEmpty} from '../../../utils/functions'
 import {EMPTY, Observable} from 'rxjs'
 import {ScheduleEntryAtom} from '../../../models/schedule-entry.model'
 import {format, formatTime} from '../../../utils/lwmdate-adapter'
-import {ReportCardEntryService} from '../../../services/report-card-entry.service'
 
 export const makeScheduleEntryEvents = (entries: Readonly<ScheduleEntryGen[]>): ScheduleEntryEvent<ScheduleEntryProps>[] => {
     // Retain the existing numbering for both numeric and UUID room IDs.
@@ -49,18 +48,6 @@ export const createSchedule = (
         )
     }
 }
-
-export const deleteSchedule = (
-    courseId: string,
-    labworkId: string,
-    service: ScheduleEntryService
-): Observable<unknown> => service.delete(courseId, labworkId)
-
-export const deleteReportCardEntries = (
-    courseId: string,
-    labworkId: string,
-    service: ReportCardEntryService
-): Observable<unknown> => service.delete(courseId, labworkId)
 
 const scheduleEntryGenProtocol = (
     xs: Readonly<ScheduleEntryGen[]>

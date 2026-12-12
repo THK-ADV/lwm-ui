@@ -12,7 +12,7 @@ import {createSchedule, makeScheduleEntryEvents} from './schedule-preview-view-m
 import {ScheduleEntryAtom} from '../../../models/schedule-entry.model'
 import {DeleteDialogComponent} from '../../../shared-dialogs/delete/delete-dialog.component'
 import {voidF} from '../../../utils/functions'
-import {LoadingService, withSpinning} from '../../../services/loading.service'
+import {LoadingService} from '../../../services/loading.service'
 import {ActionType, AbstractHeaderComponent} from '../../../abstract-header/abstract-header.component'
 import {AbstractScheduleViewComponent} from '../../abstract-schedule-view/abstract-schedule-view.component'
 
@@ -82,11 +82,10 @@ export class SchedulePreviewComponent {
             {title: 'Staffelplan erstellen', body: {kind: 'text', value: 'Möchten Sie den Staffelplan erstellen?'}},
         )
 
-        const spinning = withSpinning<ScheduleEntryAtom[]>(this.loadingService)
-
         subscribeConfirmationDialog(
             dialogRef,
-            () => spinning(createSchedule(this.labwork().course.id, this.labwork().id, this.entries(), this.service)),
+            () => createSchedule(this.labwork().course.id, this.labwork().id, this.entries(), this.service)
+                .pipe(this.loadingService.withSpinning()),
             xs => this.createScheduleEmitter.emit(xs),
             voidF,
             this.destroyRef

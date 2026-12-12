@@ -1,6 +1,6 @@
-import {DialogMode} from '../../../shared-dialogs/dialog.mode'
-import {dialogForm, numberField, textField, toggle} from '../../../shared-dialogs/forms/form.input'
-import {AssignmentEntryProtocol, EntryType} from '../../../models/assignment-plan.model'
+import {DialogMode} from '../../shared-dialogs/dialog.mode'
+import {dialogForm, numberField, textField, toggle} from '../../shared-dialogs/forms/form.input'
+import {AssignmentEntryProtocol, EntryType} from '../../models/assignment-plan.model'
 
 export const assignmentEntryProtocol = (labwork: string): AssignmentEntryProtocol => ({
     labwork,

@@ -6,7 +6,7 @@ import {explicitEvaluationKind, ReportCardEvaluationAtom} from '../../models/rep
 import {ReportCardEvaluationService} from '../../services/report-card-evaluation.service'
 import {format} from '../../utils/lwmdate-adapter'
 import {map, tap} from 'rxjs/operators'
-import {LoadingService, withSpinning} from '../../services/loading.service'
+import {LoadingService} from '../../services/loading.service'
 import {groupBy} from '../../utils/group-by'
 import {count, isEmpty, subscribe, propertyOf} from '../../utils/functions'
 import {LWMColor} from '../../utils/colors'
@@ -187,7 +187,7 @@ export class EvaluationListComponent implements OnInit {
     }
 
     private evaluate = () =>
-        this.updateUI(withSpinning<Eval[]>(this.loadingService)(this.toEval(this.evalService.create(this.courseId(), this.labworkId()))))
+        this.updateUI(this.toEval(this.evalService.create(this.courseId(), this.labworkId())).pipe(this.loadingService.withSpinning()))
 
     private toEval = (evals$: Observable<ReportCardEvaluationAtom[]>): Observable<Eval[]> => {
         const updateStats = (evals: Eval[]) => {

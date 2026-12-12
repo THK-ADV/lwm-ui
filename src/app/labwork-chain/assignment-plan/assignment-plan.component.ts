@@ -1,34 +1,51 @@
-import {Component, DestroyRef, inject, input, output} from '@angular/core'
+import {Component, computed, DestroyRef, inject, input, output} from '@angular/core'
+import {LabworkAtom} from '../../models/labwork.model'
+import {AssignmentEntry, sortedByEntryTypes} from '../../models/assignment-plan.model'
+import {MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow} from '@angular/material/table'
+import {TableHeaderColumn} from '../../abstract-crud/abstract-crud.component'
+import {ActionType, AbstractHeaderComponent} from '../../abstract-header/abstract-header.component'
+import {MatIcon} from '@angular/material/icon'
+import {MatTooltip} from '@angular/material/tooltip'
+import {MatButton} from '@angular/material/button'
+import {MatChipSet, MatChip} from '@angular/material/chips'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
-import {LabworkAtom} from '../../../models/labwork.model'
-import {AssignmentEntry} from '../../../models/assignment-plan.model'
 import {map, Observable, switchMap} from 'rxjs'
 import {MatDialog} from '@angular/material/dialog'
-import {AssignmentEntriesService} from '../../../services/assignment-entries.service'
-import {DialogMode} from '../../../shared-dialogs/dialog.mode'
+import {AssignmentEntriesService} from '../../services/assignment-entries.service'
+import {DialogMode} from '../../shared-dialogs/dialog.mode'
 import {assignmentEntryFormPayload, assignmentEntryProtocol} from './assignment-entry-view-model'
-import {openDialog, openDialogFromPayload} from '../../../shared-dialogs/dialog-open-combinator'
-import {DeleteDialogComponent} from '../../../shared-dialogs/delete/delete-dialog.component'
-import {DecisionDialogComponent} from '../../../shared-dialogs/decision-dialog/decision-dialog.component'
-import {AssignmentEntryTakeoverDialogComponent} from '../takeover-dialog/assignment-entry-takeover-dialog.component'
-import {AbstractAssignmentPlanViewComponent} from '../../abstract-assignment-plan-view/abstract-assignment-plan-view.component'
+import {openDialog, openDialogFromPayload} from '../../shared-dialogs/dialog-open-combinator'
+import {DeleteDialogComponent} from '../../shared-dialogs/delete/delete-dialog.component'
+import {DecisionDialogComponent} from '../../shared-dialogs/decision-dialog/decision-dialog.component'
+import {AssignmentEntryTakeoverDialogComponent} from './takeover-dialog/assignment-entry-takeover-dialog.component'
 
 @Component({
-    selector: 'lwm-assignment-plan-edit',
-    templateUrl: './assignment-plan-edit.component.html',
-    styleUrls: ['./assignment-plan-edit.component.scss'],
-    imports: [AbstractAssignmentPlanViewComponent]
+    selector: 'lwm-assignment-plan',
+    templateUrl: './assignment-plan.component.html',
+    imports: [AbstractHeaderComponent, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatChipSet, MatChip, MatButton, MatTooltip, MatIcon, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow]
 })
-export class AssignmentPlanEditComponent {
+export class AssignmentPlanComponent {
     private readonly service = inject(AssignmentEntriesService)
     private readonly dialog = inject(MatDialog)
     private readonly destroyRef = inject(DestroyRef)
 
     readonly labwork = input.required<Readonly<LabworkAtom>>()
     readonly assignmentEntries = input.required<Readonly<AssignmentEntry[]>>()
-    readonly hasPermission = input.required<Readonly<boolean>>()
-
+    readonly canEdit = input.required<boolean>()
     readonly assignmentEntriesUpdate = output<Readonly<AssignmentEntry[]>>()
+
+    readonly headerTitle = computed(() =>
+        `${this.canEdit() ? 'Ablaufplanbearbeitung' : 'Ablaufplan'} für ${this.labwork().label}`
+    )
+    readonly actions = computed<ActionType[]>(() => this.canEdit() ? [{type: 'create', label: undefined}] : [])
+    readonly columns: TableHeaderColumn[] = [
+        {title: 'Termin', attr: 'index'},
+        {title: 'Bezeichnung', attr: 'label'},
+        {title: 'Abnahmearten', attr: 'entryTypes'},
+        {title: 'Folgetermin', attr: 'duration'}
+    ]
+    readonly displayedColumns = [...this.columns.map(c => c.attr), 'action']
+    readonly rows = computed(() => this.assignmentEntries().map(sortedByEntryTypes).sort((a, b) => a.index - b.index))
 
     onCreate() {
         if (this.assignmentEntries().length) return this.addEntry()

@@ -1,5 +1,5 @@
-import {AssignmentEntry, sortedByEntryTypes} from '../../../models/assignment-plan.model'
-import {DialogMode} from '../../../shared-dialogs/dialog.mode'
+import {AssignmentEntry, sortedByEntryTypes} from '../../models/assignment-plan.model'
+import {DialogMode} from '../../shared-dialogs/dialog.mode'
 import {assignmentEntryFormPayload} from './assignment-entry-view-model'
 
 it('sorts and edits a plan without leaking unsaved changes into the original entry', () => {

@@ -18,19 +18,15 @@ import {LabworkApplicationService} from '../services/labwork-application.service
 import {ReportCardEntryService} from '../services/report-card-entry.service'
 import {UserContext} from '../security/user-context'
 import {AssignmentEntry} from '../models/assignment-plan.model'
-import {ReportCardsComponent} from './report-cards/create/report-cards.component'
-import {ClosingComponent} from './report-cards/closing/closing.component'
+import {ReportCardsComponent} from './report-cards/report-cards.component'
 import {SchedulePreviewComponent} from './schedule/preview/schedule-preview.component'
 import {ScheduleComponent} from './schedule/view/schedule.component'
-import {GroupImmutableComponent} from './group/list/group-immutable.component'
+import {AbstractGroupViewComponent} from './abstract-group-view/abstract-group-view.component'
 import {GroupPreviewComponent} from './group/preview/group-preview.component'
 import {AbstractHeaderComponent} from '../abstract-header/abstract-header.component'
-import {TimetableBlacklistsEditComponent} from './timetable-blacklists/edit/timetable-blacklists-edit.component'
-import {AbstractBlacklistTimetableViewComponent} from './abstract-blacklist-timetable-view/abstract-blacklist-timetable-view.component'
+import {TimetableBlacklistsComponent} from './timetable-blacklists/timetable-blacklists.component'
 import {TimetableEditComponent} from './timetable/edit/timetable-edit.component'
-import {AbstractTimetableViewComponent} from './abstract-timetable-view/abstract-timetable-view.component'
-import {AssignmentPlanEditComponent} from './assignment-plan/edit/assignment-plan-edit.component'
-import {AbstractAssignmentPlanViewComponent} from './abstract-assignment-plan-view/abstract-assignment-plan-view.component'
+import {AssignmentPlanComponent} from './assignment-plan/assignment-plan.component'
 import {MatIcon} from '@angular/material/icon'
 import {MatButton} from '@angular/material/button'
 
@@ -47,7 +43,7 @@ enum Step {
     selector: 'lwm-labwork-chain',
     templateUrl: './labwork-chain.component.html',
     styleUrls: ['./labwork-chain.component.scss'],
-    imports: [NgTemplateOutlet, MatStepper, MatStep, MatButton, MatStepperPrevious, MatIcon, MatStepperNext, AbstractAssignmentPlanViewComponent, AssignmentPlanEditComponent, AbstractTimetableViewComponent, TimetableEditComponent, AbstractBlacklistTimetableViewComponent, TimetableBlacklistsEditComponent, AbstractHeaderComponent, GroupPreviewComponent, GroupImmutableComponent, ScheduleComponent, SchedulePreviewComponent, ClosingComponent, ReportCardsComponent]
+    imports: [NgTemplateOutlet, MatStepper, MatStep, MatButton, MatStepperPrevious, MatIcon, MatStepperNext, AssignmentPlanComponent, TimetableEditComponent, TimetableBlacklistsComponent, AbstractHeaderComponent, GroupPreviewComponent, AbstractGroupViewComponent, ScheduleComponent, SchedulePreviewComponent, ReportCardsComponent]
 })
 export class LabworkChainComponent implements OnInit {
     private readonly user = inject(UserContext)
@@ -66,8 +62,8 @@ export class LabworkChainComponent implements OnInit {
     readonly assignmentEntries = signal<Readonly<AssignmentEntry[]> | undefined>(undefined)
     readonly schedulePreview = signal<Readonly<SchedulePreview> | undefined>(undefined)
     readonly scheduleEntries = signal<Readonly<ScheduleEntryAtom[]> | undefined>(undefined)
-    readonly applications = signal<Readonly<number> | undefined>(undefined)
-    readonly reportCards = signal<Readonly<number> | undefined>(undefined)
+    readonly applications = signal<number | undefined>(undefined)
+    readonly reportCards = signal<number | undefined>(undefined)
 
     readonly Step = Step
     readonly steps = Object.values(Step)
@@ -80,13 +76,8 @@ export class LabworkChainComponent implements OnInit {
     readonly hasSchedule = computed(() => !!this.scheduleEntries()?.length)
     readonly hasReportCardEntries = computed(() => (this.reportCards() ?? 0) > 0)
     readonly planLocked = computed(() =>
-        !this.hasPermission() || !!this.schedulePreview() || this.hasSchedule() || this.hasReportCardEntries()
-    )
-    readonly scheduleLocked = computed(() =>
-        !this.hasPermission() || (!this.schedulePreview() && this.hasSchedule())
-    )
-    readonly closingLocked = computed(() =>
-        !this.hasPermission() || (this.scheduleLocked() && this.hasReportCardEntries())
+        !this.hasPermission() || this.scheduleEntries() === undefined || this.reportCards() === undefined ||
+        !!this.schedulePreview() || this.hasSchedule() || this.hasReportCardEntries()
     )
 
     isStepCompleted(step: Step) {
@@ -125,6 +116,10 @@ export class LabworkChainComponent implements OnInit {
 
     deleteScheduleEntries = () => {
         this.scheduleEntries.set([])
+        if (this.hasReportCardEntries()) {
+            this.reportCards.set(0)
+            this.labwork.update(labwork => labwork && {...labwork, published: false})
+        }
         this.jumpToGroups()
     }
 

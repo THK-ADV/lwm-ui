@@ -1,4 +1,4 @@
-import {AfterViewInit, Component, DestroyRef, inject, input, linkedSignal, viewChild, output} from '@angular/core'
+import {AfterViewInit, Component, DestroyRef, inject, input, viewChild, output} from '@angular/core'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {LabworkAtom} from '../../../models/labwork.model'
 import {MatDialog} from '@angular/material/dialog'
@@ -40,10 +40,7 @@ export class TimetableEditComponent implements AfterViewInit {
 
     readonly labwork = input.required<Readonly<LabworkAtom>>()
     readonly timetable = input.required<Readonly<TimetableAtom>>()
-    readonly hasPermission = input.required<Readonly<boolean>>()
-
-    // the timetable including the updates made in this view
-    protected readonly currentTimetable = linkedSignal(() => this.timetable())
+    readonly canEdit = input.required<Readonly<boolean>>()
 
     readonly timetableUpdate = output<TimetableAtom>()
 
@@ -52,13 +49,13 @@ export class TimetableEditComponent implements AfterViewInit {
     ngAfterViewInit() {
         this.applyChanges(this.timetableComponent().startDate.valueChanges.pipe(
             filter(isDate),
-            switchMap(date => updateTimetable$(this.timetableService, this.currentTimetable(), updateStartDate(date)))
+            filter(() => this.canEdit()),
+            switchMap(date => updateTimetable$(this.timetableService, this.timetable(), updateStartDate(date)))
         ))
     }
 
     private applyChanges(changes: Observable<TimetableAtom>) {
         changes.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(timetable => {
-            this.currentTimetable.set(timetable)
             this.timetableUpdate.emit(timetable)
         })
     }
@@ -68,16 +65,16 @@ export class TimetableEditComponent implements AfterViewInit {
         this.applyChanges(openDialog(dialog, result => {
             if (result.kind !== 'update') return EMPTY
             return createTimetableEntry$(
-                this.timetableService, this.currentTimetable(), result.supervisors, result.room, start, end
+                this.timetableService, this.timetable(), result.supervisors, result.room, start, end
             )
         }))
     }
 
     onEventClick(index: number) {
-        const {supervisor, room} = this.currentTimetable().entries[index]
+        const {supervisor, room} = this.timetable().entries[index]
         const dialog = this.timetableEntryDialog(DialogMode.edit, supervisor, room)
         this.applyChanges(openDialog(dialog, result => {
-            const timetable = this.currentTimetable()
+            const timetable = this.timetable()
             switch (result.kind) {
                 case 'delete': return removeTimetableEntry$(this.timetableService, timetable, index)
                 case 'update': return updateTimetableEntry$(
@@ -89,7 +86,7 @@ export class TimetableEditComponent implements AfterViewInit {
     }
 
     onTimeChange(index: number, start: Date, end: Date) {
-        this.applyChanges(updateTimetableEntry$(this.timetableService, this.currentTimetable(), index, updateTime(start, end)))
+        this.applyChanges(updateTimetableEntry$(this.timetableService, this.timetable(), index, updateTime(start, end)))
     }
 
     private timetableEntryDialog = (mode: DialogMode, supervisors: User[], room?: Room) => {

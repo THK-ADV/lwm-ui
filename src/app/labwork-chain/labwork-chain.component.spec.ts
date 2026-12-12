@@ -40,12 +40,12 @@ it('keeps the plan and the schedule read-only without manager permissions', () =
     const {chain, counts} = setup(UserRole.employee)
     counts.next(0)
     expect(chain.planLocked()).toBe(true)
-    expect(chain.scheduleLocked()).toBe(true)
-    expect(chain.closingLocked()).toBe(true)
+    expect(chain.hasPermission()).toBe(false)
 })
 
 it('locks the plan for a preview and ignores late responses for the previous labwork', () => {
     const {chain, counts, navigate} = setup(UserRole.admin)
+    expect(chain.planLocked()).toBe(true)
     counts.next(0)
     expect(chain.planLocked()).toBe(false)
     expect(chain.isStepCompleted(chain.Step.groups)).toBe(false)
