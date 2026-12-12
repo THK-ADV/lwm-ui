@@ -60,7 +60,7 @@ export class ReportCardTableComponent {
     // reschedule dialog
 
     openRescheduleDialog(row: ReportCardTableEntry) {
-        const dialog = RescheduleComponent.instance(this.dialog, row.entry, row.reschedules)
+        const dialog = RescheduleComponent.instance(this.dialog, row.entry)
         dialog.afterClosed().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(reschedule => {
             if (!reschedule) return
             const updated = {...row, reschedules: [...row.reschedules, reschedule].sort(byModificationDate)}
