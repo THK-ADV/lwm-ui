@@ -1,19 +1,9 @@
+import {Validators} from '@angular/forms'
 import {FormInputData} from './form.input'
-import {ValidatorFn, Validators} from '@angular/forms'
 
 export class FormInputSelect implements FormInputData<string> {
-    readonly type: 'select'
-    readonly validator: ValidatorFn | ValidatorFn[]
-    readonly value: string
-    readonly allValues: Array<string>
+    readonly type = 'select'
+    readonly validator = Validators.required
 
-    constructor(
-        value: string,
-        allValues: Array<string>
-    ) {
-        this.type = 'select'
-        this.validator = Validators.required
-        this.value = value
-        this.allValues = allValues
-    }
+    constructor(readonly value: string, readonly allValues: string[]) {}
 }

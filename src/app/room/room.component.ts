@@ -1,10 +1,10 @@
 import {Component, inject} from '@angular/core'
-import {Creatable, Deletable, TableHeaderColumn, AbstractCrudComponent} from '../abstract-crud/abstract-crud.component'
-import {Observable} from 'rxjs'
+import {AbstractCrudComponent, Deletable} from '../abstract-crud/abstract-crud.component'
+import {CrudForm} from '../abstract-crud/crud-form'
+import {createProtocol} from '../models/protocol.model'
 import {Room, RoomProtocol} from '../models/room.model'
 import {RoomService} from '../services/room.service'
 import {FormInputString} from '../shared-dialogs/forms/form.input.string'
-import {isUniqueEntity} from '../models/unique.entity.model'
 import {FormInputNumber} from '../shared-dialogs/forms/form.input.number'
 
 @Component({
@@ -16,40 +16,17 @@ import {FormInputNumber} from '../shared-dialogs/forms/form.input.number'
 export class RoomComponent {
     private readonly service = inject(RoomService)
 
-    columns: TableHeaderColumn[]
-    rooms$: Observable<Room[]>
-    creatable: Creatable<RoomProtocol, Room>
-    deletable: Deletable<Room>
-
-    constructor() {
-        this.columns = [
-            {attr: 'label', title: 'Bezeichnung'},
-            {attr: 'description', title: 'Beschreibung'},
-            {attr: 'capacity', title: 'Kapazität'}
-        ]
-
-        this.rooms$ = this.service.getAll()
-        this.creatable = {
-            dialogTitle: 'Raum',
-            emptyProtocol: () => ({label: '', description: '', capacity: 0}),
-            makeInput: (attr, e) => {
-                switch (attr) {
-                    case 'label':
-                        return {isDisabled: isUniqueEntity(e), data: new FormInputString(e.label)}
-                    case 'description':
-                        return {isDisabled: false, data: new FormInputString(e.description)}
-                    case 'capacity':
-                        return {isDisabled: false, data: new FormInputNumber(e.capacity)}
-                }
-            },
-            commitProtocol: (p, s) => ({...p, label: s?.label ?? p.label}),
-            create: this.service.create,
-            update: this.service.update
-        }
-        this.deletable = {
-            titleForDialog: _ => _.label,
-            delete: this.service.delete
-        }
+    readonly rooms$ = this.service.getAll()
+    readonly form: CrudForm<RoomProtocol, Room> = {
+        title: 'Raum',
+        fields: [
+            {attr: 'label', title: 'Bezeichnung', fixedOnEdit: true, input: r => new FormInputString(r?.label ?? '')},
+            {attr: 'description', title: 'Beschreibung', input: r => new FormInputString(r?.description ?? '')},
+            {attr: 'capacity', title: 'Kapazität', input: r => new FormInputNumber(r?.capacity ?? 0)}
+        ],
+        makeProtocol: (output, room) => createProtocol(output, {label: room?.label ?? '', description: '', capacity: 0}),
+        create: this.service.create,
+        update: this.service.update
     }
-
+    readonly deletable: Deletable<Room> = {titleForDialog: room => room.label, delete: this.service.delete}
 }

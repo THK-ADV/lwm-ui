@@ -1,7 +1,6 @@
 <lwm-abstract-crud [headerTitle]="''"
-                   [columns]="columns"
-                   [data$]="evalPatterns$"
-                   [creatable]="creatable"
+                   [data$]="evalPatterns()"
+                   [form]="form"
                    [deletable]="deletable"
                    [sort]="{active: 'entryType', direction: 'asc'}">
 </lwm-abstract-crud>

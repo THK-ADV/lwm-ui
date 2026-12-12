@@ -1,8 +1,8 @@
 <h1 mat-dialog-title>{{payload.headerTitle}}</h1>
 
 <div class="modalContainer">
-    <form (submit)="onSubmit()">
-        <mat-dialog-content [formGroup]="formGroup">
+    <form [formGroup]="formGroup" (ngSubmit)="onSubmit()">
+        <mat-dialog-content>
             @for (d of payload.data; track d) {
                 @if (d.data.type === 'boolean') {
                     <div class="lwm-toggle-field">
@@ -41,7 +41,7 @@
                                           [formControlName]="d.formControlName"></textarea>
                             }
                             @case ('select') {
-                                <mat-select [formControlName]="d.formControlName" [(value)]="d.data.value">
+                                <mat-select [formControlName]="d.formControlName">
                                     @for (value of d.data.allValues; track value) {
                                         <mat-option [value]="value">
                                             {{value}}
@@ -54,14 +54,15 @@
                                        [formControlName]="d.formControlName">
                             }
                         }
-                        @if (hasFormGroupError(d.formControlName)) {
-                            <mat-error>{{formGroupErrorMessage(d.formControlName)}}</mat-error>
+                        @let control = formGroup.controls[d.formControlName];
+                        @if (formGroup.getError(d.formControlName); as error) {
+                            <mat-error>{{error}}</mat-error>
                         }
-                        @if (hasLocalTimeError(d.formControlName)) {
-                            <mat-error>{{getLocalTimeErrorMessage(d.formControlName)}}</mat-error>
+                        @if (control.touched && control.hasError(invalidTime)) {
+                            <mat-error>{{control.getError(invalidTime)}}</mat-error>
                         }
-                        @if (hasOptionError_(d.data)) {
-                            <mat-error>{{getOptionErrorMessage_(d.data)}}</mat-error>
+                        @if (d.data.type === 'options' && d.data.hasError()) {
+                            <mat-error>{{d.data.getErrorMessage()}}</mat-error>
                         }
                     </mat-form-field>
                 }

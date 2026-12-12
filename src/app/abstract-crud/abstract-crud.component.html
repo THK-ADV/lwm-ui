@@ -1,16 +1,14 @@
 <lwm-abstract-header [headerTitle]="headerTitle()"
-                     [actionTypes]="canCreate()"
-                     (performAction)="onCreate()">
+                     [actionTypes]="actions()"
+                     (performAction)="openForm()">
 </lwm-abstract-header>
 
 <lwm-abstract-table [sort]="sort()"
                     [data$]="data$()"
                     [tableContent]="tableContent()"
-                    [columns]="columns()"
-                    [filterPredicate]="filterPredicate()"
-                    [canEdit]="canEdit()"
-                    [canDelete]="canDelete()"
-                    (dataSourceEmitter)="initDataSource($event)"
+                    [columns]="form().fields"
+                    [canEdit]="true"
+                    [canDelete]="!!deletable()"
                     (deleteEmitter)="onDelete($event)"
-                    (editEmitter)="onEdit($event)">
+                    (editEmitter)="openForm($event)">
 </lwm-abstract-table>
