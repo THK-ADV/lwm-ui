@@ -8,7 +8,7 @@ import {format} from '../../utils/lwmdate-adapter'
 import {map, tap} from 'rxjs/operators'
 import {LoadingService, withSpinning} from '../../services/loading.service'
 import {groupBy} from '../../utils/group-by'
-import {count, isEmpty, maxBy, subscribe, propertyOf} from '../../utils/functions'
+import {count, isEmpty, subscribe, propertyOf} from '../../utils/functions'
 import {LWMColor} from '../../utils/colors'
 import {initiateDownloadWithDefaultFilenameSuffix} from '../../xls-download/xls-download'
 import {ActionType, AbstractHeaderComponent} from '../../abstract-header/abstract-header.component'
@@ -20,7 +20,6 @@ import {Sort} from '@angular/material/sort'
 import {MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow} from '@angular/material/table'
 import {ExplicitEvaluationKind} from '../../services/lwm.service'
 import {Router} from '@angular/router'
-import {MatButton} from '@angular/material/button'
 import {MatTooltip} from '@angular/material/tooltip'
 import {MatIcon} from '@angular/material/icon'
 import {MatInput} from '@angular/material/input'
@@ -46,7 +45,7 @@ interface Summary {
     selector: 'lwm-evaluation-list',
     templateUrl: './evaluation-list.component.html',
     styleUrls: ['./evaluation-list.component.scss'],
-    imports: [AbstractHeaderComponent, MatChipSet, MatChip, MatFormField, MatLabel, MatInput, MatTable, MatSort, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatSortHeader, MatCellDef, MatCell, MatIcon, MatTooltip, MatButton, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatPaginator]
+    imports: [AbstractHeaderComponent, MatChipSet, MatChip, MatFormField, MatLabel, MatInput, MatTable, MatSort, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatSortHeader, MatCellDef, MatCell, MatIcon, MatTooltip, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatPaginator]
 })
 export class EvaluationListComponent implements OnInit {
     private readonly evalService = inject(ReportCardEvaluationService)
@@ -102,10 +101,6 @@ export class EvaluationListComponent implements OnInit {
         this.setupDataSource()
 
         this.updateUI(this.toEval(this.evalService.getAll(this.courseId(), this.labworkId())))
-
-        if (this.hasPermission()) {
-            this.displayedColumns.push('action')
-        }
     }
 
     private updateUI = (evals: Observable<Eval[]>) => {
@@ -119,14 +114,6 @@ export class EvaluationListComponent implements OnInit {
     }
 
     private setupDataSource = () => {
-        this.dataSource.sortingDataAccessor = (data, property) => {
-            switch (property) {
-                case 'date':
-                    return new Date(data.lastModified)
-                default:
-                    return propertyOf(data, property)
-            }
-        }
         this.dataSource.paginator = this.paginator()
         this.dataSource.sort = this.matSort()
         this.dataSource.filterPredicate = (e, filter) =>
@@ -135,9 +122,6 @@ export class EvaluationListComponent implements OnInit {
             e.lastName.toLowerCase().includes(filter) ||
             (e.passed ? 'Ja' : 'Nein').toLowerCase().includes(filter) ||
             format(e.lastModified, 'dd.MM.yyyy - HH:mm').includes(filter)
-
-
-        this.sortDataSource()
     }
 
     private sortDataSource = () => {
@@ -154,7 +138,7 @@ export class EvaluationListComponent implements OnInit {
         this.labwork().course.id
 
     applyFilter = (filterValue: string) =>
-        this.dataSource.filter = filterValue.trim().toLowerCase() // TODO override this.dataSource.filterPredicate if needed
+        this.dataSource.filter = filterValue.trim().toLowerCase()
 
     actions = (): ActionType[] =>
         this.hasPermission() ?
@@ -229,18 +213,17 @@ export class EvaluationListComponent implements OnInit {
         const go = (evals: Readonly<ReportCardEvaluationAtom[]>): Eval[] => Array.from(
             groupBy(evals, e => e.student.id).values(),
             xs => {
-                const first = xs[0]
+                const {student} = xs[0]
                 const passed = xs.every(x => x.bool)
-                // tslint:disable-next-line:no-non-null-assertion
-                const latest = maxBy(xs, (lhs, rhs) => lhs.lastModified.getTime() > rhs.lastModified.getTime())!!.lastModified
+                const latest = xs.reduce((a, b) => a.lastModified > b.lastModified ? a : b)
 
                 return {
-                    firstName: first.student.firstname,
-                    lastName: first.student.lastname,
-                    systemId: first.student.systemId,
-                    studentId: first.student.id,
-                    passed: passed,
-                    lastModified: latest,
+                    firstName: student.firstname,
+                    lastName: student.lastname,
+                    systemId: student.systemId,
+                    studentId: student.id,
+                    passed,
+                    lastModified: latest.lastModified,
                     evalKind: explicitEvaluationKind(xs)
                 }
             })
