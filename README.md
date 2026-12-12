@@ -8,6 +8,23 @@ signal-based component state with zoneless OnPush change detection, fetch-based 
 `src/environments/environment.ts` and `src/environments/environment.prod.ts` are not under version control
 and have to be provided locally (backend URL and Keycloak configuration).
 
+## Production with Docker Compose
+
+The Docker build only needs `lwm-ui/src/environments/environment.prod.ts`. Set `production: true`,
+use `backend_url_prefix: '/api'` for the supplied HTTPS proxy and provide the public Keycloak
+settings `authUrl`, `realm` and `clientID`. Omit `clientSecret`. Angular bundles these values into
+JavaScript visible to every browser. Rebuild the image after changing this file.
+
+Run these commands in the directory containing the existing stack's `docker-compose.yaml`.
+Keep `build.context: lwm-ui` and the read-only mounts `./certs:/etc/cert:ro` and
+`./conf.d:/etc/nginx/conf.d:ro`. The example nginx configuration expects `lwm-backend`
+to be resolvable on the Compose network when nginx starts.
+
+```sh
+docker compose build frontend
+docker compose up -d frontend
+```
+
 ## Package manager
 
 The project uses [pnpm](https://pnpm.io). The version is pinned via the `packageManager` field in `package.json`,
