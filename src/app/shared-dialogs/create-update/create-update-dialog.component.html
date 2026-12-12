@@ -55,9 +55,6 @@
                             }
                         }
                         @let control = formGroup.controls[d.formControlName];
-                        @if (formGroup.getError(d.formControlName); as error) {
-                            <mat-error>{{error}}</mat-error>
-                        }
                         @if (control.touched && control.hasError(invalidTime)) {
                             <mat-error>{{control.getError(invalidTime)}}</mat-error>
                         }
@@ -65,6 +62,9 @@
                             <mat-error>{{d.data.getErrorMessage()}}</mat-error>
                         }
                     </mat-form-field>
+                    @if (formGroup.getError(d.formControlName); as error) {
+                        <mat-error role="alert">{{error}}</mat-error>
+                    }
                 }
             }
         </mat-dialog-content>

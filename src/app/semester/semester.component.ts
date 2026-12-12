@@ -33,13 +33,10 @@ export class SemesterComponent {
             {attr: 'examStart', title: 'Beginn 1. Prüfungsphase', fixedOnEdit: true, input: s => new FormInputDate(s?.examStart ?? '')}
         ],
         validator: group => {
-            const start = group.get('start')!
-            const end = group.get('end')!
-            if (!start.value || !end.value || start.value < end.value) return null
-
-            const error = {start: 'Semesterstart muss vor dem Semesterende liegen'}
-            start.setErrors(error)
-            return error
+            const {start, end} = group.value
+            return start && end && start >= end
+                ? {start: 'Semesterstart muss vor dem Semesterende liegen'}
+                : null
         },
         makeProtocol: (output, semester) => {
             const values = createProtocol(output, {label: '', abbreviation: '', start: '', end: '', examStart: ''})
