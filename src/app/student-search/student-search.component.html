@@ -5,27 +5,21 @@
         @for (course of dashboard.courses; track course) {
             <h2>{{course.course.abbreviation}}</h2>
             <mat-accordion [multi]="true">
-                @for (labwork of course.labworks; track labwork) {
+                @for (item of course.labworks; track item) {
                     <mat-expansion-panel
-                        [expanded]="expandIfCurrentSemester(dashboard.semester, labwork)">
-                        <mat-expansion-panel-header (click)="bindDataSource(labwork)">
+                        [expanded]="item.labwork.semester.id === dashboard.semester.id">
+                        <mat-expansion-panel-header>
                             <mat-panel-title>
-                                {{panelTitle(labwork.labwork)}}
+                                {{item.labwork.label}} - {{item.labwork.semester.abbreviation}}
                             </mat-panel-title>
-                            <mat-panel-description>
-                                {{panelSubTitle(labwork)}}
-                            </mat-panel-description>
                         </mat-expansion-panel-header>
                         <ng-template matExpansionPanelContent>
-                            <ng-container>
-                                <lwm-report-card-table
-                                    [allowAnnotations]="true"
-                                    [allowRescheduling]="true"
-                                    [tableModel]="dataSources.get(labwork)"
-                                    [auths]="auths"
-                                    [tableContentFor]="tableContentFor">
-                                </lwm-report-card-table>
-                            </ng-container>
+                            <lwm-report-card-table
+                                [allowAnnotations]="true"
+                                [allowRescheduling]="true"
+                                [tableModel]="item.reportCardEntries | reportCardTable"
+                                [auths]="auths">
+                            </lwm-report-card-table>
                         </ng-template>
                     </mat-expansion-panel>
                 }

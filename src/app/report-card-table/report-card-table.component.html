@@ -20,14 +20,13 @@
                                 [canApprove]="canApprove()">
                         </lwm-entry-type-bonus-field>
                     }
+                    @default {
+                        <lwm-report-card-entry-row-reschedule
+                            [column]="column.attr"
+                            [entry]="e.entry"
+                            [reschedules]="e.reschedules" />
+                    }
                 }
-
-                <lwm-report-card-entry-row-reschedule
-                        [column]="column.attr"
-                        [entry]="e.entry"
-                        [entryReschedules]="e.reschedules"
-                        [tableContentFor]="tableContentFor()">
-                </lwm-report-card-entry-row-reschedule>
             </td>
         </ng-container>
     }

@@ -1,18 +1,15 @@
 import {Component, DestroyRef, computed, inject, input} from '@angular/core'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
-import {ReportCardEntryAtom} from '../models/report-card-entry.model'
 import {MatDialog} from '@angular/material/dialog'
-import {MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow} from '@angular/material/table'
-import {TableHeaderColumn} from '../abstract-crud/abstract-crud.component'
+import {MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow} from '@angular/material/table'
 import {AuthorityAtom} from '../models/authority.model'
 import {hasAnyRole} from '../utils/role-checker'
 import {UserRole} from '../models/role.model'
 import {RescheduleComponent} from '../reschedule/reschedule.component'
-import {propertyOf} from '../utils/functions'
+import {ReportCardTableModel, ReportCardTableEntry, byModificationDate} from './report-card-table-utils'
 import {updateDataSource} from '../shared-dialogs/dataSource.update'
 import {AlertService} from '../services/alert.service'
 import {AnnotationComponent} from '../annotation/annotation.component'
-import {ReportCardRescheduledAtom} from '../models/report-card-rescheduled.model'
 import {ReportCardEntryRowRescheduleComponent} from './report-card-entry-row-reschedule/report-card-entry-row-reschedule.component'
 import {MatBadge} from '@angular/material/badge'
 import {MatIcon} from '@angular/material/icon'
@@ -20,19 +17,6 @@ import {MatTooltip} from '@angular/material/tooltip'
 import {MatButton} from '@angular/material/button'
 import {EntryTypeBonusFieldComponent} from './entry-type-bonus-field/entry-type-bonus-field.component'
 import {TernaryEntryTypeToggleComponent} from './ternary-entry-type-toggle/ternary-entry-type-toggle.component'
-
-// ReportCard Model
-
-export interface ReportCardTableEntry {
-    entry: ReportCardEntryAtom
-    reschedules: ReportCardRescheduledAtom[]
-    annotationCount: number
-}
-
-export interface ReportCardTableModel {
-    dataSource: MatTableDataSource<ReportCardTableEntry>,
-    columns: TableHeaderColumn[]
-}
 
 @Component({
     selector: 'lwm-report-card-table',
@@ -50,12 +34,11 @@ export class ReportCardTableComponent {
     readonly allowRescheduling = input(false)
     readonly allowAnnotations = input(false)
     readonly canReschedule = computed(() => this.allowRescheduling() && this.hasReschedulePermission(this.auths()))
-    readonly canAnnotate = computed(() => this.allowAnnotations() && this.hasAnnotationPermission(this.auths()))
+    readonly canAnnotate = computed(() => this.allowAnnotations() && this.canApprove())
     readonly canApprove = computed(() => this.hasApprovalPermission(this.auths()))
 
     // Content
     readonly tableModel = input.required<ReportCardTableModel>()
-    readonly tableContentFor = input<(e: Readonly<ReportCardEntryAtom>, attr: string) => string>((e, attr) => propertyOf(e, attr))
     readonly displayedColumns = computed(() => {
         const c = this.tableModel().columns.map(_ => _.attr)
 
@@ -71,9 +54,6 @@ export class ReportCardTableComponent {
     private hasReschedulePermission = (auths: Readonly<AuthorityAtom[]>) =>
         hasAnyRole(auths, UserRole.courseEmployee, UserRole.courseManager, UserRole.admin)
 
-    private hasAnnotationPermission = (auths: Readonly<AuthorityAtom[]>) =>
-        hasAnyRole(auths, UserRole.courseAssistant, UserRole.courseEmployee, UserRole.courseManager, UserRole.admin)
-
     private hasApprovalPermission = (auths: Readonly<AuthorityAtom[]>) =>
         hasAnyRole(auths, UserRole.courseAssistant, UserRole.courseEmployee, UserRole.courseManager, UserRole.admin)
 
@@ -84,7 +64,7 @@ export class ReportCardTableComponent {
         dialog.afterClosed().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(reschedule => {
             if (!reschedule) return
             updateDataSource(this.tableModel().dataSource, this.alertService)(
-                {...row, reschedules: [...row.reschedules, reschedule]},
+                {...row, reschedules: [...row.reschedules, reschedule].sort(byModificationDate)},
                 (a, b) => a.entry.id === b.entry.id
             )
         })
