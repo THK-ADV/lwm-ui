@@ -1,31 +1,21 @@
 import {Component, DestroyRef, computed, inject} from '@angular/core'
 import {rxResource, takeUntilDestroyed, toSignal} from '@angular/core/rxjs-interop'
 import {TableHeaderColumn} from '../abstract-crud/abstract-crud.component'
-import {EMPTY, Observable, shareReplay} from 'rxjs'
-import {LabworkApplicationAtom, LabworkApplicationProtocol} from '../models/labwork.application.model'
+import {EMPTY} from 'rxjs'
+import {LabworkApplicationAtom} from '../models/labwork.application.model'
 import {LabworkApplicationService} from '../services/labwork-application.service'
 import {ActivatedRoute} from '@angular/router'
 import {formatUser} from '../utils/component.utils'
 import {LabworkService} from '../services/labwork.service'
 import {format} from '../utils/lwmdate-adapter'
-import {UserService} from '../services/user.service'
 import {hasAnyRole} from '../utils/role-checker'
 import {UserRole} from '../models/role.model'
 import {UserContext} from '../security/user-context'
 import {LWMActionType} from '../table-action-button/lwm-actions'
 import {MatDialog} from '@angular/material/dialog'
-import {openDialogFromPayload, subscribeDeleteDialog} from '../shared-dialogs/dialog-open-combinator'
-import {FormOutputData, FormPayload} from '../shared-dialogs/create-update/create-update-dialog.component'
-import {DialogMode, dialogSubmitTitle, dialogTitle} from '../shared-dialogs/dialog.mode'
-import {isUniqueEntity} from '../models/unique.entity.model'
-import {LabworkAtom} from '../models/labwork.model'
-import {FormInput} from '../shared-dialogs/forms/form.input'
-import {FormInputString} from '../shared-dialogs/forms/form.input.string'
-import {FormInputOption} from '../shared-dialogs/forms/form.input.option'
-import {User} from '../models/user.model'
-import {invalidChoiceKey} from '../utils/form.validator'
-import {withCreateProtocol} from '../models/protocol.model'
-import {subscribe, propertyOf} from '../utils/functions'
+import {openDialog, subscribeDeleteDialog} from '../shared-dialogs/dialog-open-combinator'
+import {ApplicationDialogComponent} from '../application-dialog/application-dialog.component'
+import {propertyOf} from '../utils/functions'
 import {editableRows} from '../abstract-table/editable-rows'
 import {DeleteDialogComponent} from '../shared-dialogs/delete/delete-dialog.component'
 import {AlertService} from '../services/alert.service'
@@ -42,7 +32,6 @@ import {AbstractTableComponent} from '../abstract-table/abstract-table.component
 export class LabworkApplicationComponent {
     private readonly labworkApplicationService = inject(LabworkApplicationService)
     private readonly labworkService = inject(LabworkService)
-    private readonly userService = inject(UserService)
     private readonly user = inject(UserContext)
     private readonly route = inject(ActivatedRoute)
     private readonly dialog = inject(MatDialog)
@@ -106,125 +95,33 @@ export class LabworkApplicationComponent {
         return actions
     })
 
-    onAction = (event: LWMActionType) => {
-        switch (event) {
-            case 'create':
-                this.create()
-                break
-            case 'download':
-                this.download()
-                break
-            default:
-                break
+    onAction(action: LWMActionType) {
+        if (action === 'create') this.onEdit()
+        if (action === 'download') {
+            const labwork = this.labwork.value()!
+            this.labworkApplicationService.download(labwork.course.id, labwork.id).pipe(
+                takeUntilDestroyed(this.destroyRef)
+            ).subscribe(blob => initiateDownloadWithDefaultFilenameSuffix('Anmeldungen', labwork, blob))
         }
     }
 
-    private create = () => {
-        subscribe(
-            this.openUpdateDialog(this.empty(), p => this.labworkApplicationService.createForOther(this.courseId(), p)).pipe(takeUntilDestroyed(this.destroyRef)),
-            this.rows.add
-        )
-    }
-
-    private download = () => {
-        const labwork = this.loadedLabwork()
-        subscribe(this.labworkApplicationService.download(this.courseId(), labwork.id).pipe(takeUntilDestroyed(this.destroyRef)), blob => {
-            initiateDownloadWithDefaultFilenameSuffix('Anmeldungen', labwork, blob)
+    onEdit(existing?: LabworkApplicationAtom) {
+        const labwork = this.labwork.value()!
+        const dialog = ApplicationDialogComponent.open(this.dialog, {
+            mode: 'staff', labwork, existing, admin: this.user.isAdmin()
+        })
+        openDialog(dialog, body => existing
+            ? this.labworkApplicationService.updateForOther(labwork.course.id, body, existing.id)
+            : this.labworkApplicationService.createForOther(labwork.course.id, body)
+        ).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(saved => {
+            if (this.labwork.value()?.id !== labwork.id) return
+            if (existing) this.rows.update(saved)
+            else this.rows.add(saved)
         })
     }
 
-    onEdit = (app: LabworkApplicationAtom) => {
-        subscribe(
-            this.openUpdateDialog(app, p => this.labworkApplicationService.updateForOther(this.courseId(), p, app.id)).pipe(takeUntilDestroyed(this.destroyRef)),
-            this.rows.update
-        )
-    }
-
-    // only called from actions which are reachable after the labwork has been loaded
-    private loadedLabwork = (): LabworkAtom =>
-        this.labwork.value()!
-
-    private courseId = () =>
-        this.loadedLabwork().course.id
-
-    private empty = (): LabworkApplicationProtocol =>
-        ({applicant: '', labwork: '', friends: []})
-
-    private openUpdateDialog = (
-        app: LabworkApplicationProtocol | LabworkApplicationAtom,
-        andThen: (b: LabworkApplicationProtocol) => Observable<LabworkApplicationAtom>
-    ) => {
-        const isModel = isUniqueEntity(app)
-        const mode = isModel ? DialogMode.edit : DialogMode.create
-
-        const inputData = (): FormInput[] => {
-            const makeRequest = () => {
-                if (this.user.isAdmin()) { // Admins can apply any students to a labwork. This is an exception!
-                    return this.userService.getAllWithFilter({attribute: 'status', value: 'student'})
-                } else {
-                    return this.userService.getAllWithFilter({attribute: 'status', value: 'student'}, {
-                        attribute: 'degree',
-                        value: this.loadedLabwork().degree.id
-                    })
-                }
-            }
-
-            const fellowStudents$ = makeRequest().pipe(shareReplay({bufferSize: 1, refCount: true}))
-
-            const friendFormInputAt = (i: 0 | 1) => {
-                const controlName = i === 0 ? 'friends1' : 'friends2'
-
-                const friendId = isUniqueEntity(app) ? app.friends[i]?.id : undefined
-                return new FormInputOption<User>(
-                    controlName, invalidChoiceKey, false, formatUser, fellowStudents$, 0,
-                    opts => opts.find(user => user.id === friendId)
-                )
-            }
-
-            return [
-                {
-                    formControlName: 'applicant',
-                    displayTitle: 'Student',
-                    isDisabled: isModel,
-                    data: isUniqueEntity(app) ?
-                        new FormInputString(formatUser(app.applicant)) :
-                        new FormInputOption<User>('applicant', invalidChoiceKey, true, formatUser, fellowStudents$)
-                },
-                {
-                    formControlName: 'friends1',
-                    displayTitle: 'Partnerwunsch 1 (Optional)',
-                    isDisabled: false,
-                    data: friendFormInputAt(0)
-                },
-                {
-                    formControlName: 'friends2',
-                    displayTitle: 'Partnerwunsch 2 (Optional)',
-                    isDisabled: false,
-                    data: friendFormInputAt(1)
-                }
-            ]
-        }
-
-        const makeProtocol = (output: FormOutputData[], existing?: LabworkApplicationAtom): LabworkApplicationProtocol => {
-            return withCreateProtocol(output, this.empty(), p => {
-                p.labwork = this.loadedLabwork().id
-                p.applicant = existing?.applicant?.id ?? p.applicant
-                p.friends = [propertyOf(p, 'friends1'), propertyOf(p, 'friends2')].filter(f => f !== '' && f !== 'undefined')
-                return p
-            })
-        }
-
-        const payload: FormPayload<LabworkApplicationProtocol> = {
-            headerTitle: dialogTitle(mode, 'Anmeldung'),
-            submitTitle: dialogSubmitTitle(mode),
-            data: inputData(),
-            makeProtocol: output => makeProtocol(output, isUniqueEntity(app) ? app : undefined)
-        }
-
-        return openDialogFromPayload(this.dialog, payload, andThen)
-    }
-
     onDelete = (app: LabworkApplicationAtom) => {
+        const courseId = this.labwork.value()!.course.id
         const dialogRef = DeleteDialogComponent.instance(
             this.dialog,
             {label: `Anmeldung von ${formatUser(app.applicant)}`, id: app.id}
@@ -232,7 +129,7 @@ export class LabworkApplicationComponent {
 
         subscribeDeleteDialog(
             dialogRef,
-            id => this.labworkApplicationService.deleteForOther(this.courseId(), id),
+            id => this.labworkApplicationService.deleteForOther(courseId, id),
             this.rows.remove,
             this.alert.reportError,
             this.destroyRef

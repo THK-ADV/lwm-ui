@@ -9,7 +9,7 @@ import {DeleteDialogComponent} from '../shared-dialogs/delete/delete-dialog.comp
 import {openDialog, subscribeDeleteDialog} from '../shared-dialogs/dialog-open-combinator'
 import {LabworkApplicationService} from '../services/labwork-application.service'
 import {MatDialog} from '@angular/material/dialog'
-import {StudentCreateApplicationComponent} from './student-create-application/student-create-application.component'
+import {ApplicationDialogComponent} from '../application-dialog/application-dialog.component'
 import {StudentAtom} from '../models/user.model'
 import {MatButton} from '@angular/material/button'
 
@@ -43,7 +43,7 @@ export class ApplicationListComponent {
 
     openApplication(labwork: LabworkAtom, app?: LabworkApplicationAtom) {
         const applicant = app?.applicant ?? this.applicant()
-        const dialog = StudentCreateApplicationComponent.instance(this.dialog, labwork, applicant.id, app)
+        const dialog = ApplicationDialogComponent.open(this.dialog, {mode: 'self', labwork, applicantId: applicant.id, existing: app})
         const save = openDialog(dialog, protocol => app
             ? this.labworkApplicationService.updateForSelf(protocol, app.id)
             : this.labworkApplicationService.createForSelf(protocol))
