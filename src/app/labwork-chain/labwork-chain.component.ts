@@ -6,7 +6,7 @@ import {LabworkAtom} from '../models/labwork.model'
 import {ActivatedRoute} from '@angular/router'
 import {LabworkService} from '../services/labwork.service'
 import {TimetableAtom} from '../models/timetable'
-import {fetchAssignmentEntries, fetchOrCreateTimetable} from './labwork-chain-view-model'
+import {fetchOrCreateTimetable} from './labwork-chain-view-model'
 import {fetchLabwork$} from '../utils/component.utils'
 import {TimetableService} from '../services/timetable.service'
 import {ScheduleEntryService, SchedulePreview} from '../services/schedule-entry.service'
@@ -105,7 +105,7 @@ export class LabworkChainComponent implements OnInit {
                 this.schedulePreview.set(undefined)
 
                 return merge(
-                    this.load(fetchAssignmentEntries(this.assignmentPlanService, labwork), this.assignmentEntries),
+                    this.load(this.assignmentPlanService.getAll(courseId, labwork.id), this.assignmentEntries),
                     this.load(fetchOrCreateTimetable(this.timetableService, this.blacklistService, labwork), this.timetable),
                     this.load(this.labworkApplicationService.count(courseId, labwork.id), this.applications),
                     this.load(this.scheduleEntryService.getAllWithFilter(courseId, labwork.id), this.scheduleEntries),

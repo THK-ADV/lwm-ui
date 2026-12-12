@@ -2,8 +2,6 @@ import {TimetableService} from '../services/timetable.service'
 import {LabworkAtom} from '../models/labwork.model'
 import {TimetableAtom, TimetableProtocol} from '../models/timetable'
 import {Observable, of} from 'rxjs'
-import {AssignmentEntry} from '../models/assignment-plan.model'
-import {AssignmentEntriesService} from '../services/assignment-entries.service'
 import {map, switchMap} from 'rxjs/operators'
 import {format} from '../utils/lwmdate-adapter'
 import {BlacklistService} from '../services/blacklist.service'
@@ -18,13 +16,6 @@ export const fetchOrCreateTimetable = (
     return fetchTimetable(timetableService, labwork).pipe(
         switchMap(tt => tt ? of(tt) : createTimetableSkeleton(timetableService, blacklistService, labwork))
     )
-}
-
-export const fetchAssignmentEntries = (
-    service: AssignmentEntriesService,
-    labwork: LabworkAtom
-): Observable<AssignmentEntry[]> => {
-    return service.getAllWithFilter(labwork.course.id, {attribute: 'labwork', value: labwork.id})
 }
 
 const fetchTimetable = (

@@ -1,25 +1,23 @@
-import {AssignmentEntry, AssignmentEntryProtocol, EntryType} from '../../../models/assignment-plan.model'
+import {AssignmentEntryProtocol, EntryType} from '../../../models/assignment-plan.model'
 import {DialogMode, dialogSubmitTitle, dialogTitle} from '../../../shared-dialogs/dialog.mode'
-import {FormOutputData, FormPayload} from '../../../shared-dialogs/create-update/create-update-dialog.component'
+import {FormPayload} from '../../../shared-dialogs/create-update/create-update-dialog.component'
 import {FormInputString} from '../../../shared-dialogs/forms/form.input.string'
 import {FormInputBoolean} from '../../../shared-dialogs/forms/form.input.boolean'
 import {FormInputNumber} from '../../../shared-dialogs/forms/form.input.number'
-import {parseUnsafeBoolean} from '../../../utils/functions'
-import {AssignmentEntriesService} from '../../../services/assignment-entries.service'
-import {Observable} from 'rxjs'
-import {FormDataType} from '../../../shared-dialogs/forms/form.input'
-import {switchMap} from 'rxjs/operators'
-import {fetchAssignmentEntries} from '../../labwork-chain-view-model'
-import {LabworkAtom} from '../../../models/labwork.model'
 
 export const assignmentEntryProtocol = (labwork: string): AssignmentEntryProtocol => ({
-    labwork: labwork,
+    labwork,
     label: '',
     duration: 1,
     types: [{entryType: 'Anwesenheitspflichtig'}]
 })
 
-// P is either a new protocol or a copy of an existing entry (edit mode), which is updated in place
+const options = [
+    {formControlName: 'certificate', displayTitle: 'Testat', entryType: 'Testat'},
+    {formControlName: 'bonus', displayTitle: 'Bonusleistung', entryType: 'Bonus'},
+    {formControlName: 'supplement', displayTitle: 'Zusatzleistung', entryType: 'Zusatzleistung'}
+] as const
+
 export const assignmentEntryFormPayload = <P extends AssignmentEntryProtocol>(
     mode: DialogMode,
     entry: P,
@@ -27,130 +25,26 @@ export const assignmentEntryFormPayload = <P extends AssignmentEntryProtocol>(
 ): FormPayload<P> => ({
     headerTitle: dialogTitle(mode, `Eintrag ${index + 1}`),
     submitTitle: dialogSubmitTitle(mode),
-    data: formInputData(entry),
-    makeProtocol: updateProtocol(entry)
+    data: [
+        {formControlName: 'label', displayTitle: 'Bezeichnung', isDisabled: false, data: new FormInputString(entry.label)},
+        ...options.map(({formControlName, displayTitle, entryType}) => ({
+            formControlName, displayTitle, isDisabled: false,
+            data: new FormInputBoolean(entry.types.some(type => type.entryType === entryType))
+        })),
+        {formControlName: 'duration', displayTitle: 'Gruppenrotation', isDisabled: false, data: new FormInputNumber(entry.duration)}
+    ],
+    makeProtocol: output => {
+        const updated = {...entry, types: [...entry.types]}
+        for (const {attr, value} of output) {
+            if (attr === 'label') updated.label = String(value)
+            else if (attr === 'duration') updated.duration = Number(value)
+            else {
+                const entryType: EntryType | undefined = options.find(o => o.formControlName === attr)?.entryType
+                if (!entryType) continue
+                if (!value) updated.types = updated.types.filter(t => t.entryType !== entryType)
+                else if (!updated.types.some(t => t.entryType === entryType)) updated.types.push({entryType})
+            }
+        }
+        return updated
+    }
 })
-
-const updateProtocol = <P extends AssignmentEntryProtocol>(p: P): (data: FormOutputData[]) => P => {
-    // tslint:disable-next-line:no-shadowed-variable
-    const updateEntryTypeIfNeeded = (t: EntryType, p: AssignmentEntryProtocol, data: FormDataType) => {
-        if (parseUnsafeBoolean(data)) {
-            if (!p.types.some(x => x.entryType === t)) {
-                p.types.push({entryType: t})
-            }
-        } else {
-            p.types = p.types.filter(x => x.entryType !== t)
-        }
-    }
-
-    return data => {
-        const label = labelFcName()
-        const duration = durationFcName()
-        const cert = certFcName()
-        const bonus = bonusFcName()
-        const supp = suppFcName()
-
-        data.forEach(d => {
-            switch (d.attr) {
-                case label:
-                    p.label = d.value as string
-                    break
-                case duration:
-                    p.duration = d.value as number
-                    break
-                case cert:
-                    updateEntryTypeIfNeeded('Testat', p, d.value)
-                    break
-                case bonus:
-                    updateEntryTypeIfNeeded('Bonus', p, d.value)
-                    break
-                case supp:
-                    updateEntryTypeIfNeeded('Zusatzleistung', p, d.value)
-                    break
-                default:
-                    break
-            }
-        })
-
-        return p
-    }
-}
-
-const labelFcName = () => 'label'
-
-const durationFcName = () => 'duration'
-
-const certFcName = () => 'certificate'
-
-const suppFcName = () => 'supplement'
-
-const bonusFcName = () => 'bonus'
-
-const formInputData = (p: AssignmentEntryProtocol) => {
-    const hasEntryType = (e: EntryType): boolean =>
-        p.types.some(_ => _.entryType === e)
-
-    return [
-        {
-            formControlName: labelFcName(),
-            displayTitle: 'Bezeichnung',
-            isDisabled: false,
-            data: new FormInputString(p.label)
-        },
-        {
-            formControlName: certFcName(),
-            displayTitle: 'Testat',
-            isDisabled: false,
-            data: new FormInputBoolean(hasEntryType('Testat'))
-        },
-        {
-            formControlName: bonusFcName(),
-            displayTitle: 'Bonusleistung',
-            isDisabled: false,
-            data: new FormInputBoolean(hasEntryType('Bonus'))
-        },
-        {
-            formControlName: suppFcName(),
-            displayTitle: 'Zusatzleistung',
-            isDisabled: false,
-            data: new FormInputBoolean(hasEntryType('Zusatzleistung'))
-        },
-        {
-            formControlName: durationFcName(),
-            displayTitle: 'Gruppenrotation',
-            isDisabled: false,
-            data: new FormInputNumber(p.duration)
-        }
-    ]
-}
-
-export const createAssignmentEntry$ = (
-    courseId: string,
-    service: AssignmentEntriesService
-): (entry: Readonly<AssignmentEntryProtocol>) => Observable<AssignmentEntry> => {
-    return entry => service.create(courseId, entry)
-}
-
-export const takeoverAssignmentEntries$ = (
-    courseId: string,
-    service: AssignmentEntriesService,
-    destLabworkId: Readonly<string>
-): (src: Readonly<string>) => Observable<AssignmentEntry[]> => {
-    return srcLabworkId => service.takeover(courseId, srcLabworkId, destLabworkId)
-}
-
-export const updateAssignmentEntry$ = (
-    courseId: string,
-    service: AssignmentEntriesService
-): (entry: Readonly<AssignmentEntry>) => Observable<AssignmentEntry> => {
-    return entry => service.update(courseId, entry.id, entry)
-}
-
-export const deleteAndFetchAssignmentEntry$ = (
-    labwork: LabworkAtom,
-    service: AssignmentEntriesService
-): (id: string) => Observable<AssignmentEntry[]> => {
-    return id => service.delete(labwork.course.id, id).pipe(
-        switchMap(_ => fetchAssignmentEntries(service, labwork))
-    )
-}

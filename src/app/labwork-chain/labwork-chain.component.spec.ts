@@ -19,7 +19,7 @@ function setup(role: UserRole) {
         providers: [
             {provide: ActivatedRoute, useValue: route},
             {provide: LabworkService, useValue: {get: (cid: string, id: string) => of({course: {id: cid}, id})}},
-            {provide: AssignmentEntriesService, useValue: {getAllWithFilter: () => of([])}},
+            {provide: AssignmentEntriesService, useValue: {getAll: () => of([])}},
             {provide: TimetableService, useValue: {getAllWithFilter: () => of([{id: 'tt'}])}},
             {provide: BlacklistService, useValue: {}},
             {provide: LabworkApplicationService, useValue: {count: () => of(1)}},

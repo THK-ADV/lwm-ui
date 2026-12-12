@@ -1,14 +1,8 @@
 import {Injectable, inject} from '@angular/core'
 import {Observable} from 'rxjs'
 import {HttpService, nonAtomicParams} from './http.service'
-import {applyFilter} from './http.filter'
 import {makePath} from '../utils/component.utils'
 import {AssignmentEntry, AssignmentEntryProtocol} from '../models/assignment-plan.model'
-
-interface AssignmentEntryFilter {
-    attribute: 'labwork'
-    value: string
-}
 
 @Injectable({
     providedIn: 'root'
@@ -18,10 +12,9 @@ export class AssignmentEntriesService {
 
     private readonly path = (course: string) => makePath('assignmentEntries', course)
 
-    getAllWithFilter = (
-        courseId: string,
-        ...filter: AssignmentEntryFilter[]
-    ): Observable<AssignmentEntry[]> => this.http.getAll(this.path(courseId), applyFilter(filter, nonAtomicParams))
+    getAll(courseId: string, labworkId: string): Observable<AssignmentEntry[]> {
+        return this.http.getAll(this.path(courseId), nonAtomicParams.set('labwork', labworkId))
+    }
 
     update = (
         courseId: string,

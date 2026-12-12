@@ -68,7 +68,7 @@ export class ReportCardEntryTypeBatchUpdateComponent {
         this.courseId = p.course
 
         this.labwork = this.labworkService.get(p.course, p.labwork)
-        this.assignmentEntries = this.assignmentEntryService.getAllWithFilter(p.course, {attribute: 'labwork', value: p.labwork})
+        this.assignmentEntries = this.assignmentEntryService.getAll(p.course, p.labwork)
         this.students = this.reportCardEntryService.getAllWithFilter(p.course, {attribute: 'labwork', value: p.labwork}).pipe(
             map(rows => Array.from(firstByKey(rows, e => e.student.id).values(), e => e.student))
         )

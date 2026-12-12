@@ -1,14 +1,10 @@
-export interface AssignmentEntry {
-    labwork: string,
-    index: number,
-    label: string
-    types: AssignmentEntryType[]
-    duration: number,
+export interface AssignmentEntry extends AssignmentEntryProtocol {
+    index: number
     id: string
 }
 
 export interface AssignmentEntryProtocol {
-    labwork: string,
+    labwork: string
     label: string
     types: AssignmentEntryType[]
     duration: number
@@ -18,32 +14,13 @@ export interface AssignmentEntryType {
     entryType: EntryType
 }
 
-export type EntryType =
-    'Anwesenheitspflichtig' |
-    'Testat' |
-    'Bonus' |
-    'Zusatzleistung'
-
-export const allEntryTypes = (): Array<EntryType> =>
-    ['Anwesenheitspflichtig', 'Testat', 'Bonus', 'Zusatzleistung']
-
-export const entryTypeOrdering = (x: EntryType): number => {
-    switch (x) {
-        case 'Anwesenheitspflichtig':
-            return 0
-        case 'Testat':
-            return 1
-        case 'Bonus':
-            return 2
-        case 'Zusatzleistung':
-            return 3
-    }
-}
+export const allEntryTypes = ['Anwesenheitspflichtig', 'Testat', 'Bonus', 'Zusatzleistung'] as const
+export type EntryType = typeof allEntryTypes[number]
 
 export const entryTypeSortingF = (lhs: EntryType, rhs: EntryType): number =>
-    entryTypeOrdering(lhs) - entryTypeOrdering(rhs)
+    allEntryTypes.indexOf(lhs) - allEntryTypes.indexOf(rhs)
 
-export const sortedByEntryTypes = (e: Readonly<AssignmentEntry>): AssignmentEntry => ({
-    ...e,
-    types: e.types.sort((lhs, rhs) => entryTypeSortingF(lhs.entryType, rhs.entryType))
+export const sortedByEntryTypes = (entry: AssignmentEntry): AssignmentEntry => ({
+    ...entry,
+    types: [...entry.types].sort((a, b) => entryTypeSortingF(a.entryType, b.entryType))
 })

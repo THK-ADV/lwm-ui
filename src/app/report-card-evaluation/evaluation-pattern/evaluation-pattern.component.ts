@@ -27,7 +27,7 @@ export class EvaluationPatternComponent {
         fields: [
             {
                 attr: 'entryType', title: 'Bezeichnung', fixedOnEdit: true,
-                input: e => e ? new FormInputString(e.entryType) : new FormInputSelect('Testat', allEntryTypes())
+                input: e => e ? new FormInputString(e.entryType) : new FormInputSelect('Testat', allEntryTypes)
             },
             {
                 attr: 'property', title: 'Basis', fixedOnEdit: true,

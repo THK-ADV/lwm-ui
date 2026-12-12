@@ -38,7 +38,7 @@ export class AssignmentEntryTakeoverDialogComponent implements OnInit {
         this.entries.set([])
 
         const entries$ = this.assignmentEntryService
-            .getAllWithFilter(labwork.course.id, {attribute: 'labwork', value: labwork.id})
+            .getAll(labwork.course.id, labwork.id)
             .pipe(
                 map(xs => xs.sort((lhs, rhs) => lhs.index - rhs.index)),
                 takeUntilDestroyed(this.destroyRef)
