@@ -1,4 +1,4 @@
-<table mat-table [dataSource]="tableModel().dataSource">
+<table mat-table [dataSource]="rows()">
     @for (column of tableModel().columns; track column) {
         <ng-container [matColumnDef]="column.attr">
             <th mat-header-cell *matHeaderCellDef>{{column.title}}</th>

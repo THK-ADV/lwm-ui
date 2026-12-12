@@ -5,11 +5,10 @@
 
 <lwm-abstract-table [columns]="columns"
                     [tableContent]="tableContent"
-                    [data$]="blacklists$"
+                    [rows]="rows.values()"
                     [sort]="{active: 'date', direction: 'asc'}"
                     [canEdit]="true"
                     [canDelete]="true"
                     (deleteEmitter)="onDelete($event)"
-                    (editEmitter)="onEdit($event)"
-                    (dataSourceEmitter)="initDataSource($event)">
+                    (editEmitter)="onEdit($event)">
 </lwm-abstract-table>

@@ -1,14 +1,13 @@
-import {Component, DestroyRef, computed, inject, input, viewChild} from '@angular/core'
+import {Component, DestroyRef, computed, inject, input} from '@angular/core'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {MatDialog} from '@angular/material/dialog'
 import {Sort} from '@angular/material/sort'
 import {Observable} from 'rxjs'
-import {subscribe} from '../utils/functions'
 import {subscribeDeleteDialog} from '../shared-dialogs/dialog-open-combinator'
 import {AlertService} from '../services/alert.service'
 import {DeleteDialogComponent} from '../shared-dialogs/delete/delete-dialog.component'
 import {UniqueEntity} from '../models/unique.entity.model'
-import {addToDataSource, removeFromDataSource, updateDataSource} from '../shared-dialogs/dataSource.update'
+import {editableRows} from '../abstract-table/editable-rows'
 import {ActionType, AbstractHeaderComponent} from '../abstract-header/abstract-header.component'
 import {AbstractTableComponent, defaultTableContent} from '../abstract-table/abstract-table.component'
 import {CrudForm, openCrudDialog} from './crud-form'
@@ -39,20 +38,13 @@ export class AbstractCrudComponent<Protocol, Model extends UniqueEntity> {
     readonly sort = input.required<Sort>()
     readonly form = input.required<CrudForm<Protocol, Model>>()
     readonly deletable = input<Deletable<Model>>()
-    private readonly table = viewChild.required<AbstractTableComponent<Model>>(AbstractTableComponent)
+    readonly rows = editableRows(this.data$)
 
     readonly actions = computed<ActionType[]>(() => this.form().create ? [{type: 'create', label: undefined}] : [])
 
     openForm(existing?: Model) {
-        const dataSource = this.table().dataSource
         const save = openCrudDialog(this.dialog, this.form(), existing)
-        subscribe(save.pipe(takeUntilDestroyed(this.destroyRef)), saved => {
-            if (existing) {
-                updateDataSource(dataSource, this.alertService)(saved, (a, b) => a.id === b.id)
-            } else {
-                addToDataSource(dataSource, this.alertService)(saved)
-            }
-        })
+        save.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(existing ? this.rows.update : this.rows.add)
     }
 
     onDelete = (model: Model) => {
@@ -60,9 +52,6 @@ export class AbstractCrudComponent<Protocol, Model extends UniqueEntity> {
         if (!deletable) {
             return
         }
-
-        const updateUI = (m: Model) =>
-            removeFromDataSource(this.table().dataSource, this.alertService)(_ => _.id === m.id)
 
         const dialogRef = DeleteDialogComponent.instance(
             this.dialog,
@@ -72,7 +61,7 @@ export class AbstractCrudComponent<Protocol, Model extends UniqueEntity> {
         subscribeDeleteDialog(
             dialogRef,
             deletable.delete,
-            updateUI,
+            this.rows.remove,
             this.alertService.reportError,
             this.destroyRef
         )

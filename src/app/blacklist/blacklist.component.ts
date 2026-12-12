@@ -1,6 +1,5 @@
 import {Component, DestroyRef, inject} from '@angular/core'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
-import {TableHeaderColumn} from '../abstract-crud/abstract-crud.component'
 import {identity, Observable} from 'rxjs'
 import {Blacklist, BlacklistProtocol} from '../models/blacklist.model'
 import {BlacklistRangeProtocol, BlacklistService} from '../services/blacklist.service'
@@ -15,13 +14,12 @@ import {
 } from './blacklist-view-model'
 import {LWMActionType} from '../table-action-button/lwm-actions'
 import {MatDialog} from '@angular/material/dialog'
-import {MatTableDataSource} from '@angular/material/table'
 import {Decision, DecisionDialogComponent} from '../shared-dialogs/decision-dialog/decision-dialog.component'
 import {openConfirmationDialog, openDialog, openDialogFromPayload, subscribeDeleteDialog} from '../shared-dialogs/dialog-open-combinator'
 import {FormPayload} from '../shared-dialogs/create-update/create-update-dialog.component'
 import {DialogMode, dialogSubmitTitle, dialogTitle} from '../shared-dialogs/dialog.mode'
 import {nonEmpty, subscribe} from '../utils/functions'
-import {addManyToDataSource, removeFromDataSource, updateDataSource} from '../shared-dialogs/dataSource.update'
+import {editableRows} from '../abstract-table/editable-rows'
 import {AlertService} from '../services/alert.service'
 import {DeleteDialogComponent} from '../shared-dialogs/delete/delete-dialog.component'
 import {format} from '../utils/lwmdate-adapter'
@@ -45,17 +43,9 @@ export class BlacklistComponent {
     private readonly alert = inject(AlertService)
     private readonly destroyRef = inject(DestroyRef)
 
-    columns: TableHeaderColumn[]
-    tableContent: (model: Readonly<Blacklist>, attr: string) => string
-    blacklists$: Observable<Blacklist[]>
-
-    private dataSource!: MatTableDataSource<Blacklist>
-
-    constructor() {
-        this.columns = globalBlacklistColumns()
-        this.blacklists$ = this.service.getAllWithFilter({attribute: 'global', value: 'true'})
-        this.tableContent = formatBlacklistTableEntry
-    }
+    readonly columns = globalBlacklistColumns()
+    readonly tableContent = formatBlacklistTableEntry
+    readonly rows = editableRows(() => this.service.getAllWithFilter({attribute: 'global', value: 'true'}))
 
     actions = (): ActionType[] => [
         {type: 'download', label: undefined},
@@ -99,7 +89,7 @@ export class BlacklistComponent {
             }
 
             if (nonEmpty(r.created)) {
-                addManyToDataSource(this.dataSource, this.alert)(r.created)
+                this.rows.addMany(r.created)
             }
         }
 
@@ -133,14 +123,11 @@ export class BlacklistComponent {
 
         subscribe(
             openDialog(dialogRef, decide).pipe(takeUntilDestroyed(this.destroyRef)),
-            addManyToDataSource(this.dataSource, this.alert)
+            this.rows.addMany
         )
     }
 
     onDelete = (blacklist: Blacklist) => {
-        const updateUI = (bl: Blacklist) =>
-            removeFromDataSource(this.dataSource, this.alert)(_ => _.id === bl.id)
-
         const dialogRef = DeleteDialogComponent.instance(
             this.dialog,
             {label: `${blacklist.label}: ${format(blacklist.date, 'dd.MM.yyyy')}`, id: blacklist.id}
@@ -149,26 +136,20 @@ export class BlacklistComponent {
         subscribeDeleteDialog(
             dialogRef,
             this.service.delete,
-            updateUI,
+            this.rows.remove,
             this.alert.reportError,
             this.destroyRef
         )
     }
 
     onEdit = (blacklist: Blacklist) => {
-        const updateUI = (bl: Blacklist) =>
-            updateDataSource(this.dataSource, this.alert)(bl, (lhs, rhs) => lhs.id === rhs.id)
-
         const $ = this.openUpdateDialog(
             blacklist,
             b => this.service.update(b, blacklist.id)
         )
 
-        subscribe($.pipe(takeUntilDestroyed(this.destroyRef)), updateUI)
+        subscribe($.pipe(takeUntilDestroyed(this.destroyRef)), this.rows.update)
     }
-
-    initDataSource = (ds: MatTableDataSource<Blacklist>) =>
-        this.dataSource = ds
 
     private openUpdateDialog = (
         blacklist: BlacklistProtocol | Blacklist,

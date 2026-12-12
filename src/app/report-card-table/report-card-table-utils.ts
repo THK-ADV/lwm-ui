@@ -1,4 +1,3 @@
-import {MatTableDataSource} from '@angular/material/table'
 import {ReportCardRescheduledAtom} from '../models/report-card-rescheduled.model'
 import {ReportCardEntryAtom, ReportCardEntryType} from '../models/report-card-entry.model'
 import {TableHeaderColumn} from '../abstract-crud/abstract-crud.component'
@@ -18,7 +17,7 @@ export interface ReportCardTableEntry {
 }
 
 export interface ReportCardTableModel {
-    dataSource: MatTableDataSource<ReportCardTableEntry>,
+    rows: ReportCardTableEntry[]
     columns: TableHeaderColumn[]
 }
 
@@ -30,7 +29,7 @@ export function reportCardTable(rows: ReportCardTableEntry[]): ReportCardTableMo
         ...row, reschedules: [...row.reschedules].sort(byModificationDate)
     })
     return {
-        dataSource: new MatTableDataSource(data),
+        rows: data,
         columns: [
             {attr: 'assignmentIndex', title: '#'},
             {attr: 'date', title: 'Datum'},

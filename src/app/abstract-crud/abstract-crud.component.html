@@ -4,7 +4,7 @@
 </lwm-abstract-header>
 
 <lwm-abstract-table [sort]="sort()"
-                    [data$]="data$()"
+                    [rows]="rows.values()"
                     [tableContent]="tableContent()"
                     [columns]="form().fields"
                     [canEdit]="true"

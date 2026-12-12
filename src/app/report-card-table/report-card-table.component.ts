@@ -1,4 +1,4 @@
-import {Component, DestroyRef, computed, inject, input} from '@angular/core'
+import {Component, DestroyRef, computed, inject, input, linkedSignal} from '@angular/core'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {MatDialog} from '@angular/material/dialog'
 import {MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow} from '@angular/material/table'
@@ -7,7 +7,6 @@ import {hasAnyRole} from '../utils/role-checker'
 import {UserRole} from '../models/role.model'
 import {RescheduleComponent} from '../reschedule/reschedule.component'
 import {ReportCardTableModel, ReportCardTableEntry, byModificationDate} from './report-card-table-utils'
-import {updateDataSource} from '../shared-dialogs/dataSource.update'
 import {AlertService} from '../services/alert.service'
 import {AnnotationComponent} from '../annotation/annotation.component'
 import {ReportCardEntryRowRescheduleComponent} from './report-card-entry-row-reschedule/report-card-entry-row-reschedule.component'
@@ -39,6 +38,7 @@ export class ReportCardTableComponent {
 
     // Content
     readonly tableModel = input.required<ReportCardTableModel>()
+    readonly rows = linkedSignal(() => this.tableModel().rows)
     readonly displayedColumns = computed(() => {
         const c = this.tableModel().columns.map(_ => _.attr)
 
@@ -63,10 +63,9 @@ export class ReportCardTableComponent {
         const dialog = RescheduleComponent.instance(this.dialog, row.entry, row.reschedules)
         dialog.afterClosed().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(reschedule => {
             if (!reschedule) return
-            updateDataSource(this.tableModel().dataSource, this.alertService)(
-                {...row, reschedules: [...row.reschedules, reschedule].sort(byModificationDate)},
-                (a, b) => a.entry.id === b.entry.id
-            )
+            const updated = {...row, reschedules: [...row.reschedules, reschedule].sort(byModificationDate)}
+            this.rows.update(rows => rows.map(item => item === row ? updated : item))
+            this.alertService.reportSuccess('updated: ' + JSON.stringify(updated))
         })
     }
 
@@ -74,10 +73,9 @@ export class ReportCardTableComponent {
         const dialog = AnnotationComponent.instance(this.dialog, row.entry, this.auths()[0].user)
         dialog.afterClosed().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(change => {
             if (!change) return
-            updateDataSource(this.tableModel().dataSource)(
-                {...row, annotationCount: row.annotationCount + change},
-                (a, b) => a.entry.id === b.entry.id
-            )
+            this.rows.update(rows => rows.map(item => item === row
+                ? {...row, annotationCount: row.annotationCount + change}
+                : item))
         })
     }
 }

@@ -14,7 +14,6 @@ import {UserRole} from '../models/role.model'
 import {UserContext} from '../security/user-context'
 import {LWMActionType} from '../table-action-button/lwm-actions'
 import {MatDialog} from '@angular/material/dialog'
-import {MatTableDataSource} from '@angular/material/table'
 import {openDialogFromPayload, subscribeDeleteDialog} from '../shared-dialogs/dialog-open-combinator'
 import {FormOutputData, FormPayload} from '../shared-dialogs/create-update/create-update-dialog.component'
 import {DialogMode, dialogSubmitTitle, dialogTitle} from '../shared-dialogs/dialog.mode'
@@ -27,7 +26,7 @@ import {User} from '../models/user.model'
 import {invalidChoiceKey} from '../utils/form.validator'
 import {withCreateProtocol} from '../models/protocol.model'
 import {subscribe, propertyOf} from '../utils/functions'
-import {addToDataSource, removeFromDataSource, updateDataSource} from '../shared-dialogs/dataSource.update'
+import {editableRows} from '../abstract-table/editable-rows'
 import {DeleteDialogComponent} from '../shared-dialogs/delete/delete-dialog.component'
 import {AlertService} from '../services/alert.service'
 import {initiateDownloadWithDefaultFilenameSuffix} from '../xls-download/xls-download'
@@ -55,7 +54,7 @@ export class LabworkApplicationComponent {
         params: this.params,
         stream: ({params}) => this.labworkService.get(params.get('cid')!, params.get('lid')!)
     })
-    readonly applications = computed(() => {
+    readonly rows = editableRows(() => {
         const lab = this.labwork.value()
         return lab ? this.labworkApplicationService.getAllByLabwork(lab.course.id, lab.id) : EMPTY
     })
@@ -66,7 +65,6 @@ export class LabworkApplicationComponent {
     readonly columns: TableHeaderColumn[]
     readonly tableContent: (model: Readonly<LabworkApplicationAtom>, attr: string) => string
     readonly filterPredicate: (data: LabworkApplicationAtom, filter: string) => boolean
-    private dataSource!: MatTableDataSource<LabworkApplicationAtom>
 
     constructor() {
         this.columns = [
@@ -108,9 +106,6 @@ export class LabworkApplicationComponent {
         return actions
     })
 
-    initDataSource = (ds: MatTableDataSource<LabworkApplicationAtom>) =>
-        this.dataSource = ds
-
     onAction = (event: LWMActionType) => {
         switch (event) {
             case 'create':
@@ -127,7 +122,7 @@ export class LabworkApplicationComponent {
     private create = () => {
         subscribe(
             this.openUpdateDialog(this.empty(), p => this.labworkApplicationService.createForOther(this.courseId(), p)).pipe(takeUntilDestroyed(this.destroyRef)),
-            addToDataSource(this.dataSource, this.alert)
+            this.rows.add
         )
     }
 
@@ -141,7 +136,7 @@ export class LabworkApplicationComponent {
     onEdit = (app: LabworkApplicationAtom) => {
         subscribe(
             this.openUpdateDialog(app, p => this.labworkApplicationService.updateForOther(this.courseId(), p, app.id)).pipe(takeUntilDestroyed(this.destroyRef)),
-            u => updateDataSource(this.dataSource, this.alert)(u, (lhs, rhs) => lhs.id === rhs.id)
+            this.rows.update
         )
     }
 
@@ -230,9 +225,6 @@ export class LabworkApplicationComponent {
     }
 
     onDelete = (app: LabworkApplicationAtom) => {
-        const updateUI = (x: LabworkApplicationAtom) =>
-            removeFromDataSource(this.dataSource, this.alert)(_ => _.id === x.id)
-
         const dialogRef = DeleteDialogComponent.instance(
             this.dialog,
             {label: `Anmeldung von ${formatUser(app.applicant)}`, id: app.id}
@@ -241,7 +233,7 @@ export class LabworkApplicationComponent {
         subscribeDeleteDialog(
             dialogRef,
             id => this.labworkApplicationService.deleteForOther(this.courseId(), id),
-            updateUI,
+            this.rows.remove,
             this.alert.reportError,
             this.destroyRef
         )
