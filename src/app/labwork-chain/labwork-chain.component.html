@@ -1,160 +1,118 @@
-<mat-horizontal-stepper labelPosition="bottom" #stepper [linear]=true>
+<mat-horizontal-stepper labelPosition="bottom" [linear]="true">
     @for (step of steps; track step) {
-        <mat-step [label]="label(step)" [completed]="isStepCompleted(step)">
-            <div class="lwm-chain-actions">
-                @if (hasPrevButton(step)) {
-                    <button mat-stroked-button
-                            matStepperPrevious
-                            color='primary'>
-                        <mat-icon>keyboard_arrow_left</mat-icon>
-                        Zurück
-                    </button>
-                }
-                @if (hasNextButton(step) && isStepCompleted(step)) {
-                    <button mat-stroked-button
-                            matStepperNext
-                            color='primary'>
-                        Weiter
-                        <mat-icon iconPositionEnd>keyboard_arrow_right</mat-icon>
-                    </button>
-                }
-            </div>
+        @let completed = isStepCompleted(step);
+        <mat-step [label]="step" [completed]="completed">
+            <ng-template #navigation>
+                <div class="lwm-chain-actions">
+                    @if (!$first) {
+                        <button mat-stroked-button
+                                matStepperPrevious
+                                color='primary'>
+                            <mat-icon>keyboard_arrow_left</mat-icon>
+                            Zurück
+                        </button>
+                    }
+                    @if (!$last && completed) {
+                        <button mat-stroked-button
+                                matStepperNext
+                                color='primary'>
+                            Weiter
+                            <mat-icon iconPositionEnd>keyboard_arrow_right</mat-icon>
+                        </button>
+                    }
+                </div>
+            </ng-template>
+            <ng-container [ngTemplateOutlet]="navigation" />
 
             @let lw = labwork();
             @let tt = timetable();
             @let entries = assignmentEntries();
             @let schedule = scheduleEntries();
             @switch (step) {
-                <!-- assignment plan -->
-                @case (0) {
+                @case (Step.assignments) {
                     @if (lw && entries) {
-                        @if (isStepLocked(step)) {
-                            <lwm-assignment-plan [labwork]="lw" [assignmentEntries]="entries">
-                            </lwm-assignment-plan>
+                        @if (planLocked()) {
+                            <lwm-abstract-assignment-plan-view [labwork]="lw" [assignmentEntries]="entries" />
                         } @else {
                             <lwm-assignment-plan-edit [labwork]="lw" [assignmentEntries]="entries"
                                                       [hasPermission]="hasPermission()"
-                                                      (assignmentEntriesUpdate)="updateAssignmentEntries($event)">
-                            </lwm-assignment-plan-edit>
+                                                      (assignmentEntriesUpdate)="assignmentEntries.set($event)" />
                         }
                     }
                 }
 
-                <!-- timetable -->
-                @case (1) {
+                @case (Step.timetable) {
                     @if (lw && tt) {
-                        @if (isStepLocked(step)) {
-                            <lwm-timetable-view [labwork]="lw" [timetable]="tt">
-                            </lwm-timetable-view>
+                        @if (planLocked()) {
+                            <lwm-abstract-timetable-view [labwork]="lw" [timetable]="tt" />
                         } @else {
                             <lwm-timetable-edit [labwork]="lw" [timetable]="tt"
                                                 [hasPermission]="hasPermission()"
-                                                (timetableUpdate)="updateTimetable($event)">
-                            </lwm-timetable-edit>
+                                                (timetableUpdate)="timetable.set($event)" />
                         }
                     }
                 }
 
-                <!-- timetable blacklist -->
-                @case (2) {
+                @case (Step.blacklists) {
                     @if (lw && tt) {
-                        @if (isStepLocked(step)) {
-                            <lwm-timetable-blacklist-view [labwork]="lw" [timetable]="tt">
-                            </lwm-timetable-blacklist-view>
+                        @if (planLocked()) {
+                            <lwm-abstract-blacklist-timetable-view [labwork]="lw" [timetable]="tt" />
                         } @else {
                             <lwm-timetable-blacklists-edit [labwork]="lw" [timetable]="tt"
                                                            [hasPermission]="hasPermission()"
-                                                           (timetableUpdate)="updateTimetable($event)">
-                            </lwm-timetable-blacklists-edit>
+                                                           (timetableUpdate)="timetable.set($event)" />
                         }
                     }
                 }
 
-                <!-- group -->
-                @case (3) {
+                @case (Step.groups) {
                     @if (lw && tt && schedule) {
-                        @switch (groupViewMode()) {
-                            @case (waitingForApplications()) {
-                                <lwm-abstract-header headerTitle="Keine Anmeldungen vorhanden">
-                                </lwm-abstract-header>
-                            }
-                            @case (waitingForPreview()) {
-                                <lwm-group-preview [labwork]="lw"
-                                                   [applications]="applications() ?? 0" [preview]="schedulePreview()"
-                                                   [hasPermission]="hasPermission()"
-                                                   (schedulePreviewEmitter)="updateSchedulePreview($event)">
-                                </lwm-group-preview>
-                            }
-                            @case (groupsPresent()) {
-                                <lwm-group-immutable [labwork]="lw"
-                                                     [scheduleEntries]="schedule">
-                                </lwm-group-immutable>
-                            }
+                        @if (!applications()) {
+                            <lwm-abstract-header headerTitle="Keine Anmeldungen vorhanden" />
+                        } @else if (schedule.length) {
+                            <lwm-group-immutable [labwork]="lw" [scheduleEntries]="schedule" />
+                        } @else {
+                            <lwm-group-preview [labwork]="lw" [applications]="applications() ?? 0"
+                                               [preview]="schedulePreview()" [hasPermission]="hasPermission()"
+                                               (schedulePreviewEmitter)="schedulePreview.set($event)" />
                         }
                     }
                 }
 
-                <!-- schedule -->
-                @case (4) {
+                @case (Step.schedule) {
                     @if (lw && tt && schedule) {
-                        @if (isStepLocked(step)) {
+                        @if (scheduleLocked()) {
                             <lwm-schedule [labwork]="lw" [timetable]="tt"
                                           [hasReportCards]="hasReportCardEntries()" [scheduleEntries]="schedule"
                                           [hasPermission]="hasPermission()"
                                           (deleteScheduleEmitter)="deleteScheduleEntries()"
-                                          (deleteReportCardsEmitter)="deleteReportCards()"
-                                          (updateLabworkEmitter)="updateLabwork($event)">
-                            </lwm-schedule>
-                        } @else if (schedulePreview(); as schedulePreview) {
+                                          (deleteReportCardsEmitter)="reportCards.set(0)"
+                                          (updateLabworkEmitter)="labwork.set($event)" />
+                        } @else if (schedulePreview(); as preview) {
                             <lwm-schedule-preview [labwork]="lw" [timetable]="tt"
-                                                  [entries]="schedulePreview.schedule.entries"
+                                                  [entries]="preview.schedule.entries"
                                                   [hasPermission]="hasPermission()"
                                                   (createScheduleEmitter)="createScheduleEntries($event)"
-                                                  (deleteSchedulePreviewEmitter)="deleteSchedulePreview()">
-                            </lwm-schedule-preview>
+                                                  (deleteSchedulePreviewEmitter)="deleteSchedulePreview()" />
                         }
                     }
                 }
 
-                <!-- report-cards -->
-                @case (5) {
+                @case (Step.closing) {
                     @if (lw && tt && schedule) {
-                        @if (isStepLocked(step)) {
+                        @if (closingLocked()) {
                             <lwm-closing [labwork]="lw" [reportCards]="reportCards() ?? 0" [hasPermission]="hasPermission()"
-                                         (labworkUpdate)="updateLabwork($event)">
-                            </lwm-closing>
+                                         (labworkUpdate)="labwork.set($event)" />
                         } @else {
                             <lwm-report-cards [labwork]="lw" [reportCards]="reportCards() ?? 0"
-                                              [hasPermission]="hasPermission()" (labworkUpdate)="updateLabwork($event)"
-                                              (createReportCardEmitter)="createReportCards($event)">
-                            </lwm-report-cards>
+                                              [hasPermission]="hasPermission()" (labworkUpdate)="labwork.set($event)"
+                                              (createReportCardEmitter)="reportCards.set($event)" />
                         }
                     }
-                }
-
-                @default {
-                    <p>???</p>
                 }
             }
 
-            <div class="lwm-chain-actions">
-                @if (hasPrevButton(step)) {
-                    <button mat-stroked-button
-                            matStepperPrevious
-                            color='primary'>
-                        <mat-icon>keyboard_arrow_left</mat-icon>
-                        Zurück
-                    </button>
-                }
-                @if (hasNextButton(step) && isStepCompleted(step)) {
-                    <button mat-stroked-button
-                            matStepperNext
-                            color='primary'>
-                        Weiter
-                        <mat-icon iconPositionEnd>keyboard_arrow_right</mat-icon>
-                    </button>
-                }
-            </div>
+            <ng-container [ngTemplateOutlet]="navigation" />
         </mat-step>
     }
 </mat-horizontal-stepper>

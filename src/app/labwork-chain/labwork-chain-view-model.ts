@@ -2,8 +2,6 @@ import {TimetableService} from '../services/timetable.service'
 import {LabworkAtom} from '../models/labwork.model'
 import {TimetableAtom, TimetableProtocol} from '../models/timetable'
 import {Observable, of} from 'rxjs'
-import {ScheduleEntryService} from '../services/schedule-entry.service'
-import {ScheduleEntryAtom} from '../models/schedule-entry.model'
 import {AssignmentEntry} from '../models/assignment-plan.model'
 import {AssignmentEntriesService} from '../services/assignment-entries.service'
 import {map, switchMap} from 'rxjs/operators'
@@ -11,22 +9,6 @@ import {format} from '../utils/lwmdate-adapter'
 import {BlacklistService} from '../services/blacklist.service'
 import {Blacklist} from '../models/blacklist.model'
 import {Semester} from '../models/semester.model'
-import {LabworkApplicationService} from '../services/labwork-application.service'
-import {ReportCardEntryService} from '../services/report-card-entry.service'
-
-export const fetchScheduleEntries = (
-    service: ScheduleEntryService,
-    labwork: LabworkAtom
-): Observable<ScheduleEntryAtom[]> => {
-    return service.getAllWithFilter(labwork.course.id, labwork.id)
-}
-
-export const fetchReportCardEntryCount = (
-    service: ReportCardEntryService,
-    labwork: LabworkAtom
-): Observable<number> => {
-    return service.count(labwork.course.id, labwork.id)
-}
 
 export const fetchOrCreateTimetable = (
     timetableService: TimetableService,
@@ -37,11 +19,6 @@ export const fetchOrCreateTimetable = (
         switchMap(tt => tt ? of(tt) : createTimetableSkeleton(timetableService, blacklistService, labwork))
     )
 }
-
-export const fetchApplicationCount = (
-    service: LabworkApplicationService,
-    labwork: LabworkAtom
-): Observable<number> => service.count(labwork.course.id, labwork.id)
 
 export const fetchAssignmentEntries = (
     service: AssignmentEntriesService,
@@ -55,7 +32,7 @@ const fetchTimetable = (
     labwork: LabworkAtom
 ): Observable<TimetableAtom | undefined> => {
     return service.getAllWithFilter(labwork.course.id, {attribute: 'labwork', value: labwork.id}).pipe(
-        map(xs => xs.shift())
+        map(xs => xs[0])
     )
 }
 

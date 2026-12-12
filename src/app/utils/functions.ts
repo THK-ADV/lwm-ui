@@ -10,10 +10,6 @@ export const count = <T>(xs: Readonly<T[]>, p: (t: T) => boolean): number => {
     return xs.reduce((i, x) => p(x) ? i + 1 : i, 0)
 }
 
-export function NotImplementedError(data: string = ''): never {
-    throw new Error(`not implemented yet - ${data}`)
-}
-
 export function subscribe<T>(observable: Observable<T>, next: (t: T) => void): Subscription {
     return observable.subscribe(value => {
         if (value !== undefined) next(value)
