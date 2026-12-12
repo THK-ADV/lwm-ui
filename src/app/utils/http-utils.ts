@@ -1,178 +1,48 @@
-import {Blacklist, BlacklistJSON} from '../models/blacklist.model'
-import {Time} from '../models/time.model'
+import {Time, TimeRange, TimeRangeJSON} from '../models/time.model'
 import {Semester, SemesterJSON} from '../models/semester.model'
-import {TimetableAtom, TimetableAtomJSON, TimetableEntryAtom, TimetableEntryAtomJSON} from '../models/timetable'
-import {ScheduleEntryAtom, ScheduleEntryAtomJSON} from '../models/schedule-entry.model'
-import {ScheduleEntryGen, ScheduleEntryGenJSON} from '../services/schedule-entry.service'
+import {TimetableAtom, TimetableAtomJSON} from '../models/timetable'
 import {LabworkAtom, LabworkAtomJSON} from '../models/labwork.model'
-import {ReportCardEntryAtom, ReportCardEntryAtomJSON, ReportCardEntryJSON} from '../models/report-card-entry.model'
-import {ReportCardEvaluationAtom, ReportCardEvaluationAtomJSON} from '../models/report-card-evaluation'
-import {ReportCardEntry} from '../services/lwm.service'
 import {ReportCardRescheduledAtom, ReportCardRescheduledAtomJSON} from '../models/report-card-rescheduled.model'
 
-const convertMany = <A, B>(xs: A[], f: (a: A) => B): B[] => xs.map(f)
-
-export const mapBlacklistJSON = (b: BlacklistJSON): Blacklist => {
-    const date = new Date(b.date)
-
+export function mapTimeRange<T extends TimeRangeJSON>(entry: T): Omit<T, keyof TimeRangeJSON> & TimeRange {
+    const date = new Date(entry.date)
     return {
-        label: b.label,
-        date: date,
-        start: Time.fromTimeString(b.start, date),
-        end: Time.fromTimeString(b.end, date),
-        global: b.global,
-        id: b.id
+        ...entry,
+        date,
+        start: Time.fromTimeString(entry.start, date),
+        end: Time.fromTimeString(entry.end, date)
     }
 }
 
-export const mapSemesterJSON = (s: SemesterJSON): Semester => (
-    {
-        label: s.label,
-        abbreviation: s.abbreviation,
-        start: new Date(s.start),
-        end: new Date(s.end),
-        examStart: new Date(s.examStart),
-        id: s.id
-    }
-)
-
-export const mapTimetableAtomJSON = (t: TimetableAtomJSON): TimetableAtom => {
-    const date = new Date(t.start)
-
-    return {
-        labwork: t.labwork,
-        id: t.id,
-        start: date,
-        entries: convertManyTimetablesEntries(t.entries, date),
-        localBlacklist: convertManyBlacklists(t.localBlacklist)
-    }
+export function mapLastModified<T extends {lastModified: string}>(entry: T): Omit<T, 'lastModified'> & {lastModified: Date} {
+    return {...entry, lastModified: new Date(entry.lastModified)}
 }
 
-export const mapTimetableEntryAtomJSON = (d: Date): (e: TimetableEntryAtomJSON) => TimetableEntryAtom => {
-    return e => {
-        const start = Time.fromTimeString(e.start, d)
-        const end = Time.fromTimeString(e.end, d)
+export const mapReportCardRescheduledAtomJSON = (entry: ReportCardRescheduledAtomJSON): ReportCardRescheduledAtom =>
+    mapLastModified(mapTimeRange(entry))
 
-        return {
-            start: start,
-            end: end,
-            supervisor: e.supervisor,
-            room: e.room,
-            dayIndex: e.dayIndex
-        }
-    }
-}
-
-export const mapScheduleEntryAtomJSON = (e: ScheduleEntryAtomJSON): ScheduleEntryAtom => {
-    const date = new Date(e.date)
-
-    return {
-        ...e,
-        date: date,
-        start: Time.fromTimeString(e.start, date),
-        end: Time.fromTimeString(e.end, date)
-    }
-}
-
-export const mapScheduleEntryGenJSON = (e: ScheduleEntryGenJSON): ScheduleEntryGen => {
-    const date = new Date(e.date)
-
-    return {
-        ...e,
-        date: date,
-        start: Time.fromTimeString(e.start, date),
-        end: Time.fromTimeString(e.end, date)
-    }
-}
-
-export const mapLabworkJSON = (x: LabworkAtomJSON): LabworkAtom => ({
-    ...x,
-    semester: mapSemesterJSON(x.semester)
+export const mapSemesterJSON = (semester: SemesterJSON): Semester => ({
+    ...semester,
+    start: new Date(semester.start),
+    end: new Date(semester.end),
+    examStart: new Date(semester.examStart)
 })
 
-export const mapReportCardEntryAtomJSON = (x: ReportCardEntryAtomJSON): ReportCardEntryAtom => {
-    const date = new Date(x.date)
+export const mapLabworkJSON = (labwork: LabworkAtomJSON): LabworkAtom => ({
+    ...labwork,
+    semester: mapSemesterJSON(labwork.semester)
+})
 
+export const mapTimetableAtomJSON = (timetable: TimetableAtomJSON): TimetableAtom => {
+    const start = new Date(timetable.start)
     return {
-        ...x,
-        date: date,
-        start: Time.fromTimeString(x.start, date),
-        end: Time.fromTimeString(x.end, date)
+        ...timetable,
+        start,
+        entries: timetable.entries.map(entry => ({
+            ...entry,
+            start: Time.fromTimeString(entry.start, start),
+            end: Time.fromTimeString(entry.end, start)
+        })),
+        localBlacklist: timetable.localBlacklist.map(mapTimeRange)
     }
-}
-
-export const mapReportCardEntryJSON = (x: ReportCardEntryJSON): ReportCardEntry => {
-    const date = new Date(x.date)
-
-    return {
-        ...x,
-        date: date,
-        start: Time.fromTimeString(x.start, date),
-        end: Time.fromTimeString(x.end, date)
-    }
-}
-
-export const mapReportCardRescheduledAtomJSON = (x: ReportCardRescheduledAtomJSON): ReportCardRescheduledAtom => {
-    const date = new Date(x.date)
-
-    return {
-        ...x,
-        lastModified: new Date(x.lastModified),
-        date: date,
-        start: Time.fromTimeString(x.start, date),
-        end: Time.fromTimeString(x.end, date)
-    }
-}
-
-export const mapReportCardEvaluationJSON = (x: ReportCardEvaluationAtomJSON): ReportCardEvaluationAtom => {
-    const date = new Date(x.lastModified)
-
-    return {
-        ...x,
-        lastModified: date,
-    }
-}
-
-export const convertManySemesters = (ss: SemesterJSON[]): Semester[] => {
-    return convertMany(ss, mapSemesterJSON)
-}
-
-export const convertManyBlacklists = (bls: BlacklistJSON[]): Blacklist[] => {
-    return convertMany(bls, mapBlacklistJSON)
-}
-
-export const convertManyTimetables = (tt: TimetableAtomJSON[]): TimetableAtom[] => {
-    return convertMany(tt, mapTimetableAtomJSON)
-}
-
-export const convertManyTimetablesEntries = (es: TimetableEntryAtomJSON[], date: Date): TimetableEntryAtom[] => {
-    return convertMany(es, mapTimetableEntryAtomJSON(date))
-}
-
-export const convertManyScheduleEntries = (se: ScheduleEntryAtomJSON[]): ScheduleEntryAtom[] => {
-    return convertMany(se, mapScheduleEntryAtomJSON)
-}
-
-export const convertManyScheduleEntryGens = (se: ScheduleEntryGenJSON[]): ScheduleEntryGen[] => {
-    return convertMany(se, mapScheduleEntryGenJSON)
-}
-
-export const convertManyLabworks = (xs: LabworkAtomJSON[]): LabworkAtom[] => {
-    return convertMany(xs, mapLabworkJSON)
-}
-
-export const convertManyReportCardEntriesAtom = (xs: ReportCardEntryAtomJSON[]): ReportCardEntryAtom[] => {
-    return convertMany(xs, mapReportCardEntryAtomJSON)
-}
-
-export const convertManyReportCardEntries = (xs: ReportCardEntryJSON[]): ReportCardEntry[] => {
-    return convertMany(xs, mapReportCardEntryJSON)
-}
-
-export const convertManyReportCardEvaluations = (xs: ReportCardEvaluationAtomJSON[]): ReportCardEvaluationAtom[] => {
-    return convertMany(xs, mapReportCardEvaluationJSON)
-}
-
-export const convertManyReportCardRescheduledAtomJSON = (xs: ReportCardRescheduledAtomJSON[]): ReportCardRescheduledAtom[] => {
-    return convertMany(xs, mapReportCardRescheduledAtomJSON)
 }

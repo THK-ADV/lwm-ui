@@ -1,3 +1,15 @@
+export interface TimeRange {
+    date: Date
+    start: Time
+    end: Time
+}
+
+export interface TimeRangeJSON {
+    date: string
+    start: string
+    end: string
+}
+
 export class Time {
     private constructor(
         readonly date: Date,

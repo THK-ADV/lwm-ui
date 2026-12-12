@@ -4,7 +4,7 @@ import {HttpService} from './http.service'
 import {map, take} from 'rxjs/operators'
 import {Semester, SemesterJSON, SemesterProtocol} from '../models/semester.model'
 import {HttpParams} from '@angular/common/http'
-import {convertManySemesters, mapSemesterJSON} from '../utils/http-utils'
+import {mapSemesterJSON} from '../utils/http-utils'
 
 @Injectable({
     providedIn: 'root'
@@ -31,5 +31,5 @@ export class SemesterService {
 
     private getAll0 = (params?: HttpParams): Observable<Semester[]> => this.http
         .getAll<SemesterJSON>(this.path, params)
-        .pipe(map(convertManySemesters))
+        .pipe(map(rows => rows.map(mapSemesterJSON)))
 }

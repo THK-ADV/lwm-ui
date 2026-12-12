@@ -4,7 +4,7 @@ import {Observable} from 'rxjs'
 import {ReportCardEvaluationAtom, ReportCardEvaluationAtomJSON} from '../models/report-card-evaluation'
 import {makePath} from '../utils/component.utils'
 import {map} from 'rxjs/operators'
-import {convertManyReportCardEvaluations} from '../utils/http-utils'
+import {mapLastModified} from '../utils/http-utils'
 
 @Injectable({
     providedIn: 'root'
@@ -16,11 +16,11 @@ export class ReportCardEvaluationService {
 
     create = (courseId: string, labworkId: string): Observable<ReportCardEvaluationAtom[]> =>
         this.http.create<Object, ReportCardEvaluationAtomJSON[]>(makePath(this.path, courseId, labworkId), {}, atomicParams)
-            .pipe(map(convertManyReportCardEvaluations))
+            .pipe(map(rows => rows.map(mapLastModified)))
 
     getAll = (courseId: string, labworkId: string): Observable<ReportCardEvaluationAtom[]> =>
         this.http.getAll<ReportCardEvaluationAtomJSON>(makePath(this.path, courseId, labworkId), atomicParams)
-            .pipe(map(convertManyReportCardEvaluations))
+            .pipe(map(rows => rows.map(mapLastModified)))
 
     download = (courseId: string, labworkId: string): Observable<Blob> =>
         this.http.downloadXlsSheet(makePath(this.path, courseId, labworkId) + '/sheet')

@@ -1,10 +1,10 @@
 import {Injectable, inject} from '@angular/core'
 import {HttpService} from './http.service'
 import {LabworkApplication} from '../models/labwork.application.model'
-import {Time} from '../models/time.model'
+import {TimeRange} from '../models/time.model'
 import {Observable} from 'rxjs'
 import {makePath} from '../utils/component.utils'
-import {EntryType} from '../models/assignment-plan.model'
+import {ReportCardEntryType} from '../models/report-card-entry.model'
 import {ReportCardEvaluationAtom} from '../models/report-card-evaluation'
 import {GroupAtom} from '../models/group.model'
 
@@ -14,20 +14,10 @@ interface GroupMembership {
     id: string
 }
 
-interface ReportCardEntryType {
-    entryType: EntryType
-    bool?: boolean
-    int: number
-    id: string
-}
-
-export interface ReportCardEntry {
+export interface ReportCardEntry extends TimeRange {
     student: string
     labwork: string
     label: string
-    date: Date
-    start: Time
-    end: Time
     room: string
     entryTypes: ReportCardEntryType[]
     assignmentIndex: number

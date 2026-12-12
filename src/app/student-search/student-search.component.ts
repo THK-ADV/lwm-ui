@@ -9,7 +9,7 @@ import {ReportCardTableEntry, ReportCardTableModel, ReportCardTableComponent} fr
 import {TableHeaderColumn} from '../abstract-crud/abstract-crud.component'
 import {MatTableDataSource} from '@angular/material/table'
 import {distinctEntryTypeColumns} from '../report-card-table/report-card-table-utils'
-import {convertManyReportCardRescheduledAtomJSON, mapReportCardEntryAtomJSON} from '../utils/http-utils'
+import {mapReportCardRescheduledAtomJSON, mapTimeRange} from '../utils/http-utils'
 import {LabworkAtomJSON} from '../models/labwork.model'
 import {userAuths} from '../security/user-authority-resolver'
 import {AuthorityAtom} from '../models/authority.model'
@@ -117,9 +117,9 @@ export class StudentSearchComponent implements OnInit {
             labwork.reportCardEntries.map(({reportCardEntry, annotations, reschedules}) => {
                 entryTypes.push(...reportCardEntry.entryTypes)
                 return {
-                    entry: mapReportCardEntryAtomJSON(reportCardEntry),
+                    entry: mapTimeRange(reportCardEntry),
                     annotationCount: annotations.length,
-                    reschedules: convertManyReportCardRescheduledAtomJSON(reschedules)
+                    reschedules: reschedules.map(mapReportCardRescheduledAtomJSON)
                 }
             })
 

@@ -5,7 +5,7 @@ import {HttpParams} from '@angular/common/http'
 import {Labwork, LabworkAtom, LabworkAtomJSON, LabworkProtocol} from '../models/labwork.model'
 import {makePath} from '../utils/component.utils'
 import {map} from 'rxjs/operators'
-import {convertManyLabworks, mapLabworkJSON} from '../utils/http-utils'
+import {mapLabworkJSON} from '../utils/http-utils'
 
 @Injectable({
     providedIn: 'root'
@@ -21,7 +21,7 @@ export class LabworkService {
 
     getAll = (courseId: string, semester?: string): Observable<LabworkAtom[]> => this.http
         .getAll<LabworkAtomJSON>(makePath(this.path, courseId), this.withSemester(semester))
-        .pipe(map(convertManyLabworks))
+        .pipe(map(rows => rows.map(mapLabworkJSON)))
 
     delete = (courseId: string, id: string): Observable<Labwork> => this.http
         .deleteById(makePath(this.path, courseId), id)

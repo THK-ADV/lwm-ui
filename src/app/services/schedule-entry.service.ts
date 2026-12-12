@@ -2,17 +2,16 @@ import {Injectable, inject} from '@angular/core'
 import {atomicParams, HttpService} from './http.service'
 import {Observable} from 'rxjs'
 import {map} from 'rxjs/operators'
-import {convertManyScheduleEntries, mapScheduleEntryAtomJSON} from '../utils/http-utils'
+import {mapTimeRange} from '../utils/http-utils'
 import {ScheduleEntryAtom, ScheduleEntryAtomJSON} from '../models/schedule-entry.model'
 import {makePath} from '../utils/component.utils'
-import {Time} from '../models/time.model'
+import {TimeRange, TimeRangeJSON} from '../models/time.model'
 import {Group} from '../models/group.model'
 import {applyFilter, ParamFilter} from './http.filter'
 import {GroupStrategy} from '../labwork-chain/group/preview/group-preview-view-model'
-import {parseUnsafeString} from '../utils/functions'
 
-export interface SchedulePreview {
-    schedule: ScheduleGen
+export interface SchedulePreview<Schedule = ScheduleGen> {
+    schedule: Schedule
     conflicts: Conflict[]
     'conflict value': number
     fitness: number
@@ -28,35 +27,20 @@ export interface ScheduleGenProtocol {
     entries: ScheduleEntryGenProtocol[]
 }
 
-export interface ScheduleEntryGen {
-    start: Time
-    end: Time
-    date: Date
+export interface ScheduleEntryGen extends TimeRange {
     room: string
     supervisor: string[]
     group: Group
 }
 
-export interface ScheduleEntryGenProtocol {
-    start: string
-    end: string
-    date: string
-    room: string
-    supervisor: string[]
-    group: Group
-}
-
-export interface ScheduleEntryGenJSON {
-    start: string
-    end: string
-    date: string
+export interface ScheduleEntryGenProtocol extends TimeRangeJSON {
     room: string
     supervisor: string[]
     group: Group
 }
 
 export interface Conflict {
-    entry: ScheduleEntryGen
+    entry: ScheduleEntryGenProtocol
     members: string[]
     group: Group
 }
@@ -74,14 +58,14 @@ export class ScheduleEntryService {
         labworkId: string
     ): Observable<ScheduleEntryAtom[]> => this.http
         .getAll<ScheduleEntryAtomJSON>(this.path(courseId, labworkId), atomicParams)
-        .pipe(map(convertManyScheduleEntries))
+        .pipe(map(rows => rows.map(mapTimeRange)))
 
     get = (
         courseId: string,
         id: string
     ): Observable<ScheduleEntryAtom> => this.http
         .getById<ScheduleEntryAtomJSON>(this.path(courseId), id, atomicParams)
-        .pipe(map(mapScheduleEntryAtomJSON))
+        .pipe(map(mapTimeRange))
 
     preview = (
         courseId: string,
@@ -89,20 +73,23 @@ export class ScheduleEntryService {
         strategy: GroupStrategy,
         considerSemesterIndex: boolean
     ): Observable<SchedulePreview> => this.http
-        .get<SchedulePreview>(
+        .get<SchedulePreview<ScheduleGenProtocol>>(
             makePath('scheduleEntries/preview', courseId, labworkId),
             applyFilter(this.groupStrategy(strategy).concat({
                 attribute: 'considerSemesterIndex',
-                value: parseUnsafeString(considerSemesterIndex)
+                value: String(considerSemesterIndex)
             }))
-        ).pipe(map(this.mapDateTime))
+        ).pipe(map(preview => ({
+            ...preview,
+            schedule: {...preview.schedule, entries: preview.schedule.entries.map(mapTimeRange)}
+        })))
 
     create = (
         courseId: string,
         protocol: ScheduleGenProtocol
     ): Observable<ScheduleEntryAtom[]> => this.http
         .create<ScheduleGenProtocol, ScheduleEntryAtomJSON[]>(this.path(courseId), protocol, atomicParams)
-        .pipe(map(convertManyScheduleEntries))
+        .pipe(map(rows => rows.map(mapTimeRange)))
 
     delete = (
         courseId: string,
@@ -122,20 +109,5 @@ export class ScheduleEntryService {
                     {attribute: 'count', value: strategy.count.toString()}
                 ]
         }
-    }
-
-    private mapDateTime = (p: SchedulePreview): SchedulePreview => {
-        const entries = p.schedule.entries.map(e => {
-            const date = new Date(e.date)
-
-            return {
-                ...e,
-                date: date,
-                start: Time.fromTimeString(parseUnsafeString(e.start), date),
-                end: Time.fromTimeString(parseUnsafeString(e.end), date)
-            }
-        })
-        const s = {...p.schedule, entries: entries}
-        return {...p, schedule: s}
     }
 }

@@ -2,14 +2,11 @@ import {Component, computed, input} from '@angular/core'
 import {Group} from '../../models/group.model'
 import {format, formatTime} from '../../utils/lwmdate-adapter'
 import {Card, CardListComponent} from '../../card-list/card-list.component'
-import {Time} from '../../models/time.model'
+import {TimeRange} from '../../models/time.model'
 import {_groupBy, dateOrderingASC} from '../../utils/functions'
 
-export interface ScheduleEntryLike {
+export interface ScheduleEntryLike extends TimeRange {
     group: Group
-    date: Date
-    start: Time
-    end: Time
 }
 
 @Component({

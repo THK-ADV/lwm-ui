@@ -15,11 +15,6 @@ export interface SemesterProtocol {
     examStart: string
 }
 
-export interface SemesterJSON {
-    label: string
-    abbreviation: string
-    start: string
-    end: string
-    examStart: string
+export interface SemesterJSON extends SemesterProtocol {
     id: string
 }

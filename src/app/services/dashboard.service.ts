@@ -6,13 +6,7 @@ import {SemesterJSON} from '../models/semester.model'
 import {Employee, StudentAtom} from '../models/user.model'
 import {CourseAtom} from '../models/course.model'
 import {ScheduleEntryAtomJSON} from '../models/schedule-entry.model'
-import {
-    convertManyLabworks,
-    convertManyReportCardRescheduledAtomJSON,
-    convertManyScheduleEntries,
-    mapReportCardEntryAtomJSON,
-    mapSemesterJSON
-} from '../utils/http-utils'
+import {mapLabworkJSON, mapReportCardRescheduledAtomJSON, mapSemesterJSON, mapTimeRange} from '../utils/http-utils'
 import {map} from 'rxjs/operators'
 import {LabworkAtomJSON} from '../models/labwork.model'
 import {LabworkApplicationAtom} from '../models/labwork.application.model'
@@ -65,16 +59,16 @@ export class DashboardService {
     private employeeDashboardFromJSON = (x: EmployeeDashboardJSON): EmployeeDashboard => ({
         ...x,
         semester: mapSemesterJSON(x.semester),
-        scheduleEntries: convertManyScheduleEntries(x.scheduleEntries)
+        scheduleEntries: x.scheduleEntries.map(mapTimeRange)
     })
 
     private studentDashboardFromJSON = (x: StudentDashboardJSON): StudentDashboard => ({
         ...x,
         semester: mapSemesterJSON(x.semester),
-        labworks: convertManyLabworks(x.labworks),
+        labworks: x.labworks.map(mapLabworkJSON),
         reportCardEntries: x.reportCardEntries.map(([e, rs]) =>
-            [mapReportCardEntryAtomJSON(e), convertManyReportCardRescheduledAtomJSON(rs)]
+            [mapTimeRange(e), rs.map(mapReportCardRescheduledAtomJSON)]
         ),
-        scheduleEntries: convertManyScheduleEntries(x.scheduleEntries)
+        scheduleEntries: x.scheduleEntries.map(mapTimeRange)
     })
 }
