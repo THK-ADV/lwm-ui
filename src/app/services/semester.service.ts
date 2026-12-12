@@ -21,12 +21,12 @@ export class SemesterService {
         .create<SemesterProtocol, SemesterJSON>(this.path, protocol)
         .pipe(map(mapSemesterJSON))
 
-    delete = (id: string): Observable<Semester> => this.http.delete(this.path, id)
+    delete = (id: string): Observable<Semester> => this.http.deleteById(this.path, id)
 
     getAll = (): Observable<Semester[]> => this.getAll0()
 
     update = (protocol: SemesterProtocol, id: string): Observable<Semester> => this.http
-        .put<SemesterProtocol, SemesterJSON>(this.path, id, protocol)
+        .putById<SemesterProtocol, SemesterJSON>(this.path, id, protocol)
         .pipe(map(mapSemesterJSON))
 
     private getAll0 = (params?: HttpParams): Observable<Semester[]> => this.http

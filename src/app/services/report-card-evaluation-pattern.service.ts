@@ -17,11 +17,11 @@ export class ReportCardEvaluationPatternService {
         this.http.getAll(makePath(this.path, courseId), applyFilter([{attribute: 'labwork', value: labworkId}]))
 
     delete = (id: string, courseId: string): Observable<ReportCardEvaluationPattern> =>
-        this.http.delete(makePath(this.path, courseId), id)
+        this.http.deleteById(makePath(this.path, courseId), id)
 
     create = (pattern: ReportCardEvaluationPatternProtocol, courseId: string): Observable<ReportCardEvaluationPattern> =>
         this.http.create(makePath(this.path, courseId), pattern)
 
     update = (pattern: ReportCardEvaluationPatternProtocol, id: string, courseId: string): Observable<ReportCardEvaluationPattern> =>
-        this.http.put(makePath(this.path, courseId), id, pattern)
+        this.http.putById(makePath(this.path, courseId), id, pattern)
 }

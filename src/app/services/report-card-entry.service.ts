@@ -47,13 +47,13 @@ export class ReportCardEntryService {
     private readonly path = 'reportCardEntries'
 
     count = (courseId: string, labworkId: string): Observable<number> => this.http
-        .get_(makePath(`${this.path}/count`, courseId, labworkId))
+        .get(makePath(`${this.path}/count`, courseId, labworkId))
 
     delete = (
         courseId: string,
         labworkId: string
     ): Observable<unknown> => this.http
-        .delete_(makePath(this.path, courseId, labworkId))
+        .delete(makePath(this.path, courseId, labworkId))
 
     create = (
         courseId: string,

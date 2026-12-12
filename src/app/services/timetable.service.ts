@@ -32,7 +32,7 @@ export class TimetableService {
         id: string,
         body: TimetableProtocol
     ): Observable<TimetableAtom> => this.http
-        .put<TimetableProtocol, TimetableAtomJSON>(this.path(courseId), id, body, atomicParams)
+        .putById<TimetableProtocol, TimetableAtomJSON>(this.path(courseId), id, body, atomicParams)
         .pipe(map(mapTimetableAtomJSON))
 
     create = (
@@ -47,6 +47,6 @@ export class TimetableService {
         timetableId: string,
         blacklistId: string
     ): Observable<TimetableAtom> => this.http
-        .delete<TimetableAtomJSON>(this.path(courseId), `${timetableId}/blacklists/${blacklistId}`)
+        .deleteById<TimetableAtomJSON>(this.path(courseId), `${timetableId}/blacklists/${blacklistId}`)
         .pipe(map(mapTimetableAtomJSON))
 }

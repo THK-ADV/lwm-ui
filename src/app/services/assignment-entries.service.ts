@@ -27,7 +27,7 @@ export class AssignmentEntriesService {
         courseId: string,
         id: string,
         body: AssignmentEntryProtocol
-    ): Observable<AssignmentEntry> => this.http.put(this.path(courseId), id, body)
+    ): Observable<AssignmentEntry> => this.http.putById(this.path(courseId), id, body)
 
     create = (
         courseId: string,
@@ -37,7 +37,7 @@ export class AssignmentEntriesService {
     delete = (
         courseId: string,
         id: string
-    ): Observable<AssignmentEntry> => this.http.delete(this.path(courseId), id)
+    ): Observable<AssignmentEntry> => this.http.deleteById(this.path(courseId), id)
 
     takeover = (
         courseId: string,
@@ -45,6 +45,6 @@ export class AssignmentEntriesService {
         destLabworkId: string
     ): Observable<AssignmentEntry[]> => {
         const body = {srcLabwork: srcLabworkId, destLabwork: destLabworkId}
-        return this.http.put_(`${this.path(courseId)}/takeover`, body)
+        return this.http.put(`${this.path(courseId)}/takeover`, body)
     }
 }

@@ -19,7 +19,7 @@ export class CourseService {
 
     private path = 'courses'
 
-    get = (id: string): Observable<CourseAtom> => this.http.get(this.path, id)
+    get = (id: string): Observable<CourseAtom> => this.http.getById(this.path, id)
 
     create = (protocol: CourseProtocol): Observable<CourseAtom> => this.http
         .create<CourseProtocol, CourseAtom>(this.path, protocol, atomicParams)
@@ -27,5 +27,5 @@ export class CourseService {
     getAll = (): Observable<CourseAtom[]> => this.http.getAll(this.path)
 
     update = (protocol: CourseProtocol, id: string): Observable<CourseAtom> => this.http
-        .put(this.path, id, protocol, atomicParams)
+        .putById(this.path, id, protocol, atomicParams)
 }

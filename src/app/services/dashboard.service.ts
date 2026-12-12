@@ -55,11 +55,11 @@ export class DashboardService {
     private readonly path = 'dashboard'
 
     getStudentDashboard = (...filter: DashboardHttpFilter[]): Observable<StudentDashboard> =>
-        this.http.get_<StudentDashboardJSON>(this.path, applyFilter(filter, atomicParams))
+        this.http.get<StudentDashboardJSON>(this.path, applyFilter(filter, atomicParams))
             .pipe(map(this.studentDashboardFromJSON))
 
     getEmployeeDashboard = (...filter: DashboardHttpFilter[]): Observable<EmployeeDashboard> =>
-        this.http.get_<EmployeeDashboardJSON>(this.path, applyFilter(filter, atomicParams))
+        this.http.get<EmployeeDashboardJSON>(this.path, applyFilter(filter, atomicParams))
             .pipe(map(this.employeeDashboardFromJSON))
 
     private employeeDashboardFromJSON = (x: EmployeeDashboardJSON): EmployeeDashboard => ({

@@ -49,7 +49,7 @@ export class UserService {
         this.http.getAll(this.path, atomicParams)
 
     buddy = (labworkId: string, applicantId: string, buddySystemId: string) =>
-        this.http.get_<BuddyResult>(`labworks/${labworkId}/${this.path}/${applicantId}/buddies/${buddySystemId}`)
+        this.http.get<BuddyResult>(`labworks/${labworkId}/${this.path}/${applicantId}/buddies/${buddySystemId}`)
 
     createFromToken = (): Observable<User> =>
         this.http.create(this.path, {}, nonAtomicParams)

@@ -36,4 +36,4 @@ export const fetchStudentSearchDashboard = (
     http: HttpService,
     studentId: string
 ): Observable<StudentSearchDashboard> =>
-    http.get('studentSearch', studentId, atomicParams)
+    http.getById('studentSearch', studentId, atomicParams)

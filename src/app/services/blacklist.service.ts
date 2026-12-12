@@ -40,7 +40,7 @@ export class BlacklistService {
         .pipe(map(convertManyBlacklists))
 
     delete = (id: string): Observable<Blacklist> => this.http
-        .delete<BlacklistJSON>(this.path, id)
+        .deleteById<BlacklistJSON>(this.path, id)
         .pipe(map(mapBlacklistJSON))
 
     create = (protocol: BlacklistProtocol): Observable<Blacklist> => this.http
@@ -52,6 +52,6 @@ export class BlacklistService {
         .pipe(map(convertManyBlacklists))
 
     update = (protocol: BlacklistProtocol, id: string): Observable<Blacklist> => this.http
-        .put<BlacklistProtocol, BlacklistJSON>(this.path, id, protocol)
+        .putById<BlacklistProtocol, BlacklistJSON>(this.path, id, protocol)
         .pipe(map(mapBlacklistJSON))
 }

@@ -80,7 +80,7 @@ export class ScheduleEntryService {
         courseId: string,
         id: string
     ): Observable<ScheduleEntryAtom> => this.http
-        .get<ScheduleEntryAtomJSON>(this.path(courseId), id, atomicParams)
+        .getById<ScheduleEntryAtomJSON>(this.path(courseId), id, atomicParams)
         .pipe(map(mapScheduleEntryAtomJSON))
 
     preview = (
@@ -89,7 +89,7 @@ export class ScheduleEntryService {
         strategy: GroupStrategy,
         considerSemesterIndex: boolean
     ): Observable<SchedulePreview> => this.http
-        .get_<SchedulePreview>(
+        .get<SchedulePreview>(
             makePath('scheduleEntries/preview', courseId, labworkId),
             applyFilter(this.groupStrategy(strategy).concat({
                 attribute: 'considerSemesterIndex',
@@ -108,7 +108,7 @@ export class ScheduleEntryService {
         courseId: string,
         labworkId: string
     ): Observable<unknown> => this.http
-        .delete_(this.path(courseId, labworkId))
+        .delete(this.path(courseId, labworkId))
 
     private groupStrategy = (strategy: GroupStrategy): ParamFilter[] => {
         switch (strategy.kind) {

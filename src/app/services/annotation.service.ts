@@ -50,12 +50,12 @@ export class AnnotationService {
 
     update = (courseId: string, protocol: AnnotationProtocol, id: string): Observable<Annotation> =>
         this.http
-            .put<AnnotationProtocol, AnnotationJSON>(makePath(this.resource, courseId), id, protocol, atomicParams)
+            .putById<AnnotationProtocol, AnnotationJSON>(makePath(this.resource, courseId), id, protocol, atomicParams)
             .pipe(map(this.fromJson))
 
     delete = (courseId: string, id: string): Observable<Annotation> =>
         this.http
-            .delete<AnnotationJSON>(makePath(this.resource, courseId), id)
+            .deleteById<AnnotationJSON>(makePath(this.resource, courseId), id)
             .pipe(map(this.fromJson))
 
     getAll = (courseId: string, ...filter: AnnotationFilter[]): Observable<AnnotationAtom[]> =>

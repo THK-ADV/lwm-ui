@@ -16,7 +16,7 @@ export class LabworkService {
     private readonly path = 'labworks'
 
     get = (courseId: string, id: string): Observable<LabworkAtom> => this.http
-        .get<LabworkAtomJSON>(makePath(this.path, courseId), id, atomicParams)
+        .getById<LabworkAtomJSON>(makePath(this.path, courseId), id, atomicParams)
         .pipe(map(mapLabworkJSON))
 
     getAll = (courseId: string, semester?: string): Observable<LabworkAtom[]> => this.http
@@ -24,10 +24,10 @@ export class LabworkService {
         .pipe(map(convertManyLabworks))
 
     delete = (courseId: string, id: string): Observable<Labwork> => this.http
-        .delete(makePath(this.path, courseId), id)
+        .deleteById(makePath(this.path, courseId), id)
 
     update = (courseId: string, labwork: LabworkProtocol, id: string): Observable<LabworkAtom> => this.http
-        .put<LabworkProtocol, LabworkAtomJSON>(makePath(this.path, courseId), id, labwork, atomicParams)
+        .putById<LabworkProtocol, LabworkAtomJSON>(makePath(this.path, courseId), id, labwork, atomicParams)
         .pipe(map(mapLabworkJSON))
 
     create = (courseId: string, labwork: LabworkProtocol): Observable<LabworkAtom> => this.http

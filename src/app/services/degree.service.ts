@@ -13,5 +13,5 @@ export class DegreeService {
 
     getAll = (): Observable<Degree[]> => this.http.getAll(this.path)
 
-    update = (degree: DegreeProtocol, id: string): Observable<Degree> => this.http.put(this.path, id, degree)
+    update = (degree: DegreeProtocol, id: string): Observable<Degree> => this.http.putById(this.path, id, degree)
 }
