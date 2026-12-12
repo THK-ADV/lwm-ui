@@ -13,7 +13,6 @@ import {invalidChoiceKey} from './form.validator'
 import {CourseProtocol} from '../services/course.service'
 import {CourseAtom} from '../models/course.model'
 import {FormInputNumber} from '../shared-dialogs/forms/form.input.number'
-import {AuthorityProtocol} from '../models/authority.model'
 
 export const fetchLabwork$ = (route: ActivatedRoute, labworkService: LabworkService): Observable<LabworkAtom> => {
     return route.paramMap.pipe(
@@ -156,8 +155,4 @@ export const getInitials = (user?: User): string => {
     } else {
         return 'n.a'
     }
-}
-
-export const emptyAuthorityProtocol = (): AuthorityProtocol => {
-    return {user: '', role: '', course: ''}
 }

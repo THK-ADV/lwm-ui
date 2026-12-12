@@ -98,8 +98,6 @@ export class AbstractTimetableViewComponent implements OnInit {
 
   // FullCalendar diffs each option by reference in ngDoCheck. The callbacks are stable
   // class members, thus only the events change if the timetable changes.
-  // Note: makeCalendarEvents sorts the timetable entries in place. The event ids are indices
-  // into this sorted array, which is relied upon by the edit component.
   readonly calendarOptions = computed<CalendarOptions>(() => {
     const canEdit = this.canEdit()
     const options: CalendarOptions = {

@@ -28,27 +28,24 @@ describe('Timetable supervisors', () => {
     it('refreshes suggestions after adding and removing a supervisor without typing again', async () => {
         const {fixture, component, members, options} = setup([])
         members.next([alice, bob])
+        members.complete()
         await fixture.whenStable()
         expect(options()).toEqual([alice, bob])
 
-        component.userFormControl().setValue(alice)
+        component.formGroup.controls.supervisor.setValue(alice)
         component.add()
-        await fixture.whenStable()
-        expect(options()).not.toContain(alice)
-        members.next([alice, bob])
         await fixture.whenStable()
         expect(options()).toEqual([bob])
 
         component.remove(alice)
-        members.next([alice, bob])
         await fixture.whenStable()
         expect(options()).toEqual([alice, bob])
     })
 
     it('rejects a stale selection with an already assigned user ID', () => {
         const {component} = setup([alice])
-        component.userFormControl().setValue({...alice})
+        component.formGroup.controls.supervisor.setValue({...alice})
         component.add()
-        expect(component.dataSource.data).toEqual([alice])
+        expect(component.supervisors()).toEqual([alice])
     })
 })

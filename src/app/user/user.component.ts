@@ -1,10 +1,9 @@
-import {Component, inject, signal} from '@angular/core'
+import {Component, inject} from '@angular/core'
 import {TableHeaderColumn} from '../abstract-crud/abstract-crud.component'
-import {Observable} from 'rxjs'
+import {catchError, EMPTY, startWith, Subject, switchMap} from 'rxjs'
 import {Employee, Lecturer, StudentAtom, User} from '../models/user.model'
 import {UserService} from '../services/user.service'
 import {isStudentAtom} from '../utils/type.check.utils'
-import {MatTableDataSource} from '@angular/material/table'
 import {UserSyncResult, UserSyncService} from '../services/user-sync.service'
 import {AlertService} from '../services/alert.service'
 import {AbstractTableComponent} from '../abstract-table/abstract-table.component'
@@ -24,8 +23,11 @@ export class UserComponent {
     private readonly userSyncService = inject(UserSyncService)
     private readonly alertService = inject(AlertService)
 
-    readonly users$ = signal<Observable<UserModel[]>>(this.service.getAllAtomic())
-    dataSource!: MatTableDataSource<UserModel>
+    private readonly refresh = new Subject<void>()
+    readonly users$ = this.refresh.pipe(
+        startWith(undefined),
+        switchMap(() => this.service.getAllAtomic().pipe(catchError(() => EMPTY)))
+    )
     columns: TableHeaderColumn[]
 
     constructor() {
@@ -42,9 +44,6 @@ export class UserComponent {
     onEdit = (user: UserModel) =>
         this.userSyncService.sync(user.id).subscribe(this.onUpdateSuccess)
 
-    initDataSource = (ds: MatTableDataSource<UserModel>) =>
-        this.dataSource = ds
-
     tableContent = (model: Readonly<User>, attr: string): string => {
         switch (attr) {
             case 'enrollment':
@@ -55,7 +54,7 @@ export class UserComponent {
     }
 
     onUpdateSuccess = (res: UserSyncResult) => {
-        this.users$.set(this.service.getAllAtomic())
+        this.refresh.next()
 
         const html =
             '<p>sync successful</p>' +

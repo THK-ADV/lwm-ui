@@ -1,10 +1,10 @@
 <mat-form-field>
     <mat-label>Filter</mat-label>
-    <input matInput (keyup)="applyFilter($event.target.value)">
+    <input matInput #filter (input)="applyFilter(filter.value)">
 </mat-form-field>
 
 <div class="mat-elevation-z2">
-    <table mat-table [dataSource]="dataSource" matSort>
+    <table mat-table [dataSource]="dataSource" matSort [matSortActive]="sort().active" [matSortDirection]="sort().direction">
 
         @for (column of columns(); track column) {
             <ng-container [matColumnDef]="column.attr">

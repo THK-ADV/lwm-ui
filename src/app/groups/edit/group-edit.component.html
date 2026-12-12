@@ -1,22 +1,24 @@
-@if (title(); as title) {
-    <lwm-abstract-header [headerTitle]="title"></lwm-abstract-header>
-}
+@if (group(); as current) {
+    <lwm-abstract-header headerTitle="Gruppe {{current.label}} ({{current.members.length}} Mitglieder) bearbeiten"></lwm-abstract-header>
 
-<ng-container>
-    <table mat-table [dataSource]="dataSource" class="mat-elevation-z2">
-        @for (column of columns; track column) {
-            <ng-container [matColumnDef]="column.attr">
-                <th mat-header-cell *matHeaderCellDef>{{column.title}}</th>
-                <td mat-cell *matCellDef="let element; let i = index ">
-                    {{prepareTableContent(element, i, column.attr)}}
-                </td>
-            </ng-container>
-        }
+    <table mat-table [dataSource]="current.members" class="mat-elevation-z2">
+        <ng-container matColumnDef="index">
+            <th mat-header-cell *matHeaderCellDef>#</th>
+            <td mat-cell *matCellDef="let i = index">{{i + 1}}</td>
+        </ng-container>
+        <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef>Name, Vorname</th>
+            <td mat-cell *matCellDef="let user">{{user.lastname}}, {{user.firstname}}</td>
+        </ng-container>
+        <ng-container matColumnDef="systemId">
+            <th mat-header-cell *matHeaderCellDef>GMID</th>
+            <td mat-cell *matCellDef="let user">{{user.systemId}}</td>
+        </ng-container>
 
         <ng-container matColumnDef="action">
             <th mat-header-cell *matHeaderCellDef></th>
             <td mat-cell *matCellDef="let element" (click)="$event.stopPropagation()">
-                @if (shouldAllowSwapping()) {
+                @if (otherGroups().length) {
                     <button mat-stroked-button
                         [color]="swapAction.color"
                         [matTooltip]="swapAction.tooltipName"
@@ -29,9 +31,9 @@
 
                 <mat-menu #swapMenu="matMenu">
                     <ng-template matMenuContent>
-                        @for (group of otherGroups(); track group) {
+                        @for (group of otherGroups(); track group.id) {
                             <button
-                                (click)="move(element, group)"
+                                (click)="move(current, element, group)"
                                 mat-menu-item>
                                 Grp. {{group.label}} ({{group.members.length}} Mitglieder)
                             </button>
@@ -41,7 +43,7 @@
 
                 <button mat-stroked-button
                     [color]="honorAction.color"
-                    (click)="fastForward(element)"
+                    (click)="evalExplicit(current, element, 'fastForward')"
                     [matTooltip]="honorAction.tooltipName"
                     [matTooltipPosition]="honorAction.tooltipPosition">
                     <mat-icon>{{honorAction.iconName}}</mat-icon>
@@ -50,7 +52,7 @@
 
                 <button mat-stroked-button
                     [color]="fireAction.color"
-                    (click)="fire(element)"
+                    (click)="evalExplicit(current, element, 'fire')"
                     [matTooltip]="fireAction.tooltipName"
                     [matTooltipPosition]="fireAction.tooltipPosition">
                     <mat-icon>{{fireAction.iconName}}</mat-icon>
@@ -59,7 +61,7 @@
 
                 <button mat-stroked-button
                     [color]="deleteAction.color"
-                    (click)="delete(element)"
+                    (click)="delete(current, element)"
                     [matTooltip]="deleteAction.tooltipName"
                     [matTooltipPosition]="deleteAction.tooltipPosition">
                     <mat-icon>{{deleteAction.iconName}}</mat-icon>
@@ -71,26 +73,22 @@
         <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
         <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
     </table>
-</ng-container>
 
-@let form = addStudentForm();
-@let option = studentOption();
-@if (form && option) {
     <mat-card>
         <mat-card-content [formGroup]="addStudentFormGroup">
             <mat-form-field class="mat-form-field-modal" color="primary">
-                <mat-label>{{form.displayTitle}}</mat-label>
+                <mat-label>Student hinzufügen</mat-label>
                 <input aria-label="" type="text" matInput
-                    [formControlName]="form.formControlName" [matAutocomplete]="auto">
-                <mat-autocomplete #auto="matAutocomplete" [displayWith]="option.displayFn">
-                    @for (student of option.filteredOptions | async; track student) {
+                    formControlName="member" [matAutocomplete]="auto">
+                <mat-autocomplete #auto="matAutocomplete" [displayWith]="studentOption.displayFn">
+                    @for (student of studentOption.filteredOptions | async; track student.id) {
                         <mat-option [value]="student">
-                            {{option.displayFn(student)}}
+                            {{studentOption.displayFn(student)}}
                         </mat-option>
                     }
                 </mat-autocomplete>
-                @if (option.hasError()) {
-                    <mat-error>{{option.getErrorMessage()}}
+                @if (studentOption.hasError()) {
+                    <mat-error>{{studentOption.getErrorMessage()}}
                     </mat-error>
                 }
             </mat-form-field>
@@ -98,7 +96,7 @@
         <mat-card-actions>
             <button mat-flat-button
                 [color]="addAction.color"
-                (click)="add(userFromControl())"
+                (click)="add(current)"
                 [matTooltip]="addAction.tooltipName"
                 [matTooltipPosition]="addAction.tooltipPosition"
                 [disabled]="!addStudentFormGroup.valid">

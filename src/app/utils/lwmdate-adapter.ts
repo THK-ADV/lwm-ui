@@ -15,10 +15,10 @@ export type DateTimePattern = 'yyyy-MM-dd' | 'dd.MM.yyyy' | 'dd.MM.yyyy - HH:mm'
 
 export type TimePattern = 'HH:mm:ss' | 'HH:mm'
 
-export const format = (date: Date, pattern: DateTimePattern | TimePattern): string => {
-    registerLocaleData(localDE, 'de')
-    return formatDate(date, pattern, 'de')
-}
+registerLocaleData(localDE, 'de')
+
+export const format = (date: Date, pattern: DateTimePattern | TimePattern): string =>
+    formatDate(date, pattern, 'de')
 
 export const formatTime = (time: Time, pattern: TimePattern = 'HH:mm:ss'): string =>
     format(time.date, pattern)

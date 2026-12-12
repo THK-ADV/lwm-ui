@@ -40,30 +40,19 @@ export const addBlacklistToTimetable$ = (
     timetableService: TimetableService,
     blacklistService: BlacklistService,
     timetable: Readonly<TimetableAtom>
-): (b: BlacklistProtocol) => Observable<TimetableAtom> => {
-    return b => blacklistService.create(b).pipe(
-        switchMap(bl => addBlacklistToTimetable0(timetableService, timetable, bl))
-    )
-}
-
-const addBlacklistToTimetable0 = (
-    timetableService: TimetableService,
-    timetable: Readonly<TimetableAtom>,
-    blacklist: Blacklist
-): Observable<TimetableAtom> => updateTimetable$(timetableService, timetable, u => {
-    const copy = {...u}
-    copy.localBlacklist.push(blacklist)
-    return copy
-})
+): (b: BlacklistProtocol) => Observable<TimetableAtom> => b => blacklistService.create(b).pipe(
+    switchMap(blacklist => updateTimetable$(timetableService, timetable, t => ({
+        ...t, localBlacklist: [...t.localBlacklist, blacklist]
+    })))
+)
 
 export const updateBlacklistInTimetable$ = (
     blacklistService: BlacklistService,
     timetable: Readonly<TimetableAtom>,
     id: string
 ): (blacklist: BlacklistProtocol) => Observable<TimetableAtom> => blacklist => blacklistService.update(blacklist, id).pipe(
-    map(updated => {
-        const copy = {...timetable}
-        copy.localBlacklist = copy.localBlacklist.map(b => b.id === updated.id ? updated : b)
-        return copy
-    })
+    map(updated => ({
+        ...timetable,
+        localBlacklist: timetable.localBlacklist.map(b => b.id === updated.id ? updated : b)
+    }))
 )

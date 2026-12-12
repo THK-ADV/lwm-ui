@@ -22,8 +22,9 @@ export interface CalendarEvent {
 export const makeCalendarEvents = (t: TimetableAtom): CalendarEvent[] => {
     const now = new Date()
     return t.entries
-        .sort((lhs, rhs) => lhs.room.label.localeCompare(rhs.room.label))
+        // Edits use the original entry index, independent of the calendar's display order.
         .map((e, i) => makeCalendarEvent(now, e, i))
+        .sort((a, b) => a.extendedProps.room.label.localeCompare(b.extendedProps.room.label))
 }
 
 const makeCalendarEvent = (
@@ -47,7 +48,7 @@ const makeCalendarEvent = (
   }
 
 const supervisorLabel = (supervisors: User[]): string => {
-    return supervisors
+    return [...supervisors]
         .sort((lhs, rhs) => lhs.lastname.localeCompare(rhs.lastname))
         .map(shortUserName)
         .join('\n')
@@ -113,8 +114,7 @@ export const updateTimetable$ = (
     existing: Readonly<TimetableAtom>,
     update: (t: Readonly<TimetableAtom>) => Readonly<TimetableAtom>
 ): Observable<TimetableAtom> => {
-    const copy = {...existing}
-    return service.update(copy.labwork.course, copy.id, toTimetableProtocol(update(copy)))
+    return service.update(existing.labwork.course, existing.id, toTimetableProtocol(update(existing)))
 }
 
 const toTimetableProtocol = (t: TimetableAtom): TimetableProtocol => {
@@ -138,8 +138,7 @@ const toTimetableEntry = (e: TimetableEntryAtom): TimetableEntryProtocol => {
 
 export const updateTime = (start: Date, end: Date): (entry: Readonly<TimetableEntryAtom>) => Readonly<TimetableEntryAtom> => {
     return entry => {
-        const index = entry.dayIndex === dayIndex(start) ? entry.dayIndex : dayIndex(start)
-        return {...entry, start: Time.fromDate(start), end: Time.fromDate(end), dayIndex: index}
+        return {...entry, start: Time.fromDate(start), end: Time.fromDate(end), dayIndex: dayIndex(start)}
     }
 }
 
