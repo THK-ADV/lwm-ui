@@ -11,7 +11,6 @@ import {map} from 'rxjs/operators'
 import {LabworkAtomJSON} from '../models/labwork.model'
 import {LabworkApplicationAtom} from '../models/labwork.application.model'
 import {ReportCardEntryAtomJSON} from '../models/report-card-entry.model'
-import {applyFilter} from './http.filter'
 import {ReportCardRescheduledAtomJSON} from '../models/report-card-rescheduled.model'
 
 interface DashboardJSON {
@@ -35,25 +34,19 @@ interface StudentDashboardJSON extends DashboardJSON {
     scheduleEntries: ScheduleEntryAtomJSON[]
 }
 
-interface DashboardHttpFilter {
-    attribute: 'ownEntriesOnly' | 'entriesSinceNow'
-    value: string
-}
-
 @Injectable({
     providedIn: 'root'
 })
 export class DashboardService {
-    private http = inject(HttpService)
+    private readonly http = inject(HttpService)
 
-    private readonly path = 'dashboard'
-
-    getStudentDashboard = (...filter: DashboardHttpFilter[]): Observable<StudentDashboard> =>
-        this.http.get<StudentDashboardJSON>(this.path, applyFilter(filter, atomicParams))
+    getStudentDashboard = (): Observable<StudentDashboard> =>
+        this.http.get<StudentDashboardJSON>('dashboard', atomicParams.set('entriesSinceNow', false))
             .pipe(map(this.studentDashboardFromJSON))
 
-    getEmployeeDashboard = (...filter: DashboardHttpFilter[]): Observable<EmployeeDashboard> =>
-        this.http.get<EmployeeDashboardJSON>(this.path, applyFilter(filter, atomicParams))
+    getEmployeeDashboard = (ownEntriesOnly: boolean): Observable<EmployeeDashboard> =>
+        this.http.get<EmployeeDashboardJSON>('dashboard',
+            atomicParams.set('ownEntriesOnly', ownEntriesOnly).set('entriesSinceNow', false))
             .pipe(map(this.employeeDashboardFromJSON))
 
     private employeeDashboardFromJSON = (x: EmployeeDashboardJSON): EmployeeDashboard => ({

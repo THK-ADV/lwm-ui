@@ -1,13 +1,11 @@
-@if (legendViewItems().length > 0) {
-    @if (title()) {
-        <h2>{{title()}}</h2>
-    }
+@if (courses().length) {
+    <h2>{{title()}}</h2>
     <div class="ed-chips legend">
-        @for (l of legendViewItems(); track l) {
+        @for (course of courses(); track $index) {
             <div
-                [style]="{backgroundColor: l.color}"
-                (click)="onClick(l)">
-                {{l.label}}
+                [style.backgroundColor]="colorForCourse(course.id)"
+                (click)="legendClicked.emit(course)">
+                {{course.abbreviation}}
             </div>
         }
     </div>

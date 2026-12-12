@@ -1,29 +1,26 @@
-import {Component, DestroyRef, OnInit, computed, inject, signal} from '@angular/core'
-import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
+import {Component, computed, inject} from '@angular/core'
+import {toSignal} from '@angular/core/rxjs-interop'
 import {DashboardService} from '../../services/dashboard.service'
-import {StudentDashboard} from '../../models/dashboard.model'
 import {firstByKey} from '../../utils/group-by'
-import {subscribe} from '../../utils/functions'
 import {CourseAtom} from '../../models/course.model'
 import {ActivatedRoute, Router} from '@angular/router'
-import {StudentDashboardEvalsComponent} from './student-dashboard-evals/student-dashboard-evals.component'
-import {StudentDashboardCalComponent} from './student-dashboard-cal/student-dashboard-cal.component'
+import {DashboardCalendarComponent} from '../dashboard-calendar/dashboard-calendar.component'
 import {DashboardCalLegendComponent} from '../dashboard-cal-legend/dashboard-cal-legend.component'
-import {StudentDashboardApplicationComponent} from './student-dashboard-application/student-dashboard-application.component'
+import {ApplicationListComponent} from '../../application-list/application-list.component'
+import {catchError, EMPTY} from 'rxjs'
 
 @Component({
     selector: 'app-student-dashboard',
     templateUrl: './student-dashboard.component.html',
     styleUrls: ['./student-dashboard.component.scss'],
-    imports: [StudentDashboardApplicationComponent, DashboardCalLegendComponent, StudentDashboardCalComponent, StudentDashboardEvalsComponent]
+    imports: [ApplicationListComponent, DashboardCalLegendComponent, DashboardCalendarComponent]
 })
-export class StudentDashboardComponent implements OnInit {
+export class StudentDashboardComponent {
     private readonly service = inject(DashboardService)
     private readonly router = inject(Router)
     private readonly route = inject(ActivatedRoute)
-    private readonly destroyRef = inject(DestroyRef)
 
-    readonly dashboard = signal<StudentDashboard | undefined>(undefined)
+    readonly dashboard = toSignal(this.service.getStudentDashboard().pipe(catchError(() => EMPTY)))
     private readonly applications = computed(() =>
         firstByKey(this.dashboard()?.labworkApplications ?? [], app => app.labwork.course.id)
     )
@@ -42,13 +39,6 @@ export class StudentDashboardComponent implements OnInit {
         return courses
     })
 
-    ngOnInit() {
-        subscribe(
-            this.service.getStudentDashboard({attribute: 'entriesSinceNow', value: 'false'}).pipe(takeUntilDestroyed(this.destroyRef)),
-            d => this.dashboard.set(d)
-        )
-    }
-
     routeToReportCards = (course: CourseAtom) => {
         const app = this.applications().get(course.id)
 
@@ -57,7 +47,7 @@ export class StudentDashboardComponent implements OnInit {
         }
 
         this.router.navigate(
-            [`reportCards/labworks/${app.labwork.id}/students/${app.applicant.id}`,],
+            [`reportCards/labworks/${app.labwork.id}/students/${app.applicant.id}`],
             {relativeTo: this.route}
         )
     }

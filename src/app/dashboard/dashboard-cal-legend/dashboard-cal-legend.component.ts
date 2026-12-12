@@ -1,12 +1,6 @@
-import {Component, computed, input, output} from '@angular/core'
+import {Component, input, output} from '@angular/core'
 import {colorForCourse} from '../../utils/course-colors'
 import {CourseAtom} from '../../models/course.model'
-
-interface LegendViewItem {
-    label: string
-    color: string
-    course: CourseAtom
-}
 
 @Component({
     selector: 'lwm-dashboard-cal-legend',
@@ -15,19 +9,8 @@ interface LegendViewItem {
 })
 export class DashboardCalLegendComponent {
 
-    readonly title = input<string>()
+    readonly title = input.required<string>()
     readonly courses = input.required<CourseAtom[]>()
-
-    readonly legendViewItems = computed<LegendViewItem[]>(() =>
-        this.courses().map(c => ({
-            label: c.abbreviation,
-            color: colorForCourse(c.id),
-            course: c
-        }))
-    )
-
     readonly legendClicked = output<CourseAtom>()
-
-    onClick = (l: LegendViewItem) =>
-        this.legendClicked.emit(l.course)
+    readonly colorForCourse = colorForCourse
 }
