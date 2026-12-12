@@ -1,10 +1,7 @@
 <lwm-abstract-timetable-view
-        [labwork]="labwork()"
-        [timetable]="currentTimetable()"
-        [canEdit]="hasPermission()"
-        [clickEvent]="onEventClick"
-        [dropEvent]="onEventDrop"
-        [resizeEvent]="onEventResize"
-        [selectDate]="onDateSelection">
-
-</lwm-abstract-timetable-view>
+    [labwork]="labwork()"
+    [timetable]="currentTimetable()"
+    [canEdit]="hasPermission()"
+    (entryClick)="onEventClick($event)"
+    (timeChange)="onTimeChange($event.index, $event.start, $event.end)"
+    (timeSelected)="onDateSelection($event.start, $event.end)" />

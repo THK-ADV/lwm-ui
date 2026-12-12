@@ -1,24 +1,19 @@
-import { Component, OnInit, computed, effect, input } from '@angular/core'
+import { Component, computed, effect, input, output } from '@angular/core'
 import { LWMDateAdapter } from '../../utils/lwmdate-adapter'
 import { LabworkAtom } from '../../models/labwork.model'
 import { TimetableAtom } from '../../models/timetable'
 
 import {
-  CalendarEvent,
   isValidTimetableEntry,
   makeCalendarEvents,
 } from '../timetable/timetable-view-model'
-import { FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms'
+import { FormControl, Validators, ReactiveFormsModule } from '@angular/forms'
 import { color } from '../../utils/colors'
-import {
-  calculateWorkload,
-  SupervisorWorkload,
-} from './abstract-timetable-view-model'
+import { calculateWorkload } from './abstract-timetable-view-model'
 import {
   AllowFunc,
   CalendarOptions,
   DateSelectArg,
-  EventApi,
   EventClickArg,
   EventDropArg,
 } from '@fullcalendar/core'
@@ -71,26 +66,24 @@ const staticCalendarOptions: CalendarOptions = {
         FullCalendarModule,
     ]
 })
-export class AbstractTimetableViewComponent implements OnInit {
+export class AbstractTimetableViewComponent {
   // TODO draw timetable entries from labworks which take place in the same semester
 
   readonly labwork = input.required<Readonly<LabworkAtom>>()
   readonly canEdit = input<boolean>()
 
-  readonly selectDate = input<(start: Date, end: Date) => void>()
-  readonly clickEvent = input<(event: CalendarEvent) => void>()
-  readonly dropEvent = input<(event: CalendarEvent) => void>()
-  readonly resizeEvent = input<(event: CalendarEvent) => void>()
-  readonly copyEvent = input<(event: CalendarEvent) => void>()
+  readonly timeSelected = output<{start: Date, end: Date}>()
+  readonly entryClick = output<number>()
+  readonly timeChange = output<{index: number, start: Date, end: Date}>()
 
   readonly timetable = input.required<Readonly<TimetableAtom>>()
 
   readonly headerTitle = computed(() =>
     `${this.canEdit() ? 'Rahmenplanbearbeitung' : 'Rahmenplan'} für ${this.labwork().label}`
   )
-  readonly formGroup: FormGroup
+  readonly startDate = new FormControl<Date | null>(null, Validators.required)
 
-  readonly workloads = computed<SupervisorWorkload[]>(() =>
+  readonly workloads = computed(() =>
     calculateWorkload(this.timetable().entries).sort(
       (lhs, rhs) => lhs.workload - rhs.workload,
     )
@@ -110,82 +103,33 @@ export class AbstractTimetableViewComponent implements OnInit {
       options.selectAllow = this.onSelectAllow
       options.select = this.onSelect
       options.eventClick = this.onEventClick
-      options.eventDrop = this.onEventDrop
-      options.eventResize = this.onEventResize
+      options.eventDrop = this.onTimeChange
+      options.eventResize = this.onTimeChange
     }
 
     return options
   })
 
   constructor() {
-    this.formGroup = new FormGroup({
-      start: new FormControl(
-        { value: '', disabled: false },
-        Validators.required,
-      ),
-    })
-
     effect(() => {
-      const t = this.timetable()
-      this.formGroup.controls.start.setValue(t.start, { emitEvent: false })
+      this.startDate.reset({value: this.timetable().start, disabled: !this.canEdit()}, {emitEvent: false})
     })
   }
 
-  ngOnInit() {
-    if (this.canEdit()) {
-      this.startDateControl().enable()
-    } else {
-      this.startDateControl().disable()
-    }
-  }
+  private onSelectAllow: AllowFunc = ({start, end}) => isValidTimetableEntry(start, end)
 
-  private onSelectAllow: AllowFunc = (date, _) => {
-    return isValidTimetableEntry(date.start, date.end)
-  }
+  private onSelect = ({start, end}: DateSelectArg) => this.timeSelected.emit({start, end})
 
-  private onSelect = (arg: DateSelectArg) => {
-    this.selectDate()?.(arg.start, arg.end)
-  }
+  private onEventClick = ({event}: EventClickArg) => this.entryClick.emit(Number(event.id))
 
-  private onEventClick = (arg: EventClickArg) => {
-    this.clickEvent()?.(this.toCalenderEvent(arg.event))
-  }
-
-  private onEventDrop = (arg: EventDropArg) => {
-    if (arg.jsEvent.altKey) {
-      this.copyEvent()?.(this.toCalenderEvent(arg.event))
-      arg.revert
-    } else {
-      this.dropEvent()?.(this.toCalenderEvent(arg.event))
-    }
-  }
-
-  private onEventResize = (arg: EventResizeDoneArg) => {
-    const start = arg.event.start
-    const end = arg.event.end
-
-    if (!(start && end)) {
-      return
-    }
-
-    if (!isValidTimetableEntry(start, end)) {
+  private onTimeChange = (arg: EventDropArg | EventResizeDoneArg) => {
+    const {id, start, end} = arg.event
+    // Alt-drag requests a copy, which the timetable does not support.
+    const copy = 'delta' in arg && arg.jsEvent.altKey
+    if (copy || !start || !end || !isValidTimetableEntry(start, end)) {
       arg.revert()
       return
     }
-
-    this.resizeEvent()?.(this.toCalenderEvent(arg.event))
-  }
-
-  startDateControl = () => this.formGroup.controls.start
-
-  toCalenderEvent = (e: EventApi): CalendarEvent => {
-    const event: CalendarEvent = JSON.parse(JSON.stringify(e))
-    event.start = new Date(event.start)
-    event.end = new Date(event.end)
-    return event
-  }
-
-  displayWorkload = ({ user, workload }: SupervisorWorkload) => {
-    return `${user.lastname}, ${user.firstname} (${workload}h)`
+    this.timeChange.emit({index: Number(id), start, end})
   }
 }

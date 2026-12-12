@@ -3,15 +3,13 @@ import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {LabworkAtom} from '../../../models/labwork.model'
 import {MatDialog} from '@angular/material/dialog'
 import {TimetableService} from '../../../services/timetable.service'
-import {subscribe} from '../../../utils/functions'
 import {EMPTY, Observable} from 'rxjs'
 import {TimetableAtom} from '../../../models/timetable'
-import {TimetableEntryComponent, TimetableEntryDialogResult} from '../entry/timetable-entry.component'
+import {TimetableEntryComponent} from '../entry/timetable-entry.component'
 import {AuthorityService} from '../../../services/authority.service'
 import {filter, map, switchMap} from 'rxjs/operators'
 import {RoomService} from '../../../services/room.service'
 import {
-    CalendarEvent,
     createTimetableEntry$,
     removeTimetableEntry$,
     updateStartDate,
@@ -52,63 +50,46 @@ export class TimetableEditComponent implements AfterViewInit {
     readonly timetableComponent = viewChild.required(AbstractTimetableViewComponent)
 
     ngAfterViewInit() {
-        this.observeStartDateChanges()
-    }
-
-    private observeStartDateChanges = () => {
-        this.updateCalendar$(this.timetableComponent().startDateControl().valueChanges.pipe(
+        this.applyChanges(this.timetableComponent().startDate.valueChanges.pipe(
             filter(isDate),
-            switchMap(d => updateTimetable$(this.timetableService, this.currentTimetable(), updateStartDate(d)))
+            switchMap(date => updateTimetable$(this.timetableService, this.currentTimetable(), updateStartDate(date)))
         ))
     }
 
-    private updateCalendar = (t: TimetableAtom) => {
-        this.currentTimetable.set(t)
-        this.timetableUpdate.emit(t)
+    private applyChanges(changes: Observable<TimetableAtom>) {
+        changes.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(timetable => {
+            this.currentTimetable.set(timetable)
+            this.timetableUpdate.emit(timetable)
+        })
     }
 
-    private updateCalendar$ = (o: Observable<TimetableAtom>) => {
-        subscribe(o.pipe(takeUntilDestroyed(this.destroyRef)), this.updateCalendar)
+    onDateSelection(start: Date, end: Date) {
+        const dialog = this.timetableEntryDialog(DialogMode.create, [])
+        this.applyChanges(openDialog(dialog, result => {
+            if (result.kind !== 'update') return EMPTY
+            return createTimetableEntry$(
+                this.timetableService, this.currentTimetable(), result.supervisors, result.room, start, end
+            )
+        }))
     }
 
-    onDateSelection = (start: Date, end: Date) => {
-        const dialogRef = this.timetableEntryDialog(DialogMode.create, [])
-
-        this.updateCalendar$(openDialog(
-            dialogRef,
-            this.createIfNeeded(start, end)
-        ))
+    onEventClick(index: number) {
+        const {supervisor, room} = this.currentTimetable().entries[index]
+        const dialog = this.timetableEntryDialog(DialogMode.edit, supervisor, room)
+        this.applyChanges(openDialog(dialog, result => {
+            const timetable = this.currentTimetable()
+            switch (result.kind) {
+                case 'delete': return removeTimetableEntry$(this.timetableService, timetable, index)
+                case 'update': return updateTimetableEntry$(
+                    this.timetableService, timetable, index, updateSupervisorAndRoom(result.room, result.supervisors)
+                )
+                case 'cancel': return EMPTY
+            }
+        }))
     }
 
-    onEventClick = (event: CalendarEvent) => {
-        const dialogRef = this.timetableEntryDialog(
-            DialogMode.edit,
-            this.currentTimetable().entries[parseInt(event.id)].supervisor,
-            event.extendedProps.room
-        )
-
-        this.updateCalendar$(openDialog(
-            dialogRef,
-            this.updateIfNeeded(parseInt(event.id))
-        ))
-    }
-
-    onEventDrop = (event: CalendarEvent) => {
-        this.updateCalendar$(updateTimetableEntry$(
-            this.timetableService,
-            this.currentTimetable(),
-            parseInt(event.id),
-            updateTime(event.start, event.end)
-        ))
-    }
-
-    onEventResize = (event: CalendarEvent) => {
-        this.updateCalendar$(updateTimetableEntry$(
-            this.timetableService,
-            this.currentTimetable(),
-            parseInt(event.id),
-            updateTime(event.start, event.end)
-        ))
+    onTimeChange(index: number, start: Date, end: Date) {
+        this.applyChanges(updateTimetableEntry$(this.timetableService, this.currentTimetable(), index, updateTime(start, end)))
     }
 
     private timetableEntryDialog = (mode: DialogMode, supervisors: User[], room?: Room) => {
@@ -122,46 +103,5 @@ export class TimetableEditComponent implements AfterViewInit {
             ),
             room
         )
-    }
-
-    private updateIfNeeded = (id: number): (reason: TimetableEntryDialogResult) => Observable<TimetableAtom> => {
-        return reason => {
-            switch (reason.kind) {
-                case 'update':
-                    return updateTimetableEntry$(
-                        this.timetableService,
-                        this.currentTimetable(),
-                        id,
-                        updateSupervisorAndRoom(reason.room, reason.supervisors)
-                    )
-                case 'delete':
-                    return removeTimetableEntry$(
-                        this.timetableService,
-                        this.currentTimetable(),
-                        id
-                    )
-                case 'cancel':
-                    return EMPTY
-            }
-        }
-    }
-
-    private createIfNeeded = (start: Date, end: Date): (reason: TimetableEntryDialogResult) => Observable<TimetableAtom> => {
-        return reason => {
-            switch (reason.kind) {
-                case 'update':
-                    return createTimetableEntry$(
-                        this.timetableService,
-                        this.currentTimetable(),
-                        reason.supervisors,
-                        reason.room,
-                        start,
-                        end,
-                    )
-                case 'delete':
-                case 'cancel':
-                    return EMPTY
-            }
-        }
     }
 }

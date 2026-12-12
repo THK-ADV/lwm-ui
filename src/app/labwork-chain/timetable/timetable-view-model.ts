@@ -7,19 +7,7 @@ import {Observable} from 'rxjs'
 import {TimetableService} from '../../services/timetable.service'
 import {format, formatTime} from '../../utils/lwmdate-adapter'
 
-export interface CalendarEvent {
-    title: string
-    start: Date
-    end: Date
-    id: string
-    extendedProps: {
-      dayIndex: number
-      room: Room
-      supervisor: User[]
-    }
-  }
-
-export const makeCalendarEvents = (t: TimetableAtom): CalendarEvent[] => {
+export const makeCalendarEvents = (t: TimetableAtom) => {
     const now = new Date()
     return t.entries
         // Edits use the original entry index, independent of the calendar's display order.
@@ -31,21 +19,17 @@ const makeCalendarEvent = (
     now: Date,
     e: Readonly<TimetableEntryAtom>,
     i: number,
-  ): CalendarEvent => {
+) => {
     shiftToWeekday(now, e.dayIndex)
-  
+
     return {
-      title: `${e.room.label}\n\n${supervisorLabel(e.supervisor)}`,
-      start: Time.withNewDate(now, e.start).date,
-      end: Time.withNewDate(now, e.end).date,
-      extendedProps: {
-        dayIndex: e.dayIndex,
-        room: e.room,
-        supervisor: e.supervisor,
-      },
-      id: i.toString(),
+        title: `${e.room.label}\n\n${supervisorLabel(e.supervisor)}`,
+        start: Time.withNewDate(now, e.start).date,
+        end: Time.withNewDate(now, e.end).date,
+        extendedProps: {room: e.room},
+        id: i.toString(),
     }
-  }
+}
 
 const supervisorLabel = (supervisors: User[]): string => {
     return [...supervisors]
