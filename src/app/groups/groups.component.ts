@@ -35,7 +35,7 @@ export class GroupsComponent implements OnInit {
     private readonly hasPermission = computed(() => !!this.labwork() && this.user.canManageCourse(this.labwork()!.course.id))
 
     readonly actionTypes = computed((): ActionType[] =>
-        this.hasPermission() ? [{type: 'download', label: undefined}] : []
+        this.hasPermission() ? [{type: 'download'}] : []
     )
 
     readonly groups = signal<Card<GroupAtom, User>[]>([])

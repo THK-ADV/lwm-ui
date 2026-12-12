@@ -15,17 +15,7 @@ import {AlertService} from '../services/alert.service'
 import {dateOrderingDESC, subscribe} from '../utils/functions'
 import {Degree} from '../models/degree.model'
 import {DegreeService} from '../services/degree.service'
-import {
-    chainAction,
-    chartAction,
-    deleteAction,
-    editAction,
-    graduatesAction,
-    groupAction,
-    labworkApplicationAction,
-    LWMActionType,
-    reportCardEntryTypeAction
-} from '../table-action-button/lwm-actions'
+import {LWMActionType} from '../table-action-button/lwm-actions'
 import {openDialog, openDialogFromPayload} from '../shared-dialogs/dialog-open-combinator'
 import {UserContext} from '../security/user-context'
 import {AbstractHeaderComponent} from '../abstract-header/abstract-header.component'
@@ -83,12 +73,12 @@ export class LabworksComponent {
 
     readonly hasPermission = computed(() => this.user.canManageCourse(this.courseId()))
     readonly labworkActions = computed(() => {
-        const actions = [
-            chainAction(), labworkApplicationAction(), groupAction(),
-            graduatesAction(), chartAction(), reportCardEntryTypeAction()
+        const actions: LWMActionType[] = [
+            'chain', 'applications', 'groups',
+            'graduates', 'chart', 'reportCardEntryType'
         ]
-        if (this.hasPermission()) actions.push(editAction())
-        if (this.user.isAdmin()) actions.push(deleteAction())
+        if (this.hasPermission()) actions.push('edit')
+        if (this.user.isAdmin()) actions.push('delete')
         return actions
     })
 

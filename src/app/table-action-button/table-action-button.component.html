@@ -1,10 +1,11 @@
-@for (action of actions(); track action) {
+@for (type of actions(); track type) {
+    @let action = definitions[type];
     <button
         mat-stroked-button
         [color]="action.color"
-        (click)="performAction.emit(action.type)"
+        (click)="performAction.emit(type)"
         [matTooltip]="action.tooltipName"
-        [matTooltipPosition]="action.tooltipPosition">
+        matTooltipPosition="above">
         <mat-icon>{{action.iconName}}</mat-icon>
     </button>
 }

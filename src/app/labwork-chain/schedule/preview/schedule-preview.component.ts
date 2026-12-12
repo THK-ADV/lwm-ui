@@ -43,7 +43,7 @@ export class SchedulePreviewComponent {
     readonly headerTitle = computed(() => `Staffelplan-Vorschau für ${this.labwork().label}`)
 
     canDeleteAndCommit = (): ActionType[] =>
-        this.hasPermission() ? [{type: 'delete', label: undefined}, {type: 'upload', label: undefined}] : []
+        this.hasPermission() ? [{type: 'delete'}, {type: 'upload'}] : []
 
     performAction = (action: LWMActionType) => {
         switch (action) {

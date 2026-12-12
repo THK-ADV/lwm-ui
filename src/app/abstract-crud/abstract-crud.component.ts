@@ -42,7 +42,7 @@ export class AbstractCrudComponent<Protocol, Model extends UniqueEntity> {
     readonly deletable = input<Deletable<Model>>()
     readonly rows = editableRows(this.data$)
 
-    readonly actions = computed<ActionType[]>(() => this.form().create ? [{type: 'create', label: undefined}] : [])
+    readonly actions = computed<ActionType[]>(() => this.form().create ? [{type: 'create'}] : [])
 
     openForm(existing?: Model) {
         const save = openCrudDialog(this.dialog, this.form(), existing)

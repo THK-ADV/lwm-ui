@@ -85,11 +85,11 @@ export class LabworkApplicationComponent {
         const actions: ActionType[] = []
 
         if (this.canCreateOrUpdate()) {
-            actions.push({type: 'create', label: undefined})
+            actions.push({type: 'create'})
         }
 
         if (this.canDownloadApplicants()) {
-            actions.push({type: 'download', label: undefined})
+            actions.push({type: 'download'})
         }
 
         return actions

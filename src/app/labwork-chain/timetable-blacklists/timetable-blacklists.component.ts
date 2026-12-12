@@ -4,7 +4,7 @@ import {LabworkAtom} from '../../models/labwork.model'
 import {TimetableAtom} from '../../models/timetable'
 import {MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow} from '@angular/material/table'
 import {Blacklist} from '../../models/blacklist.model'
-import {deleteAction, editAction} from '../../table-action-button/lwm-actions'
+import {LWMActionType} from '../../table-action-button/lwm-actions'
 import {blacklistForm, formatBlacklistTableEntry, localBlacklistsColumns} from '../../blacklist/blacklist-view-model'
 import {TableActionButtonComponent} from '../../table-action-button/table-action-button.component'
 import {ActionType, AbstractHeaderComponent} from '../../abstract-header/abstract-header.component'
@@ -39,8 +39,8 @@ export class TimetableBlacklistsComponent {
     readonly headerTitle = computed(() =>
         `${this.canEdit() ? 'Bearbeitung geblockter' : 'Geblockte'} Tage für ${this.labwork().label}`
     )
-    readonly headerActions = computed<ActionType[]>(() => this.canEdit() ? [{type: 'create', label: undefined}] : [])
-    readonly actions = computed(() => this.canEdit() ? [editAction(), deleteAction()] : [])
+    readonly headerActions = computed<ActionType[]>(() => this.canEdit() ? [{type: 'create'}] : [])
+    readonly actions = computed<LWMActionType[]>(() => this.canEdit() ? ['edit', 'delete'] : [])
     readonly columns = localBlacklistsColumns()
     readonly displayedColumns = [...this.columns.map(c => c.attr), 'action']
     readonly rows = computed(() => [...this.timetable().localBlacklist].sort(compareByEnd))

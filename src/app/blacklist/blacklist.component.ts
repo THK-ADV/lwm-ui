@@ -37,8 +37,8 @@ export class BlacklistComponent {
     readonly rows = editableRows(() => this.service.getAllWithFilter({attribute: 'global', value: 'true'}))
 
     actions = (): ActionType[] => [
-        {type: 'download', label: undefined},
-        {type: 'create', label: undefined}
+        {type: 'download'},
+        {type: 'create'}
     ]
 
     onAction = (a: LWMActionType) => {

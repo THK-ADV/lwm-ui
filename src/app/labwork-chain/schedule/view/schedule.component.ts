@@ -42,7 +42,7 @@ export class ScheduleComponent {
     )
     readonly headerTitle = computed(() => `Staffelplan für ${this.labwork().label}`)
 
-    canDelete = (): ActionType[] => this.hasPermission() ? [{type: 'delete', label: undefined}] : []
+    canDelete = (): ActionType[] => this.hasPermission() ? [{type: 'delete'}] : []
 
     onDelete = () => {
         const dialogRef = DeleteDialogComponent.instance(
