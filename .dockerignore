@@ -1,4 +1,10 @@
-node_modules
-dist
-.angular
-.git
+*
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!angular.json
+!tsconfig*.json
+!assets/
+!src/
+src/environments/*
+!src/environments/environment.prod.ts
