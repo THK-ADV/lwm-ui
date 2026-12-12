@@ -19,20 +19,19 @@ export class Time {
 
     static fromTimeString(value: string): Time {
         const [hour = 0, minute = 0, seconds = 0] = value.split(':').map(Number).filter(Number.isFinite)
-        return new Time(hour, minute, seconds)
+        // Preserve the clock rollover previously provided by Date.setHours, independent of DST.
+        const total = Math.trunc(hour) * 3600 + Math.trunc(minute) * 60 + Math.trunc(seconds)
+        const day = 24 * 3600
+        const elapsed = ((total % day) + day) % day
+        return new Time(Math.floor(elapsed / 3600), Math.floor(elapsed / 60) % 60, elapsed % 60)
     }
 
     static fromDate(date: Date): Time {
         return new Time(date.getHours(), date.getMinutes(), date.getSeconds())
     }
 
-    static startOfTheDay(): Time {
-        return new Time(0, 0, 0)
-    }
-
-    static endOfTheDay(): Time {
-        return new Time(23, 59, 59)
-    }
+    static readonly startOfDay = new Time(0, 0, 0)
+    static readonly endOfDay = new Time(23, 59, 59)
 
     at(day: Date): Date {
         return new Date(day.getFullYear(), day.getMonth(), day.getDate(), this.hour, this.minute, this.seconds)
@@ -41,6 +40,10 @@ export class Time {
     equals(that: Time): boolean {
         return this.hour === that.hour && this.minute === that.minute && this.seconds === that.seconds
     }
+}
+
+export function isFullDay({start, end}: TimeRange) {
+    return start.equals(Time.startOfDay) && end.equals(Time.endOfDay)
 }
 
 export function calendarRange({date, start, end}: TimeRange) {

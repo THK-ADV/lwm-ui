@@ -2,7 +2,8 @@ import {calendarRange, compareByEnd, Time} from './time.model'
 import {formatTime} from '../utils/lwmdate-adapter'
 
 it.each([
-    ['13:37:05', '13:37:05'], ['13:37', '13:37:00'], ['13', '13:00:00'], ['', '00:00:00'], ['bad', '00:00:00']
+    ['13:37:05', '13:37:05'], ['13:37', '13:37:00'], ['13', '13:00:00'], ['', '00:00:00'], ['bad', '00:00:00'],
+    ['24:00', '00:00:00'], ['09:61:01.5', '10:01:01']
 ])('parses "%s" with zero defaults', (input, expected) => {
     const time = Time.fromTimeString(input)
     expect(formatTime(time)).toBe(expected)
@@ -20,6 +21,6 @@ it.each([[2, 29], [9, 25], [2, 8], [10, 1]])('combines local times on clock-chan
 })
 
 it('orders slots on the same day by their end time', () => {
-    const range = {date: new Date(2026, 2, 30), start: Time.startOfTheDay(), end: Time.endOfTheDay()}
+    const range = {date: new Date(2026, 2, 30), start: Time.startOfDay, end: Time.endOfDay}
     expect(compareByEnd({...range, end: Time.fromTimeString('09:30')}, range)).toBeLessThan(0)
 })
