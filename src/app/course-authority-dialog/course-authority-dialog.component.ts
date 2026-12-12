@@ -1,3 +1,4 @@
+import {UserContext} from '../security/user-context'
 import {Component, DestroyRef, computed, inject, signal} from '@angular/core'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms'
@@ -34,6 +35,7 @@ import {MatCard, MatCardContent, MatCardActions} from '@angular/material/card'
 })
 export class CourseAuthorityUpdateDialogComponent {
     private readonly course = inject<CourseAtom>(MAT_DIALOG_DATA)
+    private readonly context = inject(UserContext)
     private readonly authorityService = inject(AuthorityService)
     private readonly alertService = inject(AlertService)
     private readonly destroyRef = inject(DestroyRef)
@@ -75,6 +77,7 @@ export class CourseAuthorityUpdateDialogComponent {
 
         const body = {course: this.course.id, user: user.id, role: role.id}
         this.authorityService.create(this.course.id, body).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(auth => {
+            this.context.updateRole(auth)
             this.authorities.update(auths => [...auths, auth])
             this.alertService.reportSuccess('created: ' + JSON.stringify(auth))
             this.authGroup.reset()
@@ -83,6 +86,7 @@ export class CourseAuthorityUpdateDialogComponent {
 
     onDelete(auth: AuthorityAtom) {
         this.authorityService.delete(this.course.id, auth.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+            this.context.updateRole(auth, true)
             this.authorities.update(auths => auths.filter(a => a.id !== auth.id))
             this.alertService.reportSuccess('deleted: ' + JSON.stringify(auth))
         })

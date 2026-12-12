@@ -16,7 +16,7 @@ import {AssignmentEntriesService} from '../services/assignment-entries.service'
 import {BlacklistService} from '../services/blacklist.service'
 import {LabworkApplicationService} from '../services/labwork-application.service'
 import {ReportCardEntryService} from '../services/report-card-entry.service'
-import {hasCourseManagerPermission} from '../security/user-authority-resolver'
+import {UserContext} from '../security/user-context'
 import {AssignmentEntry} from '../models/assignment-plan.model'
 import {ReportCardsComponent} from './report-cards/create/report-cards.component'
 import {ClosingComponent} from './report-cards/closing/closing.component'
@@ -50,6 +50,7 @@ enum Step {
     imports: [NgTemplateOutlet, MatStepper, MatStep, MatButton, MatStepperPrevious, MatIcon, MatStepperNext, AbstractAssignmentPlanViewComponent, AssignmentPlanEditComponent, AbstractTimetableViewComponent, TimetableEditComponent, AbstractBlacklistTimetableViewComponent, TimetableBlacklistsEditComponent, AbstractHeaderComponent, GroupPreviewComponent, GroupImmutableComponent, ScheduleComponent, SchedulePreviewComponent, ClosingComponent, ReportCardsComponent]
 })
 export class LabworkChainComponent implements OnInit {
+    private readonly user = inject(UserContext)
     private readonly route = inject(ActivatedRoute)
     private readonly labworkService = inject(LabworkService)
     private readonly timetableService = inject(TimetableService)
@@ -74,7 +75,7 @@ export class LabworkChainComponent implements OnInit {
 
     readonly hasPermission = computed(() => {
         const labwork = this.labwork()
-        return !!labwork && hasCourseManagerPermission(this.route, labwork.course.id)
+        return !!labwork && this.user.canManageCourse(labwork.course.id)
     })
     readonly hasSchedule = computed(() => !!this.scheduleEntries()?.length)
     readonly hasReportCardEntries = computed(() => (this.reportCards() ?? 0) > 0)

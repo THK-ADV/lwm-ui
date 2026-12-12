@@ -33,8 +33,7 @@ import {
     reportCardEntryTypeAction
 } from '../table-action-button/lwm-actions'
 import {openDialog, openDialogFromPayload} from '../shared-dialogs/dialog-open-combinator'
-import {hasCourseManagerPermission, userAuths} from '../security/user-authority-resolver'
-import {isAdmin} from '../utils/role-checker'
+import {UserContext} from '../security/user-context'
 import {AbstractHeaderComponent} from '../abstract-header/abstract-header.component'
 import {LabworkSemesterDirective} from './labwork-semester.directive'
 import {MatIcon} from '@angular/material/icon'
@@ -56,6 +55,7 @@ import {CourseDetailComponent} from '../course-detail/course-detail.component'
 export class LabworksComponent {
     private readonly dialog = inject(MatDialog)
     private readonly alertService = inject(AlertService)
+    private readonly user = inject(UserContext)
     private readonly route = inject(ActivatedRoute)
     private readonly courseService = inject(CourseService)
     private readonly semesterService = inject(SemesterService)
@@ -87,14 +87,14 @@ export class LabworksComponent {
             .sort((a, b) => dateOrderingDESC(a.semester.start, b.semester.start))
     })
 
-    readonly hasPermission = computed(() => hasCourseManagerPermission(this.route, this.courseId()))
+    readonly hasPermission = computed(() => this.user.canManageCourse(this.courseId()))
     readonly labworkActions = computed(() => {
         const actions = [
             chainAction(), labworkApplicationAction(), groupAction(),
             graduatesAction(), chartAction(), reportCardEntryTypeAction()
         ]
         if (this.hasPermission()) actions.push(editAction())
-        if (isAdmin(userAuths(this.route))) actions.push(deleteAction())
+        if (this.user.isAdmin()) actions.push(deleteAction())
         return actions
     })
 

@@ -1,6 +1,6 @@
-import {Component, inject} from '@angular/core'
+import {Component, computed, inject} from '@angular/core'
 import {ActivatedRoute} from '@angular/router'
-import {hasCourseManagerPermission} from '../security/user-authority-resolver'
+import {UserContext} from '../security/user-context'
 import {params} from '../resolver/course-labwork-param-resolver'
 import {Observable} from 'rxjs'
 import {LabworkAtom} from '../models/labwork.model'
@@ -17,16 +17,16 @@ import {MatTabGroup, MatTab, MatTabContent} from '@angular/material/tabs'
     imports: [MatTabGroup, MatTab, MatTabContent, EvaluationListComponent, EvaluationPatternComponent, AsyncPipe]
 })
 export class ReportCardEvaluationComponent {
+    private readonly user = inject(UserContext)
     private readonly route = inject(ActivatedRoute)
     private readonly labworkService = inject(LabworkService)
 
-    hasPermission = false
+    readonly hasPermission = computed(() => this.user.canManageCourse(params(this.route).course))
 
     labwork$: Observable<LabworkAtom>
 
     constructor() {
         const {course, labwork} = params(this.route)
-        this.hasPermission = hasCourseManagerPermission(this.route, course)
         this.labwork$ = this.labworkService.get(course, labwork)
     }
 }

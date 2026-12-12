@@ -1,3 +1,4 @@
+import {UserContext} from '../security/user-context'
 import {TestBed} from '@angular/core/testing'
 import {MatDialog} from '@angular/material/dialog'
 import {ActivatedRoute, convertToParamMap} from '@angular/router'
@@ -22,10 +23,10 @@ it('lazily renders report cards and keeps local changes when a panel reopens', a
     }))
     const dashboard = {semester, user: {enrollment: {}}, courses: [{course: {}, labworks}]}
     const route = {
-        paramMap: of(convertToParamMap({sid: 'student'})),
-        snapshot: {data: {userAuths: [{role: {label: UserRole.courseAssistant}, user: {}}]}}
+        paramMap: of(convertToParamMap({sid: 'student'}))
     }
     TestBed.configureTestingModule({providers: [
+        {provide: UserContext, useValue: {authorities: () => [{role: {label: UserRole.courseAssistant}, user: {}}]}},
         {provide: ActivatedRoute, useValue: route},
         {provide: HttpService, useValue: {getById: () => of(dashboard)}},
         {provide: MatDialog, useValue: {open: () => ({afterClosed: () => of(1)})}}

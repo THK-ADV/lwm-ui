@@ -1,3 +1,4 @@
+import {UserContext} from '../security/user-context'
 import {TestBed} from '@angular/core/testing'
 import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog'
 import {of} from 'rxjs'
@@ -18,6 +19,7 @@ it('assigns the selected role, resets both fields and updates the counts after d
         create: vi.fn(() => of(authority)), delete: vi.fn(() => of(authority))
     }
     TestBed.configureTestingModule({providers: [
+        {provide: UserContext, useValue: {updateRole: vi.fn()}},
         {provide: MAT_DIALOG_DATA, useValue: {id: 'course'}},
         {provide: MatDialogRef, useValue: {}},
         {provide: UserService, useValue: {getAllRestricted: () => of([user])}},

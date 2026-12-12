@@ -10,7 +10,7 @@ import {User} from '../models/user.model'
 import {subscribe} from '../utils/functions'
 import {LabworkAtom} from '../models/labwork.model'
 import {Card, CardListComponent} from '../card-list/card-list.component'
-import {hasCourseManagerPermission} from '../security/user-authority-resolver'
+import {UserContext} from '../security/user-context'
 import {LWMActionType} from '../table-action-button/lwm-actions'
 import {initiateDownloadWithDefaultFilenameSuffix} from '../xls-download/xls-download'
 import {ActionType, AbstractHeaderComponent} from '../abstract-header/abstract-header.component'
@@ -24,6 +24,7 @@ import {ActionType, AbstractHeaderComponent} from '../abstract-header/abstract-h
 export class GroupsComponent implements OnInit {
     private readonly groupService = inject(GroupService)
     private readonly labworkService = inject(LabworkService)
+    private readonly user = inject(UserContext)
     private readonly route = inject(ActivatedRoute)
     private readonly router = inject(Router)
     private readonly destroyRef = inject(DestroyRef)
@@ -31,7 +32,7 @@ export class GroupsComponent implements OnInit {
     readonly headerTitle = signal('Gruppen')
     readonly labwork = signal<Readonly<LabworkAtom> | undefined>(undefined)
 
-    private readonly hasPermission = signal(false)
+    private readonly hasPermission = computed(() => !!this.labwork() && this.user.canManageCourse(this.labwork()!.course.id))
 
     readonly actionTypes = computed((): ActionType[] =>
         this.hasPermission() ? [{type: 'download', label: undefined}] : []
@@ -44,13 +45,8 @@ export class GroupsComponent implements OnInit {
             this.headerTitle.update(t => t + ` für ${labwork.label}`)
             this.labwork.set(labwork)
 
-            this.setupPermissionChecks(labwork.course.id)
             this.fetchGroups(labwork)
         })
-    }
-
-    private setupPermissionChecks = (courseId: string) => {
-        this.hasPermission.set(hasCourseManagerPermission(this.route, courseId))
     }
 
     private fetchGroups(l: LabworkAtom) {

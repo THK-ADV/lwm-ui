@@ -9,9 +9,9 @@ import {formatUser} from '../utils/component.utils'
 import {LabworkService} from '../services/labwork.service'
 import {format} from '../utils/lwmdate-adapter'
 import {UserService} from '../services/user.service'
-import {hasAnyRole, isAdmin} from '../utils/role-checker'
+import {hasAnyRole} from '../utils/role-checker'
 import {UserRole} from '../models/role.model'
-import {userAuths} from '../security/user-authority-resolver'
+import {UserContext} from '../security/user-context'
 import {LWMActionType} from '../table-action-button/lwm-actions'
 import {MatDialog} from '@angular/material/dialog'
 import {MatTableDataSource} from '@angular/material/table'
@@ -44,6 +44,7 @@ export class LabworkApplicationComponent {
     private readonly labworkApplicationService = inject(LabworkApplicationService)
     private readonly labworkService = inject(LabworkService)
     private readonly userService = inject(UserService)
+    private readonly user = inject(UserContext)
     private readonly route = inject(ActivatedRoute)
     private readonly dialog = inject(MatDialog)
     private readonly alert = inject(AlertService)
@@ -59,7 +60,7 @@ export class LabworkApplicationComponent {
         return lab ? this.labworkApplicationService.getAllByLabwork(lab.course.id, lab.id) : EMPTY
     })
     readonly canDownloadApplicants = computed(() =>
-        this.labwork.hasValue() && hasAnyRole(userAuths(this.route), UserRole.courseManager, UserRole.admin))
+        this.labwork.hasValue() && hasAnyRole(this.user.authorities(), UserRole.courseManager, UserRole.admin))
     readonly canCreateOrUpdate = computed(() => this.canDownloadApplicants() && !this.labwork.value()?.published)
 
     readonly columns: TableHeaderColumn[]
@@ -163,7 +164,7 @@ export class LabworkApplicationComponent {
 
         const inputData = (): FormInput[] => {
             const makeRequest = () => {
-                if (isAdmin(userAuths(this.route))) { // Admins can apply any students to a labwork. This is an exception!
+                if (this.user.isAdmin()) { // Admins can apply any students to a labwork. This is an exception!
                     return this.userService.getAllWithFilter({attribute: 'status', value: 'student'})
                 } else {
                     return this.userService.getAllWithFilter({attribute: 'status', value: 'student'}, {

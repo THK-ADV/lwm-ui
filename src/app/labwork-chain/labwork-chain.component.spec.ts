@@ -1,3 +1,4 @@
+import {UserContext} from '../security/user-context'
 import {TestBed} from '@angular/core/testing'
 import {ActivatedRoute, convertToParamMap} from '@angular/router'
 import {of, Subject} from 'rxjs'
@@ -14,9 +15,10 @@ import {LabworkChainComponent} from './labwork-chain.component'
 function setup(role: UserRole) {
     const params = new Subject<ReturnType<typeof convertToParamMap>>()
     const counts = new Subject<number>()
-    const route = {paramMap: params, snapshot: {data: {userAuths: [{role: {label: role}}]}}}
+    const route = {paramMap: params}
     TestBed.configureTestingModule({
         providers: [
+            {provide: UserContext, useValue: {canManageCourse: () => role === UserRole.admin}},
             {provide: ActivatedRoute, useValue: route},
             {provide: LabworkService, useValue: {get: (cid: string, id: string) => of({course: {id: cid}, id})}},
             {provide: AssignmentEntriesService, useValue: {getAll: () => of([])}},

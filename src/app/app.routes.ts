@@ -2,11 +2,11 @@ import {Routes} from '@angular/router'
 import {dashboardGuard} from './guards/dashboard.guard'
 import {employeeStatusGuard} from './guards/employee-status.guard'
 import {studentStatusGuard} from './guards/student-status.guard'
-import {userAuthorityResolver} from './security/user-authority-resolver'
+import {resolveUser} from './security/user-context'
 import {courseLabworkParamResolver} from './resolver/course-labwork-param-resolver'
 import {EntryPageComponent} from './entry-page/entry-page.component'
 
-export const routes: Routes = [
+const pages: Routes = [
     {
         path: 's',
         canActivate: [studentStatusGuard],
@@ -18,7 +18,8 @@ export const routes: Routes = [
             },
             {
                 path: 'courses/:cid/scheduleEntries/:sid',
-                resolve: {userAuths: userAuthorityResolver},
+                resolve: {user: resolveUser},
+                runGuardsAndResolvers: 'always',
                 loadComponent: () => import('./schedule-entry/schedule-entry.component')
                     .then(m => m.ScheduleEntryComponent)
             },
@@ -64,61 +65,51 @@ export const routes: Routes = [
             },
             {
                 path: 'courses/:cid',
+                resolve: {user: resolveUser},
+                runGuardsAndResolvers: 'always',
                 children: [
                     {
                         path: 'scheduleEntries/:sid',
-                        resolve: {userAuths: userAuthorityResolver},
                         loadComponent: () => import('./schedule-entry/schedule-entry.component')
                             .then(m => m.ScheduleEntryComponent)
                     },
                     {
                         path: 'semesters/:sid/statistics',
-                        resolve: {userAuths: userAuthorityResolver},
                         loadComponent: () => import('./report-card-evaluation/evaluation-visualisation/evaluation-visualisation.component')
                             .then(m => m.EvaluationVisualisationComponent)
                     },
                     {
                         path: 'labworks/:lid/applications',
-                        resolve: {userAuths: userAuthorityResolver},
                         loadComponent: () => import('./labwork-application/labwork-application.component')
                             .then(m => m.LabworkApplicationComponent)
                     },
                     {
                         path: 'labworks/:lid/groups',
-                        resolve: {userAuths: userAuthorityResolver},
                         loadComponent: () => import('./groups/groups.component').then(m => m.GroupsComponent)
                     },
                     {
                         path: 'labworks/:lid/groups/:gid',
-                        resolve: {userAuths: userAuthorityResolver},
                         loadComponent: () => import('./groups/edit/group-edit.component').then(m => m.GroupEditComponent)
                     },
                     {
                         path: 'labworks/:lid/graduates',
-                        resolve: {userAuths: userAuthorityResolver, params: courseLabworkParamResolver},
+                        resolve: {params: courseLabworkParamResolver},
                         loadComponent: () => import('./report-card-evaluation/report-card-evaluation.component')
                             .then(m => m.ReportCardEvaluationComponent)
                     },
                     {
                         path: 'labworks/:lid/reportCardEntryType',
-                        resolve: {userAuths: userAuthorityResolver, params: courseLabworkParamResolver},
+                        resolve: {params: courseLabworkParamResolver},
                         loadComponent: () => import('./report-card-entry-type-batch-update/report-card-entry-type-batch-update.component')
                             .then(m => m.ReportCardEntryTypeBatchUpdateComponent)
                     },
                     {
                         path: 'labworks/:lid/chain',
-                        resolve: {userAuths: userAuthorityResolver},
-                        children: [
-                            {
-                                path: '',
-                                loadComponent: () => import('./labwork-chain/labwork-chain.component')
-                                    .then(m => m.LabworkChainComponent)
-                            }
-                        ]
+                        loadComponent: () => import('./labwork-chain/labwork-chain.component')
+                            .then(m => m.LabworkChainComponent)
                     },
                     {
                         path: '',
-                        resolve: {userAuths: userAuthorityResolver},
                         loadComponent: () => import('./labworks/labworks.component').then(m => m.LabworksComponent)
                     }
                 ]
@@ -127,7 +118,8 @@ export const routes: Routes = [
     },
     {
         path: 'students/:sid',
-        resolve: {userAuths: userAuthorityResolver},
+        resolve: {user: resolveUser},
+        runGuardsAndResolvers: 'always',
         loadComponent: () => import('./student-search/student-search.component').then(m => m.StudentSearchComponent)
     },
     {
@@ -148,4 +140,8 @@ export const routes: Routes = [
         redirectTo: '',
         pathMatch: 'full'
     }
+]
+
+export const routes: Routes = [
+    {path: '', resolve: {user: resolveUser}, children: pages}
 ]

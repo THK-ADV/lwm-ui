@@ -6,7 +6,7 @@ import {EMPTY, map, switchMap} from 'rxjs'
 import {CourseContent, fetchStudentSearchDashboard, ReportCardEntryContent} from './students-view-model'
 import {StudentMetadataComponent} from './student-metadata/student-metadata.component'
 import {HttpService} from '../services/http.service'
-import {userAuths} from '../security/user-authority-resolver'
+import {UserContext} from '../security/user-context'
 import {mapReportCardRescheduledAtomJSON, mapTimeRange} from '../utils/http-utils'
 import {ReportCardTableComponent} from '../report-card-table/report-card-table.component'
 import {reportCardTable} from '../report-card-table/report-card-table-utils'
@@ -33,9 +33,10 @@ class ReportCardTablePipe {
 })
 export class StudentSearchComponent {
     private readonly http = inject(HttpService)
+    private readonly user = inject(UserContext)
     private readonly route = inject(ActivatedRoute)
 
-    readonly auths = userAuths(this.route)
+    readonly auths = this.user.authorities
     readonly dashboard$ = this.route.paramMap.pipe(
         switchMap(params => {
             const sid = params.get('sid')

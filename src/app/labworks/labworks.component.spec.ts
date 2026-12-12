@@ -1,3 +1,4 @@
+import {UserContext} from '../security/user-context'
 import {TestBed} from '@angular/core/testing'
 import {MatExpansionPanel} from '@angular/material/expansion'
 import {By} from '@angular/platform-browser'
@@ -22,8 +23,9 @@ it('loads counts once per opened semester and keeps the tables independent', asy
     ]
     const count = vi.fn((_: string, id: string) => id === 'a' ? throwError(() => new Error()) : of(2))
     TestBed.configureTestingModule({providers: [
+        {provide: UserContext, useValue: {canManageCourse: () => false, isAdmin: () => false}},
         {provide: ActivatedRoute, useValue: {
-            paramMap: of(convertToParamMap({cid: course.id})), snapshot: {data: {userAuths: []}}
+            paramMap: of(convertToParamMap({cid: course.id}))
         }},
         {provide: CourseService, useValue: {get: () => of(course)}},
         {provide: SemesterService, useValue: {current: () => of(current)}},
