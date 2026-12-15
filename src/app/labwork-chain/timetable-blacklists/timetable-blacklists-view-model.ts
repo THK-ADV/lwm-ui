@@ -1,6 +1,6 @@
 import {Blacklist, BlacklistProtocol} from '../../models/blacklist.model'
 import {format, formatTime} from '../../utils/lwmdate-adapter'
-import {Time} from '../../models/time.model'
+import {isFullDay} from '../../models/time.model'
 import {Observable} from 'rxjs'
 import {TimetableService} from '../../services/timetable.service'
 import {TimetableAtom} from '../../models/timetable'
@@ -16,18 +16,6 @@ export const fullBlacklistLabel = (blacklist: Blacklist): string => {
     }
 
     return str
-}
-
-const startOfDay = (time: Time): boolean => {
-    return time.hour === 0 && time.minute === 0 && time.seconds === 0
-}
-
-const endOfDay = (time: Time): boolean => {
-    return time.hour === 23 && time.minute === 59 && time.seconds === 59
-}
-
-export const isFullDay = (blacklist: Blacklist): boolean => {
-    return startOfDay(blacklist.start) && endOfDay(blacklist.end)
 }
 
 export const removeBlacklistFromTimetable$ = (

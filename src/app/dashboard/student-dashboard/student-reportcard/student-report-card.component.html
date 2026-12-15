@@ -8,13 +8,7 @@
     Das Notenheft konnte nicht geladen werden.
     <button type="button" (click)="cards.error() ? cards.reload() : table.reload()">Erneut versuchen</button>
 } @else if (table.hasValue()) {
-    <lwm-report-card-table
-        [allowRescheduling]="false"
-        [allowAnnotations]="false"
-        [tableModel]="table.value()"
-        [tableContentFor]="tableContentFor"
-        [auths]="[]">
-    </lwm-report-card-table>
+    <lwm-report-card-table [tableModel]="table.value()" [auths]="[]" />
 } @else if (cards.hasValue() && !entries()) {
     Kein Notenheft vorhanden
 } @else {

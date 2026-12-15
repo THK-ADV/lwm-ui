@@ -7,8 +7,7 @@ import {GroupAtom} from '../../models/group.model'
 import {combineLatest, EMPTY, map, switchMap} from 'rxjs'
 import {User} from '../../models/user.model'
 import {FormInputOption} from '../../shared-dialogs/forms/form.input.option'
-import {subscribe} from '../../utils/functions'
-import {createAction, deleteAction, fireAction, honorAction, swapAction} from '../../table-action-button/lwm-actions'
+import {actions} from '../../table-action-button/lwm-actions'
 import {ActivatedRoute} from '@angular/router'
 import {GroupService} from '../../services/group.service'
 import {UserService} from '../../services/user.service'
@@ -45,6 +44,7 @@ import {AbstractHeaderComponent} from '../../abstract-header/abstract-header.com
     imports: [AbstractHeaderComponent, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatButton, MatTooltip, MatMenuTrigger, MatIcon, MatMenu, MatMenuContent, MatMenuItem, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatCard, MatCardContent, ReactiveFormsModule, MatFormField, MatLabel, MatInput, MatAutocompleteTrigger, MatAutocomplete, MatOption, MatError, MatCardActions, AsyncPipe]
 })
 export class GroupEditComponent {
+    readonly actions = actions
     private readonly route = inject(ActivatedRoute)
     private readonly groupService = inject(GroupService)
     private readonly userService = inject(UserService)
@@ -55,11 +55,6 @@ export class GroupEditComponent {
     readonly group = signal<GroupAtom | undefined>(undefined)
     readonly otherGroups = signal<GroupAtom[]>([])
     readonly displayedColumns = ['index', 'name', 'systemId', 'action']
-    readonly deleteAction = deleteAction()
-    readonly swapAction = swapAction()
-    readonly addAction = createAction()
-    readonly fireAction = fireAction()
-    readonly honorAction = honorAction()
 
     // Moving or grading a student does not make them eligible for a new membership.
     private readonly assigned = signal(new Set<string>())
@@ -121,7 +116,7 @@ export class GroupEditComponent {
             }
         )
 
-        subscribe(result$, result => {
+        result$.subscribe(result => {
             if (this.group()?.id !== group.id) return
             if (!result.changedMembership) return this.alertService.reportError(new Error(movementMsg(result)))
             this.removeMember(member)
@@ -158,7 +153,7 @@ export class GroupEditComponent {
             res => res === ConfirmationResult.ok ? delete$() : EMPTY
         )
 
-        subscribe(result$, result => {
+        result$.subscribe(result => {
             if (this.group()?.id !== group.id) return
             if (!result.changedMembership) return this.alertService.reportError(new Error(deletionMsg(result)))
             this.removeMember(member)
@@ -194,7 +189,7 @@ export class GroupEditComponent {
             }
         )
 
-        subscribe(result$, result => {
+        result$.subscribe(result => {
             if (this.group()?.id !== group.id) return
             this.group.update(g => g && {...g, members: [...g.members, member]})
             this.assigned.update(ids => new Set(ids).add(member.id))
@@ -223,7 +218,7 @@ export class GroupEditComponent {
             res => res === ConfirmationResult.ok ? go() : EMPTY
         )
 
-        subscribe(result$, () => {
+        result$.subscribe(() => {
             if (this.group()?.id !== group.id) return
             this.removeMember(member)
             this.alertService.reportSuccess(kind === 'fastForward'

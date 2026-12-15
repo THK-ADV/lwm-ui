@@ -13,7 +13,7 @@ export class LabworkApplicationService {
     private readonly path = 'labworkApplications'
 
     count = (courseId: string, labworkId: string): Observable<number> =>
-        this.http.get_(`${makePath(this.path, courseId, labworkId)}/count`)
+        this.http.get(`${makePath(this.path, courseId, labworkId)}/count`)
 
     getAllByLabwork = (courseId: string, labworkId: string): Observable<LabworkApplicationAtom[]> =>
         this.http.getAll(makePath(this.path, courseId, labworkId), atomicParams)
@@ -25,16 +25,16 @@ export class LabworkApplicationService {
         this.http.create(makePath(this.path, courseId), protocol, atomicParams)
 
     deleteForSelf = (id: string): Observable<LabworkApplicationAtom> =>
-        this.http.delete(this.path, id)
+        this.http.deleteById(this.path, id)
 
     deleteForOther = (courseId: string, id: string): Observable<LabworkApplicationAtom> =>
-        this.http.delete(makePath(this.path, courseId), id)
+        this.http.deleteById(makePath(this.path, courseId), id)
 
     updateForSelf = (protocol: LabworkApplicationProtocol, id: string): Observable<LabworkApplicationAtom> =>
-        this.http.put(this.path, id, protocol, atomicParams)
+        this.http.putById(this.path, id, protocol, atomicParams)
 
     updateForOther = (courseId: string, protocol: LabworkApplicationProtocol, id: string): Observable<LabworkApplicationAtom> =>
-        this.http.put(makePath(this.path, courseId), id, protocol, atomicParams)
+        this.http.putById(makePath(this.path, courseId), id, protocol, atomicParams)
 
     download = (courseId: string, labworkId: string): Observable<Blob> =>
         this.http.downloadXlsSheet(makePath(this.path, courseId, labworkId) + '/sheet')

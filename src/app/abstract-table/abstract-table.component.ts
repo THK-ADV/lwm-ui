@@ -1,11 +1,10 @@
-import {Component, OnInit, computed, effect, input, output, viewChild} from '@angular/core'
-import {Observable} from 'rxjs'
+import {Component, computed, effect, input, output, viewChild} from '@angular/core'
 import {MatPaginator} from '@angular/material/paginator'
 import {MatSort, Sort, MatSortHeader} from '@angular/material/sort'
 import {MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow} from '@angular/material/table'
 import {TableHeaderColumn} from '../abstract-crud/abstract-crud.component'
 import {nestedObjectSortingDataAccessor} from '../utils/sort'
-import {mapUndefined, propertyOf} from '../utils/functions'
+import {propertyOf} from '../utils/functions'
 import {MatIcon} from '@angular/material/icon'
 import {MatTooltip} from '@angular/material/tooltip'
 import {MatButton} from '@angular/material/button'
@@ -22,7 +21,7 @@ export const defaultTableContent = <Model>(model: Readonly<Model>, attr: string)
     styleUrls: ['./abstract-table.component.scss'],
     imports: [MatFormField, MatLabel, MatInput, MatTable, MatSort, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatSortHeader, MatCellDef, MatCell, MatButton, MatTooltip, MatIcon, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatPaginator]
 })
-export class AbstractTableComponent<Model> implements OnInit {
+export class AbstractTableComponent<Model> {
 
     readonly columns = input.required<TableHeaderColumn[]>()
     readonly tableContent = input<(model: Readonly<Model>, attr: string) => string>(defaultTableContent)
@@ -30,7 +29,7 @@ export class AbstractTableComponent<Model> implements OnInit {
     readonly canEdit = input.required<boolean>()
     readonly canDelete = input<boolean>()
     readonly filterPredicate = input<(data: Model, filter: string) => boolean>()
-    readonly data$ = input.required<Observable<Model[]>>()
+    readonly rows = input.required<Model[]>()
 
     readonly pageSizeOptions = [25, 50, 100]
 
@@ -39,13 +38,7 @@ export class AbstractTableComponent<Model> implements OnInit {
 
     readonly editEmitter = output<Readonly<Model>>()
     readonly deleteEmitter = output<Readonly<Model>>()
-    // i don't like it that we expose internal details like the DataSource
-    // to all users of this component. but the components need to update the
-    // data source somehow. maybe this could be a function which takes the
-    // current data of the data source and returns new data instead
-    readonly dataSourceEmitter = output<MatTableDataSource<Model>>()
-
-    readonly dataSource = new MatTableDataSource<Model>()
+    protected readonly dataSource = new MatTableDataSource<Model>()
 
     readonly displayedColumns = computed(() => {
         const columns = this.columns().map(_ => _.attr)
@@ -53,22 +46,14 @@ export class AbstractTableComponent<Model> implements OnInit {
     })
 
     constructor() {
-        effect(onCleanup => {
-            const subscription = this.data$().subscribe(rows => this.dataSource.data = rows)
-            onCleanup(() => subscription.unsubscribe())
+        effect(() => this.dataSource.data = this.rows())
+        effect(() => {
+            this.dataSource.paginator = this.paginator()
+            this.dataSource.sort = this.matSort()
+            this.dataSource.sortingDataAccessor = nestedObjectSortingDataAccessor
         })
-    }
-
-    ngOnInit(): void {
-        this.setupDataSource()
-        this.dataSourceEmitter.emit(this.dataSource)
-    }
-
-    private setupDataSource = () => {
-        this.dataSource.paginator = this.paginator()
-        this.dataSource.sort = this.matSort()
-        this.dataSource.sortingDataAccessor = nestedObjectSortingDataAccessor
-        mapUndefined(this.filterPredicate(), p => this.dataSource.filterPredicate = p)
+        const defaultFilter = this.dataSource.filterPredicate
+        effect(() => this.dataSource.filterPredicate = this.filterPredicate() ?? defaultFilter)
     }
 
     applyFilter(value: string) {
@@ -76,16 +61,7 @@ export class AbstractTableComponent<Model> implements OnInit {
         this.paginator().firstPage()
     }
 
-    onEdit = (model: Model) =>
-        this.editEmitter.emit(model)
-
-    onDelete = (model: Model) => {
-        this.deleteEmitter.emit(model)
-    }
-
-    onSelect = (model: Model) => {
-        if (this.canEdit()) {
-            this.onEdit(model)
-        }
+    onSelect(model: Model) {
+        if (this.canEdit()) this.editEmitter.emit(model)
     }
 }

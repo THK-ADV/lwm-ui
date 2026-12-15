@@ -55,7 +55,7 @@ it('cancels pending requests on navigation and ignores annotations for unrelated
     expect(pending.observed).toBe(false)
     expect(getForStudent.mock.calls).toEqual([['first'], ['second']])
     expect(fixture.nativeElement.textContent).toContain('Gut')
-    expect(fixture.componentInstance.table.value()?.dataSource.data[0].entry.id).toBe('second')
+    expect(fixture.componentInstance.table.value()?.rows[0].entry.id).toBe('second')
 })
 
 it('retries failed reschedules without fetching annotations again', async () => {

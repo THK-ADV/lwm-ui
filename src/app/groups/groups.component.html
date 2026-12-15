@@ -1,8 +1,8 @@
-@if (labwork()) {
+@if (labwork(); as lab) {
     <lwm-abstract-header
-        [headerTitle]="headerTitle()"
+        headerTitle="Gruppen für {{lab.label}}"
         [actionTypes]="actionTypes()"
-        (performAction)="onAction($event.type)">
+        (performAction)="download()">
     </lwm-abstract-header>
     <lwm-card-list
         [cards]="groups()"

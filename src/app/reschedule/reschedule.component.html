@@ -1,16 +1,16 @@
 <h1 mat-dialog-title>{{title}}</h1>
 
 <div class="modalContainer">
-    <form (submit)="onSubmit()">
-        <mat-dialog-content [formGroup]="formGroup">
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+        <mat-dialog-content>
             <mat-form-field class="mat-form-field-modal" color="primary">
                 <mat-label>Datum</mat-label>
                 <div class="lwmDatepicker">
                     <input matInput readonly
                         [matDatepicker]="dp"
-                        [formControl]="dateControl"
+                        formControlName="date"
                         (click)="dp.open()"
-                        (dateChange)="onDateChange($event)">
+                        (dateChange)="selectMode()">
                     <mat-datepicker-toggle matSuffix [for]="dp"></mat-datepicker-toggle>
                 </div>
                 <mat-datepicker [dateClass]="dateCSSClass" #dp color="primary"></mat-datepicker>
@@ -18,7 +18,7 @@
 
             <mat-form-field class="mat-form-field-modal" color="primary">
                 <mat-label>Grund</mat-label>
-                <mat-select [formControl]="reasonControl">
+                <mat-select formControlName="reason">
                     @for (reason of reasons; track reason) {
                         <mat-option [value]="reason">
                             {{reason}}
@@ -27,53 +27,50 @@
                 </mat-select>
             </mat-form-field>
 
-            @switch (datePickedMode()) {
-                @case ('candidate-date') {
-                    <label id="example-radio-group-label">Termin wählen</label>
-                    <mat-radio-group
-                        aria-labelledby="example-radio-group-label"
-                        class="example-radio-group"
-                        (ngModelChange)="reschedulePickerModeDidChange($event)"
-                        [(ngModel)]="reschedulePickerMode"
-                        [ngModelOptions]="{standalone: true}">
-                        @for (m of modes; track m) {
-                            <mat-radio-button
-                                class="example-radio-button"
-                                color="primary"
-                                [value]="m">
-                                {{modeLabel(m)}}
-                            </mat-radio-button>
-                        }
-                    </mat-radio-group>
-                    @switch (reschedulePickerMode()) {
-                        @case ('pick-available') {
-                            <mat-form-field class="mat-form-field-modal" color="primary">
-                                <mat-label>Verfügbare Termine</mat-label>
-                                <mat-select [formControl]="slotPickerControl">
-                                    @for (slot of slots(); track slot) {
-                                        <mat-option [value]="slot">
-                                            {{slotLabel(slot)}}
-                                        </mat-option>
-                                    }
-                                </mat-select>
-                            </mat-form-field>
-                        }
-                        @case ('create-custom') {
-                            <lwm-reschedule-create-own [fg]="formGroup">
-                            </lwm-reschedule-create-own>
-                        }
-                    }
+            @if (slots().length) {
+                <mat-radio-group aria-label="Termin wählen" class="reschedule-modes"
+                                 [value]="mode()" (change)="selectMode($event.value)">
+                    <mat-radio-button value="pick">Aus verfügbaren Terminen wählen</mat-radio-button>
+                    <mat-radio-button value="custom">Neuen Termin erstellen</mat-radio-button>
+                </mat-radio-group>
+                @if (mode() === 'pick') {
+                    <mat-form-field class="mat-form-field-modal">
+                        <mat-label>Verfügbare Termine</mat-label>
+                        <mat-select [formControl]="slot">
+                            @for (candidate of slots(); track candidate) {
+                                <mat-option [value]="candidate">{{slotLabel(candidate)}}</mat-option>
+                            }
+                        </mat-select>
+                    </mat-form-field>
                 }
-                @case ('other-date') {
-                    <lwm-reschedule-create-own [fg]="formGroup">
-                    </lwm-reschedule-create-own>
-                }
+            }
+
+            @if (form.controls.date.value && (!slots().length || mode() === 'custom')) {
+                <mat-form-field class="mat-form-field-modal">
+                    <mat-label>Startzeit</mat-label>
+                    <input matInput type="time" [formControl]="custom.controls.start">
+                    <mat-error>Muss im Format 'HH:mm' angegeben werden</mat-error>
+                </mat-form-field>
+                <mat-form-field class="mat-form-field-modal">
+                    <mat-label>Endzeit</mat-label>
+                    <input matInput type="time" [formControl]="custom.controls.end">
+                    <mat-error>Muss im Format 'HH:mm' angegeben werden</mat-error>
+                </mat-form-field>
+                <mat-form-field class="mat-form-field-modal">
+                    <mat-label>Raum</mat-label>
+                    <mat-select [formControl]="custom.controls.room">
+                        @for (room of rooms | async; track room.id) {
+                            <mat-option [value]="room">{{room.label}}</mat-option>
+                        }
+                    </mat-select>
+                    <mat-error>Raum muss ausgewählt werden</mat-error>
+                </mat-form-field>
             }
         </mat-dialog-content>
 
         <mat-dialog-actions>
-            <button mat-flat-button type="button"type="button" (click)="onCancel()">Abbrechen</button>
-            <button mat-flat-button color="primary" cdkFocusInitial>Termin verschieben</button>
+            <button mat-flat-button type="button" (click)="onCancel()">Abbrechen</button>
+            <button mat-flat-button color="primary" type="submit" [disabled]="form.invalid || (slots().length && !mode())">Termin verschieben</button>
         </mat-dialog-actions>
     </form>
 </div>

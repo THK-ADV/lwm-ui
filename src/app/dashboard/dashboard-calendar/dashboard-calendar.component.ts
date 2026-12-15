@@ -1,126 +1,102 @@
-import {
-  Component,
-  OnInit,
-  computed,
-  input,
-  linkedSignal,
-  output,
-  viewChild
-} from "@angular/core";
-import {
-  CalendarView,
-  ScheduleEntryEvent,
-} from "../../labwork-chain/schedule/view/schedule-view-model";
+import {Component, computed, inject, input, signal, viewChild} from '@angular/core'
+import {ActivatedRoute, Router} from '@angular/router'
+import {FullCalendarComponent, FullCalendarModule} from '@fullcalendar/angular'
+import {CalendarOptions, EventInput} from '@fullcalendar/core'
+import {CalendarView, scheduleEntryEventTitleLong} from '../../labwork-chain/schedule/view/schedule-view-model'
+import {DashboardGroupLabel, StudentDashboard} from '../../models/dashboard.model'
+import {latestReportCardReschedule} from '../../models/report-card-entry-reschedules.model'
+import {ReportCardEntryAtom} from '../../models/report-card-entry.model'
+import {ScheduleEntryAtom} from '../../models/schedule-entry.model'
+import {Semester} from '../../models/semester.model'
+import {calendarRange, TimeRange} from '../../models/time.model'
+import {calendarPlugins} from '../../utils/calendar-plugins'
+import {whiteColor} from '../../utils/colors'
+import {colorForCourse} from '../../utils/course-colors'
+import {firstByKey} from '../../utils/group-by'
 
-import { FullCalendarComponent, FullCalendarModule } from "@fullcalendar/angular";
-import { CalendarOptions } from "@fullcalendar/core";
-import { calendarPlugins } from "../../utils/calendar-plugins";
-import { Semester } from "../../models/semester.model";
-import { minBy } from "../../utils/functions";
+function calendarEvent(slot: TimeRange, courseId: string, title: string, path: string): EventInput {
+    const backgroundColor = colorForCourse(courseId)
+    return {
+        allDay: false,
+        ...calendarRange(slot),
+        title,
+        borderColor: backgroundColor,
+        backgroundColor,
+        textColor: whiteColor(),
+        extendedProps: {path}
+    }
+}
 
 @Component({
-    selector: "lwm-dashboard-calendar",
-    templateUrl: "./dashboard-calendar.component.html",
-    styleUrls: ["./dashboard-calendar.component.scss"],
+    selector: 'lwm-dashboard-calendar',
+    templateUrl: './dashboard-calendar.component.html',
     imports: [FullCalendarModule]
 })
-export class DashboardCalendarComponent<A> implements OnInit {
-  readonly eventTitleFor = input.required<(view: CalendarView, e: Readonly<ScheduleEntryEvent<A>>) => string>();
-  readonly semester = input.required<Semester>();
-  readonly startAtToday = input.required<boolean>();
+export class DashboardCalendarComponent {
+    private readonly route = inject(ActivatedRoute)
+    private readonly router = inject(Router)
+    private readonly calendar = viewChild.required(FullCalendarComponent)
+    private readonly view = signal<CalendarView>('month')
 
-  readonly scheduleEntryEvents = input.required<ScheduleEntryEvent<A>[]>();
+    readonly semester = input.required<Semester>()
+    readonly scheduleEntries = input.required<ScheduleEntryAtom[]>()
+    readonly reportCardEntries = input<StudentDashboard['reportCardEntries']>([])
+    readonly groups = input<DashboardGroupLabel[]>([])
 
-  readonly eventClickEmitter = output<ScheduleEntryEvent<A>>();
+    private readonly groupsByLabwork = computed(() => firstByKey(this.groups(), group => group.labworkId))
 
-// erased generic type parameter to any due to compiler limitations
-  // resets to the input whenever it changes, titles are rewritten when the view changes
-  readonly allDates = linkedSignal<ScheduleEntryEvent<any>[]>(() => this.scheduleEntryEvents());
-
-  readonly calendar = viewChild.required<FullCalendarComponent>("calendar");
-
-  // static options, completed once in ngOnInit (inputs are needed). they are kept
-  // referentially stable so that FullCalendar's per-option diff only sees changed events.
-  private baseOptions: CalendarOptions = {
-    plugins: calendarPlugins,
-    initialView: "dayGridMonth",
-    locale: "de",
-    editable: true,
-    nowIndicator: false,
-    weekends: false,
-    firstDay: 1,
-    headerToolbar: {
-      left: "month list today",
-      center: "title",
-      right: "prev next",
-    },
-    dayHeaderFormat: { weekday: "long" },
-    eventTimeFormat: {
-      hour: "2-digit",
-      minute: "2-digit",
-      omitZeroMinute: false,
-      meridiem: false,
-    },
-    weekNumbers: true,
-  };
-
-  // a new options object whenever the events change, so that the template binding re-evaluates
-  // and FullCalendar's ngDoCheck picks up the new events (also when changed from FullCalendar callbacks)
-  readonly calendarOptions = computed<CalendarOptions>(() => ({
-    ...this.baseOptions,
-    events: this.allDates(),
-  }));
-
-  ngOnInit(): void {
-    this.baseOptions = {
-      ...this.baseOptions,
-      customButtons: {
-        today: { text: "Heute", click: this.goToToday },
-        month: { text: "Monat", click: this.showMonthView },
-        list: { text: "Liste", click: this.showListView },
-      },
-      validRange: {
-        start: this.semester().start,
-        end: this.semester().end,
-      },
-      initialDate: this.startDate(),
-      eventClick: (arg) => {
-        const event = arg.event as ScheduleEntryEvent<any>;
-        this.eventClickEmitter.emit(event);
-      },
-    };
-  }
-
-  goToToday = () => {
-    this.calendar().getApi().gotoDate(new Date());
-  };
-
-  showMonthView = () => {
-    this.updateTitle("month");
-    this.calendar().getApi().changeView("dayGridMonth");
-  };
-
-  showListView = () => {
-    this.updateTitle("list");
-    this.calendar().getApi().changeView("listWeek");
-  };
-
-  private startDate = (): Date => {
-    if (this.startAtToday()) {
-      return new Date();
+    private reportTitle(entry: ReportCardEntryAtom): string {
+        const group = this.groupsByLabwork().get(entry.labwork.id)
+        const title = `#${entry.assignmentIndex + 1} ${entry.labwork.label} in ${entry.room.label}`
+        return this.view() === 'month'
+            ? title + (group ? ` (Grp. ${group.groupLabel})` : '')
+            : `${title}: ${entry.label}` + (group ? ` Gruppe ${group.groupLabel}` : '')
     }
 
-    const min = minBy(
-      this.scheduleEntryEvents(),
-      (lhs, rhs) => lhs.start.getTime() < rhs.start.getTime()
-    )?.start;
-    return min ?? new Date();
-  };
+    private readonly events = computed(() => [
+        ...this.reportCardEntries().map(([entry, moves]) => calendarEvent(
+            latestReportCardReschedule(moves) ?? entry,
+            entry.labwork.course,
+            this.reportTitle(entry),
+            `reportCards/labworks/${entry.labwork.id}/students/${entry.student.id}`
+        )),
+        ...this.scheduleEntries().map(entry => calendarEvent(
+            entry,
+            entry.labwork.course.id,
+            scheduleEntryEventTitleLong(this.view(), entry),
+            `courses/${entry.labwork.course.id}/scheduleEntries/${entry.id}`
+        ))
+    ])
 
-  private updateTitle = (view: CalendarView) => {
-    this.allDates.update((dates) => dates.map((d) => ({
-      ...d,
-      title: this.eventTitleFor()(view, d),
-    })));
-  };
+    // Keep FullCalendar's configuration stable when only the events change.
+    private readonly options: CalendarOptions = {
+        plugins: calendarPlugins,
+        initialView: 'dayGridMonth',
+        locale: 'de',
+        editable: true,
+        weekends: false,
+        firstDay: 1,
+        weekNumbers: true,
+        headerToolbar: {left: 'month list today', center: 'title', right: 'prev next'},
+        dayHeaderFormat: {weekday: 'long'},
+        eventTimeFormat: {hour: '2-digit', minute: '2-digit', omitZeroMinute: false, meridiem: false},
+        customButtons: {
+            today: {text: 'Heute', click: () => this.calendar().getApi().today()},
+            month: {text: 'Monat', click: () => this.changeView('month')},
+            list: {text: 'Liste', click: () => this.changeView('list')}
+        },
+        eventClick: ({event}) => this.router.navigate([event.extendedProps.path], {relativeTo: this.route})
+    }
+
+    private readonly validRange = computed(() => ({start: this.semester().start, end: this.semester().end}))
+    readonly calendarOptions = computed<CalendarOptions>(() => ({
+        ...this.options,
+        validRange: this.validRange(),
+        events: this.events()
+    }))
+
+    private changeView(view: CalendarView) {
+        this.view.set(view)
+        this.calendar().getApi().changeView(view === 'month' ? 'dayGridMonth' : 'listWeek')
+    }
 }

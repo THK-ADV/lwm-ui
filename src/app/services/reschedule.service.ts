@@ -2,7 +2,7 @@ import {Injectable, inject} from '@angular/core'
 import {atomicParams, HttpService} from './http.service'
 import {Observable} from 'rxjs'
 import {map} from 'rxjs/operators'
-import {convertManyReportCardRescheduledAtomJSON, mapReportCardRescheduledAtomJSON} from '../utils/http-utils'
+import {mapReportCardRescheduledAtomJSON} from '../utils/http-utils'
 import {
     ReportCardRescheduledAtom,
     ReportCardRescheduledAtomJSON,
@@ -25,5 +25,5 @@ export class RescheduleService {
 
     all = (reportCardEntryId: string): Observable<ReportCardRescheduledAtom[]> =>
         this.http.getAll<ReportCardRescheduledAtomJSON>(`reportCardEntries/${reportCardEntryId}/reportCardReschedules`, atomicParams)
-            .pipe(map(convertManyReportCardRescheduledAtomJSON))
+            .pipe(map(rows => rows.map(mapReportCardRescheduledAtomJSON)))
 }

@@ -1,20 +1,17 @@
-import {Component, DestroyRef, OnInit, inject} from '@angular/core'
+import {Component, DestroyRef, inject} from '@angular/core'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {ReportCardEntryTypeService} from '../services/report-card-entry-type.service'
 import {ActivatedRoute} from '@angular/router'
 import {params} from '../resolver/course-labwork-param-resolver'
-import {userAuths} from '../security/user-authority-resolver'
-import {hasAnyRole} from '../utils/role-checker'
-import {UserRole} from '../models/role.model'
 import {AssignmentEntriesService} from '../services/assignment-entries.service'
-import {identity, Observable, of} from 'rxjs'
+import {Observable} from 'rxjs'
 import {AssignmentEntry, AssignmentEntryType} from '../models/assignment-plan.model'
 import {FormControl, FormGroup, Validators, ReactiveFormsModule, FormsModule} from '@angular/forms'
-import {partitionWith, subscribe} from '../utils/functions'
+import {partitionWith} from '../utils/functions'
 import {User} from '../models/user.model'
 import {ReportCardEntryService} from '../services/report-card-entry.service'
 import {map} from 'rxjs/operators'
-import {groupBy, mapMap} from '../utils/group-by'
+import {firstByKey} from '../utils/group-by'
 import {openConfirmationDialog} from '../shared-dialogs/dialog-open-combinator'
 import {MatDialog, MatDialogContent, MatDialogActions} from '@angular/material/dialog'
 import {ConfirmDialogComponent} from '../shared-dialogs/confirm-dialog/confirm-dialog.component'
@@ -36,7 +33,7 @@ import {AbstractHeaderComponent} from '../abstract-header/abstract-header.compon
     styleUrls: ['./report-card-entry-type-batch-update.component.scss'],
     imports: [AbstractHeaderComponent, ReactiveFormsModule, FormsModule, MatDialogContent, MatFormField, MatLabel, MatSelect, MatOption, MatInput, MatHint, MatDialogActions, MatButton, AsyncPipe, SortPipe]
 })
-export class ReportCardEntryTypeBatchUpdateComponent implements OnInit {
+export class ReportCardEntryTypeBatchUpdateComponent {
     private readonly entryTypeService = inject(ReportCardEntryTypeService)
     private readonly labworkService = inject(LabworkService)
     private readonly assignmentEntryService = inject(AssignmentEntriesService)
@@ -55,7 +52,6 @@ export class ReportCardEntryTypeBatchUpdateComponent implements OnInit {
 
     private readonly labworkId: string
     private readonly courseId: string
-    private readonly hasPermission: boolean
     readonly assignmentEntries: Observable<AssignmentEntry[]>
     readonly students: Observable<User[]>
     readonly labwork: Observable<LabworkAtom>
@@ -70,12 +66,11 @@ export class ReportCardEntryTypeBatchUpdateComponent implements OnInit {
         const p = params(this.route)
         this.labworkId = p.labwork
         this.courseId = p.course
-        this.hasPermission = hasAnyRole(userAuths(this.route), UserRole.courseManager, UserRole.courseAssistant, UserRole.courseAssistant)
 
         this.labwork = this.labworkService.get(p.course, p.labwork)
-        this.assignmentEntries = this.assignmentEntryService.getAllWithFilter(p.course, {attribute: 'labwork', value: p.labwork})
+        this.assignmentEntries = this.assignmentEntryService.getAll(p.course, p.labwork)
         this.students = this.reportCardEntryService.getAllWithFilter(p.course, {attribute: 'labwork', value: p.labwork}).pipe(
-            map(xs => mapMap(groupBy(xs, e => e.student.id), (_, v) => v[0].student))
+            map(rows => Array.from(firstByKey(rows, e => e.student.id).values(), e => e.student))
         )
 
         this.assignmentEntryFc = new FormControl(undefined, Validators.required)
@@ -90,11 +85,6 @@ export class ReportCardEntryTypeBatchUpdateComponent implements OnInit {
         })
     }
 
-    ngOnInit(): void {
-
-    }
-
-
     entryTypes = () =>
         (this.assignmentEntryFc.value as AssignmentEntry).types
 
@@ -108,7 +98,6 @@ export class ReportCardEntryTypeBatchUpdateComponent implements OnInit {
 
         return false
     }
-
 
     entryTypeValues = () => {
         switch ((this.entryTypeFc.value as AssignmentEntryType).entryType) {
@@ -150,10 +139,11 @@ export class ReportCardEntryTypeBatchUpdateComponent implements OnInit {
     private validateStudents = (students: User[]) => {
         const gmids = (this.studentsFc.value as string).split(',')
 
-        const [valid, invalid] = partitionWith(gmids, gmid => students.find(s => s.systemId.toLowerCase() === gmid.toLowerCase()))
+        const bySystemId = firstByKey(students, student => student.systemId.toLowerCase())
+        const [valid, invalid] = partitionWith(gmids, gmid => bySystemId.get(gmid.toLowerCase()))
 
         if (valid.length === 0) {
-            const dialogRef = ConfirmDialogComponent.instance(
+            ConfirmDialogComponent.instance(
                 this.dialog,
                 {
                     title: 'Keine validen Studierende gefunden',
@@ -163,8 +153,6 @@ export class ReportCardEntryTypeBatchUpdateComponent implements OnInit {
                     }
                 }
             )
-
-            subscribe(openConfirmationDialog(dialogRef, of).pipe(takeUntilDestroyed(this.destroyRef)), identity)
             return
         }
 
@@ -187,7 +175,7 @@ export class ReportCardEntryTypeBatchUpdateComponent implements OnInit {
     }
 
     private go = ($: Observable<number>) =>
-        subscribe($.pipe(takeUntilDestroyed(this.destroyRef)), number => this.alertService.reportSuccess(`${number} Einträge aktualisiert`))
+        $.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(number => this.alertService.reportSuccess(`${number} Einträge aktualisiert`))
 
     private update = (students: User[]): Observable<number> =>
         this.entryTypeService.updateMany(

@@ -8,7 +8,7 @@
     @if (labworks.hasValue()) {
         <lwm-abstract-header
             headerTitle="Praktika"
-            [actionTypes]="hasPermission() ? [{type: 'create', label: undefined}] : []"
+            [actionTypes]="hasPermission() ? [{type: 'create'}] : []"
             (performAction)="openUpdateDialog()">
         </lwm-abstract-header>
         <mat-accordion>

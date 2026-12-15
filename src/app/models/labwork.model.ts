@@ -24,23 +24,8 @@ export interface LabworkAtom {
     id: string
 }
 
-export interface LabworkAtomJSON {
-    label: string
-    description: string
+export interface LabworkAtomJSON extends Omit<LabworkAtom, 'semester'> {
     semester: SemesterJSON
-    course: CourseAtom
-    degree: Degree
-    subscribable: boolean
-    published: boolean
-    id: string
 }
 
-export interface LabworkProtocol {
-    label: string
-    description: string
-    semester: string
-    course: string
-    degree: string
-    subscribable: boolean
-    published: boolean
-}
+export type LabworkProtocol = Omit<Labwork, 'id'>

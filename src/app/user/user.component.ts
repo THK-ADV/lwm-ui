@@ -1,3 +1,4 @@
+import {toSignal} from '@angular/core/rxjs-interop'
 import {Component, inject} from '@angular/core'
 import {TableHeaderColumn} from '../abstract-crud/abstract-crud.component'
 import {catchError, EMPTY, startWith, Subject, switchMap} from 'rxjs'
@@ -24,10 +25,10 @@ export class UserComponent {
     private readonly alertService = inject(AlertService)
 
     private readonly refresh = new Subject<void>()
-    readonly users$ = this.refresh.pipe(
+    readonly users = toSignal(this.refresh.pipe(
         startWith(undefined),
         switchMap(() => this.service.getAllAtomic().pipe(catchError(() => EMPTY)))
-    )
+    ), {initialValue: []})
     columns: TableHeaderColumn[]
 
     constructor() {

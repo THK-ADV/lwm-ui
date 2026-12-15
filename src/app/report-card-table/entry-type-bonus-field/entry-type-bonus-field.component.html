@@ -3,6 +3,6 @@
         <input matInput
             type="number"
             [formControl]="fc"
-            (focusout)="focusOut($event.target.value, fc)">
+            (focusout)="fc.value === null && resetValue()">
     </mat-form-field>
 }

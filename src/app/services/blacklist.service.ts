@@ -1,11 +1,10 @@
 import {Injectable, inject} from '@angular/core'
 import {Observable} from 'rxjs'
-import {AbstractCRUDService} from '../abstract-crud/abstract-crud.service'
 import {Blacklist, BlacklistJSON, BlacklistProtocol} from '../models/blacklist.model'
 import {HttpService, PartialResult} from './http.service'
 import {map} from 'rxjs/operators'
 import {applyFilter} from './http.filter'
-import {convertManyBlacklists, mapBlacklistJSON} from '../utils/http-utils'
+import {mapTimeRange} from '../utils/http-utils'
 
 interface BlacklistFilter {
     attribute: 'global' | 'since' | 'until'
@@ -21,7 +20,7 @@ export interface BlacklistRangeProtocol {
 @Injectable({
     providedIn: 'root'
 })
-export class BlacklistService implements AbstractCRUDService<BlacklistProtocol, Blacklist> {
+export class BlacklistService {
     private http = inject(HttpService)
 
     private path = 'blacklists'
@@ -30,33 +29,29 @@ export class BlacklistService implements AbstractCRUDService<BlacklistProtocol, 
 
     getAllWithFilter = (...filter: BlacklistFilter[]): Observable<Blacklist[]> => this.http
         .getAll<BlacklistJSON>(this.path, applyFilter(filter))
-        .pipe(map(convertManyBlacklists))
-
-    getAll = (): Observable<Blacklist[]> => this.http
-        .getAll<BlacklistJSON>(this.path)
-        .pipe(map(convertManyBlacklists))
+        .pipe(map(rows => rows.map(mapTimeRange)))
 
     download = (year: number): Observable<PartialResult<Blacklist>> => this.http
         .create<Object, PartialResult<BlacklistJSON>>(this.downloadPath(year), {})
-        .pipe(map(pr => ({...pr, created: convertManyBlacklists(pr.created)})))
+        .pipe(map(pr => ({...pr, created: pr.created.map(mapTimeRange)})))
 
     preview = (year: number): Observable<Blacklist[]> => this.http
         .getAll<BlacklistJSON>(this.downloadPath(year))
-        .pipe(map(convertManyBlacklists))
+        .pipe(map(rows => rows.map(mapTimeRange)))
 
     delete = (id: string): Observable<Blacklist> => this.http
-        .delete<BlacklistJSON>(this.path, id)
-        .pipe(map(mapBlacklistJSON))
+        .deleteById<BlacklistJSON>(this.path, id)
+        .pipe(map(mapTimeRange))
 
     create = (protocol: BlacklistProtocol): Observable<Blacklist> => this.http
         .create<BlacklistProtocol, BlacklistJSON>(this.path, protocol)
-        .pipe(map(mapBlacklistJSON))
+        .pipe(map(mapTimeRange))
 
     createFromRange = (range: BlacklistRangeProtocol): Observable<Blacklist[]> => this.http
         .create<BlacklistRangeProtocol, BlacklistJSON[]>(`${this.path}/range`, range)
-        .pipe(map(convertManyBlacklists))
+        .pipe(map(rows => rows.map(mapTimeRange)))
 
     update = (protocol: BlacklistProtocol, id: string): Observable<Blacklist> => this.http
-        .put<BlacklistProtocol, BlacklistJSON>(this.path, id, protocol)
-        .pipe(map(mapBlacklistJSON))
+        .putById<BlacklistProtocol, BlacklistJSON>(this.path, id, protocol)
+        .pipe(map(mapTimeRange))
 }

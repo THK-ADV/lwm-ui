@@ -1,38 +1,34 @@
 import {ScheduleEntryGen, ScheduleEntryGenProtocol, ScheduleEntryService} from '../../../services/schedule-entry.service'
 import {scheduleEntryEventTitleShort, ScheduleEntryEvent, ScheduleEntryProps} from '../view/schedule-view-model'
 import {color, whiteColor} from '../../../utils/colors'
-import {Time} from '../../../models/time.model'
-import {_groupBy, isEmpty} from '../../../utils/functions'
-import {EMPTY, identity, Observable} from 'rxjs'
+import {calendarRange} from '../../../models/time.model'
+import {EMPTY, Observable} from 'rxjs'
 import {ScheduleEntryAtom} from '../../../models/schedule-entry.model'
 import {format, formatTime} from '../../../utils/lwmdate-adapter'
-import {ReportCardEntryService} from '../../../services/report-card-entry.service'
 
 export const makeScheduleEntryEvents = (entries: Readonly<ScheduleEntryGen[]>): ScheduleEntryEvent<ScheduleEntryProps>[] => {
-    const rooms = Object.keys(_groupBy(entries.flatMap(s => s.room), identity))
-    return entries.map(makeScheduleEntryEvent(rooms))
-}
+    // Retain the existing numbering for both numeric and UUID room IDs.
+    const roomNumbers: Record<string, number> = Object.create(null)
+    for (const entry of entries) roomNumbers[entry.room] = 0
+    Object.keys(roomNumbers).forEach((room, i) => roomNumbers[room] = i + 1)
 
-const makeScheduleEntryEvent = (rooms: string[]): (e: ScheduleEntryGen) => ScheduleEntryEvent<ScheduleEntryProps> => {
-    return e => {
-        const backgroundColor = color('primary')
-        const foregroundColor = whiteColor()
+    const backgroundColor = color('primary')
+    return entries.map(e => {
         const props = {
-            supervisorLabel: `${e.supervisor.length.toString()} Betreuer`,
-            roomLabel: `Raum ${rooms.indexOf(e.room) + 1}`,
+            supervisorLabel: `${e.supervisor.length} Betreuer`,
+            roomLabel: `Raum ${roomNumbers[e.room]}`,
             group: e.group
         }
         return {
             allDay: false,
-            start: Time.withNewDate(e.date, e.start).date,
-            end: Time.withNewDate(e.date, e.end).date,
+            ...calendarRange(e),
             title: scheduleEntryEventTitleShort('month', props),
             borderColor: backgroundColor,
-            backgroundColor: backgroundColor,
-            textColor: foregroundColor,
+            backgroundColor,
+            textColor: whiteColor(),
             extendedProps: props
         }
-    }
+    })
 }
 
 export const createSchedule = (
@@ -41,27 +37,9 @@ export const createSchedule = (
     entries: Readonly<ScheduleEntryGen[]>,
     service: ScheduleEntryService
 ): Observable<ScheduleEntryAtom[]> => {
-    if (isEmpty(entries)) {
-        return EMPTY
-    } else {
-        return service.create(
-            courseId,
-            {labwork: labworkId, entries: scheduleEntryGenProtocol(entries)}
-        )
-    }
+    if (!entries.length) return EMPTY
+    return service.create(courseId, {labwork: labworkId, entries: scheduleEntryGenProtocol(entries)})
 }
-
-export const deleteSchedule = (
-    courseId: string,
-    labworkId: string,
-    service: ScheduleEntryService
-): Observable<unknown> => service.delete(courseId, labworkId)
-
-export const deleteReportCardEntries = (
-    courseId: string,
-    labworkId: string,
-    service: ReportCardEntryService
-): Observable<unknown> => service.delete(courseId, labworkId)
 
 const scheduleEntryGenProtocol = (
     xs: Readonly<ScheduleEntryGen[]>

@@ -1,16 +1,15 @@
 import {Injectable, inject} from '@angular/core'
-import {AbstractCRUDService} from '../abstract-crud/abstract-crud.service'
 import {Observable} from 'rxjs'
 import {HttpService} from './http.service'
 import {map, take} from 'rxjs/operators'
 import {Semester, SemesterJSON, SemesterProtocol} from '../models/semester.model'
 import {HttpParams} from '@angular/common/http'
-import {convertManySemesters, mapSemesterJSON} from '../utils/http-utils'
+import {mapSemesterJSON} from '../utils/http-utils'
 
 @Injectable({
     providedIn: 'root'
 })
-export class SemesterService implements AbstractCRUDService<SemesterProtocol, Semester> {
+export class SemesterService {
     private http = inject(HttpService)
 
     private path = 'semesters'
@@ -22,15 +21,15 @@ export class SemesterService implements AbstractCRUDService<SemesterProtocol, Se
         .create<SemesterProtocol, SemesterJSON>(this.path, protocol)
         .pipe(map(mapSemesterJSON))
 
-    delete = (id: string): Observable<Semester> => this.http.delete(this.path, id)
+    delete = (id: string): Observable<Semester> => this.http.deleteById(this.path, id)
 
     getAll = (): Observable<Semester[]> => this.getAll0()
 
     update = (protocol: SemesterProtocol, id: string): Observable<Semester> => this.http
-        .put<SemesterProtocol, SemesterJSON>(this.path, id, protocol)
+        .putById<SemesterProtocol, SemesterJSON>(this.path, id, protocol)
         .pipe(map(mapSemesterJSON))
 
     private getAll0 = (params?: HttpParams): Observable<Semester[]> => this.http
         .getAll<SemesterJSON>(this.path, params)
-        .pipe(map(convertManySemesters))
+        .pipe(map(rows => rows.map(mapSemesterJSON)))
 }

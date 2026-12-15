@@ -10,12 +10,6 @@ const isFastForward = (int: number) => int === 3201
 
 const isFired = (int: number) => int === 3207
 
-export const fastForwarded = (evals: ReportCardEvaluationJSON[]): boolean =>
-    evals.every(_ => isFastForward(_.int))
-
-export const fired = (evals: ReportCardEvaluationJSON[]): boolean =>
-    evals.every(_ => isFired(_.int))
-
 export const explicitEvaluationKind = (evals: Readonly<ReportCardEvaluationAtom[]>): ExplicitEvaluationKind | undefined => {
     if (evals.every(_ => isFastForward(_.int))) {
         return 'fastForward'
@@ -35,15 +29,6 @@ export interface ReportCardEvaluationPattern {
 }
 
 export type ReportCardEvaluationPatternProtocol = Omit<ReportCardEvaluationPattern, 'id'>
-
-export interface ReportCardEvaluationJSON {
-    student: string,
-    label: string,
-    bool: boolean,
-    int: number,
-    lastModified: string,
-    id: string
-}
 
 export interface ReportCardEvaluationAtomJSON {
     student: Student,

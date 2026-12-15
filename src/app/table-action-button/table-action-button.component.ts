@@ -1,5 +1,5 @@
 import {Component, input, output} from '@angular/core'
-import {LWMAction, LWMActionType} from './lwm-actions'
+import {actions, LWMActionType} from './lwm-actions'
 import {MatIcon} from '@angular/material/icon'
 import {MatTooltip} from '@angular/material/tooltip'
 import {MatButton} from '@angular/material/button'
@@ -10,8 +10,9 @@ import {MatButton} from '@angular/material/button'
     styleUrls: ['./table-action-button.component.scss'],
     imports: [MatButton, MatTooltip, MatIcon]
 })
-export class TableActionButtonComponent { // TODO apply this everywhere
+export class TableActionButtonComponent {
 
-    readonly actions = input.required<LWMAction[]>()
+    readonly definitions = actions
+    readonly actions = input.required<readonly LWMActionType[]>()
     readonly performAction = output<LWMActionType>()
 }

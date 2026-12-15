@@ -1,14 +1,14 @@
 <div class="abstractTableMainTitle">
     <h1>{{headerTitle()}}</h1>
     <span>
-        @for (action of actions(); track $index) {
+        @for (action of actionTypes(); track $index) {
             <button
                 mat-flat-button
-                [color]="action.action.color"
-                (click)="onClick(action)"
-                [matTooltip]="action.action.tooltipName"
+                [color]="actions[action.type].color"
+                (click)="performAction.emit(action)"
+                [matTooltip]="actions[action.type].tooltipName"
                 matTooltipPosition="below">
-                <mat-icon>{{action.action.iconName}}</mat-icon>
+                <mat-icon>{{actions[action.type].iconName}}</mat-icon>
                 @if (action.label) {
                     {{action.label}}
                 }

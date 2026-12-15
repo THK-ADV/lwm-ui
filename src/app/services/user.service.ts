@@ -16,26 +16,6 @@ export interface BuddyResult {
     message: string
 }
 
-export interface StudentProtocol {
-    systemId: string
-    lastname: string
-    firstname: string
-    email: string
-    registrationId: string
-    enrollment: string
-}
-
-export interface EmployeeProtocol {
-    systemId: string
-    lastname: string
-    firstname: string
-    email: string
-}
-
-export const isStudentProtocol = (any: any): any is StudentProtocol => {
-    return (any as StudentProtocol)?.enrollment !== undefined
-}
-
 export interface Buddy {
     systemId: string
     id: string
@@ -69,7 +49,7 @@ export class UserService {
         this.http.getAll(this.path, atomicParams)
 
     buddy = (labworkId: string, applicantId: string, buddySystemId: string) =>
-        this.http.get_<BuddyResult>(`labworks/${labworkId}/${this.path}/${applicantId}/buddies/${buddySystemId}`)
+        this.http.get<BuddyResult>(`labworks/${labworkId}/${this.path}/${applicantId}/buddies/${buddySystemId}`)
 
     createFromToken = (): Observable<User> =>
         this.http.create(this.path, {}, nonAtomicParams)

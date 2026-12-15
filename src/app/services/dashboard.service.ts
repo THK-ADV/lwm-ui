@@ -6,18 +6,11 @@ import {SemesterJSON} from '../models/semester.model'
 import {Employee, StudentAtom} from '../models/user.model'
 import {CourseAtom} from '../models/course.model'
 import {ScheduleEntryAtomJSON} from '../models/schedule-entry.model'
-import {
-    convertManyLabworks,
-    convertManyReportCardRescheduledAtomJSON,
-    convertManyScheduleEntries,
-    mapReportCardEntryAtomJSON,
-    mapSemesterJSON
-} from '../utils/http-utils'
+import {mapLabworkJSON, mapReportCardRescheduledAtomJSON, mapSemesterJSON, mapTimeRange} from '../utils/http-utils'
 import {map} from 'rxjs/operators'
 import {LabworkAtomJSON} from '../models/labwork.model'
 import {LabworkApplicationAtom} from '../models/labwork.application.model'
 import {ReportCardEntryAtomJSON} from '../models/report-card-entry.model'
-import {applyFilter} from './http.filter'
 import {ReportCardRescheduledAtomJSON} from '../models/report-card-rescheduled.model'
 
 interface DashboardJSON {
@@ -41,40 +34,34 @@ interface StudentDashboardJSON extends DashboardJSON {
     scheduleEntries: ScheduleEntryAtomJSON[]
 }
 
-interface DashboardHttpFilter {
-    attribute: 'ownEntriesOnly' | 'entriesSinceNow'
-    value: string
-}
-
 @Injectable({
     providedIn: 'root'
 })
 export class DashboardService {
-    private http = inject(HttpService)
+    private readonly http = inject(HttpService)
 
-    private readonly path = 'dashboard'
-
-    getStudentDashboard = (...filter: DashboardHttpFilter[]): Observable<StudentDashboard> =>
-        this.http.get_<StudentDashboardJSON>(this.path, applyFilter(filter, atomicParams))
+    getStudentDashboard = (): Observable<StudentDashboard> =>
+        this.http.get<StudentDashboardJSON>('dashboard', atomicParams.set('entriesSinceNow', false))
             .pipe(map(this.studentDashboardFromJSON))
 
-    getEmployeeDashboard = (...filter: DashboardHttpFilter[]): Observable<EmployeeDashboard> =>
-        this.http.get_<EmployeeDashboardJSON>(this.path, applyFilter(filter, atomicParams))
+    getEmployeeDashboard = (ownEntriesOnly: boolean): Observable<EmployeeDashboard> =>
+        this.http.get<EmployeeDashboardJSON>('dashboard',
+            atomicParams.set('ownEntriesOnly', ownEntriesOnly).set('entriesSinceNow', false))
             .pipe(map(this.employeeDashboardFromJSON))
 
     private employeeDashboardFromJSON = (x: EmployeeDashboardJSON): EmployeeDashboard => ({
         ...x,
         semester: mapSemesterJSON(x.semester),
-        scheduleEntries: convertManyScheduleEntries(x.scheduleEntries)
+        scheduleEntries: x.scheduleEntries.map(mapTimeRange)
     })
 
     private studentDashboardFromJSON = (x: StudentDashboardJSON): StudentDashboard => ({
         ...x,
         semester: mapSemesterJSON(x.semester),
-        labworks: convertManyLabworks(x.labworks),
+        labworks: x.labworks.map(mapLabworkJSON),
         reportCardEntries: x.reportCardEntries.map(([e, rs]) =>
-            [mapReportCardEntryAtomJSON(e), convertManyReportCardRescheduledAtomJSON(rs)]
+            [mapTimeRange(e), rs.map(mapReportCardRescheduledAtomJSON)]
         ),
-        scheduleEntries: convertManyScheduleEntries(x.scheduleEntries)
+        scheduleEntries: x.scheduleEntries.map(mapTimeRange)
     })
 }

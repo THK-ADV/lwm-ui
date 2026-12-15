@@ -1,58 +1,53 @@
-import {Component, DestroyRef, OnInit, computed, inject, signal} from '@angular/core'
-import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
+import {Component, computed, inject} from '@angular/core'
+import {toSignal} from '@angular/core/rxjs-interop'
 import {DashboardService} from '../../services/dashboard.service'
-import {StudentDashboard} from '../../models/dashboard.model'
-import {distinctBy, filterIsDefined, subscribe} from '../../utils/functions'
+import {firstByKey} from '../../utils/group-by'
 import {CourseAtom} from '../../models/course.model'
 import {ActivatedRoute, Router} from '@angular/router'
-import {StudentDashboardEvalsComponent} from './student-dashboard-evals/student-dashboard-evals.component'
-import {StudentDashboardCalComponent} from './student-dashboard-cal/student-dashboard-cal.component'
+import {DashboardCalendarComponent} from '../dashboard-calendar/dashboard-calendar.component'
 import {DashboardCalLegendComponent} from '../dashboard-cal-legend/dashboard-cal-legend.component'
-import {StudentDashboardApplicationComponent} from './student-dashboard-application/student-dashboard-application.component'
+import {ApplicationListComponent} from '../../application-list/application-list.component'
+import {catchError, EMPTY} from 'rxjs'
 
 @Component({
     selector: 'app-student-dashboard',
     templateUrl: './student-dashboard.component.html',
     styleUrls: ['./student-dashboard.component.scss'],
-    imports: [StudentDashboardApplicationComponent, DashboardCalLegendComponent, StudentDashboardCalComponent, StudentDashboardEvalsComponent]
+    imports: [ApplicationListComponent, DashboardCalLegendComponent, DashboardCalendarComponent]
 })
-export class StudentDashboardComponent implements OnInit {
+export class StudentDashboardComponent {
     private readonly service = inject(DashboardService)
     private readonly router = inject(Router)
     private readonly route = inject(ActivatedRoute)
-    private readonly destroyRef = inject(DestroyRef)
 
-    readonly dashboard = signal<StudentDashboard | undefined>(undefined)
-    readonly courses = computed<CourseAtom[]>(() => {
-        const d = this.dashboard()
-        return d ? this.dashboardCourses(d) : []
+    readonly dashboard = toSignal(this.service.getStudentDashboard().pipe(catchError(() => EMPTY)))
+    private readonly applications = computed(() =>
+        firstByKey(this.dashboard()?.labworkApplications ?? [], app => app.labwork.course.id)
+    )
+    readonly courses = computed(() => {
+        const dashboard = this.dashboard()
+        if (!dashboard) return []
+
+        const schedule = firstByKey(dashboard.scheduleEntries, entry => entry.labwork.course.id)
+        const courses = Array.from(schedule.values(), entry => entry.labwork.course)
+        const applications = this.applications()
+        const reports = new Set(dashboard.reportCardEntries.map(([entry]) => entry.labwork.course))
+        for (const id of reports) {
+            const app = applications.get(id)
+            if (app) courses.push(app.labwork.course)
+        }
+        return courses
     })
 
-    ngOnInit() {
-        subscribe(
-            this.service.getStudentDashboard({attribute: 'entriesSinceNow', value: 'false'}).pipe(takeUntilDestroyed(this.destroyRef)),
-            d => this.dashboard.set(d)
-        )
-    }
-
-    private dashboardCourses = (d: StudentDashboard): CourseAtom[] => {
-        const sCourses = distinctBy(d.scheduleEntries, s => s.labwork.course.id)
-            .map(a => a.labwork.course)
-        const rCourses = distinctBy(d.reportCardEntries, ([e]) => e.labwork.course)
-            .map(([e]) => d.labworkApplications.find(_ => _.labwork.course.id === e.labwork.course)?.labwork?.course)
-
-        return sCourses.concat(filterIsDefined(rCourses))
-    }
-
     routeToReportCards = (course: CourseAtom) => {
-        const app = this.dashboard()?.labworkApplications.find(a => a.labwork.course.id === course.id)
+        const app = this.applications().get(course.id)
 
-        if (!app) { // students can only route to their report-cards. thus, an applicant must exists.
+        if (!app) {
             return
         }
 
         this.router.navigate(
-            [`reportCards/labworks/${app.labwork.id}/students/${app.applicant.id}`,],
+            [`reportCards/labworks/${app.labwork.id}/students/${app.applicant.id}`],
             {relativeTo: this.route}
         )
     }

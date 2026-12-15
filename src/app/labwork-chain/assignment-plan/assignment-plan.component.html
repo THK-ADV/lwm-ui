@@ -1,0 +1,60 @@
+<lwm-abstract-header
+    [headerTitle]="headerTitle()"
+    [actionTypes]="actions()"
+    (performAction)="onCreate()" />
+
+<div class="mat-elevation-z2">
+    <table mat-table [dataSource]="rows()">
+
+        @for (column of columns; track column) {
+            <ng-container [matColumnDef]="column.attr">
+                <th mat-header-cell *matHeaderCellDef>{{column.title}}</th>
+                <td mat-cell *matCellDef="let element">
+                    @switch (column.attr) {
+                        @case ('entryTypes') {
+                            <span>
+                                <mat-chip-set>
+                                    @for (type of element.types; track type) {
+                                        <mat-chip>
+                                            {{type.entryType}}
+                                        </mat-chip>
+                                    }
+                                </mat-chip-set>
+                            </span>
+                        }
+                        @case ('index') {
+                            <span>
+                                {{element[column.attr] + 1}}
+                            </span>
+                        }
+                        @default {
+                            <span>
+                                {{element[column.attr]}}
+                            </span>
+                        }
+                    }
+                </td>
+            </ng-container>
+        }
+
+        <ng-container matColumnDef="action">
+            <th mat-header-cell *matHeaderCellDef></th>
+            <td mat-cell *matCellDef="let element" (click)="$event.stopPropagation()">
+                @if (canEdit()) {
+                    <button mat-stroked-button color="primary" (click)="onEdit(element)"
+                        matTooltip="Bearbeiten" matTooltipPosition="left">
+                        <mat-icon>edit</mat-icon>
+                    </button>
+                    <button mat-stroked-button color="warn" (click)="onDelete(element)"
+                        matTooltip="Löschen"
+                        matTooltipPosition="right">
+                        <mat-icon>delete</mat-icon>
+                    </button>
+                }
+            </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;" (click)="canEdit() && onEdit(row)"></tr>
+    </table>
+</div>

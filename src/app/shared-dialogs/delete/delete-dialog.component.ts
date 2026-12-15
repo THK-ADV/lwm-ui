@@ -1,4 +1,4 @@
-import {Component, OnInit, inject} from '@angular/core'
+import {Component, inject} from '@angular/core'
 import {MAT_DIALOG_DATA, MatDialog, MatDialogRef, MatDialogTitle, MatDialogContent, MatDialogActions, MatDialogClose} from '@angular/material/dialog'
 import {DIALOG_WIDTH} from '../dialog-constants'
 import {UniqueEntity} from '../../models/unique.entity.model'

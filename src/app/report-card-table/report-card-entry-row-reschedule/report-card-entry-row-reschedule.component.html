@@ -1,65 +1,28 @@
-@let content = tableContentFor()(entry(), column());
-@if (isRescheduled() && isAffectedByRescheduled(column())) {
-    @if (renderMultipleReschedules()) {
-        @for (r of reschedules(); track r; let i = $index) {
-            @switch (column()) {
-                @case (rescheduleReasonAttr) {
-                    <p>Grund: {{rescheduledContentFor(r, column())}}</p>
-                    @if (i + 1 == reschedules().length) {
-                        <p>{{content}}</p>
-                    }
-                }
-                @case (indexAttr) {
-                    @if (i == 0) {
-                        <p>
-                            {{content}}
-                        </p>
-                    }
-                    <p>
-                        <mat-icon color="primary">repeat</mat-icon>
-                    </p>
-                }
-                @default {
-                    @if (i == 0) {
-                        <p>
-                            <del class="strikethroughText">{{content}}</del>
-                        </p>
-                    }
-                    <p>
-                        @switch (i) {
-                            @case (reschedules().length - 1) {
-                                <span>{{rescheduledContentFor(r, column())}}</span>
-                            }
-                            @default {
-                                <del class="strikethroughText">{{rescheduledContentFor(r, column())}}</del>
-                            }
-                        }
-                    </p>
-                }
+@if (!reschedules().length) {
+    {{content()}}
+} @else {
+    @switch (column()) {
+        @case ('label') {
+            @for (move of reschedules(); track move) {
+                <p>Grund: {{move.reason ?? 'Kein Grund angegeben'}}</p>
+            }
+            <p>{{content()}}</p>
+        }
+        @case ('assignmentIndex') {
+            <p>{{content()}}</p>
+            @for (move of reschedules(); track move) {
+                <p><mat-icon color="primary">repeat</mat-icon></p>
             }
         }
-    } @else {
-        @switch (column()) {
-            @case (rescheduleReasonAttr) {
-                <p>Grund: {{rescheduledContentFor(reschedules()[0], column())}}</p>
-                <p>{{content}}</p>
-            }
-            <!-- TODO: align text with icon vertically -->
-            @case (indexAttr) {
-                <p>{{content}}</p>
-                <p>
-                    <mat-icon color="primary">repeat</mat-icon>
-                </p>
-            }
-            @default {
-                <p>
-                    <del class="strikethroughText">{{content}}</del>
-                </p>
-                <p>{{rescheduledContentFor(reschedules()[0], column())}}</p>
+        @default {
+            <p><del class="strikethroughText">{{content()}}</del></p>
+            @for (move of reschedules(); track move) {
+                @if ($last) {
+                    <p>{{slotContent(move)}}</p>
+                } @else {
+                    <p><del class="strikethroughText">{{slotContent(move)}}</del></p>
+                }
             }
         }
     }
-} @else {
-    {{content}}
 }
-

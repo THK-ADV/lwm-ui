@@ -6,7 +6,7 @@
             <mat-card-content>
                 <mat-form-field>
                     <mat-label>Ablaufplan</mat-label>
-                    <mat-select [value]="selected()" (valueChange)="select($event)">
+                    <mat-select [(value)]="selected">
                         @for (labwork of labworks$ | async; track labwork) {
                             <mat-option
                                 [value]="labwork">
@@ -19,11 +19,13 @@
 
             @if (selected()) {
                 <div>
-                    @if (entries().length) {
+                    @if (entries.isLoading()) {
+                        <p>Einträge werden geladen...</p>
+                    } @else if (entries.value().length) {
                         <p>Einträge</p>
                         <ol>
-                            @for (e of entries(); track e) {
-                                <li>{{display(e)}}</li>
+                            @for (e of entries.value(); track e) {
+                                <li>{{e.label}}</li>
                             }
                         </ol>
                     } @else {
@@ -36,6 +38,6 @@
 
     <mat-dialog-actions>
         <button mat-flat-button (click)="cancel()" cdkFocusInitial>Schließen</button>
-        <button mat-flat-button color="primary" [disabled]="!selected() || !entries().length" (click)="takeOver()">Übernehmen</button>
+        <button mat-flat-button color="primary" [disabled]="!selected() || !entries.value().length" (click)="takeOver()">Übernehmen</button>
     </mat-dialog-actions>
 </div>

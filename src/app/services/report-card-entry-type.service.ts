@@ -28,7 +28,7 @@ export class ReportCardEntryTypeService {
     private readonly path = 'reportCardEntryTypes'
 
     update = (courseId: string, id: string, body: ReportCardEntryTypeProtocol): Observable<ReportCardEntryType> =>
-        this.http.put(makePath(this.path, courseId), id, body)
+        this.http.putById(makePath(this.path, courseId), id, body)
 
     updateMany = (
         courseId: string,
@@ -45,6 +45,6 @@ export class ReportCardEntryTypeService {
             int: typeof value === "number" ? value : undefined,
             bool: typeof value === "boolean" ? value : undefined,
         }
-        return this.http.put_(makePath(this.path, courseId, labworkId), body)
+        return this.http.put(makePath(this.path, courseId, labworkId), body)
     }
 }

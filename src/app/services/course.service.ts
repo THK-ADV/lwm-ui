@@ -1,9 +1,7 @@
 import {Injectable, inject} from '@angular/core'
 import {atomicParams, HttpService} from './http.service'
-import {AbstractCRUDService} from '../abstract-crud/abstract-crud.service'
 import {CourseAtom} from '../models/course.model'
 import {Observable} from 'rxjs'
-import {NotImplementedError} from '../utils/functions'
 
 export interface CourseProtocol {
     label: string
@@ -16,20 +14,18 @@ export interface CourseProtocol {
 @Injectable({
     providedIn: 'root'
 })
-export class CourseService implements AbstractCRUDService<CourseProtocol, CourseAtom> {
+export class CourseService {
     private http = inject(HttpService)
 
     private path = 'courses'
 
-    get = (id: string): Observable<CourseAtom> => this.http.get(this.path, id)
+    get = (id: string): Observable<CourseAtom> => this.http.getById(this.path, id)
 
     create = (protocol: CourseProtocol): Observable<CourseAtom> => this.http
         .create<CourseProtocol, CourseAtom>(this.path, protocol, atomicParams)
 
-    delete = (id: string): Observable<CourseAtom> => NotImplementedError()
-
     getAll = (): Observable<CourseAtom[]> => this.http.getAll(this.path)
 
     update = (protocol: CourseProtocol, id: string): Observable<CourseAtom> => this.http
-        .put(this.path, id, protocol, atomicParams)
+        .putById(this.path, id, protocol, atomicParams)
 }

@@ -1,11 +1,8 @@
 import {AbstractControl, FormGroup, ValidatorFn} from '@angular/forms'
 import {combineLatest, debounce, map, Observable, of, startWith, tap, timer} from 'rxjs'
-import {FormInputData} from './form.input'
 import {mandatoryOptionsValidator, optionalOptionsValidator} from '../../utils/form.validator'
 
-export class FormInputOption<Option> implements FormInputData<string> {
-    readonly type = 'options'
-    readonly value = ''
+export class FormInputOption<Option> {
     readonly validator: ValidatorFn
     control!: AbstractControl
     filteredOptions!: Observable<Option[]>

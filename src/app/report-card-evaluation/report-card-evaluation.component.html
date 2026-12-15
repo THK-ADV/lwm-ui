@@ -4,7 +4,7 @@
         <mat-tab label="Absolventen">
             <ng-template matTabContent>
                 <lwm-evaluation-list
-                    [hasPermission]="hasPermission"
+                    [hasPermission]="hasPermission()"
                     [labwork]="labwork">
                 </lwm-evaluation-list>
             </ng-template>

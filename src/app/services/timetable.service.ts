@@ -5,7 +5,7 @@ import {makePath} from '../utils/component.utils'
 import {applyFilter} from './http.filter'
 import {TimetableAtom, TimetableAtomJSON, TimetableProtocol} from '../models/timetable'
 import {map} from 'rxjs/operators'
-import {convertManyTimetables, mapTimetableAtomJSON} from '../utils/http-utils'
+import {mapTimetableAtomJSON} from '../utils/http-utils'
 
 interface TimetablePlanFilter {
     attribute: 'labwork'
@@ -25,14 +25,14 @@ export class TimetableService {
         ...filter: TimetablePlanFilter[]
     ): Observable<TimetableAtom[]> => this.http
         .getAll<TimetableAtomJSON>(this.path(courseId), applyFilter(filter, atomicParams))
-        .pipe(map(convertManyTimetables))
+        .pipe(map(rows => rows.map(mapTimetableAtomJSON)))
 
     update = (
         courseId: string,
         id: string,
         body: TimetableProtocol
     ): Observable<TimetableAtom> => this.http
-        .put<TimetableProtocol, TimetableAtomJSON>(this.path(courseId), id, body, atomicParams)
+        .putById<TimetableProtocol, TimetableAtomJSON>(this.path(courseId), id, body, atomicParams)
         .pipe(map(mapTimetableAtomJSON))
 
     create = (
@@ -47,6 +47,6 @@ export class TimetableService {
         timetableId: string,
         blacklistId: string
     ): Observable<TimetableAtom> => this.http
-        .delete<TimetableAtomJSON>(this.path(courseId), `${timetableId}/blacklists/${blacklistId}`)
+        .deleteById<TimetableAtomJSON>(this.path(courseId), `${timetableId}/blacklists/${blacklistId}`)
         .pipe(map(mapTimetableAtomJSON))
 }

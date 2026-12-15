@@ -1,7 +1,6 @@
 import {Component, inject, signal} from '@angular/core'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {Alert, AlertService} from '../services/alert.service'
-import {subscribe} from '../utils/functions'
 import {debounceTime} from 'rxjs/operators'
 import {SafeHtmlPipe} from '../pipe/safe-html.pipe'
 import {NgbAlert} from '@ng-bootstrap/ng-bootstrap/alert'
@@ -20,15 +19,9 @@ export class AlertComponent {
     constructor() {
         const alerts = this.alertService.alerts()
 
-        subscribe(
-            alerts.pipe(takeUntilDestroyed()),
-            a => this.alerts.update(xs => [...xs, a])
-        )
+        alerts.pipe(takeUntilDestroyed()).subscribe(a => this.alerts.update(xs => [...xs, a]))
 
-        subscribe(
-            alerts.pipe(debounceTime(3000), takeUntilDestroyed()), // wait 3 seconds until closing the alert
-            a => this.close(a)
-        )
+        alerts.pipe(debounceTime(3000), takeUntilDestroyed()).subscribe(a => this.close(a))
     }
 
     close = (alert: Alert) =>

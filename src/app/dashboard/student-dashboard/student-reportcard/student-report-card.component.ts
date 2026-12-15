@@ -4,11 +4,11 @@ import {ActivatedRoute} from '@angular/router'
 import {ReportCardEntryService} from '../../../services/report-card-entry.service'
 import {forkJoin, map} from 'rxjs'
 import {ReportCardEntryAtom} from '../../../models/report-card-entry.model'
-import {MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow} from '@angular/material/table'
-import {distinctEntryTypeColumns} from '../../../report-card-table/report-card-table-utils'
-import {format, formatTime} from '../../../utils/lwmdate-adapter'
-import {ReportCardTableEntry, ReportCardTableModel, ReportCardTableComponent} from '../../../report-card-table/report-card-table.component'
-import {dateOrderingASC, propertyOf} from '../../../utils/functions'
+import {MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow} from '@angular/material/table'
+import {reportCardTable} from '../../../report-card-table/report-card-table-utils'
+import {format} from '../../../utils/lwmdate-adapter'
+import {ReportCardTableComponent} from '../../../report-card-table/report-card-table.component'
+import {dateOrderingASC} from '../../../utils/functions'
 import {AnnotationService} from '../../../services/annotation.service'
 import {AnnotationAtom} from '../../../models/annotation'
 import {groupBy} from '../../../utils/group-by'
@@ -42,23 +42,8 @@ export class StudentReportCardComponent {
         params: this.entries,
         stream: ({params: entries}) => forkJoin(entries.map(entry =>
             this.rescheduledService.all(entry.id).pipe(map(reschedules => ({entry, reschedules, annotationCount: 0})))
-        )).pipe(map(rows => this.tableModel(rows)))
+        )).pipe(map(reportCardTable))
     })
-
-    private tableModel(rows: ReportCardTableEntry[]): ReportCardTableModel {
-        return {
-            dataSource: new MatTableDataSource(rows),
-            columns: [
-                {attr: 'assignmentIndex', title: '#'},
-                {attr: 'date', title: 'Datum'},
-                {attr: 'start', title: 'Start'},
-                {attr: 'end', title: 'Ende'},
-                {attr: 'room.label', title: 'Raum'},
-                {attr: 'label', title: 'Bezeichnung'},
-                ...distinctEntryTypeColumns(rows.flatMap(row => row.entry.entryTypes))
-            ]
-        }
-    }
 
     readonly displayedColumns = ['index', 'label', 'content']
     readonly annotations = rxResource({
@@ -77,22 +62,5 @@ export class StudentReportCardComponent {
                 .sort((a, b) => dateOrderingASC(a.lastModified, b.lastModified))
                 .map(a => `${format(a.lastModified, 'dd.MM.yyyy - HH:mm')}: ${a.message} (${fullUserName(a.author)})`)
         }))
-    }
-
-    tableContentFor = (e: ReportCardEntryAtom, attr: string) => {
-        switch (attr) {
-            case 'date':
-                return format(e.date, 'dd.MM.yyyy')
-            case 'start':
-                return formatTime(e.start, 'HH:mm')
-            case 'end':
-                return formatTime(e.end, 'HH:mm')
-            case 'assignmentIndex':
-                return e.assignmentIndex + 1
-            case 'room.label':
-                return e.room.label
-            default:
-                return propertyOf(e, attr)
-        }
     }
 }

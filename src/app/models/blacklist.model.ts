@@ -1,27 +1,16 @@
-import {Time} from './time.model'
+import {TimeRange, TimeRangeJSON} from './time.model'
 
-export interface  Blacklist {
+export interface Blacklist extends TimeRange {
     label: string
-    date: Date
-    start: Time
-    end: Time
     global: boolean
     id: string
 }
 
-export interface BlacklistProtocol {
+export interface BlacklistProtocol extends TimeRangeJSON {
     label: string
-    date: string
-    start: string
-    end: string
     global: boolean
 }
 
-export interface BlacklistJSON {
-    label: string
-    date: string
-    start: string
-    end: string
-    global: boolean
+export interface BlacklistJSON extends BlacklistProtocol {
     id: string
 }

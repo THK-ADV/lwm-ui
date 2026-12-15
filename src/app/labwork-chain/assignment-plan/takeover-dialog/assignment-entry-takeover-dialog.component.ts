@@ -1,13 +1,10 @@
-import {Component, DestroyRef, OnInit, inject, signal} from '@angular/core'
-import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
+import {Component, inject, signal} from '@angular/core'
+import {rxResource} from '@angular/core/rxjs-interop'
 import {MAT_DIALOG_DATA, MatDialog, MatDialogRef, MatDialogTitle, MatDialogContent, MatDialogActions} from '@angular/material/dialog'
-import {AssignmentEntry} from '../../../models/assignment-plan.model'
 import {AssignmentEntriesService} from '../../../services/assignment-entries.service'
 import {LabworkService} from '../../../services/labwork.service'
 import {LabworkAtom} from '../../../models/labwork.model'
-import {map} from 'rxjs/operators'
-import {Observable, Subscription} from 'rxjs'
-import {subscribe} from '../../../utils/functions'
+import {catchError, map, of} from 'rxjs'
 import {AsyncPipe} from '@angular/common'
 import {MatButton} from '@angular/material/button'
 import {MatOption} from '@angular/material/core'
@@ -21,57 +18,37 @@ import {MatCard, MatCardContent} from '@angular/material/card'
     styleUrls: ['./assignment-entry-takeover-dialog.component.scss'],
     imports: [MatDialogTitle, MatDialogContent, MatCard, MatCardContent, MatFormField, MatLabel, MatSelect, MatOption, MatDialogActions, MatButton, AsyncPipe]
 })
-export class AssignmentEntryTakeoverDialogComponent implements OnInit {
-    private dialogRef = inject<MatDialogRef<AssignmentEntryTakeoverDialogComponent, Readonly<string>>>(MatDialogRef)
-    private current = inject<LabworkAtom>(MAT_DIALOG_DATA)
+export class AssignmentEntryTakeoverDialogComponent {
+    private dialogRef = inject<MatDialogRef<AssignmentEntryTakeoverDialogComponent, string>>(MatDialogRef)
+    private readonly current = inject<LabworkAtom>(MAT_DIALOG_DATA)
     private readonly assignmentEntryService = inject(AssignmentEntriesService)
     private readonly labworkService = inject(LabworkService)
-    private readonly destroyRef = inject(DestroyRef)
 
-    labworks$!: Observable<LabworkAtom[]>
-    readonly entries = signal<AssignmentEntry[]>([])
+    readonly labworks$ = this.labworkService.getAll(this.current.course.id, this.current.semester.id).pipe(
+        map(xs => xs.filter(x => x.id !== this.current.id).sort((a, b) => a.label.localeCompare(b.label)))
+    )
     readonly selected = signal<LabworkAtom | undefined>(undefined)
-    private entriesSub?: Subscription
-
-    select = (labwork: LabworkAtom) => {
-        this.selected.set(labwork)
-        this.entries.set([])
-
-        const entries$ = this.assignmentEntryService
-            .getAllWithFilter(labwork.course.id, {attribute: 'labwork', value: labwork.id})
-            .pipe(
-                map(xs => xs.sort((lhs, rhs) => lhs.index - rhs.index)),
-                takeUntilDestroyed(this.destroyRef)
-            )
-
-        // only the entries of the latest selection are of interest
-        this.entriesSub?.unsubscribe()
-        this.entriesSub = subscribe(entries$, xs => this.entries.set(xs))
-    }
+    readonly entries = rxResource({
+        params: this.selected,
+        defaultValue: [],
+        stream: ({params}) => this.assignmentEntryService.getAll(params.course.id, params.id).pipe(
+            map(entries => entries.sort((a, b) => a.index - b.index)),
+            catchError(() => of([]))
+        )
+    })
 
     static instance(
         dialog: MatDialog,
         labwork: Readonly<LabworkAtom>
-    ): MatDialogRef<AssignmentEntryTakeoverDialogComponent, Readonly<string>> {
-        return dialog.open<AssignmentEntryTakeoverDialogComponent, LabworkAtom, Readonly<string>>(
+    ): MatDialogRef<AssignmentEntryTakeoverDialogComponent, string> {
+        return dialog.open<AssignmentEntryTakeoverDialogComponent, LabworkAtom, string>(
             AssignmentEntryTakeoverDialogComponent,
             {
                 data: labwork
             })
     }
 
-    ngOnInit(): void {
-        this.labworks$ = this.labworkService.getAll(this.current.course.id, this.current.semester.id).pipe(
-            map(xs => xs
-                .filter(x => x.id !== this.current.id)
-                .sort((lhs, rhs) => lhs.label.localeCompare(rhs.label))
-            )
-        )
-    }
-
-    cancel = () => this.dialogRef.close(undefined)
-
-    display = (e: AssignmentEntry): string => e.label
+    cancel = () => this.dialogRef.close()
 
     takeOver = () => this.dialogRef.close(this.selected()?.id)
 }

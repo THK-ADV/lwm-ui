@@ -6,6 +6,7 @@ import {makePath} from '../utils/component.utils'
 import {applyFilter, ParamFilter} from './http.filter'
 import {map} from 'rxjs/operators'
 import {User} from '../models/user.model'
+import {mapLastModified} from '../utils/http-utils'
 
 interface AnnotationProtocol {
     reportCardEntry: string
@@ -18,22 +19,14 @@ interface AnnotationFilter extends ParamFilter {
     value: string
 }
 
-interface AnnotationJSON {
-    reportCardEntry: string
-    author: string
-    message: string
+interface AnnotationJSON extends AnnotationProtocol {
     lastModified: string
     id: string
 }
 
-export interface AnnotationAtomJSON {
-    reportCardEntry: string
+export interface AnnotationAtomJSON extends Omit<AnnotationJSON, 'author'> {
     author: User
-    message: string
-    lastModified: string
-    id: string
 }
-
 
 @Injectable({
     providedIn: 'root'
@@ -46,42 +39,28 @@ export class AnnotationService {
     create = (courseId: string, protocol: AnnotationProtocol): Observable<Annotation> =>
         this.http
             .create<AnnotationProtocol, AnnotationJSON>(makePath(this.resource, courseId), protocol, nonAtomicParams)
-            .pipe(map(this.fromJson))
+            .pipe(map(mapLastModified))
 
     update = (courseId: string, protocol: AnnotationProtocol, id: string): Observable<Annotation> =>
         this.http
-            .put<AnnotationProtocol, AnnotationJSON>(makePath(this.resource, courseId), id, protocol, atomicParams)
-            .pipe(map(this.fromJson))
+            .putById<AnnotationProtocol, AnnotationJSON>(makePath(this.resource, courseId), id, protocol, atomicParams)
+            .pipe(map(mapLastModified))
 
     delete = (courseId: string, id: string): Observable<Annotation> =>
         this.http
-            .delete<AnnotationJSON>(makePath(this.resource, courseId), id)
-            .pipe(map(this.fromJson))
+            .deleteById<AnnotationJSON>(makePath(this.resource, courseId), id)
+            .pipe(map(mapLastModified))
 
     getAll = (courseId: string, ...filter: AnnotationFilter[]): Observable<AnnotationAtom[]> =>
         this.http
             .getAll<AnnotationAtomJSON>(makePath(this.resource, courseId), applyFilter(filter, atomicParams))
-            .pipe(map(_ => _.map(this.fromAtomicJson)))
+            .pipe(map(rows => rows.map(mapLastModified)))
 
     getForStudent = (labworkId: string): Observable<AnnotationAtom[]> =>
         this.http
             .getAll<AnnotationAtomJSON>(`labworks/${labworkId}/${this.resource}`, atomicParams)
-            .pipe(map(_ => _.map(this.fromAtomicJson)))
-
-    count = (courseId: string, ...filter: AnnotationFilter[]): Observable<number> =>
-        this.http
-            .get_<number>(`${makePath(this.resource, courseId)}/count`, applyFilter(filter, nonAtomicParams))
+            .pipe(map(rows => rows.map(mapLastModified)))
 
     fromReportCardEntry = (courseId: string, reportCardEntry: string): Observable<AnnotationAtom[]> =>
         this.getAll(courseId, {attribute: 'reportCardEntry', value: reportCardEntry})
-
-    private fromAtomicJson = (x: AnnotationAtomJSON): AnnotationAtom => ({
-        ...x,
-        lastModified: new Date(x.lastModified),
-    })
-
-    private fromJson = (x: AnnotationJSON): Annotation => ({
-        ...x,
-        lastModified: new Date(x.lastModified),
-    })
 }

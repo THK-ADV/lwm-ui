@@ -1,0 +1,15 @@
+dl {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  margin: 0;
+}
+
+dd {
+  margin: 0;
+}
+
+.text-with-icon {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}

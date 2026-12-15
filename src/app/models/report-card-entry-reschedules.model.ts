@@ -1,5 +1,6 @@
 import {ReportCardRescheduledAtom} from './report-card-rescheduled.model'
-import {maxBy} from '../utils/functions'
 
-export const latestReportCardReschedule = (reschedules?: ReportCardRescheduledAtom[]): ReportCardRescheduledAtom | undefined =>
-    reschedules && maxBy(reschedules, (a, b) => a.lastModified.getTime() > b.lastModified.getTime())
+export function latestReportCardReschedule(reschedules?: ReportCardRescheduledAtom[]) {
+    if (!reschedules?.length) return undefined
+    return reschedules.reduce((a, b) => a.lastModified > b.lastModified ? a : b)
+}

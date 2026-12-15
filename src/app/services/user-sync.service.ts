@@ -15,5 +15,5 @@ export class UserSyncService {
     private readonly http = inject(HttpService)
 
     sync = (userId: string): Observable<UserSyncResult> =>
-        this.http.put_(`usersSync/${userId}`, {})
+        this.http.put(`usersSync/${userId}`, {})
 }

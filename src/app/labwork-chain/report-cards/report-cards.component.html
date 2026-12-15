@@ -1,0 +1,18 @@
+@if (reportCards()) {
+    <lwm-abstract-header headerTitle="Planungsabschluss für {{labwork().label}}" />
+    <p>Anzahl der Notenhefte: {{reportCards()}}</p>
+    @if (labwork().published) {
+        <p>Notenhefte veröffentlicht</p>
+    } @else if (hasPermission()) {
+        <button mat-flat-button color="primary" (click)="publish()">Notenhefte veröffentlichen</button>
+    } @else {
+        <p>Notenhefte noch nicht veröffentlicht</p>
+    }
+} @else {
+    <lwm-abstract-header headerTitle="Notenhefterstellung für {{labwork().label}}" />
+    @if (hasPermission()) {
+        <button mat-flat-button color="primary" (click)="create()">Notenhefte erstellen</button>
+    } @else {
+        <p>Notenhefte noch nicht erstellt</p>
+    }
+}

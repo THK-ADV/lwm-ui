@@ -1,37 +1,63 @@
-import {ValidatorFn} from '@angular/forms'
-import {Time} from '../../models/time.model'
-import type {FormInputBoolean} from './form.input.boolean'
-import type {FormInputDate} from './form.input.date'
-import type {FormInputNumber} from './form.input.number'
-import type {FormInputOption} from './form.input.option'
-import type {FormInputSelect} from './form.input.select'
-import type {FormInputString, FormInputTextArea} from './form.input.string'
-import type {FormInputTime} from './form.input.time'
+import {FormControl, FormGroup, ValidatorFn, Validators} from '@angular/forms'
+import {defer, Observable, of} from 'rxjs'
+import {invalidChoiceKey} from '../../utils/form.validator'
+import {DialogMode, dialogSubmitTitle, dialogTitle} from '../dialog.mode'
+import {FormInputOption} from './form.input.option'
 
-export type FormDataType = string | number | Date | Time | boolean
-
-export type FormDataStringType = 'text' | 'number' | 'date' | 'time' | 'options' | 'textArea' | 'boolean' | 'select'
-
-// all form input kinds, discriminated by their `type`, so templates can narrow `data` with @switch/@if
-export type AnyFormInputData =
-    FormInputBoolean |
-    FormInputDate |
-    FormInputNumber |
-    FormInputOption<any> |
-    FormInputSelect |
-    FormInputString |
-    FormInputTextArea |
-    FormInputTime
-
-export interface FormInput<Data extends AnyFormInputData = AnyFormInputData> {
-    formControlName: string
-    displayTitle: string
-    isDisabled: boolean
-    data: Data
+function required<T>(value: T, disabled = false) {
+    return new FormControl({value, disabled}, {nonNullable: true, validators: Validators.required})
 }
 
-export interface FormInputData<T extends FormDataType> {
-    type: FormDataStringType
-    validator: ValidatorFn | ValidatorFn[]
-    value: T
+export const textField = (title: string, value = '', disabled = false) =>
+    ({title, type: 'text', control: required(value, disabled)} as const)
+
+export const textArea = (title: string, value = '') =>
+    ({title, type: 'textArea', control: required(value)} as const)
+
+export const dateField = (title: string, value?: Date, disabled = false) =>
+    ({title, type: 'date', control: required(value ?? null, disabled)} as const)
+
+export const toggle = (title: string, value = false) =>
+    ({title, type: 'boolean', control: required(value)} as const)
+
+export const numberField = (title: string, value = 0) => ({
+    title, type: 'number' as const,
+    control: new FormControl(value, {nonNullable: true, validators: [Validators.required, Validators.min(0)]})
+})
+
+export const selectField = <T extends string>(title: string, value: T, choices: readonly T[], disabled = false) =>
+    ({title, type: 'select', choices, control: required(value, disabled)} as const)
+
+export function autocomplete<T>(title: string, display: (value: T) => string, load: () => Observable<T[]>, existing?: T) {
+    const options = existing ? of<T[]>([]) : defer(load)
+    return {
+        title, type: 'options' as const, control: required(existing ?? null, !!existing),
+        option: (name: string) => new FormInputOption(name, invalidChoiceKey, true, display, options)
+    }
+}
+
+type Field = ReturnType<typeof textField | typeof textArea | typeof dateField | typeof toggle | typeof numberField |
+    typeof selectField | typeof autocomplete<any>>
+// The dialog only submits valid, required controls. Fixed fields keep their raw model values.
+type Values<F extends Record<string, Field>> = {[K in keyof F]: NonNullable<NonNullable<F[K]>['control']['value']>}
+
+export interface FormPayload<P> {
+    headerTitle: string
+    submitTitle: string
+    fields: (Field & {attr: string})[]
+    formGroup: FormGroup
+    makeProtocol: () => P
+}
+
+export function dialogForm<F extends Record<string, Field>, P>(
+    mode: DialogMode, title: string, inputs: F, submit: (values: Values<F>) => P, validator?: ValidatorFn
+): FormPayload<P> {
+    const fields = Object.entries(inputs).map(([attr, field]) => ({attr, ...field}))
+    const formGroup = new FormGroup(Object.fromEntries(fields.map(f => [f.attr, f.control])), validator)
+    return {
+        headerTitle: dialogTitle(mode, title), submitTitle: dialogSubmitTitle(mode),
+        fields, formGroup,
+        // Object.entries loses the control names. getRawValue includes the fixed fields on edit.
+        makeProtocol: () => submit(formGroup.getRawValue() as Values<F>)
+    }
 }

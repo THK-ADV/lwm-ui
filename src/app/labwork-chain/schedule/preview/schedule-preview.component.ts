@@ -1,4 +1,4 @@
-import {Component, DestroyRef, OnInit, computed, inject, input, output} from '@angular/core'
+import {Component, DestroyRef, computed, inject, input, output} from '@angular/core'
 import {LabworkAtom} from '../../../models/labwork.model'
 import {TimetableAtom} from '../../../models/timetable'
 import {ScheduleEntryEvent, ScheduleEntryProps} from '../view/schedule-view-model'
@@ -6,13 +6,12 @@ import {ScheduleEntryGen, ScheduleEntryService} from '../../../services/schedule
 import {LWMActionType} from '../../../table-action-button/lwm-actions'
 import {ConfirmDialogComponent} from '../../../shared-dialogs/confirm-dialog/confirm-dialog.component'
 import {MatDialog} from '@angular/material/dialog'
-import {subscribeConfirmationDialog, subscribeDeleteDialog} from '../../../shared-dialogs/dialog-open-combinator'
-import {of} from 'rxjs'
+import {openConfirmationDialog} from '../../../shared-dialogs/dialog-open-combinator'
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {createSchedule, makeScheduleEntryEvents} from './schedule-preview-view-model'
 import {ScheduleEntryAtom} from '../../../models/schedule-entry.model'
 import {DeleteDialogComponent} from '../../../shared-dialogs/delete/delete-dialog.component'
-import {voidF} from '../../../utils/functions'
-import {LoadingService, withSpinning} from '../../../services/loading.service'
+import {LoadingService} from '../../../services/loading.service'
 import {ActionType, AbstractHeaderComponent} from '../../../abstract-header/abstract-header.component'
 import {AbstractScheduleViewComponent} from '../../abstract-schedule-view/abstract-schedule-view.component'
 
@@ -22,7 +21,7 @@ import {AbstractScheduleViewComponent} from '../../abstract-schedule-view/abstra
     styleUrls: ['./schedule-preview.component.scss'],
     imports: [AbstractHeaderComponent, AbstractScheduleViewComponent]
 })
-export class SchedulePreviewComponent implements OnInit {
+export class SchedulePreviewComponent {
     private readonly dialog = inject(MatDialog)
     private readonly service = inject(ScheduleEntryService)
     private readonly loadingService = inject(LoadingService)
@@ -42,12 +41,8 @@ export class SchedulePreviewComponent implements OnInit {
     )
     readonly headerTitle = computed(() => `Staffelplan-Vorschau für ${this.labwork().label}`)
 
-    ngOnInit() {
-        console.log('schedule preview component loaded')
-    }
-
     canDeleteAndCommit = (): ActionType[] =>
-        this.hasPermission() ? [{type: 'delete', label: undefined}, {type: 'upload', label: undefined}] : []
+        this.hasPermission() ? [{type: 'delete'}, {type: 'upload'}] : []
 
     performAction = (action: LWMActionType) => {
         switch (action) {
@@ -71,13 +66,9 @@ export class SchedulePreviewComponent implements OnInit {
             }
         )
 
-        subscribeDeleteDialog(
-            dialogRef,
-            of,
-            () => this.deleteSchedulePreviewEmitter.emit(),
-            console.log,
-            this.destroyRef
-        )
+        dialogRef.afterClosed().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(id => {
+            if (id !== undefined) this.deleteSchedulePreviewEmitter.emit()
+        })
     }
 
     private commit = () => {
@@ -86,14 +77,9 @@ export class SchedulePreviewComponent implements OnInit {
             {title: 'Staffelplan erstellen', body: {kind: 'text', value: 'Möchten Sie den Staffelplan erstellen?'}},
         )
 
-        const spinning = withSpinning<ScheduleEntryAtom[]>(this.loadingService)
-
-        subscribeConfirmationDialog(
-            dialogRef,
-            () => spinning(createSchedule(this.labwork().course.id, this.labwork().id, this.entries(), this.service)),
-            xs => this.createScheduleEmitter.emit(xs),
-            voidF,
-            this.destroyRef
-        )
+        openConfirmationDialog(dialogRef, () =>
+            createSchedule(this.labwork().course.id, this.labwork().id, this.entries(), this.service)
+                .pipe(this.loadingService.withSpinning())
+        ).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(entries => this.createScheduleEmitter.emit(entries))
     }
 }

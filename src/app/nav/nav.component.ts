@@ -1,7 +1,7 @@
 import {MediaMatcher} from '@angular/cdk/layout'
 import {Component, DestroyRef, Signal, computed, inject, input, signal} from '@angular/core'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
-import {from, identity} from 'rxjs'
+import {from} from 'rxjs'
 import {AuthorityAtom} from '../models/authority.model'
 import {Config} from '../models/config.model'
 import {User} from '../models/user.model'
@@ -9,8 +9,8 @@ import {CourseAtom} from '../models/course.model'
 import Keycloak from 'keycloak-js'
 import {getInitials} from '../utils/component.utils'
 import {isAdmin} from '../utils/role-checker'
-import {ActivatedRoute, Router, RouterLink, RouterLinkActive} from '@angular/router'
-import {partition, subscribe} from '../utils/functions'
+import {Router, RouterLink, RouterLinkActive} from '@angular/router'
+import {partition} from '../utils/functions'
 import {switchMap} from 'rxjs/operators'
 import {MiscLink, standardMiscLinks} from './misc-links'
 import {MatNavList, MatListSubheaderCssMatStyler, MatListItem} from '@angular/material/list'
@@ -32,7 +32,6 @@ const isModuleAuthority = (a: AuthorityAtom): a is ModuleAuthority =>
     imports: [MatToolbar, MatIconButton, MatIcon, SearchComponent, MatSidenavContainer, MatSidenav, RouterLink, MatNavList, MatListSubheaderCssMatStyler, MatListItem, RouterLinkActive, MatSidenavContent]
 })
 export class NavComponent {
-    private readonly route = inject(ActivatedRoute)
     private readonly router = inject(Router)
     private readonly keycloak = inject(Keycloak)
     private readonly destroyRef = inject(DestroyRef)
@@ -71,13 +70,10 @@ export class NavComponent {
     }
 
     logout = (): void => {
-        subscribe(
-            from(this.router.navigate(['/'])).pipe(
-                switchMap(_ => from(this.keycloak.logout())),
-                takeUntilDestroyed(this.destroyRef)
-            ),
-            identity
-        )
+        from(this.router.navigate(['/'])).pipe(
+            switchMap(_ => from(this.keycloak.logout())),
+            takeUntilDestroyed(this.destroyRef)
+        ).subscribe()
     }
 
     openLink = (link: MiscLink) => {

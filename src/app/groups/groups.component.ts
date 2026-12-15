@@ -4,15 +4,12 @@ import {LabworkService} from '../services/labwork.service'
 import {ActivatedRoute, Router} from '@angular/router'
 import {fetchLabwork$} from '../utils/component.utils'
 import {GroupService} from '../services/group.service'
-import {map} from 'rxjs/operators'
+import {catchError, EMPTY, map, switchMap, tap} from 'rxjs'
 import {GroupAtom} from '../models/group.model'
 import {User} from '../models/user.model'
-import {subscribe} from '../utils/functions'
 import {LabworkAtom} from '../models/labwork.model'
-import {MatDialog} from '@angular/material/dialog'
 import {Card, CardListComponent} from '../card-list/card-list.component'
-import {hasCourseManagerPermission} from '../security/user-authority-resolver'
-import {LWMActionType} from '../table-action-button/lwm-actions'
+import {UserContext} from '../security/user-context'
 import {initiateDownloadWithDefaultFilenameSuffix} from '../xls-download/xls-download'
 import {ActionType, AbstractHeaderComponent} from '../abstract-header/abstract-header.component'
 
@@ -23,70 +20,51 @@ import {ActionType, AbstractHeaderComponent} from '../abstract-header/abstract-h
     imports: [AbstractHeaderComponent, CardListComponent]
 })
 export class GroupsComponent implements OnInit {
-    private readonly dialog = inject(MatDialog)
     private readonly groupService = inject(GroupService)
     private readonly labworkService = inject(LabworkService)
+    private readonly user = inject(UserContext)
     private readonly route = inject(ActivatedRoute)
     private readonly router = inject(Router)
     private readonly destroyRef = inject(DestroyRef)
 
-    readonly headerTitle = signal('Gruppen')
     readonly labwork = signal<Readonly<LabworkAtom> | undefined>(undefined)
 
-    private readonly hasPermission = signal(false)
+    readonly canEdit = computed(() => {
+        const labwork = this.labwork()
+        return !!labwork && this.user.canManageCourse(labwork.course.id)
+    })
 
     readonly actionTypes = computed((): ActionType[] =>
-        this.hasPermission() ? [{type: 'download', label: undefined}] : []
+        this.canEdit() ? [{type: 'download'}] : []
     )
 
     readonly groups = signal<Card<GroupAtom, User>[]>([])
 
     ngOnInit() {
-        subscribe(fetchLabwork$(this.route, this.labworkService).pipe(takeUntilDestroyed(this.destroyRef)), labwork => {
-            this.headerTitle.update(t => t + ` für ${labwork.label}`)
-            this.labwork.set(labwork)
-
-            this.setupPermissionChecks(labwork.course.id)
-            this.fetchGroups(labwork)
-        })
+        fetchLabwork$(this.route, this.labworkService).pipe(
+            tap(labwork => {
+                this.labwork.set(labwork)
+                this.groups.set([])
+            }),
+            switchMap(labwork => this.groupService.getAllWithFilter(labwork.course.id, labwork.id).pipe(
+                catchError(() => EMPTY)
+            )),
+            map(groups => groups.sort((a, b) => a.label.localeCompare(b.label)).map(group => ({
+                value: group,
+                entries: [...group.members].sort((a, b) => a.lastname.localeCompare(b.lastname))
+            }))),
+            takeUntilDestroyed(this.destroyRef)
+        ).subscribe(groups => this.groups.set(groups))
     }
 
-    private setupPermissionChecks = (courseId: string) => {
-        this.hasPermission.set(hasCourseManagerPermission(this.route, courseId))
-    }
-
-    private fetchGroups(l: LabworkAtom) {
-        const groups$ = this.groupService.getAllWithFilter(l.course.id, l.id).pipe(
-            map(gs => gs.sort((lhs, rhs) => lhs.label.localeCompare(rhs.label))),
-            map(gs => gs.map(g => {
-                g.members = g.members.sort((lhs, rhs) => lhs.lastname.localeCompare(rhs.lastname))
-                return g
-            }))
-        )
-
-        subscribe(groups$.pipe(takeUntilDestroyed(this.destroyRef)), groups => {
-            this.groups.set(groups.map(g => ({value: g, entries: g.members})))
-        })
-    }
-
-    onAction = (action: LWMActionType) => {
-        switch (action) {
-            case 'download':
-                this.download()
-                break
-            default:
-                break
-        }
-    }
-
-    private download = () => {
+    download() {
         const labwork = this.labwork()
         if (!labwork) {
             return
         }
 
         // one-shot request: completes on its own and must not be cancelled if the view is closed meanwhile
-        subscribe(this.groupService.download(labwork.course.id, labwork.id), blob => {
+        this.groupService.download(labwork.course.id, labwork.id).subscribe(blob => {
             initiateDownloadWithDefaultFilenameSuffix('Gruppen', labwork, blob)
         })
     }
@@ -97,10 +75,6 @@ export class GroupsComponent implements OnInit {
 
     onEdit = (group: GroupAtom) =>
         this.router.navigate([group.id], {relativeTo: this.route})
-
-    canEdit = (): boolean => {
-        return this.hasPermission()
-    }
 
     cardTitle = (group: GroupAtom): string => `${group.label} - ${group.members.length} Teilnehmer`
 }

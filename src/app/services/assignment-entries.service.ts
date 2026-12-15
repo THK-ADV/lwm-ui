@@ -1,14 +1,8 @@
 import {Injectable, inject} from '@angular/core'
 import {Observable} from 'rxjs'
 import {HttpService, nonAtomicParams} from './http.service'
-import {applyFilter} from './http.filter'
 import {makePath} from '../utils/component.utils'
 import {AssignmentEntry, AssignmentEntryProtocol} from '../models/assignment-plan.model'
-
-interface AssignmentEntryFilter {
-    attribute: 'labwork'
-    value: string
-}
 
 @Injectable({
     providedIn: 'root'
@@ -18,16 +12,15 @@ export class AssignmentEntriesService {
 
     private readonly path = (course: string) => makePath('assignmentEntries', course)
 
-    getAllWithFilter = (
-        courseId: string,
-        ...filter: AssignmentEntryFilter[]
-    ): Observable<AssignmentEntry[]> => this.http.getAll(this.path(courseId), applyFilter(filter, nonAtomicParams))
+    getAll(courseId: string, labworkId: string): Observable<AssignmentEntry[]> {
+        return this.http.getAll(this.path(courseId), nonAtomicParams.set('labwork', labworkId))
+    }
 
     update = (
         courseId: string,
         id: string,
         body: AssignmentEntryProtocol
-    ): Observable<AssignmentEntry> => this.http.put(this.path(courseId), id, body)
+    ): Observable<AssignmentEntry> => this.http.putById(this.path(courseId), id, body)
 
     create = (
         courseId: string,
@@ -37,7 +30,7 @@ export class AssignmentEntriesService {
     delete = (
         courseId: string,
         id: string
-    ): Observable<AssignmentEntry> => this.http.delete(this.path(courseId), id)
+    ): Observable<AssignmentEntry> => this.http.deleteById(this.path(courseId), id)
 
     takeover = (
         courseId: string,
@@ -45,6 +38,6 @@ export class AssignmentEntriesService {
         destLabworkId: string
     ): Observable<AssignmentEntry[]> => {
         const body = {srcLabwork: srcLabworkId, destLabwork: destLabworkId}
-        return this.http.put_(`${this.path(courseId)}/takeover`, body)
+        return this.http.put(`${this.path(courseId)}/takeover`, body)
     }
 }

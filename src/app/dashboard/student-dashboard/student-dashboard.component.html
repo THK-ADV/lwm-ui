@@ -2,23 +2,29 @@
     <div class="jumbotron">
         <h1>{{dashboard.semester.label}}</h1>
     </div>
-    <lwm-student-dashboard-application
+    <lwm-application-list
         [labworks]="dashboard.labworks"
-        [labworkApplications]="dashboard.labworkApplications"
-        [student]="dashboard.user">
-    </lwm-student-dashboard-application>
+        [apps]="dashboard.labworkApplications"
+        [applicant]="dashboard.user" />
     <lwm-dashboard-cal-legend
-        [title]="'Laufende Praktika'"
+        title="Laufende Praktika"
         [courses]="courses()"
         (legendClicked)="routeToReportCards($event)">
     </lwm-dashboard-cal-legend>
-    <lwm-student-dashboard-cal
-        [groups]="dashboard.groups"
-        [reportCardEntries]="dashboard.reportCardEntries"
-        [scheduleEntries]="dashboard.scheduleEntries"
-        [semester]="dashboard.semester">
-    </lwm-student-dashboard-cal>
-    <lwm-student-dashboard-evals
-        [evals]="dashboard.evaluationResults">
-    </lwm-student-dashboard-evals>
+    @if (dashboard.reportCardEntries.length || dashboard.scheduleEntries.length) {
+        <lwm-dashboard-calendar
+            [groups]="dashboard.groups"
+            [reportCardEntries]="dashboard.reportCardEntries"
+            [scheduleEntries]="dashboard.scheduleEntries"
+            [semester]="dashboard.semester" />
+    } @else {
+        <p>Es gibt aktuell keine Termine!</p>
+    }
+
+    <h2>Ausgewertete Praktika</h2>
+    @for (result of dashboard.evaluationResults; track result) {
+        <p>{{result.course}} - {{result.semester}}: {{result.passed ? 'bestanden' : 'nicht bestanden'}}</p>
+    } @empty {
+        <p>Es gibt noch keine ausgewertete Praktika.</p>
+    }
 }

@@ -11,7 +11,7 @@ import {formatUser} from '../../../utils/component.utils'
 import {Room} from '../../../models/room.model'
 import {DialogMode, dialogSubmitTitle, dialogTitle} from '../../../shared-dialogs/dialog.mode'
 import {isRoom, isUser} from '../../../utils/type.check.utils'
-import {createAction, deleteAction} from '../../../table-action-button/lwm-actions'
+import {actions} from '../../../table-action-button/lwm-actions'
 import {resetControl} from '../../../utils/form-control-utils'
 import {AsyncPipe} from '@angular/common'
 import {TableActionButtonComponent} from '../../../table-action-button/table-action-button.component'
@@ -53,14 +53,13 @@ interface TimetableEntryDialogData {
     imports: [MatDialogTitle, MatDialogContent, ReactiveFormsModule, MatFormField, MatLabel, MatInput, MatAutocompleteTrigger, MatAutocomplete, MatOption, MatButton, MatIconButton, MatSuffix, MatIcon, MatError, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, TableActionButtonComponent, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatDialogActions, AsyncPipe]
 })
 export class TimetableEntryComponent {
+    readonly actions = actions
     private readonly dialogRef = inject<MatDialogRef<TimetableEntryComponent, TimetableEntryDialogResult>>(MatDialogRef)
     private readonly payload = inject<TimetableEntryDialogData>(MAT_DIALOG_DATA)
 
     readonly headerTitle = dialogTitle(this.payload.mode, 'Eintrag')
     readonly submitTitle = dialogSubmitTitle(this.payload.mode)
     readonly canDelete = this.payload.mode === DialogMode.edit
-    readonly addAction = createAction()
-    readonly deleteAction = deleteAction()
     readonly displayedColumns = ['name', 'systemId', 'action']
 
     readonly supervisors = signal(this.payload.currentSupervisors)

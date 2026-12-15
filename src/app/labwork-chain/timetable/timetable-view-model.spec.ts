@@ -1,6 +1,7 @@
 import {TestBed} from '@angular/core/testing'
 import {firstValueFrom, of, throwError} from 'rxjs'
 import {vi} from 'vitest'
+import {calculateWorkload} from '../abstract-timetable-view/abstract-timetable-view-model'
 import {Time} from '../../models/time.model'
 import {TimetableAtom} from '../../models/timetable'
 import {BlacklistService} from '../../services/blacklist.service'
@@ -29,6 +30,18 @@ describe('Timetable entry changes', () => {
             }]
         }
     }
+
+    it('adds minutes by supervisor ID and keeps the first profile for each person', () => {
+        const [slot] = makeTimetable().entries
+        const first = {firstname: 'A', lastname: 'Z', id: 'a', email: '', systemId: 'az'}
+        const second = {...first, id: 'b'}
+        const totals = calculateWorkload([
+            slot,
+            {...slot, supervisor: [first, second], start: Time.fromTimeString('09:15')},
+            {...slot, supervisor: [{...first, lastname: 'Other'}]}
+        ])
+        expect(totals).toEqual([{user: first, workload: 1.75}, {user: second, workload: 0.75}])
+    })
 
     it('sorts the calendar without changing the timetable or the indices used for edits', () => {
         const timetable = makeTimetable()
