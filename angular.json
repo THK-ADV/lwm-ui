@@ -44,7 +44,7 @@
             "production": {
               "fileReplacements": [
                 {
-                  "replace": "src/environments/environment.ts",
+                  "replace": "src/environments/default.ts",
                   "with": "src/environments/environment.prod.ts"
                 }
               ],
@@ -52,8 +52,8 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "2mb",
-                  "maximumError": "5mb"
+                  "maximumWarning": "1.35mb",
+                  "maximumError": "1.5mb"
                 },
                 {
                   "type": "anyComponentStyle",
@@ -61,7 +61,17 @@
                 }
               ]
             },
+            "check": {
+              "fileReplacements": [],
+              "outputPath": "dist/check"
+            },
             "development": {
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/default.ts",
+                  "with": "src/environments/environment.ts"
+                }
+              ],
               "optimization": false,
               "extractLicenses": false,
               "sourceMap": true
@@ -93,6 +103,7 @@
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
+            "buildTarget": "lwm-ui:build:development,check",
             "tsConfig": "tsconfig.spec.json"
           }
         }

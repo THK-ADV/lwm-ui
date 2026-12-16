@@ -46,9 +46,8 @@ export class StudentDashboardComponent {
             return
         }
 
-        this.router.navigate(
-            [`reportCards/labworks/${app.labwork.id}/students/${app.applicant.id}`],
-            {relativeTo: this.route}
-        )
+        void this.router.navigate([`reportCards/labworks/${app.labwork.id}/students/${app.applicant.id}`], {
+            relativeTo: this.route
+        })
     }
 }

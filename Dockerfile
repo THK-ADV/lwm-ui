@@ -8,9 +8,7 @@ COPY . .
 RUN if grep -q 'clientSecret' src/environments/environment.prod.ts; then \
       echo "Remove clientSecret from environment.prod.ts. Angular exposes it in the browser." >&2; exit 1; \
     fi
-# Angular resolves the original import before replacing it for production.
-RUN cp src/environments/environment.prod.ts src/environments/environment.ts \
-    && pnpm run prod
+RUN pnpm run prod
 
 FROM nginx:1.30.9-alpine3.24-slim
 COPY --from=build /app/dist/lwm-ui/ /usr/share/nginx/html/

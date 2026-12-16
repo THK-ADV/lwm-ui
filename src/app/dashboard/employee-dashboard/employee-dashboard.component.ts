@@ -20,15 +20,17 @@ export class EmployeeDashboardComponent {
     private readonly router = inject(Router)
 
     readonly ownEntriesOnly = signal(true)
-    readonly dashboard = toSignal(toObservable(this.ownEntriesOnly).pipe(
-        switchMap(own => this.service.getEmployeeDashboard(own).pipe(catchError(() => EMPTY)))
-    ))
+    readonly dashboard = toSignal(
+        toObservable(this.ownEntriesOnly).pipe(
+            switchMap(own => this.service.getEmployeeDashboard(own).pipe(catchError(() => EMPTY)))
+        )
+    )
     readonly courses = computed(() => {
         const entries = firstByKey(this.dashboard()?.scheduleEntries ?? [], entry => entry.labwork.course.id)
         return Array.from(entries.values(), entry => entry.labwork.course)
     })
 
     routeToCourse(id: string) {
-        this.router.navigate(['courses', id], {relativeTo: this.route})
+        void this.router.navigate(['courses', id], {relativeTo: this.route})
     }
 }

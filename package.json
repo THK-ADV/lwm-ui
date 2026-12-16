@@ -6,7 +6,11 @@
     "dev": "ng serve",
     "build": "ng build",
     "prod": "ng build --configuration production",
-    "test": "ng test"
+    "test": "ng test",
+    "format": "node scripts/format.mjs --write",
+    "format:check": "node scripts/format.mjs",
+    "lint": "eslint src --max-warnings=0",
+    "check": "pnpm run format:check && pnpm run lint && pnpm test --watch=false && ng build --configuration production,check"
   },
   "private": true,
   "dependencies": {
@@ -39,10 +43,15 @@
     "@angular/cli": "^22.3.1",
     "@angular/compiler-cli": "^22.3.3",
     "@angular/language-service": "^22.3.3",
+    "@eslint/js": "^10.0.1",
     "@types/d3": "~5.16.7",
     "@types/node": "^22.20.8",
+    "angular-eslint": "^22.8.0",
+    "eslint": "^10.17.0",
     "jsdom": "^31.1.0",
+    "prettier": "^3.10.3",
     "typescript": "~6.0.3",
+    "typescript-eslint": "^8.76.0",
     "vitest": "^5.1.2"
   },
   "packageManager": "pnpm@12.24.0+sha512.5f90f50a48aa40f01dc43bd3acb528922fd899d3b909015fdb23af73bb31c578f29ceb29be9a4d6f0146adb34206aac332796043cc5024b815ef76288cbac767"

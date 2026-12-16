@@ -54,18 +54,22 @@ export class DashboardCalendarComponent {
     }
 
     private readonly events = computed(() => [
-        ...this.reportCardEntries().map(([entry, moves]) => calendarEvent(
-            latestReportCardReschedule(moves) ?? entry,
-            entry.labwork.course,
-            this.reportTitle(entry),
-            `reportCards/labworks/${entry.labwork.id}/students/${entry.student.id}`
-        )),
-        ...this.scheduleEntries().map(entry => calendarEvent(
-            entry,
-            entry.labwork.course.id,
-            scheduleEntryEventTitleLong(this.view(), entry),
-            `courses/${entry.labwork.course.id}/scheduleEntries/${entry.id}`
-        ))
+        ...this.reportCardEntries().map(([entry, moves]) =>
+            calendarEvent(
+                latestReportCardReschedule(moves) ?? entry,
+                entry.labwork.course,
+                this.reportTitle(entry),
+                `reportCards/labworks/${entry.labwork.id}/students/${entry.student.id}`
+            )
+        ),
+        ...this.scheduleEntries().map(entry =>
+            calendarEvent(
+                entry,
+                entry.labwork.course.id,
+                scheduleEntryEventTitleLong(this.view(), entry),
+                `courses/${entry.labwork.course.id}/scheduleEntries/${entry.id}`
+            )
+        )
     ])
 
     // Keep FullCalendar's configuration stable when only the events change.
@@ -85,7 +89,7 @@ export class DashboardCalendarComponent {
             month: {text: 'Monat', click: () => this.changeView('month')},
             list: {text: 'Liste', click: () => this.changeView('list')}
         },
-        eventClick: ({event}) => this.router.navigate([event.extendedProps.path], {relativeTo: this.route})
+        eventClick: ({event}) => void this.router.navigate([event.extendedProps.path], {relativeTo: this.route})
     }
 
     private readonly validRange = computed(() => ({start: this.semester().start, end: this.semester().end}))
@@ -97,6 +101,8 @@ export class DashboardCalendarComponent {
 
     private changeView(view: CalendarView) {
         this.view.set(view)
-        this.calendar().getApi().changeView(view === 'month' ? 'dayGridMonth' : 'listWeek')
+        this.calendar()
+            .getApi()
+            .changeView(view === 'month' ? 'dayGridMonth' : 'listWeek')
     }
 }
