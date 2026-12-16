@@ -1,4 +1,4 @@
-import {Component, computed, inject, input} from '@angular/core'
+import {Component, computed, inject, input, signal} from '@angular/core'
 import {rxResource, toSignal} from '@angular/core/rxjs-interop'
 import {FormControl, ReactiveFormsModule} from '@angular/forms'
 import {Router} from '@angular/router'
@@ -22,7 +22,7 @@ export class SearchComponent {
 
     readonly courseId = input.required<string>()
     readonly userControl = new FormControl<User | string>('', {nonNullable: true})
-    readonly displayFn = (user: User | null) => user ? formatUser(user) : ''
+    readonly displayFn = (user: User | null) => (user ? formatUser(user) : '')
     readonly limit = 50
 
     private readonly value = toSignal(this.userControl.valueChanges)
@@ -31,8 +31,10 @@ export class SearchComponent {
         return typeof value === 'string' ? value.trim().toLowerCase() : ''
     })
 
+    // The search is part of every page, but the list of all students is large and rarely needed.
+    readonly used = signal(false)
     private readonly students = rxResource({
-        params: this.courseId,
+        params: () => (this.used() ? this.courseId() : undefined),
         stream: ({params}) => this.userService.allStudentsRestricted(params)
     })
 
