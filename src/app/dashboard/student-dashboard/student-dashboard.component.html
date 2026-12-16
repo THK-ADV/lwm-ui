@@ -1,29 +1,40 @@
 @if (dashboard(); as dashboard) {
     <div class="jumbotron">
-        <h1>{{dashboard.semester.label}}</h1>
+        <h1>{{ dashboard.semester.label }}</h1>
     </div>
     <lwm-application-list
         [labworks]="dashboard.labworks"
         [apps]="dashboard.labworkApplications"
-        [applicant]="dashboard.user" />
+        [applicantId]="dashboard.user.id"
+    />
     <lwm-dashboard-cal-legend
         title="Laufende Praktika"
         [courses]="courses()"
-        (legendClicked)="routeToReportCards($event)">
+        (legendClicked)="routeToReportCards($event)"
+    >
     </lwm-dashboard-cal-legend>
-    @if (dashboard.reportCardEntries.length || dashboard.scheduleEntries.length) {
-        <lwm-dashboard-calendar
-            [groups]="dashboard.groups"
-            [reportCardEntries]="dashboard.reportCardEntries"
-            [scheduleEntries]="dashboard.scheduleEntries"
-            [semester]="dashboard.semester" />
-    } @else {
-        <p>Es gibt aktuell keine Termine!</p>
-    }
+}
 
+<!-- The calendar is the largest part of the page. Load it next to the data instead of before the request. -->
+@defer (when dashboard(); prefetch on immediate) {
+    @if (dashboard(); as dashboard) {
+        @if (dashboard.reportCards.length || dashboard.schedules.length) {
+            <lwm-dashboard-calendar
+                [reportCards]="dashboard.reportCards"
+                [schedules]="dashboard.schedules"
+                [semester]="dashboard.semester"
+                [studentId]="dashboard.user.id"
+            />
+        } @else {
+            <p>Es gibt aktuell keine Termine!</p>
+        }
+    }
+}
+
+@if (dashboard(); as dashboard) {
     <h2>Ausgewertete Praktika</h2>
     @for (result of dashboard.evaluationResults; track result) {
-        <p>{{result.course}} - {{result.semester}}: {{result.passed ? 'bestanden' : 'nicht bestanden'}}</p>
+        <p>{{ result.course }} - {{ result.semester }}: {{ result.passed ? 'bestanden' : 'nicht bestanden' }}</p>
     } @empty {
         <p>Es gibt noch keine ausgewertete Praktika.</p>
     }

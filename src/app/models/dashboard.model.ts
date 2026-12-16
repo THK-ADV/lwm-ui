@@ -1,42 +1,69 @@
-import {Employee, StudentAtom} from './user.model'
+import {CourseRef} from './course.model'
 import {LabworkAtom} from './labwork.model'
-import {LabworkApplicationAtom} from './labwork.application.model'
-import {Semester} from './semester.model'
-import {CourseAtom} from './course.model'
-import {ScheduleEntryAtom} from './schedule-entry.model'
-import {ReportCardEntryAtom} from './report-card-entry.model'
-import {ReportCardRescheduledAtom} from './report-card-rescheduled.model'
+import {TimeRange} from './time.model'
 
-export interface Dashboard {
-    status: 'student' | 'employee'
-    semester: Semester
+/** The current semester. `start` and `end` are local calendar days (yyyy-MM-dd). */
+export interface DashboardSemester {
+    label: string
+    start: string
+    end: string
 }
 
-export interface StudentDashboard extends Dashboard {
-    user: StudentAtom
-    labworks: LabworkAtom[]
-    labworkApplications: LabworkApplicationAtom[]
-    groups: DashboardGroupLabel[]
-    reportCardEntries: [ReportCardEntryAtom, ReportCardRescheduledAtom[]][]
-    evaluationResults: DashboardEvaluationResult[]
-    scheduleEntries: ScheduleEntryAtom[]
+/** A labwork with its calendar entries, so that the labwork is not repeated with each of them. */
+interface LabworkCalendar<Entry> {
+    id: string
+    label: string
+    course: CourseRef
+    entries: Entry[]
 }
 
-export interface EmployeeDashboard extends Dashboard {
-    user: Employee
-    courses: CourseAtom[]
-    scheduleEntries: ScheduleEntryAtom[]
+export type DashboardSchedule<Slot = TimeRange> = LabworkCalendar<
+    Slot & {
+        id: string
+        room: string
+        group: string
+        supervisors: string | null
+    }
+>
+
+/** The report card of a student. The slots already consider reschedules. */
+export interface DashboardReportCard<Slot = TimeRange> extends LabworkCalendar<
+    Slot & {
+        label: string
+        assignmentIndex: number
+        room: string
+    }
+> {
+    group: string | null
+}
+
+export type ApplicationLabwork = Pick<LabworkAtom, 'id' | 'label' | 'description' | 'subscribable' | 'published'> & {
+    degree: {id: string}
+}
+
+/** The application of a student for one of the labworks above. */
+export interface OwnApplication {
+    id: string
+    lastModified: Date
+    labwork: {id: string}
+    friends: {id: string}[]
 }
 
 export interface DashboardEvaluationResult {
     course: string
     semester: string
     passed: boolean
-    bonus: number
 }
 
-export interface DashboardGroupLabel {
-    groupLabel: string
-    labworkLabel: string
-    labworkId: string
+export interface EmployeeDashboard {
+    semester: DashboardSemester
+    schedules: DashboardSchedule[]
+}
+
+export interface StudentDashboard extends EmployeeDashboard {
+    user: {id: string}
+    labworks: ApplicationLabwork[]
+    labworkApplications: (OwnApplication & {labwork: {course: string}})[]
+    reportCards: DashboardReportCard[]
+    evaluationResults: DashboardEvaluationResult[]
 }

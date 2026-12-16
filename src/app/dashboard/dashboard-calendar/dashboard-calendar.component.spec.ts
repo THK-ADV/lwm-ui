@@ -1,0 +1,76 @@
+import {TestBed} from '@angular/core/testing'
+import {ActivatedRoute, Router} from '@angular/router'
+import {EventInput} from '@fullcalendar/core'
+import {vi} from 'vitest'
+import {DashboardReportCard, DashboardSchedule} from '../../models/dashboard.model'
+import {Time} from '../../models/time.model'
+import {DashboardCalendarComponent} from './dashboard-calendar.component'
+
+const slot = {
+    date: new Date(2026, 9, 1),
+    start: Time.fromTimeString('08:00'),
+    end: Time.fromTimeString('09:30')
+}
+const card = (group: string | null): DashboardReportCard => ({
+    id: 'lab',
+    label: 'AP',
+    course: {id: 'a', abbreviation: 'A'},
+    group,
+    entries: [{...slot, label: 'Sorting', assignmentIndex: 1, room: 'R1'}]
+})
+const schedule: DashboardSchedule = {
+    id: 'lab2',
+    label: 'BS',
+    course: {id: 'b', abbreviation: 'B'},
+    entries: [{...slot, id: 'entry', room: 'R2', group: 'C', supervisors: 'A. Alpha, B. Beta'}]
+}
+const semester = {label: 'WS', start: '2026-09-01', end: '2027-02-28'}
+
+async function create() {
+    TestBed.configureTestingModule({
+        providers: [
+            {provide: ActivatedRoute, useValue: {}},
+            {provide: Router, useValue: {navigate: vi.fn()}}
+        ]
+    })
+    const fixture = TestBed.createComponent(DashboardCalendarComponent)
+    fixture.componentRef.setInput('semester', semester)
+    fixture.componentRef.setInput('schedules', [schedule])
+    fixture.componentRef.setInput('reportCards', [card('G'), card(null)])
+    fixture.componentRef.setInput('studentId', 'student')
+    await fixture.whenStable()
+    return fixture
+}
+
+it('shows report cards and appointments with titles for the selected view', async () => {
+    const fixture = await create()
+    const component = fixture.componentInstance
+    const events = () => component.calendarOptions().events as EventInput[]
+
+    expect(events().map(event => [event.title, event.extendedProps?.path])).toEqual([
+        ['#2 AP in R1 (Grp. G)', 'reportCards/labworks/lab/students/student'],
+        ['#2 AP in R1', 'reportCards/labworks/lab/students/student'],
+        ['BS in R2 (Grp. C)', 'courses/b/scheduleEntries/entry']
+    ])
+    expect(events()[0]).toMatchObject({start: new Date(2026, 9, 1, 8), end: new Date(2026, 9, 1, 9, 30)})
+
+    fixture.nativeElement.querySelector('.fc-list-button').click()
+    await fixture.whenStable()
+    expect(events().map(event => event.title)).toEqual([
+        '#2 AP in R1: Sorting Gruppe G',
+        '#2 AP in R1: Sorting',
+        'BS in R2 (Grp. C): A. Alpha, B. Beta'
+    ])
+})
+
+it('changes only the events when entries of the same semester are reloaded', async () => {
+    const fixture = await create()
+    const before = fixture.componentInstance.calendarOptions()
+    fixture.componentRef.setInput('semester', {...semester})
+    fixture.componentRef.setInput('schedules', [])
+    await fixture.whenStable()
+
+    const after = fixture.componentInstance.calendarOptions()
+    const changed = (Object.keys(after) as (keyof typeof after)[]).filter(key => after[key] !== before[key])
+    expect(changed).toEqual(['events'])
+})

@@ -15,7 +15,7 @@ import {
 import {MatError, MatFormField, MatHint, MatLabel} from '@angular/material/form-field'
 import {MatInput} from '@angular/material/input'
 import {catchError, map, of, shareReplay, startWith, switchMap} from 'rxjs'
-import {LabworkApplicationAtom, LabworkApplicationProtocol} from '../models/labwork.application.model'
+import {LabworkApplicationProtocol} from '../models/labwork.application.model'
 import {LabworkAtom} from '../models/labwork.model'
 import {Buddy, isBuddy, UserService} from '../services/user.service'
 import {DIALOG_WIDTH} from '../shared-dialogs/dialog-constants'
@@ -24,8 +24,14 @@ import {formatUser} from '../utils/component.utils'
 import {invalidChoiceKey} from '../utils/form.validator'
 import {isUser} from '../utils/type.check.utils'
 
-type ApplicationDialogData = {labwork: LabworkAtom; existing?: LabworkApplicationAtom} & (
-    {mode: 'self'; applicantId: string} | {mode: 'staff'; admin: boolean}
+interface ExistingApplication {
+    applicant?: Buddy
+    friends: {id: string}[]
+}
+
+type ApplicationDialogData = {existing?: ExistingApplication} & (
+    | {mode: 'self'; labwork: {id: string; label: string; degree: {id: string}}; applicantId: string}
+    | {mode: 'staff'; labwork: LabworkAtom; admin: boolean}
 )
 
 @Component({
@@ -92,7 +98,7 @@ export class ApplicationDialogComponent {
         })
     }
 
-    private field(name: keyof typeof this.form.controls, title: string, selected?: Buddy) {
+    private field(name: keyof typeof this.form.controls, title: string, selected?: {id: string}) {
         const control = this.form.controls[name]
         const option = new FormInputOption<Buddy>(
             name,
