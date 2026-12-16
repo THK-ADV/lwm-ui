@@ -15,27 +15,27 @@ import {GroupEditComponent} from './group-edit.component'
 it('keeps moved students assigned and makes removed students available without reloading', async () => {
     const alice = {id: 'a', firstname: 'Alice', lastname: 'A', systemId: 'aa', email: ''}
     const bob = {...alice, id: 'b', firstname: 'Bob'}
-    const labwork = {course: 'course', id: 'lab'}
     const groups = [
-        {id: 'one', labwork, members: [alice]},
-        {id: 'two', labwork, members: []}
+        {id: 'one', label: 'A', members: [alice]},
+        {id: 'two', label: 'B', members: []}
     ]
+    const move = vi.fn(() => of({reportCardEntries: 3}))
+    const reportSuccess = vi.fn()
     const load = vi.fn(() => of([alice, bob]))
     const paramMap = of(convertToParamMap({cid: 'course', lid: 'lab', gid: 'one'}))
     TestBed.configureTestingModule({
         providers: [
             {provide: ActivatedRoute, useValue: {paramMap}},
-            {provide: GroupService, useValue: {getAllWithFilter: () => of(groups)}},
+            {provide: GroupService, useValue: {getAll: () => of(groups)}},
             {provide: UserService, useValue: {getAllRestricted: () => defer(load)}},
-            {provide: AlertService, useValue: {reportSuccess: vi.fn()}},
+            {provide: AlertService, useValue: {reportSuccess}},
             {provide: MatDialog, useValue: {open: () => ({afterClosed: () => of(ConfirmationResult.ok)})}},
             {
                 provide: LwmService,
                 useValue: {
-                    moveStudentToGroup: () =>
-                        of({changedMembership: true, newMembership: {group: 'two'}, updatedReportCardEntries: []}),
-                    insertStudentIntoGroup: () => of({membership: {}, reportCardEntries: []}),
-                    removeStudentFromGroup: () => of({changedMembership: true, reportCardEntries: []})
+                    moveStudentToGroup: move,
+                    insertStudentIntoGroup: () => of({reportCardEntries: 0}),
+                    removeStudentFromGroup: () => of({reportCardEntries: 0})
                 }
             }
         ]
@@ -47,6 +47,8 @@ it('keeps moved students assigned and makes removed students available without r
     const options = () => autocomplete.options.map(option => option.value)
     expect(options()).toEqual([bob])
     editor.move(editor.group()!, alice, editor.otherGroups()[0])
+    expect(move).toHaveBeenCalledWith('course', {labwork: 'lab', student: 'a', srcGroup: 'one', destGroup: 'two'})
+    expect(reportSuccess).toHaveBeenCalledWith('moved into group B and updated 3 report card entries')
     editor.addStudentFormGroup.controls.member.setValue(bob)
     editor.add(editor.group()!)
     await fixture.whenStable()

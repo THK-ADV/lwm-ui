@@ -1,18 +1,9 @@
 import {Injectable, inject} from '@angular/core'
 import {HttpService} from './http.service'
-import {LabworkApplication} from '../models/labwork.application.model'
 import {TimeRange} from '../models/time.model'
 import {Observable} from 'rxjs'
 import {makePath} from '../utils/component.utils'
 import {ReportCardEntryType} from '../models/report-card-entry.model'
-import {ReportCardEvaluationAtom} from '../models/report-card-evaluation'
-import {GroupAtom} from '../models/group.model'
-
-interface GroupMembership {
-    group: string
-    student: string
-    id: string
-}
 
 export interface ReportCardEntry extends TimeRange {
     student: string
@@ -26,22 +17,9 @@ export interface ReportCardEntry extends TimeRange {
     id: string
 }
 
-export interface GroupInsertionResult {
-    labworkApplication: LabworkApplication
-    membership: GroupMembership
-    reportCardEntries: ReportCardEntry[]
-}
-
-export interface GroupDeletionResult {
-    labworkApplication: LabworkApplication
-    changedMembership: boolean
-    reportCardEntries: ReportCardEntry[]
-}
-
-export interface GroupMovementResult {
-    newMembership: GroupMembership
-    changedMembership: boolean
-    updatedReportCardEntries: ReportCardEntry[]
+/** The number of report card entries which were created, deleted or moved with the membership. */
+export interface GroupChangeResult {
+    reportCardEntries: number
 }
 
 export interface GroupChangeRequest {
@@ -66,12 +44,6 @@ export interface ExplicitEvaluationRequest {
     kind: ExplicitEvaluationKind
 }
 
-export interface ExplicitEvaluationResult {
-    evals: ReportCardEvaluationAtom
-    group: GroupAtom
-}
-
-
 @Injectable({
     providedIn: 'root'
 })
@@ -81,24 +53,24 @@ export class LwmService {
     insertStudentIntoGroup = (
         courseId: string,
         request: GroupChangeRequest
-    ): Observable<GroupInsertionResult> => this.http
+    ): Observable<GroupChangeResult> => this.http
         .put(makePath('insertIntoGroup', courseId), request)
 
     removeStudentFromGroup = (
         courseId: string,
         request: GroupChangeRequest
-    ): Observable<GroupDeletionResult> => this.http
+    ): Observable<GroupChangeResult> => this.http
         .put(makePath('removeFromGroup', courseId), request)
 
     moveStudentToGroup = (
         courseId: string,
         request: GroupMovingRequest
-    ): Observable<GroupMovementResult> => this.http
+    ): Observable<GroupChangeResult> => this.http
         .put(makePath('moveToGroup', courseId), request)
 
     evaluateExplicit = (
         courseId: string,
         request: ExplicitEvaluationRequest
-    ): Observable<ExplicitEvaluationResult> => this.http
+    ): Observable<unknown> => this.http
         .put(makePath('evaluateExplicit', courseId), request)
 }
