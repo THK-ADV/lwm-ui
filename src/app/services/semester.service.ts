@@ -1,9 +1,8 @@
 import {Injectable, inject} from '@angular/core'
 import {Observable} from 'rxjs'
 import {HttpService} from './http.service'
-import {map, take} from 'rxjs/operators'
+import {map} from 'rxjs/operators'
 import {Semester, SemesterJSON, SemesterProtocol} from '../models/semester.model'
-import {HttpParams} from '@angular/common/http'
 import {mapSemesterJSON} from '../utils/http-utils'
 
 @Injectable({
@@ -14,22 +13,14 @@ export class SemesterService {
 
     private path = 'semesters'
 
-    current = (): Observable<Semester> => this.getAll0(new HttpParams().set('select', 'current'))
-        .pipe(take(1), map(s => s[0]))
-
-    create = (protocol: SemesterProtocol): Observable<Semester> => this.http
-        .create<SemesterProtocol, SemesterJSON>(this.path, protocol)
-        .pipe(map(mapSemesterJSON))
+    create = (protocol: SemesterProtocol): Observable<Semester> =>
+        this.http.create<SemesterProtocol, SemesterJSON>(this.path, protocol).pipe(map(mapSemesterJSON))
 
     delete = (id: string): Observable<Semester> => this.http.deleteById(this.path, id)
 
-    getAll = (): Observable<Semester[]> => this.getAll0()
+    getAll = (): Observable<Semester[]> =>
+        this.http.getAll<SemesterJSON>(this.path).pipe(map(rows => rows.map(mapSemesterJSON)))
 
-    update = (protocol: SemesterProtocol, id: string): Observable<Semester> => this.http
-        .putById<SemesterProtocol, SemesterJSON>(this.path, id, protocol)
-        .pipe(map(mapSemesterJSON))
-
-    private getAll0 = (params?: HttpParams): Observable<Semester[]> => this.http
-        .getAll<SemesterJSON>(this.path, params)
-        .pipe(map(rows => rows.map(mapSemesterJSON)))
+    update = (protocol: SemesterProtocol, id: string): Observable<Semester> =>
+        this.http.putById<SemesterProtocol, SemesterJSON>(this.path, id, protocol).pipe(map(mapSemesterJSON))
 }

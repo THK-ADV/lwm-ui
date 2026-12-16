@@ -4,24 +4,25 @@ export interface User {
     systemId: string
     lastname: string
     firstname: string
-    email: string
     id: string
 }
 
-// tslint:disable-next-line:no-empty-interface
 export interface Employee extends User {
+    email: string
 }
 
-// tslint:disable-next-line:no-empty-interface
 export interface Lecturer extends User {
+    email: string
 }
 
 export interface StudentAtom extends User {
+    email: string
     registrationId: String
     enrollment: Degree
 }
 
 export interface Student extends User {
+    email: string
     registrationId: String
     enrollment: String
 }

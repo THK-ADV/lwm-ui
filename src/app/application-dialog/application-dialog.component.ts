@@ -4,7 +4,14 @@ import {FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms'
 import {MatAutocomplete, MatAutocompleteTrigger} from '@angular/material/autocomplete'
 import {MatButton} from '@angular/material/button'
 import {MatOption} from '@angular/material/core'
-import {MAT_DIALOG_DATA, MatDialog, MatDialogActions, MatDialogContent, MatDialogRef, MatDialogTitle} from '@angular/material/dialog'
+import {
+    MAT_DIALOG_DATA,
+    MatDialog,
+    MatDialogActions,
+    MatDialogContent,
+    MatDialogRef,
+    MatDialogTitle
+} from '@angular/material/dialog'
 import {MatError, MatFormField, MatHint, MatLabel} from '@angular/material/form-field'
 import {MatInput} from '@angular/material/input'
 import {catchError, map, of, shareReplay, startWith, switchMap} from 'rxjs'
@@ -17,15 +24,29 @@ import {formatUser} from '../utils/component.utils'
 import {invalidChoiceKey} from '../utils/form.validator'
 import {isUser} from '../utils/type.check.utils'
 
-type ApplicationDialogData = {labwork: LabworkAtom, existing?: LabworkApplicationAtom} & (
-    {mode: 'self', applicantId: string} | {mode: 'staff', admin: boolean}
+type ApplicationDialogData = {labwork: LabworkAtom; existing?: LabworkApplicationAtom} & (
+    {mode: 'self'; applicantId: string} | {mode: 'staff'; admin: boolean}
 )
 
 @Component({
     selector: 'lwm-application-dialog',
     templateUrl: './application-dialog.component.html',
-    imports: [MatDialogTitle, ReactiveFormsModule, MatDialogContent, MatFormField, MatLabel, MatInput,
-        MatAutocompleteTrigger, MatAutocomplete, MatOption, MatError, MatHint, MatDialogActions, MatButton, AsyncPipe]
+    imports: [
+        MatDialogTitle,
+        ReactiveFormsModule,
+        MatDialogContent,
+        MatFormField,
+        MatLabel,
+        MatInput,
+        MatAutocompleteTrigger,
+        MatAutocomplete,
+        MatOption,
+        MatError,
+        MatHint,
+        MatDialogActions,
+        MatButton,
+        AsyncPipe
+    ]
 })
 export class ApplicationDialogComponent {
     private readonly ref = inject<MatDialogRef<ApplicationDialogComponent, LabworkApplicationProtocol>>(MatDialogRef)
@@ -35,53 +56,67 @@ export class ApplicationDialogComponent {
     readonly self = this.data.mode === 'self'
     readonly title = this.self
         ? `${this.existing ? 'Bearbeitung der Anmeldung' : 'Anmeldung'} für ${this.data.labwork.label}`
-        : this.existing ? 'Anmeldung bearbeiten' : 'Anmeldung erstellen'
+        : this.existing
+          ? 'Anmeldung bearbeiten'
+          : 'Anmeldung erstellen'
     readonly submitTitle = this.existing ? 'Aktualisieren' : this.self ? 'Anmelden' : 'Erstellen'
     readonly form = new FormGroup({
-        applicant: new FormControl<Buddy | string>({value: this.existing?.applicant ?? '', disabled: this.self || !!this.existing}),
+        applicant: new FormControl<Buddy | string>({
+            value: this.existing?.applicant ?? '',
+            disabled: this.self || !!this.existing
+        }),
         friends1: new FormControl<Buddy | string>(''),
         friends2: new FormControl<Buddy | string>('')
     })
 
     private readonly options = this.loadOptions().pipe(shareReplay({bufferSize: 1, refCount: true}))
     readonly fields = [
-        ...this.self ? [] : [this.field('applicant', 'Student')],
+        ...(this.self ? [] : [this.field('applicant', 'Student')]),
         this.field('friends1', 'Partnerwunsch 1 (Optional)', this.existing?.friends[0]),
         this.field('friends2', 'Partnerwunsch 2 (Optional)', this.existing?.friends[1])
     ]
 
     static open(dialog: MatDialog, data: ApplicationDialogData) {
         return dialog.open<ApplicationDialogComponent, ApplicationDialogData, LabworkApplicationProtocol>(
-            ApplicationDialogComponent, {data, ...(data.mode === 'self' ? {minWidth: '600px'} : {width: DIALOG_WIDTH})}
+            ApplicationDialogComponent,
+            {data, ...(data.mode === 'self' ? {minWidth: '600px'} : {width: DIALOG_WIDTH})}
         )
     }
 
     private loadOptions() {
         const degree = this.data.labwork.degree.id
         if (this.data.mode === 'self') return this.users.getBuddies(degree)
-        const status = {attribute: 'status', value: 'student'} as const
-        return this.data.admin ? this.users.getAllWithFilter(status)
-            : this.users.getAllWithFilter(status, {attribute: 'degree', value: degree})
+        return this.users.getAllRestricted(this.data.labwork.course.id, {
+            status: ['student'],
+            ...(this.data.admin ? {} : {degree})
+        })
     }
 
     private field(name: keyof typeof this.form.controls, title: string, selected?: Buddy) {
         const control = this.form.controls[name]
         const option = new FormInputOption<Buddy>(
-            name, invalidChoiceKey, name === 'applicant',
-            user => !this.self && isUser(user) ? formatUser(user) : user.systemId,
-            this.options, name === 'applicant' ? 200 : 0,
+            name,
+            invalidChoiceKey,
+            name === 'applicant',
+            user => (!this.self && isUser(user) ? formatUser(user) : user.systemId),
+            this.options,
+            name === 'applicant' ? 200 : 0,
             rows => rows.find(user => user.id === selected?.id)
         )
         control.setValidators(option.validator)
         control.updateValueAndValidity()
         option.onInit(this.form)
         const data = this.data
-        const hint = control.valueChanges.pipe(switchMap(user => {
-            if (data.mode !== 'self' || !control.dirty || !isBuddy(user)) return of(null)
-            return this.users.buddy(data.labwork.id, data.applicantId, user.systemId).pipe(
-                map(result => result.message), startWith(null), catchError(() => of(null))
-            )
-        }))
+        const hint = control.valueChanges.pipe(
+            switchMap(user => {
+                if (data.mode !== 'self' || !control.dirty || !isBuddy(user)) return of(null)
+                return this.users.buddy(data.labwork.id, data.applicantId, user.systemId).pipe(
+                    map(result => result.message),
+                    startWith(null),
+                    catchError(() => of(null))
+                )
+            })
+        )
         return {name, title, option, hint}
     }
 
@@ -89,9 +124,12 @@ export class ApplicationDialogComponent {
         if (!this.form.valid) return
         const {applicant, friends1, friends2} = this.form.getRawValue()
         const id = this.data.mode === 'self' ? this.data.applicantId : isBuddy(applicant) && applicant.id
-        if (id) this.ref.close({
-            applicant: id, labwork: this.data.labwork.id, friends: [friends1, friends2].filter(isBuddy).map(user => user.id)
-        })
+        if (id)
+            this.ref.close({
+                applicant: id,
+                labwork: this.data.labwork.id,
+                friends: [friends1, friends2].filter(isBuddy).map(user => user.id)
+            })
     }
 
     cancel() {

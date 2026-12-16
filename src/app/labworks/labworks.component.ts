@@ -9,7 +9,7 @@ import {SemesterService} from '../services/semester.service'
 import {Semester} from '../models/semester.model'
 import {MatDialog} from '@angular/material/dialog'
 import {DeleteDialogComponent} from '../shared-dialogs/delete/delete-dialog.component'
-import {LabworkService} from '../services/labwork.service'
+import {LabworkService, LabworkWithApplications} from '../services/labwork.service'
 import {LabworkAtom, LabworkProtocol} from '../models/labwork.model'
 import {AlertService} from '../services/alert.service'
 import {dateOrderingDESC} from '../utils/functions'
@@ -61,7 +61,6 @@ export class LabworksComponent {
         params: this.courseId,
         stream: ({params}) => this.courseService.get(params)
     })
-    readonly currentSemester = rxResource({stream: () => this.semesterService.current()})
     readonly labworks = rxResource({
         params: this.courseId,
         stream: ({params}) => this.labworkService.getAll(params)
@@ -76,6 +75,11 @@ export class LabworksComponent {
                 labworks: rows.sort((a, b) => a.label.localeCompare(b.label))
             }))
             .sort((a, b) => dateOrderingDESC(a.semester.start, b.semester.start))
+    })
+    readonly currentSemester = computed(() => {
+        const today = new Date()
+        today.setHours(0, 0, 0, 0)
+        return this.semesters().find(({semester}) => semester.start <= today && semester.end >= today)?.semester.id
     })
 
     readonly hasPermission = computed(() => this.user.canManageCourse(this.courseId()))
@@ -93,7 +97,7 @@ export class LabworksComponent {
         return actions
     })
 
-    onAction = (action: LWMActionType, labwork: LabworkAtom) => {
+    onAction = (action: LWMActionType, labwork: LabworkWithApplications) => {
         switch (action) {
             case 'edit':
                 this.openUpdateDialog(labwork)
@@ -131,7 +135,7 @@ export class LabworksComponent {
             })
     }
 
-    openUpdateDialog(existing?: LabworkAtom) {
+    openUpdateDialog(existing?: LabworkWithApplications) {
         const courseId = this.courseId()
         const mode = existing ? DialogMode.edit : DialogMode.create
         const save = (p: LabworkProtocol) =>
@@ -165,8 +169,9 @@ export class LabworksComponent {
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe(saved => {
                 if (this.courseId() !== courseId) return
+                const row = {...saved, applications: existing ? existing.applications : 0}
                 this.labworks.update(rows =>
-                    existing ? rows?.map(l => (l.id === saved.id ? saved : l)) : [...(rows ?? []), saved]
+                    existing ? rows?.map(l => (l.id === row.id ? row : l)) : [...(rows ?? []), row]
                 )
                 this.alertService.reportSuccess(`Praktikum „${saved.label}“ gespeichert.`)
             })

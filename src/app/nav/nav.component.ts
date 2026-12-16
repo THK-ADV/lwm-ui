@@ -5,7 +5,6 @@ import {from} from 'rxjs'
 import {AuthorityAtom} from '../models/authority.model'
 import {Config} from '../models/config.model'
 import {User} from '../models/user.model'
-import {CourseAtom} from '../models/course.model'
 import Keycloak from 'keycloak-js'
 import {getInitials} from '../utils/component.utils'
 import {isAdmin} from '../utils/role-checker'
@@ -20,7 +19,7 @@ import {MatIcon} from '@angular/material/icon'
 import {MatIconButton} from '@angular/material/button'
 import {MatToolbar} from '@angular/material/toolbar'
 
-type ModuleAuthority = AuthorityAtom & {course: CourseAtom}
+type ModuleAuthority = AuthorityAtom & Required<Pick<AuthorityAtom, 'course'>>
 
 const isModuleAuthority = (a: AuthorityAtom): a is ModuleAuthority => a.course !== undefined
 

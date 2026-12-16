@@ -16,21 +16,30 @@ it('keeps moved students assigned and makes removed students available without r
     const alice = {id: 'a', firstname: 'Alice', lastname: 'A', systemId: 'aa', email: ''}
     const bob = {...alice, id: 'b', firstname: 'Bob'}
     const labwork = {course: 'course', id: 'lab'}
-    const groups = [{id: 'one', labwork, members: [alice]}, {id: 'two', labwork, members: []}]
+    const groups = [
+        {id: 'one', labwork, members: [alice]},
+        {id: 'two', labwork, members: []}
+    ]
     const load = vi.fn(() => of([alice, bob]))
     const paramMap = of(convertToParamMap({cid: 'course', lid: 'lab', gid: 'one'}))
-    TestBed.configureTestingModule({providers: [
-        {provide: ActivatedRoute, useValue: {paramMap}},
-        {provide: GroupService, useValue: {getAllWithFilter: () => of(groups)}},
-        {provide: UserService, useValue: {getAllWithFilter: () => defer(load)}},
-        {provide: AlertService, useValue: {reportSuccess: vi.fn()}},
-        {provide: MatDialog, useValue: {open: () => ({afterClosed: () => of(ConfirmationResult.ok)})}},
-        {provide: LwmService, useValue: {
-            moveStudentToGroup: () => of({changedMembership: true, newMembership: {group: 'two'}, updatedReportCardEntries: []}),
-            insertStudentIntoGroup: () => of({membership: {}, reportCardEntries: []}),
-            removeStudentFromGroup: () => of({changedMembership: true, reportCardEntries: []})
-        }}
-    ]})
+    TestBed.configureTestingModule({
+        providers: [
+            {provide: ActivatedRoute, useValue: {paramMap}},
+            {provide: GroupService, useValue: {getAllWithFilter: () => of(groups)}},
+            {provide: UserService, useValue: {getAllRestricted: () => defer(load)}},
+            {provide: AlertService, useValue: {reportSuccess: vi.fn()}},
+            {provide: MatDialog, useValue: {open: () => ({afterClosed: () => of(ConfirmationResult.ok)})}},
+            {
+                provide: LwmService,
+                useValue: {
+                    moveStudentToGroup: () =>
+                        of({changedMembership: true, newMembership: {group: 'two'}, updatedReportCardEntries: []}),
+                    insertStudentIntoGroup: () => of({membership: {}, reportCardEntries: []}),
+                    removeStudentFromGroup: () => of({changedMembership: true, reportCardEntries: []})
+                }
+            }
+        ]
+    })
     const fixture = TestBed.createComponent(GroupEditComponent)
     await fixture.whenStable()
     const editor = fixture.componentInstance

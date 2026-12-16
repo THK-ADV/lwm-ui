@@ -1,13 +1,19 @@
 import {Injectable, inject} from '@angular/core'
 import {Observable} from 'rxjs'
-import {Employee, Lecturer, StudentAtom, User} from '../models/user.model'
-import {atomicParams, HttpService, nonAtomicParams} from './http.service'
-import {applyFilter} from './http.filter'
+import {User} from '../models/user.model'
+import {HttpParams} from '@angular/common/http'
+import {HttpService} from './http.service'
 import {makePath} from '../utils/component.utils'
 
 interface UserFilter {
-    attribute: 'status' | 'degree'
-    value: string
+    status?: Array<'student' | 'employee' | 'lecturer'>
+    degree?: string
+}
+
+/** A row of the user administration. */
+export interface UserOverview extends User {
+    email: string
+    enrollment: string | null
 }
 
 export interface BuddyResult {
@@ -33,24 +39,21 @@ export class UserService {
 
     private path = 'users'
 
-    getBuddies = (degree: string): Observable<Buddy[]> =>
-        this.http.getAll(`${this.path}/buddies/${degree}`, nonAtomicParams)
+    getBuddies = (degree: string): Observable<Buddy[]> => this.http.getAll(`${this.path}/buddies/${degree}`)
 
-    getAllWithFilter = (...filter: UserFilter[]): Observable<User[]> =>
-        this.http.getAll(this.path, applyFilter(filter, nonAtomicParams))
+    getAllWithFilter = (filter: UserFilter): Observable<User[]> =>
+        this.http.getAll(`${this.path}/people`, new HttpParams({fromObject: {...filter}}))
 
     allStudentsRestricted = (courseId: string): Observable<User[]> =>
-        this.http.getAll(makePath(this.path + '/students', courseId), nonAtomicParams)
+        this.http.getAll(makePath(this.path + '/students', courseId))
 
-    getAllRestricted = (courseId: string): Observable<User[]> =>
-        this.http.getAll(makePath(this.path, courseId), nonAtomicParams)
+    getAllRestricted = (courseId: string, filter: UserFilter = {}): Observable<User[]> =>
+        this.http.getAll(makePath(this.path, courseId), new HttpParams({fromObject: {...filter}}))
 
-    getAllAtomic = (): Observable<Array<StudentAtom | Employee | Lecturer>> =>
-        this.http.getAll(this.path, atomicParams)
+    getOverview = (): Observable<UserOverview[]> => this.http.getAll(this.path)
 
     buddy = (labworkId: string, applicantId: string, buddySystemId: string) =>
         this.http.get<BuddyResult>(`labworks/${labworkId}/${this.path}/${applicantId}/buddies/${buddySystemId}`)
 
-    createFromToken = (): Observable<User> =>
-        this.http.create(this.path, {}, nonAtomicParams)
+    createFromToken = (): Observable<User> => this.http.create(this.path, {})
 }
