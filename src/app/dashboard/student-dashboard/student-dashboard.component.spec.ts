@@ -3,31 +3,53 @@ import {ActivatedRoute, Router} from '@angular/router'
 import {of} from 'rxjs'
 import {vi} from 'vitest'
 import {DashboardService} from '../../services/dashboard.service'
+import {LabworkApplicationService} from '../../services/labwork-application.service'
 import {StudentDashboardComponent} from './student-dashboard.component'
 
-it('lists supervised courses and those of own report cards, which link to the applied labwork', async () => {
-    const course = (id: string) => ({id, abbreviation: id.toUpperCase()})
-    const labwork = (id: string) => ({course: course(id), entries: []})
+const course = (id: string) => ({id, abbreviation: id.toUpperCase()})
+const labwork = (id: string) => ({id: `lab-${id}`, label: id, course: course(id), entries: []})
+const semester = {label: 'WS', start: '2026-09-01', end: '2027-02-28'}
+
+async function create(dashboard: object) {
     const navigate = vi.fn()
-    const dashboard = {
-        user: {id: 'student'},
-        schedules: [labwork('a'), labwork('a')],
-        reportCards: [labwork('b'), labwork('b'), labwork('without-application')],
-        labworkApplications: [{labwork: {id: 'lab', course: 'b'}}]
-    }
     TestBed.configureTestingModule({
         providers: [
             {provide: ActivatedRoute, useValue: {}},
             {provide: Router, useValue: {navigate}},
-            {provide: DashboardService, useValue: {getStudentDashboard: () => of(dashboard)}}
+            {provide: LabworkApplicationService, useValue: {}},
+            {
+                provide: DashboardService,
+                useValue: {getStudentDashboard: () => of({user: {id: 'student'}, semester, labworks: [], ...dashboard})}
+            }
         ]
-    }).overrideComponent(StudentDashboardComponent, {set: {template: '', imports: []}})
+    })
     await TestBed.compileComponents()
-    const component = TestBed.createComponent(StudentDashboardComponent).componentInstance
+    const fixture = TestBed.createComponent(StudentDashboardComponent)
+    await fixture.whenStable()
+    return {root: fixture.nativeElement as HTMLElement, navigate}
+}
 
-    expect(component.courses()).toEqual([course('a'), course('b')])
-    component.routeToReportCards(course('a'))
+it('shows the calendar, and supervised and applied courses that link to the own report card', async () => {
+    const {root, navigate} = await create({
+        schedules: [labwork('a'), labwork('a')],
+        reportCards: [labwork('b'), labwork('b'), labwork('without-application')],
+        labworkApplications: [{labwork: {id: 'lab-b', course: 'b'}}],
+        evaluationResults: [{course: 'C', semester: 'SS', passed: false}]
+    })
+
+    await vi.waitFor(() => expect(root.querySelector('full-calendar')).toBeTruthy())
+    expect(root.textContent).toContain('C - SS: nicht bestanden')
+    const chips = Array.from(root.querySelectorAll<HTMLElement>('.legend div'))
+    expect(chips.map(chip => chip.textContent.trim())).toEqual(['A', 'B'])
+    chips[0].click()
     expect(navigate).not.toHaveBeenCalled()
-    component.routeToReportCards(course('b'))
-    expect(navigate).toHaveBeenCalledWith(['reportCards/labworks/lab/students/student'], {relativeTo: {}})
+    chips[1].click()
+    expect(navigate).toHaveBeenCalledWith(['reportCards/labworks/lab-b/students/student'], {relativeTo: {}})
+})
+
+it('tells students without appointments so instead of showing an empty calendar', async () => {
+    const {root} = await create({schedules: [], reportCards: [], labworkApplications: [], evaluationResults: []})
+
+    await vi.waitFor(() => expect(root.textContent).toContain('Es gibt aktuell keine Termine!'))
+    expect(root.querySelector('full-calendar')).toBeNull()
 })
