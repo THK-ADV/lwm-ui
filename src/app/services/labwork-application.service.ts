@@ -2,7 +2,11 @@ import {Injectable, inject} from '@angular/core'
 import {HttpService} from './http.service'
 import {Observable} from 'rxjs'
 import {map} from 'rxjs/operators'
-import {LabworkApplication, LabworkApplicationJSON, LabworkApplicationProtocol} from '../models/labwork.application.model'
+import {
+    LabworkApplication,
+    LabworkApplicationJSON,
+    LabworkApplicationProtocol
+} from '../models/labwork.application.model'
 import {UniqueEntity} from '../models/unique.entity.model'
 import {makePath} from '../utils/component.utils'
 import {mapLastModified} from '../utils/http-utils'
@@ -31,8 +35,7 @@ export class LabworkApplicationService {
     createForOther = (courseId: string, protocol: LabworkApplicationProtocol) =>
         this.create(makePath(this.path, courseId), protocol)
 
-    deleteForSelf = (id: string): Observable<UniqueEntity> =>
-        this.http.deleteById(this.path, id)
+    deleteForSelf = (id: string): Observable<UniqueEntity> => this.http.deleteById(this.path, id)
 
     deleteForOther = (courseId: string, id: string): Observable<UniqueEntity> =>
         this.http.deleteById(makePath(this.path, courseId), id)

@@ -15,11 +15,13 @@ export const previewEntries = (plan: Readonly<SchedulePlan>): PreviewEntry[] => 
     return plan.entries.map(entry => ({...mapTimeRange(entry), group: groups.get(entry.group)!}))
 }
 
-export const makeScheduleEntryEvents = (entries: Readonly<PreviewEntry[]>): ScheduleEntryEvent<ScheduleEntryProps>[] => {
+export const makeScheduleEntryEvents = (
+    entries: Readonly<PreviewEntry[]>
+): ScheduleEntryEvent<ScheduleEntryProps>[] => {
     // Retain the existing numbering for both numeric and UUID room IDs.
     const roomNumbers: Record<string, number> = Object.create(null)
     for (const entry of entries) roomNumbers[entry.room] = 0
-    Object.keys(roomNumbers).forEach((room, i) => roomNumbers[room] = i + 1)
+    Object.keys(roomNumbers).forEach((room, i) => (roomNumbers[room] = i + 1))
 
     const backgroundColor = color('primary')
     return entries.map(e => {

@@ -26,7 +26,10 @@ function setup(role: UserRole) {
             {provide: BlacklistService, useValue: {}},
             {provide: LabworkApplicationService, useValue: {count: () => of(1)}},
             {provide: ScheduleEntryService, useValue: {getAll: () => of([])}},
-            {provide: ReportCardEntryService, useValue: {count: (_: string, id: string) => id === 'first' ? counts : of(0)}}
+            {
+                provide: ReportCardEntryService,
+                useValue: {count: (_: string, id: string) => (id === 'first' ? counts : of(0))}
+            }
         ]
     }).overrideComponent(LabworkChainComponent, {set: {imports: [], template: ''}})
     const fixture = TestBed.createComponent(LabworkChainComponent)

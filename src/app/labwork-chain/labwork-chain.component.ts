@@ -41,7 +41,24 @@ enum Step {
     selector: 'lwm-labwork-chain',
     templateUrl: './labwork-chain.component.html',
     styleUrls: ['./labwork-chain.component.scss'],
-    imports: [NgTemplateOutlet, MatStepper, MatStep, MatButton, MatStepperPrevious, MatIcon, MatStepperNext, AssignmentPlanComponent, TimetableEditComponent, TimetableBlacklistsComponent, AbstractHeaderComponent, GroupPreviewComponent, AbstractGroupViewComponent, ScheduleComponent, SchedulePreviewComponent, ReportCardsComponent]
+    imports: [
+        NgTemplateOutlet,
+        MatStepper,
+        MatStep,
+        MatButton,
+        MatStepperPrevious,
+        MatIcon,
+        MatStepperNext,
+        AssignmentPlanComponent,
+        TimetableEditComponent,
+        TimetableBlacklistsComponent,
+        AbstractHeaderComponent,
+        GroupPreviewComponent,
+        AbstractGroupViewComponent,
+        ScheduleComponent,
+        SchedulePreviewComponent,
+        ReportCardsComponent
+    ]
 })
 export class LabworkChainComponent implements OnInit {
     private readonly user = inject(UserContext)
@@ -73,48 +90,68 @@ export class LabworkChainComponent implements OnInit {
     })
     readonly hasSchedule = computed(() => !!this.scheduleEntries()?.length)
     readonly hasReportCardEntries = computed(() => (this.reportCards() ?? 0) > 0)
-    readonly planLocked = computed(() =>
-        !this.hasPermission() || this.scheduleEntries() === undefined || this.reportCards() === undefined ||
-        !!this.schedulePreview() || this.hasSchedule() || this.hasReportCardEntries()
+    readonly planLocked = computed(
+        () =>
+            !this.hasPermission() ||
+            this.scheduleEntries() === undefined ||
+            this.reportCards() === undefined ||
+            !!this.schedulePreview() ||
+            this.hasSchedule() ||
+            this.hasReportCardEntries()
     )
 
     isStepCompleted(step: Step) {
         switch (step) {
-            case Step.groups: return !!this.schedulePreview() || this.hasSchedule()
-            case Step.schedule: return this.hasSchedule()
-            case Step.closing: return this.hasSchedule() && this.hasReportCardEntries()
-            default: return true
+            case Step.groups:
+                return !!this.schedulePreview() || this.hasSchedule()
+            case Step.schedule:
+                return this.hasSchedule()
+            case Step.closing:
+                return this.hasSchedule() && this.hasReportCardEntries()
+            default:
+                return true
         }
     }
 
     ngOnInit() {
-        this.route.paramMap.pipe(
-            switchMap(params => {
-                const course = params.get('cid')!
-                const id = params.get('lid')!
-                const labwork = this.labworkService.get(course, id).pipe(shareReplay({bufferSize: 1, refCount: true}))
-                const timetable = fetchOrCreateTimetable(
-                    this.timetableService, this.blacklistService, course, id, labwork
-                )
-                this.schedulePreview.set(undefined)
+        this.route.paramMap
+            .pipe(
+                switchMap(params => {
+                    const course = params.get('cid')!
+                    const id = params.get('lid')!
+                    const labwork = this.labworkService
+                        .get(course, id)
+                        .pipe(shareReplay({bufferSize: 1, refCount: true}))
+                    const timetable = fetchOrCreateTimetable(
+                        this.timetableService,
+                        this.blacklistService,
+                        course,
+                        id,
+                        labwork
+                    )
+                    this.schedulePreview.set(undefined)
 
-                return merge(
-                    this.load(labwork, this.labwork),
-                    this.load(this.assignmentPlanService.getAll(course, id), this.assignmentEntries),
-                    this.load(timetable, this.timetable),
-                    this.load(this.labworkApplicationService.count(course, id), this.applications),
-                    this.load(this.scheduleEntryService.getAll(course, id), this.scheduleEntries),
-                    this.load(this.reportCardService.count(course, id), this.reportCards)
-                )
-            }),
-            takeUntilDestroyed(this.destroyRef)
-        ).subscribe()
+                    return merge(
+                        this.load(labwork, this.labwork),
+                        this.load(this.assignmentPlanService.getAll(course, id), this.assignmentEntries),
+                        this.load(timetable, this.timetable),
+                        this.load(this.labworkApplicationService.count(course, id), this.applications),
+                        this.load(this.scheduleEntryService.getAll(course, id), this.scheduleEntries),
+                        this.load(this.reportCardService.count(course, id), this.reportCards)
+                    )
+                }),
+                takeUntilDestroyed(this.destroyRef)
+            )
+            .subscribe()
     }
 
     // Each section can render independently. HTTP failures are reported by HttpService.
     private load<T>(request: Observable<T>, target: WritableSignal<T | undefined>) {
         target.set(undefined)
-        return request.pipe(tap(value => target.set(value)), catchError(() => EMPTY))
+        return request.pipe(
+            tap(value => target.set(value)),
+            catchError(() => EMPTY)
+        )
     }
 
     deleteScheduleEntries = () => {

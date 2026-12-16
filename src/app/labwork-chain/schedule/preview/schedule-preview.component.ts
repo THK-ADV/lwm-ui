@@ -40,8 +40,7 @@ export class SchedulePreviewComponent {
     )
     readonly headerTitle = computed(() => `Staffelplan-Vorschau für ${this.labwork().label}`)
 
-    canDeleteAndCommit = (): ActionType[] =>
-        this.hasPermission() ? [{type: 'delete'}, {type: 'upload'}] : []
+    canDeleteAndCommit = (): ActionType[] => (this.hasPermission() ? [{type: 'delete'}, {type: 'upload'}] : [])
 
     performAction = (action: LWMActionType) => {
         switch (action) {
@@ -57,30 +56,31 @@ export class SchedulePreviewComponent {
     }
 
     private delete = () => {
-        const dialogRef = DeleteDialogComponent.instance(
-            this.dialog,
-            {
-                id: this.labwork().id,
-                label: 'Staffelplan-Vorschau inkl. Gruppen'
-            }
-        )
-
-        dialogRef.afterClosed().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(id => {
-            if (id !== undefined) this.deleteSchedulePreviewEmitter.emit()
+        const dialogRef = DeleteDialogComponent.instance(this.dialog, {
+            id: this.labwork().id,
+            label: 'Staffelplan-Vorschau inkl. Gruppen'
         })
+
+        dialogRef
+            .afterClosed()
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(id => {
+                if (id !== undefined) this.deleteSchedulePreviewEmitter.emit()
+            })
     }
 
     private commit = () => {
         if (!this.plan().entries.length) return
 
-        const dialogRef = ConfirmDialogComponent.instance(
-            this.dialog,
-            {title: 'Staffelplan erstellen', body: {kind: 'text', value: 'Möchten Sie den Staffelplan erstellen?'}},
-        )
+        const dialogRef = ConfirmDialogComponent.instance(this.dialog, {
+            title: 'Staffelplan erstellen',
+            body: {kind: 'text', value: 'Möchten Sie den Staffelplan erstellen?'}
+        })
 
         openConfirmationDialog(dialogRef, () =>
-            this.service.create(this.labwork().course.id, this.plan())
-                .pipe(this.loadingService.withSpinning())
-        ).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(entries => this.createScheduleEmitter.emit(entries))
+            this.service.create(this.labwork().course.id, this.plan()).pipe(this.loadingService.withSpinning())
+        )
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(entries => this.createScheduleEmitter.emit(entries))
     }
 }

@@ -16,11 +16,17 @@ export const fetchOrCreateTimetable = (
     labworkId: string,
     labwork$: Observable<LabworkAtom>
 ): Observable<TimetableAtom> =>
-    timetableService.get(courseId, labworkId).pipe(
-        switchMap(timetable => timetable ? of(timetable) : labwork$.pipe(
-            switchMap(labwork => createTimetableSkeleton(timetableService, blacklistService, labwork))
-        ))
-    )
+    timetableService
+        .get(courseId, labworkId)
+        .pipe(
+            switchMap(timetable =>
+                timetable
+                    ? of(timetable)
+                    : labwork$.pipe(
+                          switchMap(labwork => createTimetableSkeleton(timetableService, blacklistService, labwork))
+                      )
+            )
+        )
 
 const createTimetableSkeleton = (
     timetableService: TimetableService,
@@ -39,13 +45,10 @@ const createTimetableSkeleton = (
     )
 }
 
-const globalBlacklistsWithinSemester = (
-    service: BlacklistService,
-    semester: Semester
-): Observable<Blacklist[]> => {
+const globalBlacklistsWithinSemester = (service: BlacklistService, semester: Semester): Observable<Blacklist[]> => {
     return service.getAllWithFilter(
         {attribute: 'global', value: 'true'},
         {attribute: 'since', value: format(semester.start, 'yyyy-MM-dd')},
-        {attribute: 'until', value: format(semester.end, 'yyyy-MM-dd')},
+        {attribute: 'until', value: format(semester.end, 'yyyy-MM-dd')}
     )
 }

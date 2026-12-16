@@ -33,7 +33,9 @@ export class GroupPreviewComponent {
     readonly schedulePreviewEmitter = output<SchedulePreview>()
 
     readonly headerTitle = computed(() => `Gruppen-Vorschau für ${this.labwork().label}`)
-    readonly actions = computed<ActionType[]>(() => this.hasPermission() ? [{type: 'preview', label: 'Vorschau'}] : [])
+    readonly actions = computed<ActionType[]>(() =>
+        this.hasPermission() ? [{type: 'preview', label: 'Vorschau'}] : []
+    )
     readonly scheduleEntries = computed(() => {
         const preview = this.preview()
         return preview ? previewEntries(preview.plan) : []
@@ -55,7 +57,11 @@ export class GroupPreviewComponent {
         const {course, id} = this.labwork()
         const dialog = GroupPreviewModalComponent.instance(this.dialog, this.applications())
         openDialog(dialog, ({strategy, considerSemesterIndex}) =>
-            this.scheduleService.preview(course.id, id, strategy, considerSemesterIndex).pipe(this.loadingService.withSpinning())
-        ).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(preview => this.schedulePreviewEmitter.emit(preview))
+            this.scheduleService
+                .preview(course.id, id, strategy, considerSemesterIndex)
+                .pipe(this.loadingService.withSpinning())
+        )
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(preview => this.schedulePreviewEmitter.emit(preview))
     }
 }

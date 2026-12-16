@@ -17,27 +17,15 @@ export class AssignmentEntriesService {
         return this.http.getAll(this.path(courseId, labworkId))
     }
 
-    update = (
-        courseId: string,
-        id: string,
-        body: AssignmentEntryProtocol
-    ): Observable<AssignmentEntry> => this.http.putById(this.path(courseId), id, body)
+    update = (courseId: string, id: string, body: AssignmentEntryProtocol): Observable<AssignmentEntry> =>
+        this.http.putById(this.path(courseId), id, body)
 
-    create = (
-        courseId: string,
-        body: AssignmentEntryProtocol
-    ): Observable<AssignmentEntry> => this.http.create(this.path(courseId), body)
+    create = (courseId: string, body: AssignmentEntryProtocol): Observable<AssignmentEntry> =>
+        this.http.create(this.path(courseId), body)
 
-    delete = (
-        courseId: string,
-        id: string
-    ): Observable<UniqueEntity> => this.http.deleteById(this.path(courseId), id)
+    delete = (courseId: string, id: string): Observable<UniqueEntity> => this.http.deleteById(this.path(courseId), id)
 
-    takeover = (
-        courseId: string,
-        srcLabworkId: string,
-        destLabworkId: string
-    ): Observable<AssignmentEntry[]> => {
+    takeover = (courseId: string, srcLabworkId: string, destLabworkId: string): Observable<AssignmentEntry[]> => {
         const body = {srcLabwork: srcLabworkId, destLabwork: destLabworkId}
         return this.http.put(`${this.path(courseId)}/takeover`, body)
     }

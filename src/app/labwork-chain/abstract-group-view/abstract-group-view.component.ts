@@ -16,7 +16,6 @@ export interface ScheduleEntryLike extends TimeRange {
     imports: [CardListComponent]
 })
 export class AbstractGroupViewComponent {
-
     readonly entries = input.required<Readonly<ScheduleEntryLike[]>>()
 
     readonly groups = computed(() => this.toCardGroups(this.entries()))

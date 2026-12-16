@@ -50,27 +50,15 @@ export interface ExplicitEvaluationRequest {
 export class LwmService {
     private readonly http = inject(HttpService)
 
-    insertStudentIntoGroup = (
-        courseId: string,
-        request: GroupChangeRequest
-    ): Observable<GroupChangeResult> => this.http
-        .put(makePath('insertIntoGroup', courseId), request)
+    insertStudentIntoGroup = (courseId: string, request: GroupChangeRequest): Observable<GroupChangeResult> =>
+        this.http.put(makePath('insertIntoGroup', courseId), request)
 
-    removeStudentFromGroup = (
-        courseId: string,
-        request: GroupChangeRequest
-    ): Observable<GroupChangeResult> => this.http
-        .put(makePath('removeFromGroup', courseId), request)
+    removeStudentFromGroup = (courseId: string, request: GroupChangeRequest): Observable<GroupChangeResult> =>
+        this.http.put(makePath('removeFromGroup', courseId), request)
 
-    moveStudentToGroup = (
-        courseId: string,
-        request: GroupMovingRequest
-    ): Observable<GroupChangeResult> => this.http
-        .put(makePath('moveToGroup', courseId), request)
+    moveStudentToGroup = (courseId: string, request: GroupMovingRequest): Observable<GroupChangeResult> =>
+        this.http.put(makePath('moveToGroup', courseId), request)
 
-    evaluateExplicit = (
-        courseId: string,
-        request: ExplicitEvaluationRequest
-    ): Observable<unknown> => this.http
-        .put(makePath('evaluateExplicit', courseId), request)
+    evaluateExplicit = (courseId: string, request: ExplicitEvaluationRequest): Observable<unknown> =>
+        this.http.put(makePath('evaluateExplicit', courseId), request)
 }

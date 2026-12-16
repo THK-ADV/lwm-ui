@@ -81,12 +81,9 @@ export const makeBlacklistEvents = (blacklists: Blacklist[]): ScheduleEntryEvent
     return blacklists.map(go)
 }
 
-
 const supervisorLabel = (supervisors: User[]): string => {
     return [...supervisors]
         .sort((lhs, rhs) => lhs.lastname.localeCompare(rhs.lastname))
         .map(shortUserName)
         .join(', ')
 }
-
-

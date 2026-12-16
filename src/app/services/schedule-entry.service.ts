@@ -60,46 +60,37 @@ export class ScheduleEntryService {
 
     private readonly path = (course: string, labwork?: string) => makePath('scheduleEntries', course, labwork)
 
-    getAll = (
-        courseId: string,
-        labworkId: string
-    ): Observable<LabworkScheduleEntry[]> => this.http
-        .getAll<LabworkScheduleEntryJSON>(this.path(courseId, labworkId))
-        .pipe(map(rows => rows.map(mapTimeRange)))
+    getAll = (courseId: string, labworkId: string): Observable<LabworkScheduleEntry[]> =>
+        this.http
+            .getAll<LabworkScheduleEntryJSON>(this.path(courseId, labworkId))
+            .pipe(map(rows => rows.map(mapTimeRange)))
 
-    get = (
-        courseId: string,
-        id: string
-    ): Observable<ScheduleEntryAtom> => this.http
-        .getById<ScheduleEntryAtomJSON>(this.path(courseId), id, atomicParams)
-        .pipe(map(mapTimeRange))
+    get = (courseId: string, id: string): Observable<ScheduleEntryAtom> =>
+        this.http.getById<ScheduleEntryAtomJSON>(this.path(courseId), id, atomicParams).pipe(map(mapTimeRange))
 
     preview = (
         courseId: string,
         labworkId: string,
         strategy: GroupStrategy,
         considerSemesterIndex: boolean
-    ): Observable<SchedulePreview> => this.http
-        .get(
+    ): Observable<SchedulePreview> =>
+        this.http.get(
             makePath('scheduleEntries/preview', courseId, labworkId),
-            applyFilter(this.groupStrategy(strategy).concat({
-                attribute: 'considerSemesterIndex',
-                value: String(considerSemesterIndex)
-            }))
+            applyFilter(
+                this.groupStrategy(strategy).concat({
+                    attribute: 'considerSemesterIndex',
+                    value: String(considerSemesterIndex)
+                })
+            )
         )
 
-    create = (
-        courseId: string,
-        plan: SchedulePlan
-    ): Observable<LabworkScheduleEntry[]> => this.http
-        .create<SchedulePlan, LabworkScheduleEntryJSON[]>(this.path(courseId), plan)
-        .pipe(map(rows => rows.map(mapTimeRange)))
+    create = (courseId: string, plan: SchedulePlan): Observable<LabworkScheduleEntry[]> =>
+        this.http
+            .create<SchedulePlan, LabworkScheduleEntryJSON[]>(this.path(courseId), plan)
+            .pipe(map(rows => rows.map(mapTimeRange)))
 
-    delete = (
-        courseId: string,
-        labworkId: string
-    ): Observable<unknown> => this.http
-        .delete(this.path(courseId, labworkId))
+    delete = (courseId: string, labworkId: string): Observable<unknown> =>
+        this.http.delete(this.path(courseId, labworkId))
 
     private groupStrategy = (strategy: GroupStrategy): ParamFilter[] => {
         switch (strategy.kind) {
@@ -109,9 +100,7 @@ export class ScheduleEntryService {
                     {attribute: 'max', value: strategy.max.toString()}
                 ]
             case 'count':
-                return [
-                    {attribute: 'count', value: strategy.count.toString()}
-                ]
+                return [{attribute: 'count', value: strategy.count.toString()}]
         }
     }
 }

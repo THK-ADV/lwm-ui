@@ -8,8 +8,13 @@ import {BlacklistService} from '../../services/blacklist.service'
 import {addBlacklistToTimetable$} from '../timetable-blacklists/timetable-blacklists-view-model'
 import {TimetableService} from '../../services/timetable.service'
 import {
-    createTimetableEntry$, makeCalendarEvents, removeTimetableEntry$, updateStartDate,
-    updateTime, updateTimetable$, updateTimetableEntry$
+    createTimetableEntry$,
+    makeCalendarEvents,
+    removeTimetableEntry$,
+    updateStartDate,
+    updateTime,
+    updateTimetable$,
+    updateTimetableEntry$
 } from './timetable-view-model'
 
 describe('Timetable entry changes', () => {
@@ -19,12 +24,19 @@ describe('Timetable entry changes', () => {
 
     function makeTimetable(): TimetableAtom {
         return {
-            id: 'timetable', start: new Date(2026, 1, 2), localBlacklist: [],
+            id: 'timetable',
+            start: new Date(2026, 1, 2),
+            localBlacklist: [],
             labwork: {id: 'lab', course: 'course'},
-            entries: [{
-                room, supervisor: [], dayIndex: 1,
-                start: Time.fromTimeString('09:00:00'), end: Time.fromTimeString('10:00:00')
-            }]
+            entries: [
+                {
+                    room,
+                    supervisor: [],
+                    dayIndex: 1,
+                    start: Time.fromTimeString('09:00:00'),
+                    end: Time.fromTimeString('10:00:00')
+                }
+            ]
         }
     }
 
@@ -37,7 +49,10 @@ describe('Timetable entry changes', () => {
             {...slot, supervisor: [first, second], start: Time.fromTimeString('09:15')},
             {...slot, supervisor: [{...first, lastname: 'Other'}]}
         ])
-        expect(totals).toEqual([{user: first, workload: 1.75}, {user: second, workload: 0.75}])
+        expect(totals).toEqual([
+            {user: first, workload: 1.75},
+            {user: second, workload: 0.75}
+        ])
     })
 
     it('sorts the calendar without changing the timetable or the indices used for edits', () => {
@@ -56,37 +71,51 @@ describe('Timetable entry changes', () => {
     it('keeps unsaved blacklists out of the timetable after an update failure', async () => {
         const timetable = makeTimetable()
         const update = vi.fn(() => throwError(() => new Error('timeout')))
-        TestBed.configureTestingModule({providers: [
-            {provide: TimetableService, useValue: {update}},
-            {provide: BlacklistService, useValue: {create: () => of({id: 'blocked'})}}
-        ]})
-        const add = addBlacklistToTimetable$(TestBed.inject(TimetableService), TestBed.inject(BlacklistService), timetable)
+        TestBed.configureTestingModule({
+            providers: [
+                {provide: TimetableService, useValue: {update}},
+                {provide: BlacklistService, useValue: {create: () => of({id: 'blocked'})}}
+            ]
+        })
+        const add = addBlacklistToTimetable$(
+            TestBed.inject(TimetableService),
+            TestBed.inject(BlacklistService),
+            timetable
+        )
         const request = add({label: 'Test', date: '2026-02-02', start: '11:00:00', end: '12:00:00', global: false})
         await expect(firstValueFrom(request)).rejects.toThrow('timeout')
-        expect(update).toHaveBeenCalledWith('course', 'timetable', expect.objectContaining({localBlacklist: ['blocked']}))
+        expect(update).toHaveBeenCalledWith(
+            'course',
+            'timetable',
+            expect.objectContaining({localBlacklist: ['blocked']})
+        )
         expect(timetable.localBlacklist).toEqual([])
     })
 
-    it.each(['create', 'edit', 'delete'] as const)('does not resend a failed %s when changing the start date', async action => {
-        const timetable = makeTimetable()
-        const update = vi.fn<TimetableService['update']>()
-            .mockReturnValueOnce(throwError(() => new Error('timeout')))
-            .mockReturnValueOnce(of(timetable))
-        TestBed.configureTestingModule({providers: [{provide: TimetableService, useValue: {update}}]})
-        const service = TestBed.inject(TimetableService)
-        const changes = {
-            create: () => createTimetableEntry$(service, timetable, [], room, start, end),
-            edit: () => updateTimetableEntry$(service, timetable, 0, updateTime(start, end)),
-            delete: () => removeTimetableEntry$(service, timetable, 0)
+    it.each(['create', 'edit', 'delete'] as const)(
+        'does not resend a failed %s when changing the start date',
+        async action => {
+            const timetable = makeTimetable()
+            const update = vi
+                .fn<TimetableService['update']>()
+                .mockReturnValueOnce(throwError(() => new Error('timeout')))
+                .mockReturnValueOnce(of(timetable))
+            TestBed.configureTestingModule({providers: [{provide: TimetableService, useValue: {update}}]})
+            const service = TestBed.inject(TimetableService)
+            const changes = {
+                create: () => createTimetableEntry$(service, timetable, [], room, start, end),
+                edit: () => updateTimetableEntry$(service, timetable, 0, updateTime(start, end)),
+                delete: () => removeTimetableEntry$(service, timetable, 0)
+            }
+
+            await expect(firstValueFrom(changes[action]())).rejects.toThrow('timeout')
+            const requestedTimes = update.mock.calls[0][2].entries.map(e => e.start)
+            expect(requestedTimes).toEqual({create: ['09:00:00', '11:00:00'], edit: ['11:00:00'], delete: []}[action])
+
+            await firstValueFrom(updateTimetable$(service, timetable, updateStartDate(new Date(2026, 1, 9))))
+            expect(update.mock.calls[1][2].entries).toEqual([
+                {room: room.id, supervisor: [], dayIndex: 1, start: '09:00:00', end: '10:00:00'}
+            ])
         }
-
-        await expect(firstValueFrom(changes[action]())).rejects.toThrow('timeout')
-        const requestedTimes = update.mock.calls[0][2].entries.map(e => e.start)
-        expect(requestedTimes).toEqual({create: ['09:00:00', '11:00:00'], edit: ['11:00:00'], delete: []}[action])
-
-        await firstValueFrom(updateTimetable$(service, timetable, updateStartDate(new Date(2026, 1, 9))))
-        expect(update.mock.calls[1][2].entries).toEqual([
-            {room: room.id, supervisor: [], dayIndex: 1, start: '09:00:00', end: '10:00:00'}
-        ])
-    })
+    )
 })

@@ -41,31 +41,30 @@ export class ScheduleComponent {
     )
     readonly headerTitle = computed(() => `Staffelplan für ${this.labwork().label}`)
 
-    canDelete = (): ActionType[] => this.hasPermission() ? [{type: 'delete'}] : []
+    canDelete = (): ActionType[] => (this.hasPermission() ? [{type: 'delete'}] : [])
 
     onDelete = () => {
-        const dialogRef = DeleteDialogComponent.instance(
-            this.dialog,
-            {
-                id: this.labwork().id,
-                label: this.hasReportCards() ?
-                    'Staffelplan inkl. Notenhefte' :
-                    'Staffelplan'
-            }
-        )
+        const dialogRef = DeleteDialogComponent.instance(this.dialog, {
+            id: this.labwork().id,
+            label: this.hasReportCards() ? 'Staffelplan inkl. Notenhefte' : 'Staffelplan'
+        })
 
         const labwork = this.labwork()
         const {course, id} = labwork
         const schedule = this.scheduleService.delete(course.id, id)
-        const deletion = this.hasReportCards() ? schedule.pipe(
-            switchMap(() => this.reportCardService.delete(course.id, id)),
-            switchMap(() => updateLabwork$(this.labworkService, labwork, l => ({...l, published: false})))
-        ) : schedule
+        const deletion = this.hasReportCards()
+            ? schedule.pipe(
+                  switchMap(() => this.reportCardService.delete(course.id, id)),
+                  switchMap(() => updateLabwork$(this.labworkService, labwork, l => ({...l, published: false})))
+              )
+            : schedule
 
         subscribeDeleteDialog(
             dialogRef,
             () => deletion.pipe(this.loadingService.withSpinning()),
-            () => { if (!this.destroyRef.destroyed) this.deleted.emit() },
+            () => {
+                if (!this.destroyRef.destroyed) this.deleted.emit()
+            },
             console.error
         )
     }

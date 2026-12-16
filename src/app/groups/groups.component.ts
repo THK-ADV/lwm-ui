@@ -13,10 +13,12 @@ import {initiateDownloadWithDefaultFilenameSuffix} from '../xls-download/xls-dow
 import {ActionType, AbstractHeaderComponent} from '../abstract-header/abstract-header.component'
 
 const toCards = (groups: GroupAtom[]): Card<GroupAtom, User>[] =>
-    groups.sort((a, b) => a.label.localeCompare(b.label)).map(group => ({
-        value: group,
-        entries: [...group.members].sort((a, b) => a.lastname.localeCompare(b.lastname))
-    }))
+    groups
+        .sort((a, b) => a.label.localeCompare(b.label))
+        .map(group => ({
+            value: group,
+            entries: [...group.members].sort((a, b) => a.lastname.localeCompare(b.lastname))
+        }))
 
 @Component({
     selector: 'lwm-groups',
@@ -39,35 +41,35 @@ export class GroupsComponent implements OnInit {
         return !!labwork && this.user.canManageCourse(labwork.course.id)
     })
 
-    readonly actionTypes = computed((): ActionType[] =>
-        this.canEdit() ? [{type: 'download'}] : []
-    )
+    readonly actionTypes = computed((): ActionType[] => (this.canEdit() ? [{type: 'download'}] : []))
 
     readonly groups = signal<Card<GroupAtom, User>[]>([])
 
     ngOnInit() {
-        this.route.paramMap.pipe(
-            switchMap(params => {
-                const course = params.get('cid')!
-                const id = params.get('lid')!
-                this.labwork.set(undefined)
-                this.groups.set([])
+        this.route.paramMap
+            .pipe(
+                switchMap(params => {
+                    const course = params.get('cid')!
+                    const id = params.get('lid')!
+                    this.labwork.set(undefined)
+                    this.groups.set([])
 
-                // Both render independently. HTTP failures are reported by HttpService.
-                return merge(
-                    this.labworkService.get(course, id).pipe(
-                        tap(labwork => this.labwork.set(labwork)),
-                        catchError(() => EMPTY)
-                    ),
-                    this.groupService.getAll(course, id).pipe(
-                        map(toCards),
-                        tap(cards => this.groups.set(cards)),
-                        catchError(() => EMPTY)
+                    // Both render independently. HTTP failures are reported by HttpService.
+                    return merge(
+                        this.labworkService.get(course, id).pipe(
+                            tap(labwork => this.labwork.set(labwork)),
+                            catchError(() => EMPTY)
+                        ),
+                        this.groupService.getAll(course, id).pipe(
+                            map(toCards),
+                            tap(cards => this.groups.set(cards)),
+                            catchError(() => EMPTY)
+                        )
                     )
-                )
-            }),
-            takeUntilDestroyed(this.destroyRef)
-        ).subscribe()
+                }),
+                takeUntilDestroyed(this.destroyRef)
+            )
+            .subscribe()
     }
 
     download() {
@@ -86,8 +88,7 @@ export class GroupsComponent implements OnInit {
 
     displaySystemId = (user: User): string => user.systemId
 
-    onEdit = (group: GroupAtom) =>
-        this.router.navigate([group.id], {relativeTo: this.route})
+    onEdit = (group: GroupAtom) => this.router.navigate([group.id], {relativeTo: this.route})
 
     cardTitle = (group: GroupAtom): string => `${group.label} - ${group.members.length} Teilnehmer`
 }
