@@ -20,16 +20,28 @@ import {MatIcon} from '@angular/material/icon'
 import {MatIconButton} from '@angular/material/button'
 import {MatToolbar} from '@angular/material/toolbar'
 
-type ModuleAuthority = AuthorityAtom & { course: CourseAtom }
+type ModuleAuthority = AuthorityAtom & {course: CourseAtom}
 
-const isModuleAuthority = (a: AuthorityAtom): a is ModuleAuthority =>
-    a.course !== undefined
+const isModuleAuthority = (a: AuthorityAtom): a is ModuleAuthority => a.course !== undefined
 
 @Component({
     selector: 'app-nav',
     templateUrl: './nav.component.html',
     styleUrls: ['./nav.component.scss'],
-    imports: [MatToolbar, MatIconButton, MatIcon, SearchComponent, MatSidenavContainer, MatSidenav, RouterLink, MatNavList, MatListSubheaderCssMatStyler, MatListItem, RouterLinkActive, MatSidenavContent]
+    imports: [
+        MatToolbar,
+        MatIconButton,
+        MatIcon,
+        SearchComponent,
+        MatSidenavContainer,
+        MatSidenav,
+        RouterLink,
+        MatNavList,
+        MatListSubheaderCssMatStyler,
+        MatListItem,
+        RouterLinkActive,
+        MatSidenavContent
+    ]
 })
 export class NavComponent {
     private readonly router = inject(Router)
@@ -41,9 +53,7 @@ export class NavComponent {
     readonly configs: Config[] = Config.All()
     readonly miscLinks: MiscLink[] = standardMiscLinks()
 
-    private readonly partitionedAuthorities = computed(() =>
-        partition(this.authorities(), a => a.course === undefined)
-    )
+    private readonly partitionedAuthorities = computed(() => partition(this.authorities(), a => a.course === undefined))
 
     readonly user = computed<User>(() => this.authorities()[0].user)
 
@@ -70,16 +80,18 @@ export class NavComponent {
     }
 
     logout = (): void => {
-        from(this.router.navigate(['/'])).pipe(
-            switchMap(_ => from(this.keycloak.logout())),
-            takeUntilDestroyed(this.destroyRef)
-        ).subscribe()
+        from(this.router.navigate(['/']))
+            .pipe(
+                switchMap(_ => from(this.keycloak.logout())),
+                takeUntilDestroyed(this.destroyRef)
+            )
+            .subscribe()
     }
 
     openLink = (link: MiscLink) => {
         switch (link.url.kind) {
             case 'internal':
-                this.router.navigate([link.url.path])
+                void this.router.navigate([link.url.path])
                 break
             case 'external':
                 window.open(link.url.path, '_blank')

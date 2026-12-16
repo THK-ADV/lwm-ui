@@ -5,7 +5,7 @@ import {
     IncludeBearerTokenCondition,
     provideKeycloak
 } from 'keycloak-angular'
-import {environment} from '../../environments/environment'
+import {environment} from '../../environments/default'
 
 const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
@@ -20,13 +20,11 @@ export const provideLwmKeycloak = (): EnvironmentProviders =>
         config: {
             url: environment.keycloak.authUrl,
             realm: environment.keycloak.realm,
-            clientId: environment.keycloak.clientID,
+            clientId: environment.keycloak.clientID
         },
         initOptions: {
             onLoad: 'login-required',
             checkLoginIframe: false
         },
-        providers: [
-            {provide: INCLUDE_BEARER_TOKEN_INTERCEPTOR_CONFIG, useValue: [backendCondition]}
-        ]
+        providers: [{provide: INCLUDE_BEARER_TOKEN_INTERCEPTOR_CONFIG, useValue: [backendCondition]}]
     })

@@ -7,4 +7,5 @@
 !assets/
 !src/
 src/environments/*
+!src/environments/default.ts
 !src/environments/environment.prod.ts

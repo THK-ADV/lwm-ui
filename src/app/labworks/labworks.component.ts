@@ -32,8 +32,15 @@ import {CourseDetailComponent} from '../course-detail/course-detail.component'
     templateUrl: './labworks.component.html',
     styleUrls: ['./labworks.component.scss'],
     imports: [
-        CourseDetailComponent, AbstractHeaderComponent, MatExpansionModule, LabworkSemesterDirective,
-        MatTableModule, MatSort, MatSortHeader, MatIcon, TableActionButtonComponent
+        CourseDetailComponent,
+        AbstractHeaderComponent,
+        MatExpansionModule,
+        LabworkSemesterDirective,
+        MatTableModule,
+        MatSort,
+        MatSortHeader,
+        MatIcon,
+        TableActionButtonComponent
     ]
 })
 export class LabworksComponent {
@@ -74,8 +81,12 @@ export class LabworksComponent {
     readonly hasPermission = computed(() => this.user.canManageCourse(this.courseId()))
     readonly labworkActions = computed(() => {
         const actions: LWMActionType[] = [
-            'chain', 'applications', 'groups',
-            'graduates', 'chart', 'reportCardEntryType'
+            'chain',
+            'applications',
+            'groups',
+            'graduates',
+            'chart',
+            'reportCardEntryType'
         ]
         if (this.hasPermission()) actions.push('edit')
         if (this.user.isAdmin()) actions.push('delete')
@@ -95,10 +106,10 @@ export class LabworksComponent {
             case 'graduates':
             case 'applications':
             case 'reportCardEntryType':
-                this.router.navigate(['labworks', labwork.id, action], {relativeTo: this.route})
+                void this.router.navigate(['labworks', labwork.id, action], {relativeTo: this.route})
                 break
             case 'chart':
-                this.router.navigate(['semesters', labwork.semester.id, 'statistics'], {relativeTo: this.route})
+                void this.router.navigate(['semesters', labwork.semester.id, 'statistics'], {relativeTo: this.route})
                 break
             default:
                 break
@@ -106,42 +117,58 @@ export class LabworksComponent {
     }
 
     private delete = (labwork: LabworkAtom) => {
-        const dialogRef = DeleteDialogComponent
-            .instance(this.dialog, {label: `${labwork.label} - ${labwork.semester.abbreviation}`, id: labwork.id})
-
-        openDialog(dialogRef, id => this.labworkService.delete(labwork.course.id, id)).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(deleted => {
-            if (this.courseId() !== labwork.course.id) return
-            this.labworks.update(rows => rows?.filter(l => l.id !== deleted.id))
-            this.alertService.reportSuccess(`Praktikum „${labwork.label}“ gelöscht.`)
+        const dialogRef = DeleteDialogComponent.instance(this.dialog, {
+            label: `${labwork.label} - ${labwork.semester.abbreviation}`,
+            id: labwork.id
         })
+
+        openDialog(dialogRef, id => this.labworkService.delete(labwork.course.id, id))
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(deleted => {
+                if (this.courseId() !== labwork.course.id) return
+                this.labworks.update(rows => rows?.filter(l => l.id !== deleted.id))
+                this.alertService.reportSuccess(`Praktikum „${labwork.label}“ gelöscht.`)
+            })
     }
 
     openUpdateDialog(existing?: LabworkAtom) {
         const courseId = this.courseId()
         const mode = existing ? DialogMode.edit : DialogMode.create
-        const save = (p: LabworkProtocol) => existing
-            ? this.labworkService.update(courseId, p, existing.id)
-            : this.labworkService.create(courseId, p)
+        const save = (p: LabworkProtocol) =>
+            existing ? this.labworkService.update(courseId, p, existing.id) : this.labworkService.create(courseId, p)
 
-        const payload = dialogForm(mode, 'Praktikum', {
-            label: textField('Bezeichnung', existing?.label),
-            description: textArea('Beschreibung', existing?.description),
-            semester: autocomplete<Semester>('Semester', s => s.label, this.semesterService.getAll, existing?.semester),
-            degree: autocomplete<Degree>('Studiengang', d => d.label, this.degreeService.getAll, existing?.degree),
-            subscribable: toggle('Anmeldbar', existing?.subscribable),
-            published: toggle('Veröffentlicht', existing?.published)
-        }, ({semester, degree, ...values}) => ({
-            ...values, course: courseId,
-            semester: semester.id,
-            degree: degree.id
-        }))
+        const payload = dialogForm(
+            mode,
+            'Praktikum',
+            {
+                label: textField('Bezeichnung', existing?.label),
+                description: textArea('Beschreibung', existing?.description),
+                semester: autocomplete<Semester>(
+                    'Semester',
+                    s => s.label,
+                    this.semesterService.getAll,
+                    existing?.semester
+                ),
+                degree: autocomplete<Degree>('Studiengang', d => d.label, this.degreeService.getAll, existing?.degree),
+                subscribable: toggle('Anmeldbar', existing?.subscribable),
+                published: toggle('Veröffentlicht', existing?.published)
+            },
+            ({semester, degree, ...values}) => ({
+                ...values,
+                course: courseId,
+                semester: semester.id,
+                degree: degree.id
+            })
+        )
 
-        openDialogFromPayload(this.dialog, payload, save).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(saved => {
-            if (this.courseId() !== courseId) return
-            this.labworks.update(rows => existing
-                ? rows?.map(l => l.id === saved.id ? saved : l)
-                : [...(rows ?? []), saved])
-            this.alertService.reportSuccess(`Praktikum „${saved.label}“ gespeichert.`)
-        })
+        openDialogFromPayload(this.dialog, payload, save)
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(saved => {
+                if (this.courseId() !== courseId) return
+                this.labworks.update(rows =>
+                    existing ? rows?.map(l => (l.id === saved.id ? saved : l)) : [...(rows ?? []), saved]
+                )
+                this.alertService.reportSuccess(`Praktikum „${saved.label}“ gespeichert.`)
+            })
     }
 }

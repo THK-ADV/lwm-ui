@@ -1,30 +1,29 @@
 <table mat-table [dataSource]="rows()">
     @for (column of tableModel().columns; track column) {
         <ng-container [matColumnDef]="column.attr">
-            <th mat-header-cell *matHeaderCellDef>{{column.title}}</th>
+            <th mat-header-cell *matHeaderCellDef>{{ column.title }}</th>
             <td mat-cell *matCellDef="let e">
                 @switch (column.attr) {
                     @case ('Anwesenheitspflichtig')
                     @case ('Testat')
                     @case ('Zusatzleistung') {
                         <lwm-ternary-entry-type-toggle
-                                [entry]="e.entry"
-                                [attr]="column.attr"
-                                [canApprove]="canApprove()">
+                            [entry]="e.entry"
+                            [attr]="column.attr"
+                            [canApprove]="canApprove()"
+                        >
                         </lwm-ternary-entry-type-toggle>
                     }
                     @case ('Bonus') {
-                        <lwm-entry-type-bonus-field
-                                [entry]="e.entry"
-                                [attr]="column.attr"
-                                [canApprove]="canApprove()">
+                        <lwm-entry-type-bonus-field [entry]="e.entry" [attr]="column.attr" [canApprove]="canApprove()">
                         </lwm-entry-type-bonus-field>
                     }
                     @default {
                         <lwm-report-card-entry-row-reschedule
                             [column]="column.attr"
                             [entry]="e.entry"
-                            [reschedules]="e.reschedules" />
+                            [reschedules]="e.reschedules"
+                        />
                     }
                 }
             </td>
@@ -35,29 +34,35 @@
         <th mat-header-cell *matHeaderCellDef></th>
         <td mat-cell *matCellDef="let element" (click)="$event.stopPropagation()">
             @if (canReschedule()) {
-                <button mat-stroked-button
-                        color="primary"
-                        (click)="openRescheduleDialog(element)"
-                        matTooltip="Termin verschieben"
-                        matTooltipPosition="above">
+                <button
+                    mat-stroked-button
+                    color="primary"
+                    (click)="openRescheduleDialog(element)"
+                    matTooltip="Termin verschieben"
+                    matTooltipPosition="above"
+                >
                     <mat-icon>update</mat-icon>
                 </button>
             }
 
             @if (canAnnotate()) {
-                <button mat-stroked-button
-                        color="accent"
-                        (click)="openAnnotationDialog(element)"
-                        matTooltip="Annotieren"
-                        matTooltipPosition="above">
-                    <mat-icon aria-hidden="false"
-                              aria-label="Annotationen öffnen ({{element.annotationCount}})"
-                              [matBadgeHidden]="element.annotationCount == 0"
-                              [matBadge]="element.annotationCount"
-                              matBadgePosition="above after"
-                              matBadgeSize="medium"
-                              matBadgeColor="accent"
-                              fontSet="material-icons-outlined">
+                <button
+                    mat-stroked-button
+                    color="accent"
+                    (click)="openAnnotationDialog(element)"
+                    matTooltip="Annotieren"
+                    matTooltipPosition="above"
+                >
+                    <mat-icon
+                        aria-hidden="false"
+                        aria-label="Annotationen öffnen ({{ element.annotationCount }})"
+                        [matBadgeHidden]="element.annotationCount === 0"
+                        [matBadge]="element.annotationCount"
+                        matBadgePosition="above after"
+                        matBadgeSize="medium"
+                        matBadgeColor="accent"
+                        fontSet="material-icons-outlined"
+                    >
                         message
                     </mat-icon>
                 </button>
@@ -66,5 +71,5 @@
     </ng-container>
 
     <tr mat-header-row *matHeaderRowDef="displayedColumns()"></tr>
-    <tr mat-row *matRowDef="let row; columns: displayedColumns();"></tr>
+    <tr mat-row *matRowDef="let row; columns: displayedColumns()"></tr>
 </table>

@@ -16,29 +16,38 @@ import {scheduleView} from './schedule-entry-view-model'
     selector: 'lwm-schedule-entry',
     templateUrl: './schedule-entry.component.html',
     styleUrls: ['./schedule-entry.component.scss'],
-    imports: [MatTableModule, MatIcon, MatTooltip, MatBadge, TernaryEntryTypeToggleComponent, EntryTypeBonusFieldComponent]
+    imports: [
+        MatTableModule,
+        MatIcon,
+        MatTooltip,
+        MatBadge,
+        TernaryEntryTypeToggleComponent,
+        EntryTypeBonusFieldComponent
+    ]
 })
 export class ScheduleEntryComponent {
     private readonly router = inject(Router)
     private readonly schedule = inject(ScheduleEntryService)
     private readonly reportCards = inject(ReportCardEntryService)
-    private mousePosition?: {screenX: number, screenY: number}
+    private mousePosition?: {screenX: number; screenY: number}
 
-    readonly view = toSignal(inject(ActivatedRoute).paramMap.pipe(
-        switchMap(params => {
-            const course = params.get('cid')
-            const entry = params.get('sid')
-            if (!course || !entry) return of(null)
-            return forkJoin({
-                schedule: this.schedule.get(course, entry),
-                cards: this.reportCards.fromScheduleEntry(course, entry)
-            }).pipe(
-                map(({schedule, cards}) => scheduleView(schedule, cards)),
-                startWith(undefined),
-                catchError(() => of(null))
-            )
-        })
-    ))
+    readonly view = toSignal(
+        inject(ActivatedRoute).paramMap.pipe(
+            switchMap(params => {
+                const course = params.get('cid')
+                const entry = params.get('sid')
+                if (!course || !entry) return of(null)
+                return forkJoin({
+                    schedule: this.schedule.get(course, entry),
+                    cards: this.reportCards.fromScheduleEntry(course, entry)
+                }).pipe(
+                    map(({schedule, cards}) => scheduleView(schedule, cards)),
+                    startWith(undefined),
+                    catchError(() => of(null))
+                )
+            })
+        )
+    )
 
     onMouseDown({screenX, screenY}: MouseEvent) {
         this.mousePosition = {screenX, screenY}
@@ -47,7 +56,7 @@ export class ScheduleEntryComponent {
     // Dragging to select text should not navigate.
     onClick(event: MouseEvent, studentId: string) {
         if (this.mousePosition?.screenX === event.screenX && this.mousePosition.screenY === event.screenY) {
-            this.router.navigate(['students', studentId])
+            void this.router.navigate(['students', studentId])
         }
     }
 }

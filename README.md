@@ -3,10 +3,31 @@
 Angular 22 frontend of the Praktikumstool (standalone components, `inject()`-based DI, signal inputs/outputs/queries,
 signal-based component state with zoneless OnPush change detection, fetch-based `HttpClient`, `@angular/build` application builder).
 
-## Environment
+## Verify a change
 
-`src/environments/environment.ts` and `src/environments/environment.prod.ts` are not under version control
-and have to be provided locally (backend URL and Keycloak configuration).
+Use Node.js 26 and the pnpm version pinned in `package.json`. From a fresh Git checkout run
+
+```sh
+pnpm install --frozen-lockfile
+pnpm check
+```
+
+The same command runs in the GitHub Actions `Check` job. It checks formatting, lints the application and templates,
+runs Vitest once, then builds with production optimizations, type checks and size budgets. The initial bundle
+warns at 1.35 MB and fails at 1.5 MB. Tests and this build use the inert values in `src/environments/default.ts`.
+The check build goes to `dist/check` and is unsuitable for deployment.
+
+- `pnpm lint` checks all application TypeScript and templates, including inline templates.
+- `pnpm format` formats changed TS, HTML, SCSS and tooling files with Prettier. `pnpm format:check` only checks.
+  The scope includes changes since the merge base with `origin/master` plus local and untracked files.
+  Without that remote ref, the local comparison starts at `HEAD`. Set `FORMAT_BASE` to an explicit Git revision to override it.
+- See [AGENTS.md](AGENTS.md) for change, verification and review expectations.
+
+## Environment for development and deployment
+
+For `pnpm dev`, copy `src/environments/default.ts` to `src/environments/environment.ts`, set `production: false`
+and supply the backend URL and public Keycloak configuration. For `pnpm prod`, supply
+`src/environments/environment.prod.ts` as described below. Both local files are ignored by Git.
 
 ## Production with Docker Compose
 
@@ -27,10 +48,8 @@ docker compose up -d frontend
 
 ## Package manager
 
-The project uses [pnpm](https://pnpm.io). The version is pinned via the `packageManager` field in `package.json`,
-so running `corepack enable` once is enough to get the matching pnpm version. Install the dependencies with
-`pnpm install` (or `pnpm install --frozen-lockfile` to install exactly what `pnpm-lock.yaml` specifies).
-Dependencies that are allowed to run install scripts are listed under `allowBuilds` in `pnpm-workspace.yaml`.
+Install [pnpm](https://pnpm.io) using the version in the `packageManager` field of `package.json`.
+Dependencies allowed to run install scripts are listed under `allowBuilds` in `pnpm-workspace.yaml`.
 
 ## Development server
 
