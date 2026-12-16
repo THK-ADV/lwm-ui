@@ -1,13 +1,4 @@
-import {LabworkAtom} from './labwork.model'
 import {User} from './user.model'
-
-export interface LabworkApplication {
-    labwork: string
-    applicant: string
-    friends: string[]
-    lastModified: Date
-    id: string
-}
 
 export interface LabworkApplicationProtocol {
     labwork: string
@@ -15,10 +6,11 @@ export interface LabworkApplicationProtocol {
     friends: string[]
 }
 
-export interface LabworkApplicationAtom {
-    labwork: LabworkAtom
+export interface LabworkApplicationJSON {
     applicant: User
-    friends: User[]
-    lastModified: Date
+    friends: Pick<User, 'id' | 'systemId'>[]
+    lastModified: string
     id: string
 }
+
+export type LabworkApplication = Omit<LabworkApplicationJSON, 'lastModified'> & {lastModified: Date}

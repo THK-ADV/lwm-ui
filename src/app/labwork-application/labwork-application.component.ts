@@ -1,8 +1,7 @@
 import {Component, DestroyRef, computed, inject} from '@angular/core'
 import {rxResource, takeUntilDestroyed, toSignal} from '@angular/core/rxjs-interop'
 import {TableHeaderColumn} from '../abstract-crud/abstract-crud.component'
-import {EMPTY} from 'rxjs'
-import {LabworkApplicationAtom} from '../models/labwork.application.model'
+import {LabworkApplication} from '../models/labwork.application.model'
 import {LabworkApplicationService} from '../services/labwork-application.service'
 import {ActivatedRoute} from '@angular/router'
 import {formatUser} from '../utils/component.utils'
@@ -44,16 +43,16 @@ export class LabworkApplicationComponent {
         stream: ({params}) => this.labworkService.get(params.get('cid')!, params.get('lid')!)
     })
     readonly rows = editableRows(() => {
-        const lab = this.labwork.value()
-        return lab ? this.labworkApplicationService.getAllByLabwork(lab.course.id, lab.id) : EMPTY
+        const params = this.params()
+        return this.labworkApplicationService.getAllByLabwork(params.get('cid')!, params.get('lid')!)
     })
     readonly canDownloadApplicants = computed(() =>
         this.labwork.hasValue() && hasAnyRole(this.user.authorities(), UserRole.courseManager, UserRole.admin))
     readonly canCreateOrUpdate = computed(() => this.canDownloadApplicants() && !this.labwork.value()?.published)
 
     readonly columns: TableHeaderColumn[]
-    readonly tableContent: (model: Readonly<LabworkApplicationAtom>, attr: string) => string
-    readonly filterPredicate: (data: LabworkApplicationAtom, filter: string) => boolean
+    readonly tableContent: (model: Readonly<LabworkApplication>, attr: string) => string
+    readonly filterPredicate: (data: LabworkApplication, filter: string) => boolean
 
     constructor() {
         this.columns = [
@@ -105,7 +104,7 @@ export class LabworkApplicationComponent {
         }
     }
 
-    onEdit(existing?: LabworkApplicationAtom) {
+    onEdit(existing?: LabworkApplication) {
         const labwork = this.labwork.value()!
         const dialog = ApplicationDialogComponent.open(this.dialog, {
             mode: 'staff', labwork, existing, admin: this.user.isAdmin()
@@ -120,7 +119,7 @@ export class LabworkApplicationComponent {
         })
     }
 
-    onDelete = (app: LabworkApplicationAtom) => {
+    onDelete = (app: LabworkApplication) => {
         const courseId = this.labwork.value()!.course.id
         const dialogRef = DeleteDialogComponent.instance(
             this.dialog,

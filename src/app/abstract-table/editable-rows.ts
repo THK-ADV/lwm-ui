@@ -26,7 +26,7 @@ export function editableRows<T extends UniqueEntity>(source: () => Observable<T[
             rows.update(all => all.map(row => row.id === item.id ? item : row))
             alerts.reportSuccess('updated: ' + JSON.stringify(item))
         },
-        remove: (item: T) => {
+        remove: (item: UniqueEntity) => {
             const removed = rows().find(row => row.id === item.id)
             if (!removed) return
             rows.update(all => all.filter(row => row.id !== item.id))
