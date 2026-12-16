@@ -40,6 +40,8 @@ Run these commands in the directory containing the existing stack's `docker-comp
 Keep `build.context: lwm-ui` and the read-only mounts `./certs:/etc/cert:ro` and
 `./conf.d:/etc/nginx/conf.d:ro`. The example nginx configuration expects `lwm-backend`
 to be resolvable on the Compose network when nginx starts.
+It compresses text responses, lets browsers cache hashed bundles and keeps backend connections open.
+Copy `nginx_conf/nginx_prod.conf` to `conf.d` again after it changes.
 
 ```sh
 docker compose build frontend
