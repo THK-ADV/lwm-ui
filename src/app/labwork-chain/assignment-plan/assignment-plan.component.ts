@@ -74,8 +74,8 @@ export class AssignmentPlanComponent {
     }
 
     onEdit(entry: AssignmentEntry) {
-        const {course} = this.labwork()
-        const payload = assignmentEntryFormPayload(DialogMode.edit, entry, entry.index)
+        const {id, course} = this.labwork()
+        const payload = assignmentEntryFormPayload(DialogMode.edit, {...entry, labwork: id}, entry.index)
         this.applyChanges(openDialogFromPayload(this.dialog, payload, body => this.service.update(course.id, entry.id, body)).pipe(
             map(updated => this.assignmentEntries().map(e => e.id === updated.id ? updated : e))
         ))

@@ -39,7 +39,7 @@ export interface Update {
 export type TimetableEntryDialogResult = Delete | Cancel | Update
 
 interface TimetableEntryDialogData {
-    currentRoom?: Room,
+    currentRoom?: {id: string},
     allRooms$: Readonly<Observable<Room[]>>,
     currentSupervisors: User[],
     allCourseMembers$: Readonly<Observable<User[]>>,
@@ -88,7 +88,7 @@ export class TimetableEntryComponent {
         allRooms$: Readonly<Observable<Room[]>>,
         currentSupervisors: User[],
         allCourseMembers$: Readonly<Observable<User[]>>,
-        currentRoom?: Room
+        currentRoom?: {id: string}
     ): MatDialogRef<TimetableEntryComponent, TimetableEntryDialogResult> {
         return dialog.open(TimetableEntryComponent, {
             data: {currentRoom, allRooms$, currentSupervisors, allCourseMembers$, mode}

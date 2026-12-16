@@ -1,16 +1,14 @@
 import {Component, DestroyRef, OnInit, computed, inject, signal, viewChild, WritableSignal} from '@angular/core'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
-import {catchError, EMPTY, merge, Observable, switchMap, tap} from 'rxjs'
+import {catchError, EMPTY, merge, Observable, shareReplay, switchMap, tap} from 'rxjs'
 import {NgTemplateOutlet} from '@angular/common'
 import {LabworkAtom} from '../models/labwork.model'
 import {ActivatedRoute} from '@angular/router'
 import {LabworkService} from '../services/labwork.service'
 import {TimetableAtom} from '../models/timetable'
 import {fetchOrCreateTimetable} from './labwork-chain-view-model'
-import {fetchLabwork$} from '../utils/component.utils'
 import {TimetableService} from '../services/timetable.service'
-import {ScheduleEntryService, SchedulePreview} from '../services/schedule-entry.service'
-import {ScheduleEntryAtom} from '../models/schedule-entry.model'
+import {LabworkScheduleEntry, ScheduleEntryService, SchedulePreview} from '../services/schedule-entry.service'
 import {MatStepper, MatStep, MatStepperPrevious, MatStepperNext} from '@angular/material/stepper'
 import {AssignmentEntriesService} from '../services/assignment-entries.service'
 import {BlacklistService} from '../services/blacklist.service'
@@ -61,7 +59,7 @@ export class LabworkChainComponent implements OnInit {
     readonly timetable = signal<Readonly<TimetableAtom> | undefined>(undefined)
     readonly assignmentEntries = signal<Readonly<AssignmentEntry[]> | undefined>(undefined)
     readonly schedulePreview = signal<Readonly<SchedulePreview> | undefined>(undefined)
-    readonly scheduleEntries = signal<Readonly<ScheduleEntryAtom[]> | undefined>(undefined)
+    readonly scheduleEntries = signal<Readonly<LabworkScheduleEntry[]> | undefined>(undefined)
     readonly applications = signal<number | undefined>(undefined)
     readonly reportCards = signal<number | undefined>(undefined)
 
@@ -90,18 +88,23 @@ export class LabworkChainComponent implements OnInit {
     }
 
     ngOnInit() {
-        fetchLabwork$(this.route, this.labworkService).pipe(
-            switchMap(labwork => {
-                const courseId = labwork.course.id
-                this.labwork.set(labwork)
+        this.route.paramMap.pipe(
+            switchMap(params => {
+                const course = params.get('cid')!
+                const id = params.get('lid')!
+                const labwork = this.labworkService.get(course, id).pipe(shareReplay({bufferSize: 1, refCount: true}))
+                const timetable = fetchOrCreateTimetable(
+                    this.timetableService, this.blacklistService, course, id, labwork
+                )
                 this.schedulePreview.set(undefined)
 
                 return merge(
-                    this.load(this.assignmentPlanService.getAll(courseId, labwork.id), this.assignmentEntries),
-                    this.load(fetchOrCreateTimetable(this.timetableService, this.blacklistService, labwork), this.timetable),
-                    this.load(this.labworkApplicationService.count(courseId, labwork.id), this.applications),
-                    this.load(this.scheduleEntryService.getAllWithFilter(courseId, labwork.id), this.scheduleEntries),
-                    this.load(this.reportCardService.count(courseId, labwork.id), this.reportCards)
+                    this.load(labwork, this.labwork),
+                    this.load(this.assignmentPlanService.getAll(course, id), this.assignmentEntries),
+                    this.load(timetable, this.timetable),
+                    this.load(this.labworkApplicationService.count(course, id), this.applications),
+                    this.load(this.scheduleEntryService.getAll(course, id), this.scheduleEntries),
+                    this.load(this.reportCardService.count(course, id), this.reportCards)
                 )
             }),
             takeUntilDestroyed(this.destroyRef)
@@ -123,7 +126,7 @@ export class LabworkChainComponent implements OnInit {
         this.jumpToGroups()
     }
 
-    createScheduleEntries = (es: ScheduleEntryAtom[]) => {
+    createScheduleEntries = (es: LabworkScheduleEntry[]) => {
         this.scheduleEntries.set(es)
         this.schedulePreview.set(undefined)
     }

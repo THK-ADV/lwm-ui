@@ -1,16 +1,10 @@
 import {Injectable, inject} from '@angular/core'
-import {atomicParams, HttpService} from './http.service'
+import {HttpService} from './http.service'
 import {Observable} from 'rxjs'
 import {makePath} from '../utils/component.utils'
-import {applyFilter} from './http.filter'
 import {TimetableAtom, TimetableAtomJSON, TimetableProtocol} from '../models/timetable'
 import {map} from 'rxjs/operators'
 import {mapTimetableAtomJSON} from '../utils/http-utils'
-
-interface TimetablePlanFilter {
-    attribute: 'labwork'
-    value: string
-}
 
 @Injectable({
     providedIn: 'root'
@@ -20,26 +14,27 @@ export class TimetableService {
 
     private readonly path = (course: string) => makePath('timetables', course)
 
-    getAllWithFilter = (
+    /** The timetable of a labwork or null if there is none yet. */
+    get = (
         courseId: string,
-        ...filter: TimetablePlanFilter[]
-    ): Observable<TimetableAtom[]> => this.http
-        .getAll<TimetableAtomJSON>(this.path(courseId), applyFilter(filter, atomicParams))
-        .pipe(map(rows => rows.map(mapTimetableAtomJSON)))
+        labworkId: string
+    ): Observable<TimetableAtom | null> => this.http
+        .get<TimetableAtomJSON | null>(makePath('timetable', courseId, labworkId))
+        .pipe(map(timetable => timetable && mapTimetableAtomJSON(timetable)))
 
     update = (
         courseId: string,
         id: string,
         body: TimetableProtocol
     ): Observable<TimetableAtom> => this.http
-        .putById<TimetableProtocol, TimetableAtomJSON>(this.path(courseId), id, body, atomicParams)
+        .putById<TimetableProtocol, TimetableAtomJSON>(this.path(courseId), id, body)
         .pipe(map(mapTimetableAtomJSON))
 
     create = (
         courseId: string,
         body: TimetableProtocol
     ): Observable<TimetableAtom> => this.http
-        .create<TimetableProtocol, TimetableAtomJSON>(this.path(courseId), body, atomicParams)
+        .create<TimetableProtocol, TimetableAtomJSON>(this.path(courseId), body)
         .pipe(map(mapTimetableAtomJSON))
 
     removeBlacklist = (

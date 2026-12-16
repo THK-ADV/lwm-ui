@@ -1,12 +1,12 @@
 import {Component, computed, input} from '@angular/core'
-import {Group} from '../../models/group.model'
+import {GroupSummary} from '../../services/schedule-entry.service'
 import {format, formatTime} from '../../utils/lwmdate-adapter'
 import {Card, CardListComponent} from '../../card-list/card-list.component'
 import {compareByEnd, TimeRange} from '../../models/time.model'
 import {groupBy} from '../../utils/group-by'
 
 export interface ScheduleEntryLike extends TimeRange {
-    group: Group
+    group: GroupSummary
 }
 
 @Component({
@@ -21,13 +21,13 @@ export class AbstractGroupViewComponent {
 
     readonly groups = computed(() => this.toCardGroups(this.entries()))
 
-    cardTitle = (group: Group) => `${group.label} - ${group.members.length} Teilnehmer`
+    cardTitle = (group: GroupSummary) => `${group.label} - ${group.size} Teilnehmer`
 
     displayDate = (e: ScheduleEntryLike) => format(e.date, 'dd.MM.yyyy')
 
     displayTime = (e: ScheduleEntryLike) => `${formatTime(e.start, 'HH:mm')} - ${formatTime(e.end, 'HH:mm')}`
 
-    private toCardGroups = (entries: Readonly<ScheduleEntryLike[]>): Card<Group, ScheduleEntryLike>[] => {
+    private toCardGroups = (entries: Readonly<ScheduleEntryLike[]>): Card<GroupSummary, ScheduleEntryLike>[] => {
         const groups = groupBy(entries, entry => entry.group.id)
         return Array.from(groups.values(), rows => ({
             value: rows[0].group,

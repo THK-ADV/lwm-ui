@@ -19,7 +19,6 @@ import {
     updateTimetableEntry$
 } from '../timetable-view-model'
 import {User} from '../../../models/user.model'
-import {Room} from '../../../models/room.model'
 import {DialogMode} from '../../../shared-dialogs/dialog.mode'
 import {openDialog} from '../../../shared-dialogs/dialog-open-combinator'
 import {AbstractTimetableViewComponent} from '../../abstract-timetable-view/abstract-timetable-view.component'
@@ -87,7 +86,7 @@ export class TimetableEditComponent implements AfterViewInit {
         this.applyChanges(updateTimetableEntry$(this.timetableService, this.timetable(), index, updateTime(start, end)))
     }
 
-    private timetableEntryDialog = (mode: DialogMode, supervisors: User[], room?: Room) => {
+    private timetableEntryDialog = (mode: DialogMode, supervisors: User[], room?: {id: string}) => {
         return TimetableEntryComponent.instance(
             this.dialog,
             mode,

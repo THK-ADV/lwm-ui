@@ -1,4 +1,4 @@
-export interface AssignmentEntry extends AssignmentEntryProtocol {
+export interface AssignmentEntry extends Omit<AssignmentEntryProtocol, 'labwork'> {
     index: number
     id: string
 }

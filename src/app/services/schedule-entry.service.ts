@@ -6,43 +6,50 @@ import {mapTimeRange} from '../utils/http-utils'
 import {ScheduleEntryAtom, ScheduleEntryAtomJSON} from '../models/schedule-entry.model'
 import {makePath} from '../utils/component.utils'
 import {TimeRange, TimeRangeJSON} from '../models/time.model'
-import {Group} from '../models/group.model'
+import {Room} from '../models/room.model'
+import {User} from '../models/user.model'
 import {applyFilter, ParamFilter} from './http.filter'
 import {GroupStrategy} from '../models/group-strategy.model'
 
-export interface SchedulePreview<Schedule = ScheduleGen> {
-    schedule: Schedule
-    conflicts: Conflict[]
-    'conflict value': number
-    fitness: number
+/** A group without its members. */
+export interface GroupSummary {
+    id: string
+    label: string
+    size: number
 }
 
-export interface ScheduleGen {
-    labwork: string
-    entries: ScheduleEntryGen[]
+interface LabworkScheduleEntryJSON extends TimeRangeJSON {
+    id: string
+    room: Pick<Room, 'id' | 'label'>
+    supervisor: User[]
+    group: GroupSummary
 }
 
-export interface ScheduleGenProtocol {
-    labwork: string
-    entries: ScheduleEntryGenProtocol[]
-}
+/** A schedule entry of a labwork the page already knows. */
+export type LabworkScheduleEntry = Omit<LabworkScheduleEntryJSON, keyof TimeRangeJSON> & TimeRange
 
-export interface ScheduleEntryGen extends TimeRange {
+interface PlannedEntry extends TimeRangeJSON {
     room: string
     supervisor: string[]
-    group: Group
+    group: string
 }
 
-export interface ScheduleEntryGenProtocol extends TimeRangeJSON {
-    room: string
-    supervisor: string[]
-    group: Group
+/** The groups and appointments of a preview. Creating the schedule sends it back unchanged. */
+export interface SchedulePlan {
+    labwork: string
+    groups: {id: string; label: string; members: string[]}[]
+    entries: PlannedEntry[]
 }
 
-export interface Conflict {
-    entry: ScheduleEntryGenProtocol
+interface Conflict extends TimeRangeJSON {
+    group: string
     members: string[]
-    group: Group
+}
+
+export interface SchedulePreview {
+    plan: SchedulePlan
+    conflicts: Conflict[]
+    fitness: number
 }
 
 @Injectable({
@@ -53,11 +60,11 @@ export class ScheduleEntryService {
 
     private readonly path = (course: string, labwork?: string) => makePath('scheduleEntries', course, labwork)
 
-    getAllWithFilter = (
+    getAll = (
         courseId: string,
         labworkId: string
-    ): Observable<ScheduleEntryAtom[]> => this.http
-        .getAll<ScheduleEntryAtomJSON>(this.path(courseId, labworkId), atomicParams)
+    ): Observable<LabworkScheduleEntry[]> => this.http
+        .getAll<LabworkScheduleEntryJSON>(this.path(courseId, labworkId))
         .pipe(map(rows => rows.map(mapTimeRange)))
 
     get = (
@@ -73,22 +80,19 @@ export class ScheduleEntryService {
         strategy: GroupStrategy,
         considerSemesterIndex: boolean
     ): Observable<SchedulePreview> => this.http
-        .get<SchedulePreview<ScheduleGenProtocol>>(
+        .get(
             makePath('scheduleEntries/preview', courseId, labworkId),
             applyFilter(this.groupStrategy(strategy).concat({
                 attribute: 'considerSemesterIndex',
                 value: String(considerSemesterIndex)
             }))
-        ).pipe(map(preview => ({
-            ...preview,
-            schedule: {...preview.schedule, entries: preview.schedule.entries.map(mapTimeRange)}
-        })))
+        )
 
     create = (
         courseId: string,
-        protocol: ScheduleGenProtocol
-    ): Observable<ScheduleEntryAtom[]> => this.http
-        .create<ScheduleGenProtocol, ScheduleEntryAtomJSON[]>(this.path(courseId), protocol, atomicParams)
+        plan: SchedulePlan
+    ): Observable<LabworkScheduleEntry[]> => this.http
+        .create<SchedulePlan, LabworkScheduleEntryJSON[]>(this.path(courseId), plan)
         .pipe(map(rows => rows.map(mapTimeRange)))
 
     delete = (

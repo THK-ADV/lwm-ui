@@ -1,16 +1,4 @@
-import {ActivatedRoute} from '@angular/router'
-import {LabworkService} from '../services/labwork.service'
-import {Observable} from 'rxjs'
-import {LabworkAtom} from '../models/labwork.model'
-import {map, switchMap} from 'rxjs/operators'
 import {User} from '../models/user.model'
-
-export const fetchLabwork$ = (route: ActivatedRoute, labworkService: LabworkService): Observable<LabworkAtom> => {
-    return route.paramMap.pipe(
-        map(paramMap => ({lid: paramMap.get('lid') || '', cid: paramMap.get('cid') || ''})),
-        switchMap(({lid, cid}) => labworkService.get(cid, lid))
-    )
-}
 
 export const makePath = (resource: string, courseId: string, labworkId?: string): string =>
     `courses/${courseId}${labworkId ? `/labworks/${labworkId}` : ''}/${resource}`

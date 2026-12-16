@@ -20,10 +20,7 @@ describe('Timetable entry changes', () => {
     function makeTimetable(): TimetableAtom {
         return {
             id: 'timetable', start: new Date(2026, 1, 2), localBlacklist: [],
-            labwork: {
-                id: 'lab', course: 'course', label: 'Lab', description: '', semester: 'semester',
-                degree: 'degree', subscribable: false, published: false
-            },
+            labwork: {id: 'lab', course: 'course'},
             entries: [{
                 room, supervisor: [], dayIndex: 1,
                 start: Time.fromTimeString('09:00:00'), end: Time.fromTimeString('10:00:00')

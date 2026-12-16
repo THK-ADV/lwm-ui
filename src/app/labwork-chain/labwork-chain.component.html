@@ -76,7 +76,7 @@
                                           (deleted)="deleteScheduleEntries()" />
                         } @else if (schedulePreview(); as preview) {
                             <lwm-schedule-preview [labwork]="lw" [timetable]="tt"
-                                                  [entries]="preview.schedule.entries"
+                                                  [plan]="preview.plan"
                                                   [hasPermission]="hasPermission()"
                                                   (createScheduleEmitter)="createScheduleEntries($event)"
                                                   (deleteSchedulePreviewEmitter)="deleteSchedulePreview()" />

@@ -22,10 +22,10 @@ function setup(role: UserRole) {
             {provide: ActivatedRoute, useValue: route},
             {provide: LabworkService, useValue: {get: (cid: string, id: string) => of({course: {id: cid}, id})}},
             {provide: AssignmentEntriesService, useValue: {getAll: () => of([])}},
-            {provide: TimetableService, useValue: {getAllWithFilter: () => of([{id: 'tt'}])}},
+            {provide: TimetableService, useValue: {get: () => of({id: 'tt'})}},
             {provide: BlacklistService, useValue: {}},
             {provide: LabworkApplicationService, useValue: {count: () => of(1)}},
-            {provide: ScheduleEntryService, useValue: {getAllWithFilter: () => of([])}},
+            {provide: ScheduleEntryService, useValue: {getAll: () => of([])}},
             {provide: ReportCardEntryService, useValue: {count: (_: string, id: string) => id === 'first' ? counts : of(0)}}
         ]
     }).overrideComponent(LabworkChainComponent, {set: {imports: [], template: ''}})
@@ -49,7 +49,7 @@ it('locks the plan for a preview and ignores late responses for the previous lab
     counts.next(0)
     expect(chain.planLocked()).toBe(false)
     expect(chain.isStepCompleted(chain.Step.groups)).toBe(false)
-    chain.schedulePreview.set({schedule: {labwork: 'first', entries: []}, conflicts: [], 'conflict value': 0, fitness: 0})
+    chain.schedulePreview.set({plan: {labwork: 'first', groups: [], entries: []}, conflicts: [], fitness: 0})
     expect(chain.planLocked()).toBe(true)
     expect(chain.isStepCompleted(chain.Step.groups)).toBe(true)
     expect(chain.isStepCompleted(chain.Step.schedule)).toBe(false)
