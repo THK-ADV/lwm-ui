@@ -1,9 +1,8 @@
 import {Injectable, inject} from '@angular/core'
-import {atomicParams, HttpService} from './http.service'
+import {HttpService} from './http.service'
 import {Observable} from 'rxjs'
 import {map} from 'rxjs/operators'
 import {mapTimeRange} from '../utils/http-utils'
-import {ScheduleEntryAtom, ScheduleEntryAtomJSON} from '../models/schedule-entry.model'
 import {makePath} from '../utils/component.utils'
 import {TimeRange, TimeRangeJSON} from '../models/time.model'
 import {Room} from '../models/room.model'
@@ -27,6 +26,17 @@ interface LabworkScheduleEntryJSON extends TimeRangeJSON {
 
 /** A schedule entry of a labwork the page already knows. */
 export type LabworkScheduleEntry = Omit<LabworkScheduleEntryJSON, keyof TimeRangeJSON> & TimeRange
+
+interface AppointmentJSON extends TimeRangeJSON {
+    id: string
+    room: Pick<Room, 'id' | 'label'>
+    supervisor: User[]
+    group: {label: string}
+    labwork: {label: string}
+}
+
+/** A single appointment with all it takes to describe it. */
+export type Appointment = Omit<AppointmentJSON, keyof TimeRangeJSON> & TimeRange
 
 interface PlannedEntry extends TimeRangeJSON {
     room: string
@@ -65,8 +75,8 @@ export class ScheduleEntryService {
             .getAll<LabworkScheduleEntryJSON>(this.path(courseId, labworkId))
             .pipe(map(rows => rows.map(mapTimeRange)))
 
-    get = (courseId: string, id: string): Observable<ScheduleEntryAtom> =>
-        this.http.getById<ScheduleEntryAtomJSON>(this.path(courseId), id, atomicParams).pipe(map(mapTimeRange))
+    get = (courseId: string, id: string): Observable<Appointment> =>
+        this.http.getById<AppointmentJSON>(this.path(courseId), id).pipe(map(mapTimeRange))
 
     preview = (
         courseId: string,

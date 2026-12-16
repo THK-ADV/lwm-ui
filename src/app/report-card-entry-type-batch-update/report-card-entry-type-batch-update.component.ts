@@ -10,7 +10,6 @@ import {FormControl, FormGroup, Validators, ReactiveFormsModule, FormsModule} fr
 import {partitionWith} from '../utils/functions'
 import {User} from '../models/user.model'
 import {ReportCardEntryService} from '../services/report-card-entry.service'
-import {map} from 'rxjs/operators'
 import {firstByKey} from '../utils/group-by'
 import {openConfirmationDialog} from '../shared-dialogs/dialog-open-combinator'
 import {MatDialog, MatDialogContent, MatDialogActions} from '@angular/material/dialog'
@@ -27,11 +26,28 @@ import {MatSelect} from '@angular/material/select'
 import {MatFormField, MatLabel, MatHint} from '@angular/material/form-field'
 import {AbstractHeaderComponent} from '../abstract-header/abstract-header.component'
 
+type Participant = Pick<User, 'id' | 'systemId'>
+
 @Component({
     selector: 'lwm-report-card-entry-type-batch-update',
     templateUrl: './report-card-entry-type-batch-update.component.html',
     styleUrls: ['./report-card-entry-type-batch-update.component.scss'],
-    imports: [AbstractHeaderComponent, ReactiveFormsModule, FormsModule, MatDialogContent, MatFormField, MatLabel, MatSelect, MatOption, MatInput, MatHint, MatDialogActions, MatButton, AsyncPipe, SortPipe]
+    imports: [
+        AbstractHeaderComponent,
+        ReactiveFormsModule,
+        FormsModule,
+        MatDialogContent,
+        MatFormField,
+        MatLabel,
+        MatSelect,
+        MatOption,
+        MatInput,
+        MatHint,
+        MatDialogActions,
+        MatButton,
+        AsyncPipe,
+        SortPipe
+    ]
 })
 export class ReportCardEntryTypeBatchUpdateComponent {
     private readonly entryTypeService = inject(ReportCardEntryTypeService)
@@ -53,7 +69,7 @@ export class ReportCardEntryTypeBatchUpdateComponent {
     private readonly labworkId: string
     private readonly courseId: string
     readonly assignmentEntries: Observable<AssignmentEntry[]>
-    readonly students: Observable<User[]>
+    readonly students: Observable<Participant[]>
     readonly labwork: Observable<LabworkAtom>
 
     readonly formGroup: FormGroup
@@ -69,9 +85,7 @@ export class ReportCardEntryTypeBatchUpdateComponent {
 
         this.labwork = this.labworkService.get(p.course, p.labwork)
         this.assignmentEntries = this.assignmentEntryService.getAll(p.course, p.labwork)
-        this.students = this.reportCardEntryService.getAllWithFilter(p.course, {attribute: 'labwork', value: p.labwork}).pipe(
-            map(rows => Array.from(firstByKey(rows, e => e.student.id).values(), e => e.student))
-        )
+        this.students = this.reportCardEntryService.students(p.course, p.labwork)
 
         this.assignmentEntryFc = new FormControl(undefined, Validators.required)
         this.entryTypeFc = new FormControl(undefined, Validators.required)
@@ -85,8 +99,7 @@ export class ReportCardEntryTypeBatchUpdateComponent {
         })
     }
 
-    entryTypes = () =>
-        (this.assignmentEntryFc.value as AssignmentEntry).types
+    entryTypes = () => (this.assignmentEntryFc.value as AssignmentEntry).types
 
     entryTypeIsBool = (): boolean => {
         switch ((this.entryTypeFc.value as AssignmentEntryType).entryType) {
@@ -129,44 +142,37 @@ export class ReportCardEntryTypeBatchUpdateComponent {
         return +value
     }
 
-    sortAssignmentEntries = (a: AssignmentEntry, b: AssignmentEntry): number =>
-        a.index - b.index
+    sortAssignmentEntries = (a: AssignmentEntry, b: AssignmentEntry): number => a.index - b.index
 
-    onSubmit = (students: User[]) => {
+    onSubmit = (students: Participant[]) => {
         this.validateStudents(students)
     }
 
-    private validateStudents = (students: User[]) => {
+    private validateStudents = (students: Participant[]) => {
         const gmids = (this.studentsFc.value as string).split(',')
 
         const bySystemId = firstByKey(students, student => student.systemId.toLowerCase())
         const [valid, invalid] = partitionWith(gmids, gmid => bySystemId.get(gmid.toLowerCase()))
 
         if (valid.length === 0) {
-            ConfirmDialogComponent.instance(
-                this.dialog,
-                {
-                    title: 'Keine validen Studierende gefunden',
-                    body: {
-                        kind: 'text',
-                        value: `Folgende Studierenden wurden nicht gefunden: ${invalid.join(',')}. Bitte darauf achten, dass es sich um das richtige Praktikum handelt`
-                    }
+            ConfirmDialogComponent.instance(this.dialog, {
+                title: 'Keine validen Studierende gefunden',
+                body: {
+                    kind: 'text',
+                    value: `Folgende Studierenden wurden nicht gefunden: ${invalid.join(',')}. Bitte darauf achten, dass es sich um das richtige Praktikum handelt`
                 }
-            )
+            })
             return
         }
 
         if (invalid.length > 0) {
-            const dialogRef = ConfirmDialogComponent.instance(
-                this.dialog,
-                {
-                    title: 'Fehlerhafte Studierende',
-                    body: {
-                        kind: 'text',
-                        value: `Folgende Studierenden wurden nicht gefunden: ${invalid.join(',')}. Bitte darauf achten, dass es sich um das richtige Praktikum handelt. Trotzdem mit den anderen ${valid.length} fortfahren?`
-                    }
+            const dialogRef = ConfirmDialogComponent.instance(this.dialog, {
+                title: 'Fehlerhafte Studierende',
+                body: {
+                    kind: 'text',
+                    value: `Folgende Studierenden wurden nicht gefunden: ${invalid.join(',')}. Bitte darauf achten, dass es sich um das richtige Praktikum handelt. Trotzdem mit den anderen ${valid.length} fortfahren?`
                 }
-            )
+            })
 
             this.go(openConfirmationDialog(dialogRef, () => this.update(valid)))
         } else {
@@ -175,9 +181,11 @@ export class ReportCardEntryTypeBatchUpdateComponent {
     }
 
     private go = ($: Observable<number>) =>
-        $.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(number => this.alertService.reportSuccess(`${number} Einträge aktualisiert`))
+        $.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(number =>
+            this.alertService.reportSuccess(`${number} Einträge aktualisiert`)
+        )
 
-    private update = (students: User[]): Observable<number> =>
+    private update = (students: Participant[]): Observable<number> =>
         this.entryTypeService.updateMany(
             this.courseId,
             this.labworkId,

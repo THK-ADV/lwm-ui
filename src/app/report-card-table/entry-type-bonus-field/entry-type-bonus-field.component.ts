@@ -1,6 +1,6 @@
 import {Component, DestroyRef, OnInit, inject, input} from '@angular/core'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
-import {ReportCardEntryAtom} from '../../models/report-card-entry.model'
+import {GradableEntry} from '../../models/report-card-entry.model'
 import {FormControl, ReactiveFormsModule} from '@angular/forms'
 import {ReportCardEntryTypeService} from '../../services/report-card-entry-type.service'
 import {catchError, concatMap, EMPTY, filter} from 'rxjs'
@@ -19,7 +19,7 @@ export class EntryTypeBonusFieldComponent implements OnInit {
 
     fc?: FormControl<number | null>
 
-    readonly entry = input.required<ReportCardEntryAtom>()
+    readonly entry = input.required<GradableEntry>()
     readonly attr = input.required<string>()
     readonly canApprove = input.required<boolean>()
 
@@ -28,18 +28,22 @@ export class EntryTypeBonusFieldComponent implements OnInit {
         if (!entry) return
 
         this.fc = new FormControl({value: entry.int, disabled: !this.canApprove()})
-        this.fc.valueChanges.pipe(
-            filter((value): value is number => Number.isFinite(value)),
-            concatMap(int => this.service.update(this.entry().labwork.course, entry.id, {...entry, int}).pipe(
-                catchError(() => {
-                    if (this.fc?.value === int) this.resetValue()
-                    return EMPTY
-                })
-            )),
-            takeUntilDestroyed(this.destroyRef)
-        ).subscribe(updated => {
-            this.entry().entryTypes = this.entry().entryTypes.map(type => type.id === updated.id ? updated : type)
-        })
+        this.fc.valueChanges
+            .pipe(
+                filter((value): value is number => Number.isFinite(value)),
+                concatMap(int =>
+                    this.service.update(this.entry().labwork.course, entry.id, {...entry, int}).pipe(
+                        catchError(() => {
+                            if (this.fc?.value === int) this.resetValue()
+                            return EMPTY
+                        })
+                    )
+                ),
+                takeUntilDestroyed(this.destroyRef)
+            )
+            .subscribe(updated => {
+                this.entry().entryTypes = this.entry().entryTypes.map(type => (type.id === updated.id ? updated : type))
+            })
     }
 
     private bonus() {

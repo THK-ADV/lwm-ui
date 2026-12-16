@@ -39,9 +39,9 @@ export class ScheduleEntryComponent {
                 if (!course || !entry) return of(null)
                 return forkJoin({
                     schedule: this.schedule.get(course, entry),
-                    cards: this.reportCards.fromScheduleEntry(course, entry)
+                    participants: this.reportCards.fromScheduleEntry(course, entry)
                 }).pipe(
-                    map(({schedule, cards}) => scheduleView(schedule, cards)),
+                    map(({schedule, participants}) => scheduleView(schedule, participants)),
                     startWith(undefined),
                     catchError(() => of(null))
                 )

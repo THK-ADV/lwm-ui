@@ -1,7 +1,18 @@
 import {Component, DestroyRef, computed, inject, input, linkedSignal} from '@angular/core'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {MatDialog} from '@angular/material/dialog'
-import {MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow} from '@angular/material/table'
+import {
+    MatTable,
+    MatColumnDef,
+    MatHeaderCellDef,
+    MatHeaderCell,
+    MatCellDef,
+    MatCell,
+    MatHeaderRowDef,
+    MatHeaderRow,
+    MatRowDef,
+    MatRow
+} from '@angular/material/table'
 import {AuthorityAtom} from '../models/authority.model'
 import {hasAnyRole} from '../utils/role-checker'
 import {UserRole} from '../models/role.model'
@@ -21,7 +32,25 @@ import {TernaryEntryTypeToggleComponent} from './ternary-entry-type-toggle/terna
     selector: 'lwm-report-card-table',
     templateUrl: './report-card-table.component.html',
     styleUrls: ['./report-card-table.component.scss'],
-    imports: [MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, TernaryEntryTypeToggleComponent, EntryTypeBonusFieldComponent, ReportCardEntryRowRescheduleComponent, MatButton, MatTooltip, MatIcon, MatBadge, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow]
+    imports: [
+        MatTable,
+        MatColumnDef,
+        MatHeaderCellDef,
+        MatHeaderCell,
+        MatCellDef,
+        MatCell,
+        TernaryEntryTypeToggleComponent,
+        EntryTypeBonusFieldComponent,
+        ReportCardEntryRowRescheduleComponent,
+        MatButton,
+        MatTooltip,
+        MatIcon,
+        MatBadge,
+        MatHeaderRowDef,
+        MatHeaderRow,
+        MatRowDef,
+        MatRow
+    ]
 })
 export class ReportCardTableComponent {
     private readonly dialog = inject(MatDialog)
@@ -60,22 +89,30 @@ export class ReportCardTableComponent {
     // reschedule dialog
 
     openRescheduleDialog(row: ReportCardTableEntry) {
+        if (!('student' in row.entry)) return
         const dialog = RescheduleComponent.instance(this.dialog, row.entry)
-        dialog.afterClosed().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(reschedule => {
-            if (!reschedule) return
-            const updated = {...row, reschedules: [...row.reschedules, reschedule].sort(byModificationDate)}
-            this.rows.update(rows => rows.map(item => item === row ? updated : item))
-            this.alertService.reportSuccess('updated: ' + JSON.stringify(updated))
-        })
+        dialog
+            .afterClosed()
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(reschedule => {
+                if (!reschedule) return
+                const updated = {...row, reschedules: [...row.reschedules, reschedule].sort(byModificationDate)}
+                this.rows.update(rows => rows.map(item => (item === row ? updated : item)))
+                this.alertService.reportSuccess('updated: ' + JSON.stringify(updated))
+            })
     }
 
     openAnnotationDialog(row: ReportCardTableEntry) {
+        if (!('student' in row.entry)) return
         const dialog = AnnotationComponent.instance(this.dialog, row.entry, this.auths()[0].user)
-        dialog.afterClosed().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(change => {
-            if (!change) return
-            this.rows.update(rows => rows.map(item => item === row
-                ? {...row, annotationCount: row.annotationCount + change}
-                : item))
-        })
+        dialog
+            .afterClosed()
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(change => {
+                if (!change) return
+                this.rows.update(rows =>
+                    rows.map(item => (item === row ? {...row, annotationCount: row.annotationCount + change} : item))
+                )
+            })
     }
 }

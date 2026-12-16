@@ -20,9 +20,3 @@ export interface StudentAtom extends User {
     registrationId: String
     enrollment: Degree
 }
-
-export interface Student extends User {
-    email: string
-    registrationId: String
-    enrollment: String
-}

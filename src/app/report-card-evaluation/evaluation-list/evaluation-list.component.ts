@@ -2,12 +2,11 @@ import {Component, DestroyRef, OnInit, inject, input, signal, viewChild} from '@
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {TableHeaderColumn} from '../../abstract-crud/abstract-crud.component'
 import {Observable} from 'rxjs'
-import {explicitEvaluationKind, ReportCardEvaluationAtom} from '../../models/report-card-evaluation'
+import {ReportCardEvaluation} from '../../models/report-card-evaluation'
 import {ReportCardEvaluationService} from '../../services/report-card-evaluation.service'
 import {format} from '../../utils/lwmdate-adapter'
 import {map, tap} from 'rxjs/operators'
 import {LoadingService} from '../../services/loading.service'
-import {groupBy} from '../../utils/group-by'
 import {count, propertyOf} from '../../utils/functions'
 import {LWMColor} from '../../utils/colors'
 import {initiateDownloadWithDefaultFilenameSuffix} from '../../xls-download/xls-download'
@@ -17,7 +16,19 @@ import {LabworkAtom} from '../../models/labwork.model'
 import {MatPaginator} from '@angular/material/paginator'
 import {MatSort, MatSortHeader} from '@angular/material/sort'
 import {Sort} from '@angular/material/sort'
-import {MatTableDataSource, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow} from '@angular/material/table'
+import {
+    MatTableDataSource,
+    MatTable,
+    MatColumnDef,
+    MatHeaderCellDef,
+    MatHeaderCell,
+    MatCellDef,
+    MatCell,
+    MatHeaderRowDef,
+    MatHeaderRow,
+    MatRowDef,
+    MatRow
+} from '@angular/material/table'
 import {ExplicitEvaluationKind} from '../../services/lwm.service'
 import {Router} from '@angular/router'
 import {MatTooltip} from '@angular/material/tooltip'
@@ -27,17 +38,17 @@ import {MatFormField, MatLabel} from '@angular/material/form-field'
 import {MatChipSet, MatChip} from '@angular/material/chips'
 
 interface Eval {
-    firstName: string,
-    lastName: string,
-    systemId: string,
-    studentId: string,
-    passed: boolean,
-    lastModified: Date,
-    evalKind?: ExplicitEvaluationKind
+    firstName: string
+    lastName: string
+    systemId: string
+    studentId: string
+    passed: boolean
+    lastModified: Date
+    evalKind: ExplicitEvaluationKind | null
 }
 
 interface Summary {
-    text: string,
+    text: string
     color: LWMColor
 }
 
@@ -45,7 +56,29 @@ interface Summary {
     selector: 'lwm-evaluation-list',
     templateUrl: './evaluation-list.component.html',
     styleUrls: ['./evaluation-list.component.scss'],
-    imports: [AbstractHeaderComponent, MatChipSet, MatChip, MatFormField, MatLabel, MatInput, MatTable, MatSort, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatSortHeader, MatCellDef, MatCell, MatIcon, MatTooltip, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatPaginator]
+    imports: [
+        AbstractHeaderComponent,
+        MatChipSet,
+        MatChip,
+        MatFormField,
+        MatLabel,
+        MatInput,
+        MatTable,
+        MatSort,
+        MatColumnDef,
+        MatHeaderCellDef,
+        MatHeaderCell,
+        MatSortHeader,
+        MatCellDef,
+        MatCell,
+        MatIcon,
+        MatTooltip,
+        MatHeaderRowDef,
+        MatHeaderRow,
+        MatRowDef,
+        MatRow,
+        MatPaginator
+    ]
 })
 export class EvaluationListComponent implements OnInit {
     private readonly evalService = inject(ReportCardEvaluationService)
@@ -128,23 +161,20 @@ export class EvaluationListComponent implements OnInit {
         matSort.sortChange.emit(this.sort)
     }
 
-    private labworkId = () =>
-        this.labwork().id
+    private labworkId = () => this.labwork().id
 
-    private courseId = () =>
-        this.labwork().course.id
+    private courseId = () => this.labwork().course.id
 
-    applyFilter = (filterValue: string) =>
-        this.dataSource.filter = filterValue.trim().toLowerCase()
+    applyFilter = (filterValue: string) => (this.dataSource.filter = filterValue.trim().toLowerCase())
 
     actions = (): ActionType[] =>
-        this.hasPermission() ?
-            [
-                {type: 'evaluate', label: EvaluationListComponent.evalLabel},
-                {type: 'download', label: EvaluationListComponent.pssoLabel},
-                {type: 'download', label: EvaluationListComponent.detailReportCardsLabel},
-            ] :
-            []
+        this.hasPermission()
+            ? [
+                  {type: 'evaluate', label: EvaluationListComponent.evalLabel},
+                  {type: 'download', label: EvaluationListComponent.pssoLabel},
+                  {type: 'download', label: EvaluationListComponent.detailReportCardsLabel}
+              ]
+            : []
 
     onAction = (action: ActionType) => {
         switch (action.type) {
@@ -168,25 +198,34 @@ export class EvaluationListComponent implements OnInit {
         }
     }
 
-    onSelect = (e: Readonly<Eval>) =>
-        this.router.navigate(['students', e.studentId])
+    onSelect = (e: Readonly<Eval>) => this.router.navigate(['students', e.studentId])
 
     private downloadGraduates = () => {
-        this.evalService.download(this.courseId(), this.labworkId()).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(blob => {
-            initiateDownloadWithDefaultFilenameSuffix('Absolventen', this.labwork(), blob)
-        })
+        this.evalService
+            .download(this.courseId(), this.labworkId())
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(blob => {
+                initiateDownloadWithDefaultFilenameSuffix('Absolventen', this.labwork(), blob)
+            })
     }
 
     private downloadReportCardStats = () => {
-        this.reportCardService.download(this.courseId(), this.labworkId()).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(blob => {
-            initiateDownloadWithDefaultFilenameSuffix('Notenhefte', this.labwork(), blob)
-        })
+        this.reportCardService
+            .download(this.courseId(), this.labworkId())
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(blob => {
+                initiateDownloadWithDefaultFilenameSuffix('Notenhefte', this.labwork(), blob)
+            })
     }
 
     private evaluate = () =>
-        this.updateUI(this.toEval(this.evalService.create(this.courseId(), this.labworkId())).pipe(this.loadingService.withSpinning()))
+        this.updateUI(
+            this.toEval(this.evalService.create(this.courseId(), this.labworkId())).pipe(
+                this.loadingService.withSpinning()
+            )
+        )
 
-    private toEval = (evals$: Observable<ReportCardEvaluationAtom[]>): Observable<Eval[]> => {
+    private toEval = (evals$: Observable<ReportCardEvaluation[]>): Observable<Eval[]> => {
         const updateStats = (evals: Eval[]) => {
             if (!evals.length) {
                 return
@@ -203,34 +242,27 @@ export class EvaluationListComponent implements OnInit {
             this.summary.set([
                 {color: 'primary', text: `Teilnehmer ${attendees}`},
                 {color: 'primary', text: `Bestanden ${passed} (${formatPercent(passedPercent)} %)`},
-                {color: 'primary', text: `Durchgefallen ${failed} (${formatPercent(failedPercent)} %)`},
+                {color: 'primary', text: `Durchgefallen ${failed} (${formatPercent(failedPercent)} %)`}
             ])
         }
 
-        const go = (evals: Readonly<ReportCardEvaluationAtom[]>): Eval[] => Array.from(
-            groupBy(evals, e => e.student.id).values(),
-            xs => {
-                const {student} = xs[0]
-                const passed = xs.every(x => x.bool)
-                const latest = xs.reduce((a, b) => a.lastModified > b.lastModified ? a : b)
-
-                return {
+        return evals$.pipe(
+            map(evals =>
+                evals.map(({student, passed, kind, lastModified}) => ({
                     firstName: student.firstname,
                     lastName: student.lastname,
                     systemId: student.systemId,
                     studentId: student.id,
                     passed,
-                    lastModified: latest.lastModified,
-                    evalKind: explicitEvaluationKind(xs)
-                }
-            })
-
-        return evals$.pipe(map(go), tap(updateStats))
+                    lastModified,
+                    evalKind: kind
+                }))
+            ),
+            tap(updateStats)
+        )
     }
 
-    isEvaluatedExplicitly = (e: Eval) =>
-        e.evalKind !== undefined
+    isEvaluatedExplicitly = (e: Eval) => e.evalKind !== null
 
-    isFastForwarded = (e: Eval) =>
-        e.evalKind === 'fastForward'
+    isFastForwarded = (e: Eval) => e.evalKind === 'fastForward'
 }

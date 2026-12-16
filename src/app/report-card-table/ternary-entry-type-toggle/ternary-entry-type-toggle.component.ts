@@ -1,6 +1,6 @@
 import {Component, DestroyRef, computed, inject, input} from '@angular/core'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
-import {ReportCardEntryAtom, ReportCardEntryType} from '../../models/report-card-entry.model'
+import {GradableEntry, ReportCardEntryType} from '../../models/report-card-entry.model'
 import {ReportCardEntryTypeService} from '../../services/report-card-entry-type.service'
 import {MatButtonToggleGroup, MatButtonToggle} from '@angular/material/button-toggle'
 
@@ -14,14 +14,15 @@ export class TernaryEntryTypeToggleComponent {
     private readonly service = inject(ReportCardEntryTypeService)
     private readonly destroyRef = inject(DestroyRef)
 
-    readonly entry = input.required<ReportCardEntryAtom>()
+    readonly entry = input.required<GradableEntry>()
     readonly attr = input.required<string>()
     readonly canApprove = input.required<boolean>()
 
     readonly currentType = computed(() => this.entry().entryTypes.find(t => t.entryType === this.attr()))
 
     onChange(type: ReportCardEntryType, value: boolean | null) {
-        this.service.update(this.entry().labwork.course, type.id, {...type, bool: value ?? undefined})
+        this.service
+            .update(this.entry().labwork.course, type.id, {...type, bool: value ?? undefined})
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe()
     }

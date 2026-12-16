@@ -7,7 +7,7 @@ import {EntryType} from '../models/assignment-plan.model'
 
 export interface ReportCardEntryTypeProtocol {
     entryType: string
-    bool?: boolean
+    bool?: boolean | null
     int: number
 }
 
@@ -36,14 +36,14 @@ export class ReportCardEntryTypeService {
         users: string[],
         assignmentEntry: string,
         entryType: EntryType,
-        value: boolean | number,
+        value: boolean | number
     ): Observable<number> => {
         const body: BatchUpdateProtocol = {
             users: users,
             assignmentEntry: assignmentEntry,
             entryType: entryType,
-            int: typeof value === "number" ? value : undefined,
-            bool: typeof value === "boolean" ? value : undefined,
+            int: typeof value === 'number' ? value : undefined,
+            bool: typeof value === 'boolean' ? value : undefined
         }
         return this.http.put(makePath(this.path, courseId, labworkId), body)
     }

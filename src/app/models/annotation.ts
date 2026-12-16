@@ -9,7 +9,6 @@ export interface Annotation {
 }
 
 export interface AnnotationAtom {
-    reportCardEntry: string
     author: User
     message: string
     lastModified: Date
