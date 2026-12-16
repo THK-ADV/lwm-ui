@@ -1,37 +1,43 @@
 import {Observable} from 'rxjs'
-import {ReportCardEntryAtomJSON} from '../models/report-card-entry.model'
-import {atomicParams, HttpService} from '../services/http.service'
-import {StudentAtom} from '../models/user.model'
-import {SemesterJSON} from '../models/semester.model'
-import {CourseAtom} from '../models/course.model'
-import {LabworkAtomJSON} from '../models/labwork.model'
-import {AnnotationAtomJSON} from '../services/annotation.service'
+import {CourseRef} from '../models/course.model'
+import {ReportCardEntryType} from '../models/report-card-entry.model'
 import {ReportCardRescheduledAtomJSON} from '../models/report-card-rescheduled.model'
+import {TimeRangeJSON} from '../models/time.model'
+import {User} from '../models/user.model'
+import {HttpService} from '../services/http.service'
 
+/** The report cards of a student that the current user may see. Courses and labworks are sorted for display. */
 export interface StudentSearchDashboard {
-    user: StudentAtom,
-    semester: SemesterJSON,
+    user: SearchedStudent
+    /** Id of the current semester. */
+    semester: string
     courses: CourseContent[]
 }
 
-export interface CourseContent {
-    course: CourseAtom,
+export interface SearchedStudent extends User {
+    email: string
+    enrollment: string | null
+}
+
+export interface CourseContent extends CourseRef {
     labworks: LabworkContent[]
 }
 
 export interface LabworkContent {
-    labwork: LabworkAtomJSON,
+    label: string
+    semester: {id: string; abbreviation: string}
     reportCardEntries: ReportCardEntryContent[]
 }
 
-export interface ReportCardEntryContent {
-    reportCardEntry: ReportCardEntryAtomJSON,
-    annotations: AnnotationAtomJSON[]
-    reschedules: ReportCardRescheduledAtomJSON[]
+export interface ReportCardEntryContent extends TimeRangeJSON {
+    id: string
+    label: string
+    assignmentIndex: number
+    room: {id: string; label: string}
+    entryTypes: ReportCardEntryType[]
+    annotations: number
+    reschedules: (Omit<ReportCardRescheduledAtomJSON, 'room'> & {room: {id: string; label: string}})[]
 }
 
-export const fetchStudentSearchDashboard = (
-    http: HttpService,
-    studentId: string
-): Observable<StudentSearchDashboard> =>
-    http.getById('studentSearch', studentId, atomicParams)
+export const fetchStudentSearchDashboard = (http: HttpService, studentId: string): Observable<StudentSearchDashboard> =>
+    http.getById('studentSearch', studentId)

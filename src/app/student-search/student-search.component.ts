@@ -1,26 +1,37 @@
 import {Component, inject, Pipe} from '@angular/core'
 import {AsyncPipe} from '@angular/common'
 import {ActivatedRoute} from '@angular/router'
-import {MatAccordion, MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, MatExpansionPanelContent} from '@angular/material/expansion'
-import {EMPTY, map, switchMap} from 'rxjs'
-import {CourseContent, fetchStudentSearchDashboard, ReportCardEntryContent} from './students-view-model'
+import {
+    MatAccordion,
+    MatExpansionPanel,
+    MatExpansionPanelHeader,
+    MatExpansionPanelTitle,
+    MatExpansionPanelContent
+} from '@angular/material/expansion'
+import {EMPTY, switchMap} from 'rxjs'
+import {fetchStudentSearchDashboard, ReportCardEntryContent} from './students-view-model'
 import {StudentMetadataComponent} from './student-metadata/student-metadata.component'
 import {HttpService} from '../services/http.service'
+import {User} from '../models/user.model'
 import {UserContext} from '../security/user-context'
-import {mapReportCardRescheduledAtomJSON, mapTimeRange} from '../utils/http-utils'
+import {mapLastModified, mapTimeRange} from '../utils/http-utils'
 import {ReportCardTableComponent} from '../report-card-table/report-card-table.component'
-import {reportCardTable} from '../report-card-table/report-card-table-utils'
-import {partition} from '../utils/functions'
+import {reportCardTable, ReportCardTableEntry} from '../report-card-table/report-card-table-utils'
 
 // The lazy panel creates its table on first expansion and retains local edits when reopened.
 @Pipe({name: 'reportCardTable'})
 class ReportCardTablePipe {
-    transform(rows: ReportCardEntryContent[]) {
-        return reportCardTable(rows.map(({reportCardEntry, annotations, reschedules}) => ({
-            entry: mapTimeRange(reportCardEntry),
-            annotationCount: annotations.length,
-            reschedules: reschedules.map(mapReportCardRescheduledAtomJSON)
-        })))
+    transform(rows: ReportCardEntryContent[], student: User, course: string, semester: string) {
+        const labwork = {course, semester}
+        return reportCardTable(
+            rows.map(({annotations, reschedules, ...entry}) => ({
+                entry: {...mapTimeRange(entry), student, labwork} as ReportCardTableEntry['entry'],
+                annotationCount: annotations,
+                reschedules: reschedules.map(move =>
+                    mapLastModified(mapTimeRange(move))
+                ) as ReportCardTableEntry['reschedules']
+            }))
+        )
     }
 }
 
@@ -28,8 +39,17 @@ class ReportCardTablePipe {
     selector: 'lwm-student-search',
     templateUrl: './student-search.component.html',
     styleUrls: ['./student-search.component.scss'],
-    imports: [StudentMetadataComponent, MatAccordion, MatExpansionPanel, MatExpansionPanelHeader,
-        MatExpansionPanelTitle, MatExpansionPanelContent, ReportCardTableComponent, ReportCardTablePipe, AsyncPipe]
+    imports: [
+        StudentMetadataComponent,
+        MatAccordion,
+        MatExpansionPanel,
+        MatExpansionPanelHeader,
+        MatExpansionPanelTitle,
+        MatExpansionPanelContent,
+        ReportCardTableComponent,
+        ReportCardTablePipe,
+        AsyncPipe
+    ]
 })
 export class StudentSearchComponent {
     private readonly http = inject(HttpService)
@@ -41,12 +61,6 @@ export class StudentSearchComponent {
         switchMap(params => {
             const sid = params.get('sid')
             return sid ? fetchStudentSearchDashboard(this.http, sid) : EMPTY
-        }),
-        map(dashboard => {
-            const isCurrent = (course: CourseContent) =>
-                course.labworks.some(({labwork}) => labwork.semester.id === dashboard.semester.id)
-            const [current, previous] = partition(dashboard.courses, isCurrent)
-            return {...dashboard, courses: [...current.reverse(), ...previous]}
         })
     )
 }
