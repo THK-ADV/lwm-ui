@@ -42,8 +42,8 @@
                         <lwm-timetable-edit
                             [labwork]="lw"
                             [timetable]="tt"
-                            [canEdit]="!planLocked()"
-                            (timetableUpdate)="timetable.set($event)"
+                            [canEdit]="canEditTimetable()"
+                            (timetableChange)="saveTimetable(tt, $event)"
                         />
                     }
                 }
@@ -53,8 +53,8 @@
                         <lwm-timetable-blacklists
                             [labwork]="lw"
                             [timetable]="tt"
-                            [canEdit]="!planLocked()"
-                            (timetableUpdate)="timetable.set($event)"
+                            [canEdit]="canEditTimetable()"
+                            (timetableChange)="saveTimetable(tt, $event)"
                         />
                     }
                 }

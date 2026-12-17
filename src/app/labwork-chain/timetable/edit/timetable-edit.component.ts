@@ -7,7 +7,7 @@ import {EMPTY, Observable} from 'rxjs'
 import {TimetableAtom} from '../../../models/timetable'
 import {TimetableEntryComponent} from '../entry/timetable-entry.component'
 import {AuthorityService} from '../../../services/authority.service'
-import {filter, map, switchMap} from 'rxjs/operators'
+import {map} from 'rxjs/operators'
 import {RoomService} from '../../../services/room.service'
 import {
     createTimetableEntry$,
@@ -40,48 +40,46 @@ export class TimetableEditComponent implements AfterViewInit {
     readonly timetable = input.required<Readonly<TimetableAtom>>()
     readonly canEdit = input.required<Readonly<boolean>>()
 
-    readonly timetableUpdate = output<TimetableAtom>()
+    readonly timetableChange = output<() => Observable<TimetableAtom>>()
 
     readonly timetableComponent = viewChild.required(AbstractTimetableViewComponent)
 
     ngAfterViewInit() {
-        this.applyChanges(
-            this.timetableComponent().startDate.valueChanges.pipe(
-                filter((date): date is Date => date !== null && this.canEdit()),
-                switchMap(date => updateTimetable$(this.timetableService, this.timetable(), updateStartDate(date)))
-            )
-        )
-    }
-
-    private applyChanges(changes: Observable<TimetableAtom>) {
-        changes.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(timetable => {
-            this.timetableUpdate.emit(timetable)
-        })
+        this.timetableComponent()
+            .startDate.valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(date => {
+                if (date && this.canEdit()) {
+                    this.timetableChange.emit(() =>
+                        updateTimetable$(this.timetableService, this.timetable(), updateStartDate(date))
+                    )
+                }
+            })
     }
 
     onDateSelection(start: Date, end: Date) {
-        const dialog = this.timetableEntryDialog(DialogMode.create, [])
-        this.applyChanges(
-            openDialog(dialog, result => {
+        this.timetableChange.emit(() => {
+            const timetable = this.timetable()
+            const dialog = this.timetableEntryDialog(DialogMode.create, [])
+            return openDialog(dialog, result => {
                 if (result.kind !== 'update') return EMPTY
                 return createTimetableEntry$(
                     this.timetableService,
-                    this.timetable(),
+                    timetable,
                     result.supervisors,
                     result.room,
                     start,
                     end
                 )
             })
-        )
+        })
     }
 
     onEventClick(index: number) {
-        const {supervisor, room} = this.timetable().entries[index]
-        const dialog = this.timetableEntryDialog(DialogMode.edit, supervisor, room)
-        this.applyChanges(
-            openDialog(dialog, result => {
-                const timetable = this.timetable()
+        this.timetableChange.emit(() => {
+            const timetable = this.timetable()
+            const {supervisor, room} = timetable.entries[index]
+            const dialog = this.timetableEntryDialog(DialogMode.edit, supervisor, room)
+            return openDialog(dialog, result => {
                 switch (result.kind) {
                     case 'delete':
                         return removeTimetableEntry$(this.timetableService, timetable, index)
@@ -96,11 +94,13 @@ export class TimetableEditComponent implements AfterViewInit {
                         return EMPTY
                 }
             })
-        )
+        })
     }
 
     onTimeChange(index: number, start: Date, end: Date) {
-        this.applyChanges(updateTimetableEntry$(this.timetableService, this.timetable(), index, updateTime(start, end)))
+        this.timetableChange.emit(() =>
+            updateTimetableEntry$(this.timetableService, this.timetable(), index, updateTime(start, end))
+        )
     }
 
     private timetableEntryDialog = (mode: DialogMode, supervisors: User[], room?: {id: string}) => {

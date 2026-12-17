@@ -1,6 +1,6 @@
 import {Component, DestroyRef, OnInit, computed, inject, signal, viewChild, WritableSignal} from '@angular/core'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
-import {catchError, EMPTY, merge, Observable, shareReplay, switchMap, tap} from 'rxjs'
+import {catchError, defer, EMPTY, finalize, merge, Observable, of, shareReplay, switchMap, tap} from 'rxjs'
 import {NgTemplateOutlet} from '@angular/common'
 import {LabworkAtom} from '../models/labwork.model'
 import {ActivatedRoute} from '@angular/router'
@@ -99,6 +99,25 @@ export class LabworkChainComponent implements OnInit {
             this.hasSchedule() ||
             this.hasReportCardEntries()
     )
+
+    private readonly savingTimetable = signal(false)
+    readonly canEditTimetable = computed(() => !this.planLocked() && !this.savingTimetable())
+
+    // Saving recreates the entries, so a queued calendar index could refer to a different entry.
+    saveTimetable(source: Readonly<TimetableAtom>, change: () => Observable<TimetableAtom>) {
+        if (!this.canEditTimetable() || this.timetable() !== source) return
+        this.savingTimetable.set(true)
+        // Let two-step blacklist writes finish even after navigation.
+        defer(change)
+            .pipe(
+                // A fresh reference also resets optimistic FullCalendar moves and the date picker.
+                catchError(() => of({...source})),
+                finalize(() => this.savingTimetable.set(false))
+            )
+            .subscribe(saved => {
+                if (this.timetable() === source) this.timetable.set(saved)
+            })
+    }
 
     isStepCompleted(step: Step) {
         switch (step) {
