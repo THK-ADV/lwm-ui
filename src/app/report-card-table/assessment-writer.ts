@@ -1,5 +1,4 @@
 import {inject} from '@angular/core'
-import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {catchError, concatMap, of, Subject, tap} from 'rxjs'
 import {GradableEntry, ReportCardEntryType} from '../models/report-card-entry.model'
 import {ReportCardEntryTypeService} from '../services/report-card-entry-type.service'
@@ -15,6 +14,7 @@ export function createAssessmentWriter(currentEntry: () => GradableEntry) {
     const changes = new Subject<AssessmentChange>()
     let latest: AssessmentChange
 
+    // Not bound to the component, so waiting changes are still saved if the user leaves.
     changes
         .pipe(
             concatMap(change => {
@@ -27,8 +27,7 @@ export function createAssessmentWriter(currentEntry: () => GradableEntry) {
                         if (change === latest && currentEntry() === entry) change.syncControl()
                     })
                 )
-            }),
-            takeUntilDestroyed()
+            })
         )
         .subscribe()
 

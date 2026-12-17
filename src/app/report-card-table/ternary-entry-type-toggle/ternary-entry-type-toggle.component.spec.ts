@@ -84,3 +84,27 @@ it('orders rapid assessments and restores the last success only when the latest 
     expect(failed.getAttribute('aria-checked')).toBe('true')
     expect(entry.entryTypes[0].bool).toBe(false)
 })
+
+it('still saves a waiting assessment after the user has left', async () => {
+    const type = {id: 'type', entryType: 'Testat', bool: null}
+    const first = new Subject()
+    const update = vi
+        .fn()
+        .mockReturnValueOnce(first)
+        .mockReturnValueOnce(of({...type, bool: false}))
+    TestBed.configureTestingModule({providers: [{provide: ReportCardEntryTypeService, useValue: {update}}]})
+    const fixture = TestBed.createComponent(TernaryEntryTypeToggleComponent)
+    const entry = {labwork: {course: 'course'}, entryTypes: [type]}
+    fixture.componentRef.setInput('entry', entry)
+    fixture.componentRef.setInput('attr', 'Testat')
+    fixture.componentRef.setInput('canApprove', true)
+    await fixture.whenStable()
+    const [failed, , passed] = fixture.nativeElement.querySelectorAll('button')
+    passed.click()
+    failed.click()
+    fixture.destroy()
+    first.next({...type, bool: true})
+    first.complete()
+    expect(update.mock.calls.map(([, , body]) => body.bool)).toEqual([true, false])
+    expect(entry.entryTypes[0].bool).toBe(false)
+})
