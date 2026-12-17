@@ -25,13 +25,16 @@
                 [semester]="dashboard.semester"
                 [studentId]="dashboard.user.id"
             />
-        } @else {
-            <p>Es gibt aktuell keine Termine!</p>
         }
     }
+} @error {
+    <p>Der Kalender konnte nicht geladen werden. Bitte lade die Seite neu.</p>
 }
 
 @if (dashboard(); as dashboard) {
+    @if (!dashboard.reportCards.length && !dashboard.schedules.length) {
+        <p>Es gibt aktuell keine Termine!</p>
+    }
     <h2>Ausgewertete Praktika</h2>
     @for (result of dashboard.evaluationResults; track result) {
         <p>{{ result.course }} - {{ result.semester }}: {{ result.passed ? 'bestanden' : 'nicht bestanden' }}</p>

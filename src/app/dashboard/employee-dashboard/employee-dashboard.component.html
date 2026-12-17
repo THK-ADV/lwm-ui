@@ -16,4 +16,6 @@
     @if (dashboard(); as dashboard) {
         <lwm-dashboard-calendar [schedules]="dashboard.schedules" [semester]="dashboard.semester" />
     }
+} @error {
+    <p>Der Kalender konnte nicht geladen werden. Bitte lade die Seite neu.</p>
 }
