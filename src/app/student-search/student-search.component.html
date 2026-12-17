@@ -1,4 +1,7 @@
-@if (dashboard$ | async; as dashboard) {
+@let dashboard = dashboard$ | async;
+@if (dashboard === 'error') {
+    <p role="alert">Notenhefte konnten nicht geladen werden.</p>
+} @else if (dashboard) {
     <lwm-student-metadata [student]="dashboard.user"></lwm-student-metadata>
     <h1>Notenhefte</h1>
     @if (dashboard.courses.length > 0) {

@@ -8,7 +8,7 @@ import {
     MatExpansionPanelTitle,
     MatExpansionPanelContent
 } from '@angular/material/expansion'
-import {EMPTY, switchMap} from 'rxjs'
+import {catchError, of, startWith, switchMap} from 'rxjs'
 import {fetchStudentSearchDashboard, ReportCardEntryContent} from './students-view-model'
 import {StudentMetadataComponent} from './student-metadata/student-metadata.component'
 import {HttpService} from '../services/http.service'
@@ -60,7 +60,11 @@ export class StudentSearchComponent {
     readonly dashboard$ = this.route.paramMap.pipe(
         switchMap(params => {
             const sid = params.get('sid')
-            return sid ? fetchStudentSearchDashboard(this.http, sid) : EMPTY
+            if (!sid) return of(null)
+            return fetchStudentSearchDashboard(this.http, sid).pipe(
+                startWith(null),
+                catchError(() => of('error' as const))
+            )
         })
     )
 }
