@@ -24,9 +24,14 @@ import {formatUser} from '../utils/component.utils'
 import {invalidChoiceKey} from '../utils/form.validator'
 import {isUser} from '../utils/type.check.utils'
 
+interface Partner {
+    id: string
+    systemId?: string
+}
+
 interface ExistingApplication {
     applicant?: Buddy
-    friends: {id: string}[]
+    friends: Partner[]
 }
 
 type ApplicationDialogData = {existing?: ExistingApplication} & (
@@ -67,19 +72,22 @@ export class ApplicationDialogComponent {
           : 'Anmeldung erstellen'
     readonly submitTitle = this.existing ? 'Aktualisieren' : this.self ? 'Anmelden' : 'Erstellen'
     readonly form = new FormGroup({
-        applicant: new FormControl<Buddy | string>({
+        applicant: new FormControl<Partner | string>({
             value: this.existing?.applicant ?? '',
             disabled: this.self || !!this.existing
         }),
-        friends1: new FormControl<Buddy | string>(''),
-        friends2: new FormControl<Buddy | string>('')
+        friends1: new FormControl<Partner | string>(this.existing?.friends[0] ?? ''),
+        friends2: new FormControl<Partner | string>(this.existing?.friends[1] ?? '')
     })
 
-    private readonly options = this.loadOptions().pipe(shareReplay({bufferSize: 1, refCount: true}))
+    private readonly options = this.loadOptions().pipe(
+        catchError(() => of([])),
+        shareReplay({bufferSize: 1, refCount: true})
+    )
     readonly fields = [
         ...(this.self ? [] : [this.field('applicant', 'Student')]),
-        this.field('friends1', 'Partnerwunsch 1 (Optional)', this.existing?.friends[0]),
-        this.field('friends2', 'Partnerwunsch 2 (Optional)', this.existing?.friends[1])
+        this.field('friends1', 'Partnerwunsch 1 (Optional)'),
+        this.field('friends2', 'Partnerwunsch 2 (Optional)')
     ]
 
     static open(dialog: MatDialog, data: ApplicationDialogData) {
@@ -98,16 +106,20 @@ export class ApplicationDialogComponent {
         })
     }
 
-    private field(name: keyof typeof this.form.controls, title: string, selected?: {id: string}) {
+    private field(name: keyof typeof this.form.controls, title: string) {
         const control = this.form.controls[name]
-        const option = new FormInputOption<Buddy>(
+        const option = new FormInputOption<Partner>(
             name,
             invalidChoiceKey,
             name === 'applicant',
-            user => (!this.self && isUser(user) ? formatUser(user) : user.systemId),
+            user => (!this.self && isUser(user) ? formatUser(user) : (user.systemId ?? 'Gespeicherter Partnerwunsch')),
             this.options,
             name === 'applicant' ? 200 : 0,
-            rows => rows.find(user => user.id === selected?.id)
+            rows => {
+                const value = control.value
+                if (name === 'applicant' || !value || typeof value === 'string') return undefined
+                return rows.find(user => user.id === value.id)
+            }
         )
         control.setValidators(option.validator)
         control.updateValueAndValidity()
@@ -134,7 +146,7 @@ export class ApplicationDialogComponent {
             this.ref.close({
                 applicant: id,
                 labwork: this.data.labwork.id,
-                friends: [friends1, friends2].filter(isBuddy).map(user => user.id)
+                friends: [friends1, friends2].flatMap(user => (user && typeof user !== 'string' ? [user.id] : []))
             })
     }
 

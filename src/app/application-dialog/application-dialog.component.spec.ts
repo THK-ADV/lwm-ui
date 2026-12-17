@@ -1,6 +1,6 @@
 import {TestBed} from '@angular/core/testing'
 import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog'
-import {defer, of} from 'rxjs'
+import {defer, of, Subject} from 'rxjs'
 import {vi} from 'vitest'
 import {UserService} from '../services/user.service'
 import {ApplicationDialogComponent} from './application-dialog.component'
@@ -58,3 +58,43 @@ it.each([true, false])('restricts student choices by degree unless admin=%s', as
     dialog.onSubmit()
     expect(close).toHaveBeenCalledWith({labwork: 'lab', applicant: '1', friends: []})
 })
+
+it.each(['pending', 'failed', 'missing', 'changed'])(
+    'preserves untouched partner IDs when options are %s',
+    async state => {
+        const options = new Subject<{id: string; systemId: string}[]>()
+        const close = vi.fn()
+        TestBed.configureTestingModule({
+            providers: [
+                {provide: UserService, useValue: {getBuddies: () => options}},
+                {provide: MatDialogRef, useValue: {close}},
+                {
+                    provide: MAT_DIALOG_DATA,
+                    useValue: {
+                        mode: 'self',
+                        applicantId: 'student',
+                        labwork: {id: 'lab', degree: {id: 'd'}},
+                        existing: {friends: [{id: '1'}, {id: '2'}]}
+                    }
+                }
+            ]
+        })
+        const fixture = TestBed.createComponent(ApplicationDialogComponent)
+        await fixture.whenStable()
+        const dialog = fixture.componentInstance
+        if (state === 'changed') {
+            const input: HTMLInputElement = fixture.nativeElement.querySelector('input')
+            input.value = ''
+            input.dispatchEvent(new Event('input'))
+        }
+        if (state === 'failed') options.error(new Error('offline'))
+        if (state === 'missing' || state === 'changed') options.next([{id: '1', systemId: 'one'}])
+        if (state === 'changed') dialog.form.controls.friends2.setValue({id: '3', systemId: 'three'})
+        dialog.onSubmit()
+        expect(close).toHaveBeenCalledWith({
+            labwork: 'lab',
+            applicant: 'student',
+            friends: state === 'changed' ? ['3'] : ['1', '2']
+        })
+    }
+)
