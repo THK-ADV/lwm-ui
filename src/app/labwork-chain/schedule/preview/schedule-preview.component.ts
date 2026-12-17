@@ -2,14 +2,13 @@ import {Component, DestroyRef, computed, inject, input, output} from '@angular/c
 import {LabworkAtom} from '../../../models/labwork.model'
 import {TimetableAtom} from '../../../models/timetable'
 import {ScheduleEntryEvent, ScheduleEntryProps} from '../view/schedule-view-model'
-import {ScheduleEntryGen, ScheduleEntryService} from '../../../services/schedule-entry.service'
+import {LabworkScheduleEntry, SchedulePlan, ScheduleEntryService} from '../../../services/schedule-entry.service'
 import {LWMActionType} from '../../../table-action-button/lwm-actions'
 import {ConfirmDialogComponent} from '../../../shared-dialogs/confirm-dialog/confirm-dialog.component'
 import {MatDialog} from '@angular/material/dialog'
 import {openConfirmationDialog} from '../../../shared-dialogs/dialog-open-combinator'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
-import {createSchedule, makeScheduleEntryEvents} from './schedule-preview-view-model'
-import {ScheduleEntryAtom} from '../../../models/schedule-entry.model'
+import {makeScheduleEntryEvents, previewEntries} from './schedule-preview-view-model'
 import {DeleteDialogComponent} from '../../../shared-dialogs/delete/delete-dialog.component'
 import {LoadingService} from '../../../services/loading.service'
 import {ActionType, AbstractHeaderComponent} from '../../../abstract-header/abstract-header.component'
@@ -31,18 +30,17 @@ export class SchedulePreviewComponent {
     readonly timetable = input.required<Readonly<TimetableAtom>>()
     readonly hasPermission = input.required<Readonly<boolean>>()
 
-    readonly entries = input.required<Readonly<ScheduleEntryGen[]>>()
+    readonly plan = input.required<Readonly<SchedulePlan>>()
 
-    readonly createScheduleEmitter = output<ScheduleEntryAtom[]>()
+    readonly createScheduleEmitter = output<LabworkScheduleEntry[]>()
     readonly deleteSchedulePreviewEmitter = output<void>()
 
     readonly dates = computed<ScheduleEntryEvent<ScheduleEntryProps>[]>(() =>
-        makeScheduleEntryEvents(this.entries())
+        makeScheduleEntryEvents(previewEntries(this.plan()))
     )
     readonly headerTitle = computed(() => `Staffelplan-Vorschau für ${this.labwork().label}`)
 
-    canDeleteAndCommit = (): ActionType[] =>
-        this.hasPermission() ? [{type: 'delete'}, {type: 'upload'}] : []
+    canDeleteAndCommit = (): ActionType[] => (this.hasPermission() ? [{type: 'delete'}, {type: 'upload'}] : [])
 
     performAction = (action: LWMActionType) => {
         switch (action) {
@@ -58,28 +56,31 @@ export class SchedulePreviewComponent {
     }
 
     private delete = () => {
-        const dialogRef = DeleteDialogComponent.instance(
-            this.dialog,
-            {
-                id: this.labwork().id,
-                label: 'Staffelplan-Vorschau inkl. Gruppen'
-            }
-        )
-
-        dialogRef.afterClosed().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(id => {
-            if (id !== undefined) this.deleteSchedulePreviewEmitter.emit()
+        const dialogRef = DeleteDialogComponent.instance(this.dialog, {
+            id: this.labwork().id,
+            label: 'Staffelplan-Vorschau inkl. Gruppen'
         })
+
+        dialogRef
+            .afterClosed()
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(id => {
+                if (id !== undefined) this.deleteSchedulePreviewEmitter.emit()
+            })
     }
 
     private commit = () => {
-        const dialogRef = ConfirmDialogComponent.instance(
-            this.dialog,
-            {title: 'Staffelplan erstellen', body: {kind: 'text', value: 'Möchten Sie den Staffelplan erstellen?'}},
-        )
+        if (!this.plan().entries.length) return
+
+        const dialogRef = ConfirmDialogComponent.instance(this.dialog, {
+            title: 'Staffelplan erstellen',
+            body: {kind: 'text', value: 'Möchten Sie den Staffelplan erstellen?'}
+        })
 
         openConfirmationDialog(dialogRef, () =>
-            createSchedule(this.labwork().course.id, this.labwork().id, this.entries(), this.service)
-                .pipe(this.loadingService.withSpinning())
-        ).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(entries => this.createScheduleEmitter.emit(entries))
+            this.service.create(this.labwork().course.id, this.plan()).pipe(this.loadingService.withSpinning())
+        )
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(entries => this.createScheduleEmitter.emit(entries))
     }
 }

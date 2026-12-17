@@ -1,8 +1,20 @@
 import {Component, computed, ViewEncapsulation, inject, signal} from '@angular/core'
 import {toSignal} from '@angular/core/rxjs-interop'
-import {MAT_DIALOG_DATA, MatDialog, MatDialogRef, MatDialogTitle, MatDialogContent, MatDialogActions} from '@angular/material/dialog'
-import {MatCalendarCellCssClasses, MatDatepickerInput, MatDatepickerToggle, MatDatepicker} from '@angular/material/datepicker'
-import {ReportCardEntryAtom} from '../models/report-card-entry.model'
+import {
+    MAT_DIALOG_DATA,
+    MatDialog,
+    MatDialogRef,
+    MatDialogTitle,
+    MatDialogContent,
+    MatDialogActions
+} from '@angular/material/dialog'
+import {
+    MatCalendarCellCssClasses,
+    MatDatepickerInput,
+    MatDatepickerToggle,
+    MatDatepicker
+} from '@angular/material/datepicker'
+import {ManagedReportCardEntry} from '../models/report-card-entry.model'
 import {fullUserName} from '../utils/component.utils'
 import {ReportCardEntryService, RescheduleCandidate} from '../services/report-card-entry.service'
 import {DIALOG_WIDTH} from '../shared-dialogs/dialog-constants'
@@ -22,9 +34,11 @@ import {AsyncPipe} from '@angular/common'
 import {catchError, of} from 'rxjs'
 import {RoomService} from '../services/room.service'
 
-const timeControl = () => new FormControl('', {
-    nonNullable: true, validators: [Validators.required, Validators.pattern(/^([01]\d|2[0-3]):[0-5]\d$/)]
-})
+const timeControl = () =>
+    new FormControl('', {
+        nonNullable: true,
+        validators: [Validators.required, Validators.pattern(/^([01]\d|2[0-3]):[0-5]\d$/)]
+    })
 
 function sameDay(a: Date, b: Date) {
     return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate()
@@ -54,20 +68,30 @@ function sameDay(a: Date, b: Date) {
         MatRadioButton,
         MatError,
         MatDialogActions,
-        MatButton,
+        MatButton
     ]
 })
 export class RescheduleComponent {
     private readonly dialogRef = inject<MatDialogRef<RescheduleComponent, ReportCardRescheduledAtom>>(MatDialogRef)
     private readonly service = inject(RescheduleService)
-    private readonly entry = inject<ReportCardEntryAtom>(MAT_DIALOG_DATA)
+    private readonly entry = inject<ManagedReportCardEntry>(MAT_DIALOG_DATA)
     private readonly labwork = this.entry.labwork
-    private readonly candidates = toSignal(inject(ReportCardEntryService)
-        .rescheduleCandidates(this.labwork.course, this.labwork.semester)
-        .pipe(catchError(() => of([]))), {initialValue: []})
+    private readonly candidates = toSignal(
+        inject(ReportCardEntryService)
+            .rescheduleCandidates(this.labwork.course, this.labwork.semester)
+            .pipe(catchError(() => of([]))),
+        {initialValue: []}
+    )
 
     readonly title = `Termin ${this.entry.assignmentIndex + 1} (${this.entry.label}) von ${fullUserName(this.entry.student)} verschieben`
-    readonly reasons: RescheduleReason[] = ['Krankheit', 'Terminkollision', 'Erneuter Versuch', 'Defizit', 'Privat', 'Sonstiges']
+    readonly reasons: RescheduleReason[] = [
+        'Krankheit',
+        'Terminkollision',
+        'Erneuter Versuch',
+        'Defizit',
+        'Privat',
+        'Sonstiges'
+    ]
     readonly rooms = inject(RoomService).getAll()
 
     readonly form = new FormGroup({
@@ -75,7 +99,9 @@ export class RescheduleComponent {
         reason: new FormControl<RescheduleReason | null>(null, Validators.required)
     })
     readonly custom = new FormGroup({
-        start: timeControl(), end: timeControl(), room: new FormControl<Room | null>(null, Validators.required)
+        start: timeControl(),
+        end: timeControl(),
+        room: new FormControl<Room | null>(null, Validators.required)
     })
     readonly slot = new FormControl<RescheduleCandidate | null>(null, Validators.required)
     readonly mode = signal<'pick' | 'custom' | undefined>(undefined)
@@ -89,9 +115,10 @@ export class RescheduleComponent {
         return this.candidates().filter(slot => slot.end.at(slot.date) > now)
     })
 
-    static instance(dialog: MatDialog, entry: ReportCardEntryAtom) {
-        return dialog.open<RescheduleComponent, ReportCardEntryAtom, ReportCardRescheduledAtom>(
-            RescheduleComponent, {minWidth: DIALOG_WIDTH, data: entry}
+    static instance(dialog: MatDialog, entry: ManagedReportCardEntry) {
+        return dialog.open<RescheduleComponent, ManagedReportCardEntry, ReportCardRescheduledAtom>(
+            RescheduleComponent,
+            {minWidth: DIALOG_WIDTH, data: entry}
         )
     }
 
@@ -118,10 +145,16 @@ export class RescheduleComponent {
         if (!slot) return
 
         // Complete the write even if the dialog is dismissed in the meantime.
-        this.service.create(this.labwork.course, {
-            reportCardEntry: this.entry.id, reason, room: slot.room.id,
-            date: format(date, 'yyyy-MM-dd'), start: formatTime(slot.start), end: formatTime(slot.end)
-        }).subscribe(result => this.dialogRef.close(result))
+        this.service
+            .create(this.labwork.course, {
+                reportCardEntry: this.entry.id,
+                reason,
+                room: slot.room.id,
+                date: format(date, 'yyyy-MM-dd'),
+                start: formatTime(slot.start),
+                end: formatTime(slot.end)
+            })
+            .subscribe(result => this.dialogRef.close(result))
     }
 
     private customSlot() {

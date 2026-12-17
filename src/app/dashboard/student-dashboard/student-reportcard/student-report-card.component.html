@@ -1,49 +1,42 @@
-@if (entries(); as rows) {
-    <lwm-abstract-header headerTitle="Praktikumsdaten zu {{rows[0].labwork.label}}"></lwm-abstract-header>
+@if (rows()[0]; as first) {
+    <lwm-abstract-header headerTitle="Praktikumsdaten zu {{ first.entry.labwork.label }}"></lwm-abstract-header>
 }
 
 <h2>Notenheft</h2>
 
-@if (cards.error() || table.error()) {
+@if (card.error()) {
     Das Notenheft konnte nicht geladen werden.
-    <button type="button" (click)="cards.error() ? cards.reload() : table.reload()">Erneut versuchen</button>
-} @else if (table.hasValue()) {
-    <lwm-report-card-table [tableModel]="table.value()" [auths]="[]" />
-} @else if (cards.hasValue() && !entries()) {
-    Kein Notenheft vorhanden
-} @else {
-    <p role="status">Notenheft wird geladen …</p>
-}
+    <button type="button" (click)="card.reload()">Erneut versuchen</button>
+} @else if (rows().length) {
+    <lwm-report-card-table [tableModel]="table()" [auths]="[]" />
 
-@if (entries()) {
     <h2>Annotationen</h2>
-    @if (annotations.error()) {
-        Die Annotationen konnten nicht geladen werden.
-        <button type="button" (click)="annotations.reload()">Erneut versuchen</button>
-    } @else if (!annotations.hasValue()) {
-        <p role="status">Annotationen werden geladen …</p>
-    } @else if (annotations.value().length) {
-        <table mat-table [dataSource]="annotations.value()">
+    @if (annotations().length) {
+        <table mat-table [dataSource]="annotations()">
             <ng-container matColumnDef="index">
                 <th mat-header-cell *matHeaderCellDef>#</th>
-                <td mat-cell *matCellDef="let element">{{element.index}} </td>
+                <td mat-cell *matCellDef="let element">{{ element.index }}</td>
             </ng-container>
             <ng-container matColumnDef="label">
                 <th mat-header-cell *matHeaderCellDef>Aufgabe</th>
-                <td mat-cell *matCellDef="let element">{{element.label}}</td>
+                <td mat-cell *matCellDef="let element">{{ element.label }}</td>
             </ng-container>
             <ng-container matColumnDef="content">
                 <th mat-header-cell *matHeaderCellDef>Annotation</th>
                 <td mat-cell *matCellDef="let element">
                     @for (c of element.content; track $index) {
-                        <p>{{c}}</p>
+                        <p>{{ c }}</p>
                     }
                 </td>
             </ng-container>
             <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-            <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
         </table>
     } @else {
         Keine Annotationen vorhanden
     }
+} @else if (card.hasValue()) {
+    Kein Notenheft vorhanden
+} @else {
+    <p role="status">Notenheft wird geladen …</p>
 }

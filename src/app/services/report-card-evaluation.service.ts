@@ -1,7 +1,7 @@
 import {Injectable, inject} from '@angular/core'
-import {atomicParams, HttpService} from './http.service'
+import {HttpService} from './http.service'
 import {Observable} from 'rxjs'
-import {ReportCardEvaluationAtom, ReportCardEvaluationAtomJSON} from '../models/report-card-evaluation'
+import {ReportCardEvaluation, ReportCardEvaluationJSON} from '../models/report-card-evaluation'
 import {makePath} from '../utils/component.utils'
 import {map} from 'rxjs/operators'
 import {mapLastModified} from '../utils/http-utils'
@@ -14,12 +14,14 @@ export class ReportCardEvaluationService {
 
     private path = 'reportCardEvaluations'
 
-    create = (courseId: string, labworkId: string): Observable<ReportCardEvaluationAtom[]> =>
-        this.http.create<Object, ReportCardEvaluationAtomJSON[]>(makePath(this.path, courseId, labworkId), {}, atomicParams)
+    create = (courseId: string, labworkId: string): Observable<ReportCardEvaluation[]> =>
+        this.http
+            .create<Object, ReportCardEvaluationJSON[]>(makePath(this.path, courseId, labworkId), {})
             .pipe(map(rows => rows.map(mapLastModified)))
 
-    getAll = (courseId: string, labworkId: string): Observable<ReportCardEvaluationAtom[]> =>
-        this.http.getAll<ReportCardEvaluationAtomJSON>(makePath(this.path, courseId, labworkId), atomicParams)
+    getAll = (courseId: string, labworkId: string): Observable<ReportCardEvaluation[]> =>
+        this.http
+            .getAll<ReportCardEvaluationJSON>(makePath(this.path, courseId, labworkId))
             .pipe(map(rows => rows.map(mapLastModified)))
 
     download = (courseId: string, labworkId: string): Observable<Blob> =>

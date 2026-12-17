@@ -10,22 +10,26 @@ import {UserContext} from './user-context'
 function setup() {
     const user = {systemId: 'one', id: '1'}
     const token = {get: vi.fn(() => 'one')}
-    const getAuthorities = vi.fn(systemId => of([{id: 'employee', user: {...user, systemId}, role: {label: UserRole.employee}}]))
+    const getOwn = vi.fn(() =>
+        of([{id: 'employee', user: {...user, systemId: token.get()}, role: {label: UserRole.employee}}])
+    )
     const createFromToken = vi.fn(() => of(user))
-    TestBed.configureTestingModule({providers: [
-        {provide: KeycloakTokenService, useValue: token},
-        {provide: UserService, useValue: {createFromToken}},
-        {provide: AuthorityService, useValue: {getAuthorities}}
-    ]})
-    return {context: TestBed.inject(UserContext), token, getAuthorities, createFromToken}
+    TestBed.configureTestingModule({
+        providers: [
+            {provide: KeycloakTokenService, useValue: token},
+            {provide: UserService, useValue: {createFromToken}},
+            {provide: AuthorityService, useValue: {getOwn}}
+        ]
+    })
+    return {context: TestBed.inject(UserContext), token, getOwn, createFromToken}
 }
 
 it('shares parent and child resolution but reloads for a new navigation or identity', async () => {
-    const {context, token, getAuthorities} = setup()
+    const {context, token, getOwn} = setup()
     const [role] = await firstValueFrom(context.load(1))
     await firstValueFrom(context.load(1))
-    expect(getAuthorities).toHaveBeenCalledTimes(1)
-    const admin = {...role, id: 'admin-grant', role: {id: 'admin', label: UserRole.admin}}
+    expect(getOwn).toHaveBeenCalledTimes(1)
+    const admin = {...role, id: 'admin-grant', role: {label: UserRole.admin}}
     context.updateRole(admin)
     expect(context.canManageCourse('course')).toBe(true)
     context.updateRole(admin, true)
@@ -34,15 +38,15 @@ it('shares parent and child resolution but reloads for a new navigation or ident
     await firstValueFrom(context.load(2))
     token.get.mockReturnValue('two')
     await firstValueFrom(context.load(2))
-    expect(getAuthorities.mock.calls).toEqual([['one'], ['one'], ['two']])
+    expect(getOwn).toHaveBeenCalledTimes(3)
     expect(context.currentUser()?.systemId).toBe('two')
 })
 
 it('creates an unknown user once before resolving the navigation', async () => {
-    const {context, getAuthorities, createFromToken} = setup()
-    getAuthorities.mockReturnValueOnce(throwError(() => ({status: 409})))
+    const {context, getOwn, createFromToken} = setup()
+    getOwn.mockReturnValueOnce(throwError(() => ({status: 409})))
     await firstValueFrom(context.load(1))
     await firstValueFrom(context.load(1))
     expect(createFromToken).toHaveBeenCalledOnce()
-    expect(getAuthorities).toHaveBeenCalledTimes(2)
+    expect(getOwn).toHaveBeenCalledTimes(2)
 })

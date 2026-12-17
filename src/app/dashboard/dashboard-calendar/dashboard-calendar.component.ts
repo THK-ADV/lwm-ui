@@ -2,17 +2,13 @@ import {Component, computed, inject, input, signal, viewChild} from '@angular/co
 import {ActivatedRoute, Router} from '@angular/router'
 import {FullCalendarComponent, FullCalendarModule} from '@fullcalendar/angular'
 import {CalendarOptions, EventInput} from '@fullcalendar/core'
-import {CalendarView, scheduleEntryEventTitleLong} from '../../labwork-chain/schedule/view/schedule-view-model'
-import {DashboardGroupLabel, StudentDashboard} from '../../models/dashboard.model'
-import {latestReportCardReschedule} from '../../models/report-card-entry-reschedules.model'
-import {ReportCardEntryAtom} from '../../models/report-card-entry.model'
-import {ScheduleEntryAtom} from '../../models/schedule-entry.model'
-import {Semester} from '../../models/semester.model'
+import {DashboardReportCard, DashboardSchedule, DashboardSemester} from '../../models/dashboard.model'
 import {calendarRange, TimeRange} from '../../models/time.model'
 import {calendarPlugins} from '../../utils/calendar-plugins'
 import {whiteColor} from '../../utils/colors'
 import {colorForCourse} from '../../utils/course-colors'
-import {firstByKey} from '../../utils/group-by'
+
+type CalendarView = 'month' | 'list'
 
 function calendarEvent(slot: TimeRange, courseId: string, title: string, path: string): EventInput {
     const backgroundColor = colorForCourse(courseId)
@@ -27,6 +23,26 @@ function calendarEvent(slot: TimeRange, courseId: string, title: string, path: s
     }
 }
 
+function reportCardTitle(
+    view: CalendarView,
+    {label, group}: DashboardReportCard,
+    entry: DashboardReportCard['entries'][number]
+): string {
+    const title = `#${entry.assignmentIndex + 1} ${label} in ${entry.room}`
+    return view === 'month'
+        ? title + (group ? ` (Grp. ${group})` : '')
+        : `${title}: ${entry.label}` + (group ? ` Gruppe ${group}` : '')
+}
+
+function scheduleTitle(
+    view: CalendarView,
+    {label}: DashboardSchedule,
+    entry: DashboardSchedule['entries'][number]
+): string {
+    const title = `${label} in ${entry.room} (Grp. ${entry.group})`
+    return view === 'month' ? title : `${title}: ${entry.supervisors ?? ''}`
+}
+
 @Component({
     selector: 'lwm-dashboard-calendar',
     templateUrl: './dashboard-calendar.component.html',
@@ -38,39 +54,36 @@ export class DashboardCalendarComponent {
     private readonly calendar = viewChild.required(FullCalendarComponent)
     private readonly view = signal<CalendarView>('month')
 
-    readonly semester = input.required<Semester>()
-    readonly scheduleEntries = input.required<ScheduleEntryAtom[]>()
-    readonly reportCardEntries = input<StudentDashboard['reportCardEntries']>([])
-    readonly groups = input<DashboardGroupLabel[]>([])
+    readonly semester = input.required<DashboardSemester>()
+    readonly schedules = input.required<DashboardSchedule[]>()
+    readonly reportCards = input<DashboardReportCard[]>([])
+    readonly studentId = input<string>()
 
-    private readonly groupsByLabwork = computed(() => firstByKey(this.groups(), group => group.labworkId))
-
-    private reportTitle(entry: ReportCardEntryAtom): string {
-        const group = this.groupsByLabwork().get(entry.labwork.id)
-        const title = `#${entry.assignmentIndex + 1} ${entry.labwork.label} in ${entry.room.label}`
-        return this.view() === 'month'
-            ? title + (group ? ` (Grp. ${group.groupLabel})` : '')
-            : `${title}: ${entry.label}` + (group ? ` Gruppe ${group.groupLabel}` : '')
-    }
-
-    private readonly events = computed(() => [
-        ...this.reportCardEntries().map(([entry, moves]) =>
-            calendarEvent(
-                latestReportCardReschedule(moves) ?? entry,
-                entry.labwork.course,
-                this.reportTitle(entry),
-                `reportCards/labworks/${entry.labwork.id}/students/${entry.student.id}`
+    private readonly events = computed(() => {
+        const view = this.view()
+        return [
+            ...this.reportCards().flatMap(card =>
+                card.entries.map(entry =>
+                    calendarEvent(
+                        entry,
+                        card.course.id,
+                        reportCardTitle(view, card, entry),
+                        `reportCards/labworks/${card.id}/students/${this.studentId()}`
+                    )
+                )
+            ),
+            ...this.schedules().flatMap(schedule =>
+                schedule.entries.map(entry =>
+                    calendarEvent(
+                        entry,
+                        schedule.course.id,
+                        scheduleTitle(view, schedule, entry),
+                        `courses/${schedule.course.id}/scheduleEntries/${entry.id}`
+                    )
+                )
             )
-        ),
-        ...this.scheduleEntries().map(entry =>
-            calendarEvent(
-                entry,
-                entry.labwork.course.id,
-                scheduleEntryEventTitleLong(this.view(), entry),
-                `courses/${entry.labwork.course.id}/scheduleEntries/${entry.id}`
-            )
-        )
-    ])
+        ]
+    })
 
     // Keep FullCalendar's configuration stable when only the events change.
     private readonly options: CalendarOptions = {
@@ -92,7 +105,10 @@ export class DashboardCalendarComponent {
         eventClick: ({event}) => void this.router.navigate([event.extendedProps.path], {relativeTo: this.route})
     }
 
-    private readonly validRange = computed(() => ({start: this.semester().start, end: this.semester().end}))
+    // Reloading the entries of the same semester must not reset the calendar's date range.
+    private readonly validRange = computed(() => ({start: this.semester().start, end: this.semester().end}), {
+        equal: (a, b) => a.start === b.start && a.end === b.end
+    })
     readonly calendarOptions = computed<CalendarOptions>(() => ({
         ...this.options,
         validRange: this.validRange(),

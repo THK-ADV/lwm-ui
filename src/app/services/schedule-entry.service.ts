@@ -1,48 +1,65 @@
 import {Injectable, inject} from '@angular/core'
-import {atomicParams, HttpService} from './http.service'
+import {HttpService} from './http.service'
 import {Observable} from 'rxjs'
 import {map} from 'rxjs/operators'
 import {mapTimeRange} from '../utils/http-utils'
-import {ScheduleEntryAtom, ScheduleEntryAtomJSON} from '../models/schedule-entry.model'
 import {makePath} from '../utils/component.utils'
 import {TimeRange, TimeRangeJSON} from '../models/time.model'
-import {Group} from '../models/group.model'
+import {Room} from '../models/room.model'
+import {User} from '../models/user.model'
 import {applyFilter, ParamFilter} from './http.filter'
 import {GroupStrategy} from '../models/group-strategy.model'
 
-export interface SchedulePreview<Schedule = ScheduleGen> {
-    schedule: Schedule
-    conflicts: Conflict[]
-    'conflict value': number
-    fitness: number
+/** A group without its members. */
+export interface GroupSummary {
+    id: string
+    label: string
+    size: number
 }
 
-export interface ScheduleGen {
-    labwork: string
-    entries: ScheduleEntryGen[]
+interface LabworkScheduleEntryJSON extends TimeRangeJSON {
+    id: string
+    room: Pick<Room, 'id' | 'label'>
+    supervisor: User[]
+    group: GroupSummary
 }
 
-export interface ScheduleGenProtocol {
-    labwork: string
-    entries: ScheduleEntryGenProtocol[]
+/** A schedule entry of a labwork the page already knows. */
+export type LabworkScheduleEntry = Omit<LabworkScheduleEntryJSON, keyof TimeRangeJSON> & TimeRange
+
+interface AppointmentJSON extends TimeRangeJSON {
+    id: string
+    room: Pick<Room, 'id' | 'label'>
+    supervisor: User[]
+    group: {label: string}
+    labwork: {label: string}
 }
 
-export interface ScheduleEntryGen extends TimeRange {
+/** A single appointment with all it takes to describe it. */
+export type Appointment = Omit<AppointmentJSON, keyof TimeRangeJSON> & TimeRange
+
+interface PlannedEntry extends TimeRangeJSON {
     room: string
     supervisor: string[]
-    group: Group
+    group: string
 }
 
-export interface ScheduleEntryGenProtocol extends TimeRangeJSON {
-    room: string
-    supervisor: string[]
-    group: Group
+/** The groups and appointments of a preview. Creating the schedule sends it back unchanged. */
+export interface SchedulePlan {
+    labwork: string
+    groups: {id: string; label: string; members: string[]}[]
+    entries: PlannedEntry[]
 }
 
-export interface Conflict {
-    entry: ScheduleEntryGenProtocol
+interface Conflict extends TimeRangeJSON {
+    group: string
     members: string[]
-    group: Group
+}
+
+export interface SchedulePreview {
+    plan: SchedulePlan
+    conflicts: Conflict[]
+    fitness: number
 }
 
 @Injectable({
@@ -53,49 +70,37 @@ export class ScheduleEntryService {
 
     private readonly path = (course: string, labwork?: string) => makePath('scheduleEntries', course, labwork)
 
-    getAllWithFilter = (
-        courseId: string,
-        labworkId: string
-    ): Observable<ScheduleEntryAtom[]> => this.http
-        .getAll<ScheduleEntryAtomJSON>(this.path(courseId, labworkId), atomicParams)
-        .pipe(map(rows => rows.map(mapTimeRange)))
+    getAll = (courseId: string, labworkId: string): Observable<LabworkScheduleEntry[]> =>
+        this.http
+            .getAll<LabworkScheduleEntryJSON>(this.path(courseId, labworkId))
+            .pipe(map(rows => rows.map(mapTimeRange)))
 
-    get = (
-        courseId: string,
-        id: string
-    ): Observable<ScheduleEntryAtom> => this.http
-        .getById<ScheduleEntryAtomJSON>(this.path(courseId), id, atomicParams)
-        .pipe(map(mapTimeRange))
+    get = (courseId: string, id: string): Observable<Appointment> =>
+        this.http.getById<AppointmentJSON>(this.path(courseId), id).pipe(map(mapTimeRange))
 
     preview = (
         courseId: string,
         labworkId: string,
         strategy: GroupStrategy,
         considerSemesterIndex: boolean
-    ): Observable<SchedulePreview> => this.http
-        .get<SchedulePreview<ScheduleGenProtocol>>(
+    ): Observable<SchedulePreview> =>
+        this.http.get(
             makePath('scheduleEntries/preview', courseId, labworkId),
-            applyFilter(this.groupStrategy(strategy).concat({
-                attribute: 'considerSemesterIndex',
-                value: String(considerSemesterIndex)
-            }))
-        ).pipe(map(preview => ({
-            ...preview,
-            schedule: {...preview.schedule, entries: preview.schedule.entries.map(mapTimeRange)}
-        })))
+            applyFilter(
+                this.groupStrategy(strategy).concat({
+                    attribute: 'considerSemesterIndex',
+                    value: String(considerSemesterIndex)
+                })
+            )
+        )
 
-    create = (
-        courseId: string,
-        protocol: ScheduleGenProtocol
-    ): Observable<ScheduleEntryAtom[]> => this.http
-        .create<ScheduleGenProtocol, ScheduleEntryAtomJSON[]>(this.path(courseId), protocol, atomicParams)
-        .pipe(map(rows => rows.map(mapTimeRange)))
+    create = (courseId: string, plan: SchedulePlan): Observable<LabworkScheduleEntry[]> =>
+        this.http
+            .create<SchedulePlan, LabworkScheduleEntryJSON[]>(this.path(courseId), plan)
+            .pipe(map(rows => rows.map(mapTimeRange)))
 
-    delete = (
-        courseId: string,
-        labworkId: string
-    ): Observable<unknown> => this.http
-        .delete(this.path(courseId, labworkId))
+    delete = (courseId: string, labworkId: string): Observable<unknown> =>
+        this.http.delete(this.path(courseId, labworkId))
 
     private groupStrategy = (strategy: GroupStrategy): ParamFilter[] => {
         switch (strategy.kind) {
@@ -105,9 +110,7 @@ export class ScheduleEntryService {
                     {attribute: 'max', value: strategy.max.toString()}
                 ]
             case 'count':
-                return [
-                    {attribute: 'count', value: strategy.count.toString()}
-                ]
+                return [{attribute: 'count', value: strategy.count.toString()}]
         }
     }
 }

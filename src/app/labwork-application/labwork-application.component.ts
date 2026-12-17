@@ -1,8 +1,7 @@
 import {Component, DestroyRef, computed, inject} from '@angular/core'
 import {rxResource, takeUntilDestroyed, toSignal} from '@angular/core/rxjs-interop'
 import {TableHeaderColumn} from '../abstract-crud/abstract-crud.component'
-import {EMPTY} from 'rxjs'
-import {LabworkApplicationAtom} from '../models/labwork.application.model'
+import {LabworkApplication} from '../models/labwork.application.model'
 import {LabworkApplicationService} from '../services/labwork-application.service'
 import {ActivatedRoute} from '@angular/router'
 import {formatUser} from '../utils/component.utils'
@@ -44,16 +43,17 @@ export class LabworkApplicationComponent {
         stream: ({params}) => this.labworkService.get(params.get('cid')!, params.get('lid')!)
     })
     readonly rows = editableRows(() => {
-        const lab = this.labwork.value()
-        return lab ? this.labworkApplicationService.getAllByLabwork(lab.course.id, lab.id) : EMPTY
+        const params = this.params()
+        return this.labworkApplicationService.getAllByLabwork(params.get('cid')!, params.get('lid')!)
     })
-    readonly canDownloadApplicants = computed(() =>
-        this.labwork.hasValue() && hasAnyRole(this.user.authorities(), UserRole.courseManager, UserRole.admin))
+    readonly canDownloadApplicants = computed(
+        () => this.labwork.hasValue() && hasAnyRole(this.user.authorities(), UserRole.courseManager, UserRole.admin)
+    )
     readonly canCreateOrUpdate = computed(() => this.canDownloadApplicants() && !this.labwork.value()?.published)
 
     readonly columns: TableHeaderColumn[]
-    readonly tableContent: (model: Readonly<LabworkApplicationAtom>, attr: string) => string
-    readonly filterPredicate: (data: LabworkApplicationAtom, filter: string) => boolean
+    readonly tableContent: (model: Readonly<LabworkApplication>, attr: string) => string
+    readonly filterPredicate: (data: LabworkApplication, filter: string) => boolean
 
     constructor() {
         this.columns = [
@@ -99,33 +99,40 @@ export class LabworkApplicationComponent {
         if (action === 'create') this.onEdit()
         if (action === 'download') {
             const labwork = this.labwork.value()!
-            this.labworkApplicationService.download(labwork.course.id, labwork.id).pipe(
-                takeUntilDestroyed(this.destroyRef)
-            ).subscribe(blob => initiateDownloadWithDefaultFilenameSuffix('Anmeldungen', labwork, blob))
+            this.labworkApplicationService
+                .download(labwork.course.id, labwork.id)
+                .pipe(takeUntilDestroyed(this.destroyRef))
+                .subscribe(blob => initiateDownloadWithDefaultFilenameSuffix('Anmeldungen', labwork, blob))
         }
     }
 
-    onEdit(existing?: LabworkApplicationAtom) {
+    onEdit(existing?: LabworkApplication) {
         const labwork = this.labwork.value()!
         const dialog = ApplicationDialogComponent.open(this.dialog, {
-            mode: 'staff', labwork, existing, admin: this.user.isAdmin()
+            mode: 'staff',
+            labwork,
+            existing,
+            admin: this.user.isAdmin()
         })
-        openDialog(dialog, body => existing
-            ? this.labworkApplicationService.updateForOther(labwork.course.id, body, existing.id)
-            : this.labworkApplicationService.createForOther(labwork.course.id, body)
-        ).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(saved => {
-            if (this.labwork.value()?.id !== labwork.id) return
-            if (existing) this.rows.update(saved)
-            else this.rows.add(saved)
-        })
+        openDialog(dialog, body =>
+            existing
+                ? this.labworkApplicationService.updateForOther(labwork.course.id, body, existing.id)
+                : this.labworkApplicationService.createForOther(labwork.course.id, body)
+        )
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(saved => {
+                if (this.labwork.value()?.id !== labwork.id) return
+                if (existing) this.rows.update(saved)
+                else this.rows.add(saved)
+            })
     }
 
-    onDelete = (app: LabworkApplicationAtom) => {
+    onDelete = (app: LabworkApplication) => {
         const courseId = this.labwork.value()!.course.id
-        const dialogRef = DeleteDialogComponent.instance(
-            this.dialog,
-            {label: `Anmeldung von ${formatUser(app.applicant)}`, id: app.id}
-        )
+        const dialogRef = DeleteDialogComponent.instance(this.dialog, {
+            label: `Anmeldung von ${formatUser(app.applicant)}`,
+            id: app.id
+        })
 
         subscribeDeleteDialog(
             dialogRef,

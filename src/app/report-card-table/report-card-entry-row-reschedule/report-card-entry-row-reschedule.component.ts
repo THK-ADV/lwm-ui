@@ -1,5 +1,5 @@
 import {Component, computed, input} from '@angular/core'
-import {ReportCardEntryAtom} from '../../models/report-card-entry.model'
+import {ReportCardEntry} from '../../models/report-card-entry.model'
 import {ReportCardRescheduledAtom} from '../../models/report-card-rescheduled.model'
 import {format, formatTime} from '../../utils/lwmdate-adapter'
 import {MatIcon} from '@angular/material/icon'
@@ -11,26 +11,32 @@ import {MatIcon} from '@angular/material/icon'
     imports: [MatIcon]
 })
 export class ReportCardEntryRowRescheduleComponent {
-
-    readonly entry = input.required<Readonly<ReportCardEntryAtom>>()
+    readonly entry = input.required<Readonly<ReportCardEntry>>()
     readonly reschedules = input.required<readonly ReportCardRescheduledAtom[]>()
     readonly column = input.required<string>()
 
     readonly content = computed(() => {
         const entry = this.entry()
         switch (this.column()) {
-            case 'assignmentIndex': return entry.assignmentIndex + 1
-            case 'label': return entry.label
-            default: return this.slotContent(entry)
+            case 'assignmentIndex':
+                return entry.assignmentIndex + 1
+            case 'label':
+                return entry.label
+            default:
+                return this.slotContent(entry)
         }
     })
 
-    slotContent(slot: ReportCardEntryAtom | ReportCardRescheduledAtom) {
+    slotContent(slot: ReportCardEntry | ReportCardRescheduledAtom) {
         switch (this.column()) {
-            case 'date': return format(slot.date, 'dd.MM.yyyy')
-            case 'start': return formatTime(slot.start, 'HH:mm')
-            case 'end': return formatTime(slot.end, 'HH:mm')
-            case 'room.label': return slot.room.label
+            case 'date':
+                return format(slot.date, 'dd.MM.yyyy')
+            case 'start':
+                return formatTime(slot.start, 'HH:mm')
+            case 'end':
+                return formatTime(slot.end, 'HH:mm')
+            case 'room.label':
+                return slot.room.label
         }
     }
 }

@@ -4,14 +4,22 @@ import {vi} from 'vitest'
 import {UserService} from '../services/user.service'
 import {SearchComponent} from './search.component'
 
-it('limits rendered suggestions but searches the full student list without another request', async () => {
+it('loads students on first use, limits rendered suggestions but searches the full student list without another request', async () => {
     const users = Array.from({length: 100}, (_, i) => ({
-        id: String(i), systemId: 'id' + i, lastname: 'Student', firstname: String(i), email: ''
+        id: String(i),
+        systemId: 'id' + i,
+        lastname: 'Student',
+        firstname: String(i),
+        email: ''
     }))
     const allStudentsRestricted = vi.fn(() => of(users))
     TestBed.configureTestingModule({providers: [{provide: UserService, useValue: {allStudentsRestricted}}]})
     const fixture = TestBed.createComponent(SearchComponent)
     fixture.componentRef.setInput('courseId', 'course')
+    await fixture.whenStable()
+
+    expect(allStudentsRestricted).not.toHaveBeenCalled()
+    fixture.nativeElement.querySelector('input').dispatchEvent(new Event('focus'))
     await fixture.whenStable()
 
     const search = fixture.componentInstance

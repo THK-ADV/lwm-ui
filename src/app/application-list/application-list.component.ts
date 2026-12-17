@@ -1,8 +1,7 @@
 import {noop} from 'rxjs'
 import {Component, DestroyRef, computed, inject, input, linkedSignal} from '@angular/core'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
-import {LabworkAtom} from '../models/labwork.model'
-import {LabworkApplicationAtom} from '../models/labwork.application.model'
+import {ApplicationLabwork, OwnApplication} from '../models/dashboard.model'
 import {firstByKey} from '../utils/group-by'
 import {format} from '../utils/lwmdate-adapter'
 import {DeleteDialogComponent} from '../shared-dialogs/delete/delete-dialog.component'
@@ -10,7 +9,6 @@ import {openDialog, subscribeDeleteDialog} from '../shared-dialogs/dialog-open-c
 import {LabworkApplicationService} from '../services/labwork-application.service'
 import {MatDialog} from '@angular/material/dialog'
 import {ApplicationDialogComponent} from '../application-dialog/application-dialog.component'
-import {StudentAtom} from '../models/user.model'
 import {MatButton} from '@angular/material/button'
 
 @Component({
@@ -24,9 +22,9 @@ export class ApplicationListComponent {
     private readonly dialog = inject(MatDialog)
     private readonly destroyRef = inject(DestroyRef)
 
-    readonly labworks = input.required<LabworkAtom[]>()
-    readonly apps = input.required<LabworkApplicationAtom[]>()
-    readonly applicant = input.required<StudentAtom>()
+    readonly labworks = input.required<ApplicationLabwork[]>()
+    readonly apps = input.required<OwnApplication[]>()
+    readonly applicantId = input.required<string>()
 
     private readonly applications = linkedSignal(() => this.apps())
     readonly hasSubscribableLabworks = computed(() => this.labworks().some(l => l.subscribable))
@@ -41,21 +39,27 @@ export class ApplicationListComponent {
             })
     })
 
-    openApplication(labwork: LabworkAtom, app?: LabworkApplicationAtom) {
-        const applicant = app?.applicant ?? this.applicant()
-        const dialog = ApplicationDialogComponent.open(this.dialog, {mode: 'self', labwork, applicantId: applicant.id, existing: app})
-        const save = openDialog(dialog, protocol => app
-            ? this.labworkApplicationService.updateForSelf(protocol, app.id)
-            : this.labworkApplicationService.createForSelf(protocol))
+    openApplication(labwork: ApplicationLabwork, app?: OwnApplication) {
+        const dialog = ApplicationDialogComponent.open(this.dialog, {
+            mode: 'self',
+            labwork,
+            applicantId: this.applicantId(),
+            existing: app
+        })
+        const save = openDialog(dialog, protocol =>
+            app
+                ? this.labworkApplicationService.updateForSelf(protocol, app.id)
+                : this.labworkApplicationService.createForSelf(protocol)
+        )
 
         save.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(saved => {
-            this.applications.update(rows => app
-                ? rows.map(row => row.id === saved.id ? saved : row)
-                : [...rows, saved])
+            this.applications.update(rows =>
+                app ? rows.map(row => (row.id === saved.id ? saved : row)) : [...rows, saved]
+            )
         })
     }
 
-    revokeApplication(app: LabworkApplicationAtom, label: string, timestamp: string) {
+    revokeApplication(app: OwnApplication, label: string, timestamp: string) {
         const data = {label: `Praktikumsanmeldung für ${label} vom ${timestamp}`, id: app.id}
         subscribeDeleteDialog(
             DeleteDialogComponent.instance(this.dialog, data),

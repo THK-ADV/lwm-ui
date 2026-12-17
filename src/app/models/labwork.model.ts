@@ -1,5 +1,5 @@
 import {Semester, SemesterJSON} from './semester.model'
-import {CourseAtom} from './course.model'
+import {CourseRef} from './course.model'
 import {Degree} from './degree.model'
 
 export interface Labwork {
@@ -17,7 +17,7 @@ export interface LabworkAtom {
     label: string
     description: string
     semester: Semester
-    course: CourseAtom
+    course: CourseRef
     degree: Degree
     subscribable: boolean
     published: boolean

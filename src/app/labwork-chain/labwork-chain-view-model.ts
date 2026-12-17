@@ -2,30 +2,31 @@ import {TimetableService} from '../services/timetable.service'
 import {LabworkAtom} from '../models/labwork.model'
 import {TimetableAtom, TimetableProtocol} from '../models/timetable'
 import {Observable, of} from 'rxjs'
-import {map, switchMap} from 'rxjs/operators'
+import {switchMap} from 'rxjs/operators'
 import {format} from '../utils/lwmdate-adapter'
 import {BlacklistService} from '../services/blacklist.service'
 import {Blacklist} from '../models/blacklist.model'
 import {Semester} from '../models/semester.model'
 
+/** The labwork is only needed to create a missing timetable. */
 export const fetchOrCreateTimetable = (
     timetableService: TimetableService,
     blacklistService: BlacklistService,
-    labwork: LabworkAtom
-): Observable<TimetableAtom> => {
-    return fetchTimetable(timetableService, labwork).pipe(
-        switchMap(tt => tt ? of(tt) : createTimetableSkeleton(timetableService, blacklistService, labwork))
-    )
-}
-
-const fetchTimetable = (
-    service: TimetableService,
-    labwork: LabworkAtom
-): Observable<TimetableAtom | undefined> => {
-    return service.getAllWithFilter(labwork.course.id, {attribute: 'labwork', value: labwork.id}).pipe(
-        map(xs => xs[0])
-    )
-}
+    courseId: string,
+    labworkId: string,
+    labwork$: Observable<LabworkAtom>
+): Observable<TimetableAtom> =>
+    timetableService
+        .get(courseId, labworkId)
+        .pipe(
+            switchMap(timetable =>
+                timetable
+                    ? of(timetable)
+                    : labwork$.pipe(
+                          switchMap(labwork => createTimetableSkeleton(timetableService, blacklistService, labwork))
+                      )
+            )
+        )
 
 const createTimetableSkeleton = (
     timetableService: TimetableService,
@@ -44,13 +45,10 @@ const createTimetableSkeleton = (
     )
 }
 
-const globalBlacklistsWithinSemester = (
-    service: BlacklistService,
-    semester: Semester
-): Observable<Blacklist[]> => {
+const globalBlacklistsWithinSemester = (service: BlacklistService, semester: Semester): Observable<Blacklist[]> => {
     return service.getAllWithFilter(
         {attribute: 'global', value: 'true'},
         {attribute: 'since', value: format(semester.start, 'yyyy-MM-dd')},
-        {attribute: 'until', value: format(semester.end, 'yyyy-MM-dd')},
+        {attribute: 'until', value: format(semester.end, 'yyyy-MM-dd')}
     )
 }

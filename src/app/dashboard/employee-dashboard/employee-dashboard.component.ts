@@ -26,8 +26,8 @@ export class EmployeeDashboardComponent {
         )
     )
     readonly courses = computed(() => {
-        const entries = firstByKey(this.dashboard()?.scheduleEntries ?? [], entry => entry.labwork.course.id)
-        return Array.from(entries.values(), entry => entry.labwork.course)
+        const schedules = firstByKey(this.dashboard()?.schedules ?? [], schedule => schedule.course.id)
+        return Array.from(schedules.values(), schedule => schedule.course)
     })
 
     routeToCourse(id: string) {

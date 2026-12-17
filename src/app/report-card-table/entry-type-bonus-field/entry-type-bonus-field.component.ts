@@ -1,9 +1,9 @@
 import {Component, DestroyRef, OnInit, inject, input} from '@angular/core'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
-import {ReportCardEntryAtom} from '../../models/report-card-entry.model'
+import {GradableEntry} from '../../models/report-card-entry.model'
 import {FormControl, ReactiveFormsModule} from '@angular/forms'
-import {ReportCardEntryTypeService} from '../../services/report-card-entry-type.service'
-import {catchError, concatMap, EMPTY, filter} from 'rxjs'
+import {createAssessmentWriter} from '../assessment-writer'
+import {filter} from 'rxjs'
 import {MatInput} from '@angular/material/input'
 import {MatFormField} from '@angular/material/form-field'
 
@@ -14,32 +14,30 @@ import {MatFormField} from '@angular/material/form-field'
     imports: [MatFormField, MatInput, ReactiveFormsModule]
 })
 export class EntryTypeBonusFieldComponent implements OnInit {
-    private readonly service = inject(ReportCardEntryTypeService)
     private readonly destroyRef = inject(DestroyRef)
 
     fc?: FormControl<number | null>
 
-    readonly entry = input.required<ReportCardEntryAtom>()
+    readonly entry = input.required<GradableEntry>()
     readonly attr = input.required<string>()
     readonly canApprove = input.required<boolean>()
+    private readonly save = createAssessmentWriter(this.entry)
 
     ngOnInit() {
-        const entry = this.bonus()
-        if (!entry) return
+        const bonus = this.bonus()
+        if (!bonus) return
 
-        this.fc = new FormControl({value: entry.int, disabled: !this.canApprove()})
-        this.fc.valueChanges.pipe(
-            filter((value): value is number => Number.isFinite(value)),
-            concatMap(int => this.service.update(this.entry().labwork.course, entry.id, {...entry, int}).pipe(
-                catchError(() => {
-                    if (this.fc?.value === int) this.resetValue()
-                    return EMPTY
+        this.fc = new FormControl({value: bonus.int, disabled: !this.canApprove()})
+        this.fc.valueChanges
+            .pipe(
+                filter((value): value is number => Number.isFinite(value)),
+                takeUntilDestroyed(this.destroyRef)
+            )
+            .subscribe(int => {
+                this.save({...bonus, int}, () => {
+                    if (this.fc?.value !== null && this.fc?.value !== this.bonus()?.int) this.resetValue()
                 })
-            )),
-            takeUntilDestroyed(this.destroyRef)
-        ).subscribe(updated => {
-            this.entry().entryTypes = this.entry().entryTypes.map(type => type.id === updated.id ? updated : type)
-        })
+            })
     }
 
     private bonus() {

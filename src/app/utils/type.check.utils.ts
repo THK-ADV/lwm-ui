@@ -1,13 +1,9 @@
-import {StudentAtom, User} from '../models/user.model'
+import {User} from '../models/user.model'
 import {Role} from '../models/role.model'
 import {Room} from '../models/room.model'
 
 export const isUser = (any: any): any is User => {
     return (any as User)?.lastname !== undefined
-}
-
-export const isStudentAtom = (any: any): any is StudentAtom => {
-    return (any as StudentAtom)?.enrollment?.id !== undefined
 }
 
 export const isRole = (any: any): any is Role => {

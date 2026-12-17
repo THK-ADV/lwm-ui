@@ -8,3 +8,6 @@ export interface CourseAtom {
     semesterIndex: number
     id: string
 }
+
+/** The part of a course that labworks and authorities refer to. */
+export type CourseRef = Pick<CourseAtom, 'id' | 'abbreviation'>

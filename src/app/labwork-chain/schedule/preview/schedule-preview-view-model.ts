@@ -1,16 +1,27 @@
-import {ScheduleEntryGen, ScheduleEntryGenProtocol, ScheduleEntryService} from '../../../services/schedule-entry.service'
+import {GroupSummary, SchedulePlan} from '../../../services/schedule-entry.service'
 import {scheduleEntryEventTitleShort, ScheduleEntryEvent, ScheduleEntryProps} from '../view/schedule-view-model'
 import {color, whiteColor} from '../../../utils/colors'
-import {calendarRange} from '../../../models/time.model'
-import {EMPTY, Observable} from 'rxjs'
-import {ScheduleEntryAtom} from '../../../models/schedule-entry.model'
-import {format, formatTime} from '../../../utils/lwmdate-adapter'
+import {calendarRange, TimeRange} from '../../../models/time.model'
+import {mapTimeRange} from '../../../utils/http-utils'
 
-export const makeScheduleEntryEvents = (entries: Readonly<ScheduleEntryGen[]>): ScheduleEntryEvent<ScheduleEntryProps>[] => {
+export interface PreviewEntry extends TimeRange {
+    room: string
+    supervisor: string[]
+    group: GroupSummary
+}
+
+export const previewEntries = (plan: Readonly<SchedulePlan>): PreviewEntry[] => {
+    const groups = new Map(plan.groups.map(({id, label, members}) => [id, {id, label, size: members.length}]))
+    return plan.entries.map(entry => ({...mapTimeRange(entry), group: groups.get(entry.group)!}))
+}
+
+export const makeScheduleEntryEvents = (
+    entries: Readonly<PreviewEntry[]>
+): ScheduleEntryEvent<ScheduleEntryProps>[] => {
     // Retain the existing numbering for both numeric and UUID room IDs.
     const roomNumbers: Record<string, number> = Object.create(null)
     for (const entry of entries) roomNumbers[entry.room] = 0
-    Object.keys(roomNumbers).forEach((room, i) => roomNumbers[room] = i + 1)
+    Object.keys(roomNumbers).forEach((room, i) => (roomNumbers[room] = i + 1))
 
     const backgroundColor = color('primary')
     return entries.map(e => {
@@ -30,22 +41,3 @@ export const makeScheduleEntryEvents = (entries: Readonly<ScheduleEntryGen[]>): 
         }
     })
 }
-
-export const createSchedule = (
-    courseId: string,
-    labworkId: string,
-    entries: Readonly<ScheduleEntryGen[]>,
-    service: ScheduleEntryService
-): Observable<ScheduleEntryAtom[]> => {
-    if (!entries.length) return EMPTY
-    return service.create(courseId, {labwork: labworkId, entries: scheduleEntryGenProtocol(entries)})
-}
-
-const scheduleEntryGenProtocol = (
-    xs: Readonly<ScheduleEntryGen[]>
-): ScheduleEntryGenProtocol[] => xs.map(x => ({
-    ...x,
-    date: format(x.date, 'yyyy-MM-dd'),
-    start: formatTime(x.start),
-    end: formatTime(x.end)
-}))

@@ -6,17 +6,13 @@
             <ng-template #navigation>
                 <div class="lwm-chain-actions">
                     @if (!$first) {
-                        <button mat-stroked-button
-                                matStepperPrevious
-                                color='primary'>
+                        <button mat-stroked-button matStepperPrevious color="primary">
                             <mat-icon>keyboard_arrow_left</mat-icon>
                             Zurück
                         </button>
                     }
                     @if (!$last && completed) {
-                        <button mat-stroked-button
-                                matStepperNext
-                                color='primary'>
+                        <button mat-stroked-button matStepperNext color="primary">
                             Weiter
                             <mat-icon iconPositionEnd>keyboard_arrow_right</mat-icon>
                         </button>
@@ -32,22 +28,34 @@
             @switch (step) {
                 @case (Step.assignments) {
                     @if (lw && entries) {
-                        <lwm-assignment-plan [labwork]="lw" [assignmentEntries]="entries" [canEdit]="!planLocked()"
-                                             (assignmentEntriesUpdate)="assignmentEntries.set($event)" />
+                        <lwm-assignment-plan
+                            [labwork]="lw"
+                            [assignmentEntries]="entries"
+                            [canEdit]="!planLocked()"
+                            (assignmentEntriesUpdate)="assignmentEntries.set($event)"
+                        />
                     }
                 }
 
                 @case (Step.timetable) {
                     @if (lw && tt) {
-                        <lwm-timetable-edit [labwork]="lw" [timetable]="tt" [canEdit]="!planLocked()"
-                                            (timetableUpdate)="timetable.set($event)" />
+                        <lwm-timetable-edit
+                            [labwork]="lw"
+                            [timetable]="tt"
+                            [canEdit]="canEditTimetable()"
+                            (timetableChange)="saveTimetable(tt, $event)"
+                        />
                     }
                 }
 
                 @case (Step.blacklists) {
                     @if (lw && tt) {
-                        <lwm-timetable-blacklists [labwork]="lw" [timetable]="tt" [canEdit]="!planLocked()"
-                                                  (timetableUpdate)="timetable.set($event)" />
+                        <lwm-timetable-blacklists
+                            [labwork]="lw"
+                            [timetable]="tt"
+                            [canEdit]="canEditTimetable()"
+                            (timetableChange)="saveTimetable(tt, $event)"
+                        />
                     }
                 }
 
@@ -55,14 +63,18 @@
                     @if (lw && tt && schedule && count !== undefined) {
                         @let registered = applications();
                         @if (schedule.length) {
-                            <lwm-abstract-header headerTitle="Gruppen für {{lw.label}}" />
+                            <lwm-abstract-header headerTitle="Gruppen für {{ lw.label }}" />
                             <lwm-abstract-group-view [entries]="schedule" />
                         } @else if (registered === 0) {
                             <lwm-abstract-header headerTitle="Keine Anmeldungen vorhanden" />
                         } @else if (registered) {
-                            <lwm-group-preview [labwork]="lw" [applications]="registered"
-                                               [preview]="schedulePreview()" [hasPermission]="hasPermission()"
-                                               (schedulePreviewEmitter)="schedulePreview.set($event)" />
+                            <lwm-group-preview
+                                [labwork]="lw"
+                                [applications]="registered"
+                                [preview]="schedulePreview()"
+                                [hasPermission]="hasPermission()"
+                                (schedulePreviewEmitter)="schedulePreview.set($event)"
+                            />
                         }
                     }
                 }
@@ -70,24 +82,36 @@
                 @case (Step.schedule) {
                     @if (lw && tt && schedule && count !== undefined) {
                         @if (schedule.length) {
-                            <lwm-schedule [labwork]="lw" [timetable]="tt"
-                                          [hasReportCards]="hasReportCardEntries()" [scheduleEntries]="schedule"
-                                          [hasPermission]="hasPermission()"
-                                          (deleted)="deleteScheduleEntries()" />
+                            <lwm-schedule
+                                [labwork]="lw"
+                                [timetable]="tt"
+                                [hasReportCards]="hasReportCardEntries()"
+                                [scheduleEntries]="schedule"
+                                [hasPermission]="hasPermission()"
+                                (deleted)="deleteScheduleEntries()"
+                            />
                         } @else if (schedulePreview(); as preview) {
-                            <lwm-schedule-preview [labwork]="lw" [timetable]="tt"
-                                                  [entries]="preview.schedule.entries"
-                                                  [hasPermission]="hasPermission()"
-                                                  (createScheduleEmitter)="createScheduleEntries($event)"
-                                                  (deleteSchedulePreviewEmitter)="deleteSchedulePreview()" />
+                            <lwm-schedule-preview
+                                [labwork]="lw"
+                                [timetable]="tt"
+                                [plan]="preview.plan"
+                                [hasPermission]="hasPermission()"
+                                (createScheduleEmitter)="createScheduleEntries($event)"
+                                (deleteSchedulePreviewEmitter)="deleteSchedulePreview()"
+                            />
                         }
                     }
                 }
 
                 @case (Step.closing) {
                     @if (lw && tt && schedule && count !== undefined) {
-                        <lwm-report-cards [labwork]="lw" [reportCards]="count" [hasPermission]="hasPermission()"
-                                          (labworkUpdate)="labwork.set($event)" (created)="reportCards.set($event)" />
+                        <lwm-report-cards
+                            [labwork]="lw"
+                            [reportCards]="count"
+                            [hasPermission]="hasPermission()"
+                            (labworkUpdate)="labwork.set($event)"
+                            (created)="reportCards.set($event)"
+                        />
                     }
                 }
             }

@@ -2,9 +2,8 @@ import {Component, DestroyRef, OnInit, computed, inject, signal} from '@angular/
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {LabworkService} from '../services/labwork.service'
 import {ActivatedRoute, Router} from '@angular/router'
-import {fetchLabwork$} from '../utils/component.utils'
 import {GroupService} from '../services/group.service'
-import {catchError, EMPTY, map, switchMap, tap} from 'rxjs'
+import {catchError, EMPTY, map, merge, switchMap, tap} from 'rxjs'
 import {GroupAtom} from '../models/group.model'
 import {User} from '../models/user.model'
 import {LabworkAtom} from '../models/labwork.model'
@@ -12,6 +11,14 @@ import {Card, CardListComponent} from '../card-list/card-list.component'
 import {UserContext} from '../security/user-context'
 import {initiateDownloadWithDefaultFilenameSuffix} from '../xls-download/xls-download'
 import {ActionType, AbstractHeaderComponent} from '../abstract-header/abstract-header.component'
+
+const toCards = (groups: GroupAtom[]): Card<GroupAtom, User>[] =>
+    groups
+        .sort((a, b) => a.label.localeCompare(b.label))
+        .map(group => ({
+            value: group,
+            entries: [...group.members].sort((a, b) => a.lastname.localeCompare(b.lastname))
+        }))
 
 @Component({
     selector: 'lwm-groups',
@@ -34,27 +41,35 @@ export class GroupsComponent implements OnInit {
         return !!labwork && this.user.canManageCourse(labwork.course.id)
     })
 
-    readonly actionTypes = computed((): ActionType[] =>
-        this.canEdit() ? [{type: 'download'}] : []
-    )
+    readonly actionTypes = computed((): ActionType[] => (this.canEdit() ? [{type: 'download'}] : []))
 
     readonly groups = signal<Card<GroupAtom, User>[]>([])
 
     ngOnInit() {
-        fetchLabwork$(this.route, this.labworkService).pipe(
-            tap(labwork => {
-                this.labwork.set(labwork)
-                this.groups.set([])
-            }),
-            switchMap(labwork => this.groupService.getAllWithFilter(labwork.course.id, labwork.id).pipe(
-                catchError(() => EMPTY)
-            )),
-            map(groups => groups.sort((a, b) => a.label.localeCompare(b.label)).map(group => ({
-                value: group,
-                entries: [...group.members].sort((a, b) => a.lastname.localeCompare(b.lastname))
-            }))),
-            takeUntilDestroyed(this.destroyRef)
-        ).subscribe(groups => this.groups.set(groups))
+        this.route.paramMap
+            .pipe(
+                switchMap(params => {
+                    const course = params.get('cid')!
+                    const id = params.get('lid')!
+                    this.labwork.set(undefined)
+                    this.groups.set([])
+
+                    // Both render independently. HTTP failures are reported by HttpService.
+                    return merge(
+                        this.labworkService.get(course, id).pipe(
+                            tap(labwork => this.labwork.set(labwork)),
+                            catchError(() => EMPTY)
+                        ),
+                        this.groupService.getAll(course, id).pipe(
+                            map(toCards),
+                            tap(cards => this.groups.set(cards)),
+                            catchError(() => EMPTY)
+                        )
+                    )
+                }),
+                takeUntilDestroyed(this.destroyRef)
+            )
+            .subscribe()
     }
 
     download() {
@@ -73,8 +88,7 @@ export class GroupsComponent implements OnInit {
 
     displaySystemId = (user: User): string => user.systemId
 
-    onEdit = (group: GroupAtom) =>
-        this.router.navigate([group.id], {relativeTo: this.route})
+    onEdit = (group: GroupAtom) => this.router.navigate([group.id], {relativeTo: this.route})
 
     cardTitle = (group: GroupAtom): string => `${group.label} - ${group.members.length} Teilnehmer`
 }

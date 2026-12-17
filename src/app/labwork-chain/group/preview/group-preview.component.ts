@@ -6,6 +6,7 @@ import {MatDialog} from '@angular/material/dialog'
 import {openDialog} from '../../../shared-dialogs/dialog-open-combinator'
 import {GroupPreviewModalComponent} from './group-preview-modal/group-preview-modal.component'
 import {AbstractGroupViewComponent} from '../../abstract-group-view/abstract-group-view.component'
+import {previewEntries} from '../../schedule/preview/schedule-preview-view-model'
 import {format} from '../../../utils/lwmdate-adapter'
 import {LoadingService} from '../../../services/loading.service'
 import {ActionType, AbstractHeaderComponent} from '../../../abstract-header/abstract-header.component'
@@ -32,8 +33,13 @@ export class GroupPreviewComponent {
     readonly schedulePreviewEmitter = output<SchedulePreview>()
 
     readonly headerTitle = computed(() => `Gruppen-Vorschau für ${this.labwork().label}`)
-    readonly actions = computed<ActionType[]>(() => this.hasPermission() ? [{type: 'preview', label: 'Vorschau'}] : [])
-    readonly scheduleEntries = computed(() => this.preview()?.schedule.entries ?? [])
+    readonly actions = computed<ActionType[]>(() =>
+        this.hasPermission() ? [{type: 'preview', label: 'Vorschau'}] : []
+    )
+    readonly scheduleEntries = computed(() => {
+        const preview = this.preview()
+        return preview ? previewEntries(preview.plan) : []
+    })
     readonly dateRange = computed(() => {
         const entries = this.scheduleEntries()
         if (!entries.length) return undefined
@@ -51,7 +57,11 @@ export class GroupPreviewComponent {
         const {course, id} = this.labwork()
         const dialog = GroupPreviewModalComponent.instance(this.dialog, this.applications())
         openDialog(dialog, ({strategy, considerSemesterIndex}) =>
-            this.scheduleService.preview(course.id, id, strategy, considerSemesterIndex).pipe(this.loadingService.withSpinning())
-        ).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(preview => this.schedulePreviewEmitter.emit(preview))
+            this.scheduleService
+                .preview(course.id, id, strategy, considerSemesterIndex)
+                .pipe(this.loadingService.withSpinning())
+        )
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(preview => this.schedulePreviewEmitter.emit(preview))
     }
 }

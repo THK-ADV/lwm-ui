@@ -2,7 +2,7 @@ import {Component, computed, inject} from '@angular/core'
 import {toSignal} from '@angular/core/rxjs-interop'
 import {DashboardService} from '../../services/dashboard.service'
 import {firstByKey} from '../../utils/group-by'
-import {CourseAtom} from '../../models/course.model'
+import {CourseRef} from '../../models/course.model'
 import {ActivatedRoute, Router} from '@angular/router'
 import {DashboardCalendarComponent} from '../dashboard-calendar/dashboard-calendar.component'
 import {DashboardCalLegendComponent} from '../dashboard-cal-legend/dashboard-cal-legend.component'
@@ -22,31 +22,26 @@ export class StudentDashboardComponent {
 
     readonly dashboard = toSignal(this.service.getStudentDashboard().pipe(catchError(() => EMPTY)))
     private readonly applications = computed(() =>
-        firstByKey(this.dashboard()?.labworkApplications ?? [], app => app.labwork.course.id)
+        firstByKey(this.dashboard()?.labworkApplications ?? [], app => app.labwork.course)
     )
     readonly courses = computed(() => {
         const dashboard = this.dashboard()
         if (!dashboard) return []
 
-        const schedule = firstByKey(dashboard.scheduleEntries, entry => entry.labwork.course.id)
-        const courses = Array.from(schedule.values(), entry => entry.labwork.course)
-        const applications = this.applications()
-        const reports = new Set(dashboard.reportCardEntries.map(([entry]) => entry.labwork.course))
-        for (const id of reports) {
-            const app = applications.get(id)
-            if (app) courses.push(app.labwork.course)
-        }
-        return courses
+        const distinctCourses = (labworks: readonly {course: CourseRef}[]) =>
+            Array.from(firstByKey(labworks, labwork => labwork.course.id).values(), labwork => labwork.course)
+        return [
+            ...distinctCourses(dashboard.schedules),
+            ...distinctCourses(dashboard.reportCards).filter(course => this.applications().has(course.id))
+        ]
     })
 
-    routeToReportCards = (course: CourseAtom) => {
+    routeToReportCards = (course: CourseRef) => {
         const app = this.applications().get(course.id)
+        const student = this.dashboard()?.user
+        if (!app || !student) return
 
-        if (!app) {
-            return
-        }
-
-        void this.router.navigate([`reportCards/labworks/${app.labwork.id}/students/${app.applicant.id}`], {
+        void this.router.navigate([`reportCards/labworks/${app.labwork.id}/students/${student.id}`], {
             relativeTo: this.route
         })
     }

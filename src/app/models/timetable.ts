@@ -5,7 +5,7 @@ import {Room} from './room.model'
 import {Time} from './time.model'
 
 export interface TimetableAtom {
-    labwork: Labwork
+    labwork: Pick<Labwork, 'id' | 'course'>
     entries: TimetableEntryAtom[]
     start: Date
     localBlacklist: Blacklist[]
@@ -14,7 +14,7 @@ export interface TimetableAtom {
 
 export interface TimetableEntryAtom {
     supervisor: User[]
-    room: Room
+    room: Pick<Room, 'id' | 'label'>
     dayIndex: number
     start: Time
     end: Time
@@ -36,7 +36,7 @@ export interface TimetableEntryProtocol {
 }
 
 export interface TimetableAtomJSON {
-    labwork: Labwork
+    labwork: Pick<Labwork, 'id' | 'course'>
     entries: TimetableEntryAtomJSON[]
     start: string
     localBlacklist: BlacklistJSON[]
@@ -45,7 +45,7 @@ export interface TimetableAtomJSON {
 
 export interface TimetableEntryAtomJSON {
     supervisor: User[]
-    room: Room
+    room: Pick<Room, 'id' | 'label'>
     dayIndex: number
     start: string
     end: string

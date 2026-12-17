@@ -4,14 +4,14 @@ import {TimeRange, TimeRangeJSON} from './time.model'
 export type RescheduleReason = 'Krankheit' | 'Terminkollision' | 'Privat' | 'Sonstiges' | 'Erneuter Versuch' | 'Defizit'
 
 export interface ReportCardRescheduledAtom extends TimeRange {
-    room: Room
+    room: Pick<Room, 'id' | 'label'>
     reason?: RescheduleReason
     lastModified: Date
     id: string
 }
 
 export interface ReportCardRescheduledAtomJSON extends TimeRangeJSON {
-    room: Room
+    room: Pick<Room, 'id' | 'label'>
     reason?: RescheduleReason
     lastModified: string
     id: string

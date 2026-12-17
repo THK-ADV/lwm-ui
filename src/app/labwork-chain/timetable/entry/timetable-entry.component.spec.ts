@@ -8,15 +8,18 @@ import {DialogMode} from '../../../shared-dialogs/dialog.mode'
 import {TimetableEntryComponent} from './timetable-entry.component'
 
 describe('Timetable supervisors', () => {
-    const alice: User = {id: 'a', firstname: 'Alice', lastname: 'A', systemId: 'aa', email: ''}
-    const bob: User = {id: 'b', firstname: 'Bob', lastname: 'B', systemId: 'bb', email: ''}
+    const alice: User = {id: 'a', firstname: 'Alice', lastname: 'A', systemId: 'aa'}
+    const bob: User = {id: 'b', firstname: 'Bob', lastname: 'B', systemId: 'bb'}
 
     function setup(currentSupervisors: User[]) {
         const members = new Subject<User[]>()
         const data = {currentSupervisors, allCourseMembers$: members, allRooms$: of([]), mode: DialogMode.edit}
         TestBed.configureTestingModule({
             imports: [TimetableEntryComponent],
-            providers: [{provide: MAT_DIALOG_DATA, useValue: data}, {provide: MatDialogRef, useValue: {}}]
+            providers: [
+                {provide: MAT_DIALOG_DATA, useValue: data},
+                {provide: MatDialogRef, useValue: {}}
+            ]
         })
         const fixture = TestBed.createComponent(TimetableEntryComponent)
         fixture.detectChanges()

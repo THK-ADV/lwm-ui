@@ -1,20 +1,25 @@
 <form>
-    <input type="text"
+    <input
+        type="text"
         matInput
         placeholder="Suche nach Studenten"
         [formControl]="userControl"
-        [matAutocomplete]="auto">
+        [matAutocomplete]="auto"
+        (focus)="used.set(true)"
+    />
 
-    <mat-autocomplete #auto="matAutocomplete"
+    <mat-autocomplete
+        #auto="matAutocomplete"
         (optionSelected)="userSelected($event.option.value)"
-        [displayWith]="displayFn">
+        [displayWith]="displayFn"
+    >
         @for (item of suggestions(); track item.user.id) {
             <mat-option [value]="item.user">
                 <span [innerHTML]="item.label | highlight: query()"></span>
             </mat-option>
         }
         @if (matches().length > limit) {
-            <mat-option disabled>Erste {{limit}} von {{matches().length}} Treffern. Suche eingrenzen.</mat-option>
+            <mat-option disabled>Erste {{ limit }} von {{ matches().length }} Treffern. Suche eingrenzen.</mat-option>
         }
     </mat-autocomplete>
 </form>

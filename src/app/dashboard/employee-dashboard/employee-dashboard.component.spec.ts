@@ -8,15 +8,19 @@ import {EmployeeDashboardComponent} from './employee-dashboard.component'
 it('cancels stale calendar requests and keeps listening after a failed toggle', async () => {
     const pending = new Subject()
     const course = {id: 'course'}
-    const entry = {labwork: {course}}
-    const getEmployeeDashboard = vi.fn()
+    const schedule = {course, entries: []}
+    const getEmployeeDashboard = vi
+        .fn()
         .mockReturnValueOnce(pending)
         .mockReturnValueOnce(throwError(() => new Error('offline')))
-        .mockReturnValueOnce(of({scheduleEntries: [entry, entry]}))
-    TestBed.configureTestingModule({providers: [
-        {provide: ActivatedRoute, useValue: {}},
-        {provide: DashboardService, useValue: {getEmployeeDashboard}}
-    ]}).overrideComponent(EmployeeDashboardComponent, {set: {template: '', imports: []}})
+        .mockReturnValueOnce(of({schedules: [schedule, schedule]}))
+    TestBed.configureTestingModule({
+        providers: [
+            {provide: ActivatedRoute, useValue: {}},
+            {provide: DashboardService, useValue: {getEmployeeDashboard}}
+        ]
+    }).overrideComponent(EmployeeDashboardComponent, {set: {template: '', imports: []}})
+    await TestBed.compileComponents()
     const fixture = TestBed.createComponent(EmployeeDashboardComponent)
     await fixture.whenStable()
     expect(pending.observed).toBe(true)

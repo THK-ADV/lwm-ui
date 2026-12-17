@@ -1,4 +1,4 @@
-export interface AssignmentEntry extends AssignmentEntryProtocol {
+export interface AssignmentEntry extends Omit<AssignmentEntryProtocol, 'labwork'> {
     index: number
     id: string
 }
@@ -15,7 +15,7 @@ export interface AssignmentEntryType {
 }
 
 export const allEntryTypes = ['Anwesenheitspflichtig', 'Testat', 'Bonus', 'Zusatzleistung'] as const
-export type EntryType = typeof allEntryTypes[number]
+export type EntryType = (typeof allEntryTypes)[number]
 
 export const entryTypeSortingF = (lhs: EntryType, rhs: EntryType): number =>
     allEntryTypes.indexOf(lhs) - allEntryTypes.indexOf(rhs)

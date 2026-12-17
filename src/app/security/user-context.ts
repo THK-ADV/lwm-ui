@@ -31,10 +31,15 @@ export class UserContext {
             return of(this.authorities())
         }
         if (this.currentUser()?.systemId !== systemId) this.roles.set([])
-        return this.service.getAuthorities(systemId).pipe(
-            catchError(error => error.status === 409
-                ? this.users.createFromToken().pipe(switchMap(user => this.service.getAuthorities(user.systemId)), retry(1))
-                : throwError(() => error)),
+        return this.service.getOwn().pipe(
+            catchError(error =>
+                error.status === 409
+                    ? this.users.createFromToken().pipe(
+                          switchMap(() => this.service.getOwn()),
+                          retry(1)
+                      )
+                    : throwError(() => error)
+            ),
             tap(roles => {
                 this.navigationId = navigationId
                 this.roles.set(roles)
@@ -44,7 +49,7 @@ export class UserContext {
 
     updateRole(authority: AuthorityAtom, removed = false) {
         if (authority.user.id !== this.currentUser()?.id) return
-        this.roles.update(roles => removed ? roles.filter(a => a.id !== authority.id) : [...roles, authority])
+        this.roles.update(roles => (removed ? roles.filter(a => a.id !== authority.id) : [...roles, authority]))
     }
 }
 

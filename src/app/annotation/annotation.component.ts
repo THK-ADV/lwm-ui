@@ -1,12 +1,20 @@
 import {Component, DestroyRef, computed, inject, linkedSignal, signal} from '@angular/core'
 import {rxResource, takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {form, FormField, readonly as readOnly, required} from '@angular/forms/signals'
-import {MAT_DIALOG_DATA, MatDialog, MatDialogRef, MatDialogTitle, MatDialogContent, MatDialogActions, MatDialogClose} from '@angular/material/dialog'
+import {
+    MAT_DIALOG_DATA,
+    MatDialog,
+    MatDialogRef,
+    MatDialogTitle,
+    MatDialogContent,
+    MatDialogActions,
+    MatDialogClose
+} from '@angular/material/dialog'
 import {MatButton} from '@angular/material/button'
 import {MatInput} from '@angular/material/input'
 import {MatFormField, MatLabel} from '@angular/material/form-field'
 import {catchError, EMPTY, finalize, Observable} from 'rxjs'
-import {ReportCardEntryAtom} from '../models/report-card-entry.model'
+import {ManagedReportCardEntry} from '../models/report-card-entry.model'
 import {DIALOG_WIDTH} from '../shared-dialogs/dialog-constants'
 import {Annotation, AnnotationAtom} from '../models/annotation'
 import {fullUserName} from '../utils/component.utils'
@@ -16,13 +24,23 @@ import {format} from '../utils/lwmdate-adapter'
 import {User} from '../models/user.model'
 
 type AnnotationCountChange = -1 | 0 | 1
-type AnnotationData = [ReportCardEntryAtom, User]
+type AnnotationData = [ManagedReportCardEntry, User]
 
 @Component({
     selector: 'lwm-annotation',
     templateUrl: './annotation.component.html',
     styleUrls: ['./annotation.component.scss'],
-    imports: [MatDialogTitle, MatDialogContent, MatDialogClose, FormField, MatFormField, MatLabel, MatInput, MatDialogActions, MatButton]
+    imports: [
+        MatDialogTitle,
+        MatDialogContent,
+        MatDialogClose,
+        FormField,
+        MatFormField,
+        MatLabel,
+        MatInput,
+        MatDialogActions,
+        MatButton
+    ]
 })
 export class AnnotationComponent {
     private readonly dialogRef = inject<MatDialogRef<AnnotationComponent, AnnotationCountChange>>(MatDialogRef)
@@ -37,12 +55,15 @@ export class AnnotationComponent {
     readonly annotations = rxResource({
         stream: () => this.service.fromReportCardEntry(this.course, this.entry.id)
     })
-    readonly own = computed(() => this.annotations.hasValue()
-        ? this.annotations.value().find(a => a.author.id === this.author)
-        : undefined)
-    readonly others = computed(() => this.annotations.value()
-        ?.filter(a => a.author.id !== this.author)
-        .sort((a, b) => dateOrderingASC(a.lastModified, b.lastModified)))
+    readonly own = computed(() =>
+        this.annotations.hasValue() ? this.annotations.value().find(a => a.author.id === this.author) : undefined
+    )
+    readonly others = computed(() =>
+        this.annotations
+            .value()
+            ?.filter(a => a.author.id !== this.author)
+            .sort((a, b) => dateOrderingASC(a.lastModified, b.lastModified))
+    )
 
     private readonly message = linkedSignal(() => this.own()?.message ?? '')
     readonly saving = signal(false)
@@ -51,7 +72,7 @@ export class AnnotationComponent {
         readOnly(path, () => !this.annotations.hasValue() || this.saving())
     })
 
-    static instance(dialog: MatDialog, entry: ReportCardEntryAtom, user: User) {
+    static instance(dialog: MatDialog, entry: ManagedReportCardEntry, user: User) {
         return dialog.open<AnnotationComponent, AnnotationData, AnnotationCountChange>(AnnotationComponent, {
             minWidth: DIALOG_WIDTH,
             data: [entry, user]
@@ -78,10 +99,12 @@ export class AnnotationComponent {
 
     private finish(request: Observable<Annotation>, change: AnnotationCountChange) {
         this.saving.set(true)
-        request.pipe(
-            takeUntilDestroyed(this.destroyRef),
-            catchError(() => EMPTY),
-            finalize(() => this.saving.set(false))
-        ).subscribe(() => this.dialogRef.close(change))
+        request
+            .pipe(
+                takeUntilDestroyed(this.destroyRef),
+                catchError(() => EMPTY),
+                finalize(() => this.saving.set(false))
+            )
+            .subscribe(() => this.dialogRef.close(change))
     }
 }

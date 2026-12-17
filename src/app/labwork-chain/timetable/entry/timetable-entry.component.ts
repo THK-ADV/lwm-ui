@@ -1,6 +1,24 @@
 import {Component, inject, signal} from '@angular/core'
-import {MAT_DIALOG_DATA, MatDialog, MatDialogRef, MatDialogTitle, MatDialogContent, MatDialogActions} from '@angular/material/dialog'
-import {MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow} from '@angular/material/table'
+import {
+    MAT_DIALOG_DATA,
+    MatDialog,
+    MatDialogRef,
+    MatDialogTitle,
+    MatDialogContent,
+    MatDialogActions
+} from '@angular/material/dialog'
+import {
+    MatTable,
+    MatColumnDef,
+    MatHeaderCellDef,
+    MatHeaderCell,
+    MatCellDef,
+    MatCell,
+    MatHeaderRowDef,
+    MatHeaderRow,
+    MatRowDef,
+    MatRow
+} from '@angular/material/table'
 import {combineLatest, map, Observable} from 'rxjs'
 import {toObservable} from '@angular/core/rxjs-interop'
 import {FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms'
@@ -39,10 +57,10 @@ export interface Update {
 export type TimetableEntryDialogResult = Delete | Cancel | Update
 
 interface TimetableEntryDialogData {
-    currentRoom?: Room,
-    allRooms$: Readonly<Observable<Room[]>>,
-    currentSupervisors: User[],
-    allCourseMembers$: Readonly<Observable<User[]>>,
+    currentRoom?: {id: string}
+    allRooms$: Readonly<Observable<Room[]>>
+    currentSupervisors: User[]
+    allCourseMembers$: Readonly<Observable<User[]>>
     mode: DialogMode
 }
 
@@ -50,7 +68,35 @@ interface TimetableEntryDialogData {
     selector: 'lwm-timetable-entry',
     templateUrl: './timetable-entry.component.html',
     styleUrls: ['./timetable-entry.component.scss'],
-    imports: [MatDialogTitle, MatDialogContent, ReactiveFormsModule, MatFormField, MatLabel, MatInput, MatAutocompleteTrigger, MatAutocomplete, MatOption, MatButton, MatIconButton, MatSuffix, MatIcon, MatError, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, TableActionButtonComponent, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatDialogActions, AsyncPipe]
+    imports: [
+        MatDialogTitle,
+        MatDialogContent,
+        ReactiveFormsModule,
+        MatFormField,
+        MatLabel,
+        MatInput,
+        MatAutocompleteTrigger,
+        MatAutocomplete,
+        MatOption,
+        MatButton,
+        MatIconButton,
+        MatSuffix,
+        MatIcon,
+        MatError,
+        MatTable,
+        MatColumnDef,
+        MatHeaderCellDef,
+        MatHeaderCell,
+        MatCellDef,
+        MatCell,
+        TableActionButtonComponent,
+        MatHeaderRowDef,
+        MatHeaderRow,
+        MatRowDef,
+        MatRow,
+        MatDialogActions,
+        AsyncPipe
+    ]
 })
 export class TimetableEntryComponent {
     readonly actions = actions
@@ -63,13 +109,18 @@ export class TimetableEntryComponent {
     readonly displayedColumns = ['name', 'systemId', 'action']
 
     readonly supervisors = signal(this.payload.currentSupervisors)
-    private readonly available$ = combineLatest([
-        this.payload.allCourseMembers$, toObservable(this.supervisors)
-    ]).pipe(map(([members, assigned]) => members.filter(m => !assigned.some(a => a.id === m.id))))
+    private readonly available$ = combineLatest([this.payload.allCourseMembers$, toObservable(this.supervisors)]).pipe(
+        map(([members, assigned]) => members.filter(m => !assigned.some(a => a.id === m.id)))
+    )
 
     readonly supervisor = new FormInputOption<User>('supervisor', invalidChoiceKey, false, formatUser, this.available$)
     readonly room = new FormInputOption<Room>(
-        'room', invalidChoiceKey, true, r => r.label, this.payload.allRooms$, undefined,
+        'room',
+        invalidChoiceKey,
+        true,
+        r => r.label,
+        this.payload.allRooms$,
+        undefined,
         rooms => rooms.find(r => r.id === this.payload.currentRoom?.id)
     )
     readonly formGroup = new FormGroup({
@@ -88,7 +139,7 @@ export class TimetableEntryComponent {
         allRooms$: Readonly<Observable<Room[]>>,
         currentSupervisors: User[],
         allCourseMembers$: Readonly<Observable<User[]>>,
-        currentRoom?: Room
+        currentRoom?: {id: string}
     ): MatDialogRef<TimetableEntryComponent, TimetableEntryDialogResult> {
         return dialog.open(TimetableEntryComponent, {
             data: {currentRoom, allRooms$, currentSupervisors, allCourseMembers$, mode}
