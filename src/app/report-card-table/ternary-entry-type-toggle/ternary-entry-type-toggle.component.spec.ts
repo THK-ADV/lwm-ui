@@ -1,5 +1,5 @@
 import {TestBed} from '@angular/core/testing'
-import {of, throwError} from 'rxjs'
+import {of, Subject, throwError} from 'rxjs'
 import {vi} from 'vitest'
 import {ReportCardEntryTypeService} from '../../services/report-card-entry-type.service'
 import {TernaryEntryTypeToggleComponent} from './ternary-entry-type-toggle.component'
@@ -50,4 +50,37 @@ it('shows the last saved assessment again after a failed update', async () => {
     await fixture.whenStable()
     const checked = [failed, neutral, passed].map(button => button.getAttribute('aria-checked'))
     expect(checked).toEqual(['false', 'false', 'true'])
+})
+
+it('orders rapid assessments and restores the last success only when the latest change fails', async () => {
+    const type = {id: 'type', entryType: 'Testat', bool: null}
+    const first = new Subject()
+    const second = new Subject()
+    const third = new Subject()
+    const update = vi.fn().mockReturnValueOnce(first).mockReturnValueOnce(second).mockReturnValueOnce(third)
+    TestBed.configureTestingModule({providers: [{provide: ReportCardEntryTypeService, useValue: {update}}]})
+    const fixture = TestBed.createComponent(TernaryEntryTypeToggleComponent)
+    const entry = {labwork: {course: 'course'}, entryTypes: [type]}
+    fixture.componentRef.setInput('entry', entry)
+    fixture.componentRef.setInput('attr', 'Testat')
+    fixture.componentRef.setInput('canApprove', true)
+    await fixture.whenStable()
+    const [failed, , passed] = fixture.nativeElement.querySelectorAll('button')
+    passed.click()
+    failed.click()
+    passed.click()
+    expect(update).toHaveBeenCalledOnce()
+    first.error(new Error('offline'))
+    await fixture.whenStable()
+    expect(passed.getAttribute('aria-checked')).toBe('true')
+    expect(update).toHaveBeenCalledTimes(2)
+    second.next({...type, bool: false})
+    second.complete()
+    await fixture.whenStable()
+    expect(passed.getAttribute('aria-checked')).toBe('true')
+    expect(update.mock.calls.map(([, , body]) => body.bool)).toEqual([true, false, true])
+    third.error(new Error('offline'))
+    await fixture.whenStable()
+    expect(failed.getAttribute('aria-checked')).toBe('true')
+    expect(entry.entryTypes[0].bool).toBe(false)
 })

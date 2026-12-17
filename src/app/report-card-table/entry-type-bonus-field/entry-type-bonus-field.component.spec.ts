@@ -8,7 +8,8 @@ import {EntryTypeBonusFieldComponent} from './entry-type-bonus-field.component'
 it('keeps bonus writes ordered and allows retrying after an error', async () => {
     const bonus: ReportCardEntryType = {entryType: 'Bonus', int: 1, id: 'bonus'}
     const first = new Subject<ReportCardEntryType>()
-    const update = vi.fn<ReportCardEntryTypeService['update']>()
+    const update = vi
+        .fn<ReportCardEntryTypeService['update']>()
         .mockReturnValueOnce(first)
         .mockReturnValueOnce(throwError(() => new Error('timeout')))
         .mockReturnValueOnce(of({...bonus, int: 23}))
@@ -29,4 +30,32 @@ it('keeps bonus writes ordered and allows retrying after an error', async () => 
     control.setValue(23)
     expect(entry.entryTypes[0].int).toBe(23)
     expect(update.mock.calls.map(([, , body]) => body.int)).toEqual([2, 23, 23])
+})
+
+it('keeps a repeated bonus pending when the first write of that value fails', async () => {
+    const bonus: ReportCardEntryType = {entryType: 'Bonus', int: 1, id: 'bonus'}
+    const first = new Subject<ReportCardEntryType>()
+    const last = new Subject<ReportCardEntryType>()
+    const update = vi
+        .fn<ReportCardEntryTypeService['update']>()
+        .mockReturnValueOnce(first)
+        .mockReturnValueOnce(of({...bonus, int: 23}))
+        .mockReturnValueOnce(last)
+    TestBed.configureTestingModule({providers: [{provide: ReportCardEntryTypeService, useValue: {update}}]})
+    const fixture = TestBed.createComponent(EntryTypeBonusFieldComponent)
+    const entry = {labwork: {course: 'c'}, entryTypes: [bonus]}
+    fixture.componentRef.setInput('entry', entry)
+    fixture.componentRef.setInput('attr', 'Bonus')
+    fixture.componentRef.setInput('canApprove', true)
+    await fixture.whenStable()
+    const control = fixture.componentInstance.fc!
+    control.setValue(2)
+    control.setValue(23)
+    control.setValue(2)
+    first.error(new Error('offline'))
+    expect(control.value).toBe(2)
+    expect(entry.entryTypes[0].int).toBe(23)
+    last.error(new Error('offline'))
+    expect(control.value).toBe(23)
+    expect(update.mock.calls.map(([, , body]) => body.int)).toEqual([2, 23, 2])
 })
