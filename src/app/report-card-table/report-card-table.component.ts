@@ -14,7 +14,7 @@ import {
     MatRow
 } from '@angular/material/table'
 import {AuthorityAtom} from '../models/authority.model'
-import {hasAnyRole} from '../utils/role-checker'
+import {hasCourseRole, isAdmin} from '../utils/role-checker'
 import {UserRole} from '../models/role.model'
 import {RescheduleComponent} from '../reschedule/reschedule.component'
 import {ReportCardTableModel, ReportCardTableEntry, byModificationDate} from './report-card-table-utils'
@@ -59,11 +59,24 @@ export class ReportCardTableComponent {
 
     // Permissions
     readonly auths = input.required<Readonly<AuthorityAtom[]>>()
-    readonly allowRescheduling = input(false)
-    readonly allowAnnotations = input(false)
-    readonly canReschedule = computed(() => this.allowRescheduling() && this.hasReschedulePermission(this.auths()))
-    readonly canAnnotate = computed(() => this.allowAnnotations() && this.canApprove())
-    readonly canApprove = computed(() => this.hasApprovalPermission(this.auths()))
+    readonly courseId = input<string>()
+    readonly studentId = input<string>()
+    readonly canReschedule = computed(() => {
+        const course = this.courseId()
+        return (
+            !!course &&
+            (isAdmin(this.auths()) ||
+                hasCourseRole(this.auths(), course, UserRole.courseEmployee, UserRole.courseManager))
+        )
+    })
+
+    readonly canAnnotate = computed(() => {
+        const course = this.courseId()
+        return !!course && (this.canReschedule() || hasCourseRole(this.auths(), course, UserRole.courseAssistant))
+    })
+    readonly canApprove = computed(
+        () => !!this.studentId() && this.canAnnotate() && this.studentId() !== this.auths()[0]?.user.id
+    )
 
     // Content
     readonly tableModel = input.required<ReportCardTableModel>()
@@ -77,14 +90,6 @@ export class ReportCardTableComponent {
 
         return c
     })
-
-    // permission checks
-
-    private hasReschedulePermission = (auths: Readonly<AuthorityAtom[]>) =>
-        hasAnyRole(auths, UserRole.courseEmployee, UserRole.courseManager, UserRole.admin)
-
-    private hasApprovalPermission = (auths: Readonly<AuthorityAtom[]>) =>
-        hasAnyRole(auths, UserRole.courseAssistant, UserRole.courseEmployee, UserRole.courseManager, UserRole.admin)
 
     // reschedule dialog
 

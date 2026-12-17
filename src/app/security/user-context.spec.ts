@@ -9,9 +9,9 @@ import {UserContext} from './user-context'
 
 function setup() {
     const user = {systemId: 'one', id: '1'}
-    const token = {get: vi.fn(() => 'one')}
+    const token = {get: vi.fn<() => string | undefined>(() => 'one')}
     const getOwn = vi.fn(() =>
-        of([{id: 'employee', user: {...user, systemId: token.get()}, role: {label: UserRole.employee}}])
+        of([{id: 'employee', user: {...user, systemId: token.get()!}, role: {label: UserRole.employee}}])
     )
     const createFromToken = vi.fn(() => of(user))
     TestBed.configureTestingModule({
@@ -47,6 +47,47 @@ it('creates an unknown user once before resolving the navigation', async () => {
     getOwn.mockReturnValueOnce(throwError(() => ({status: 409})))
     await firstValueFrom(context.load(1))
     await firstValueFrom(context.load(1))
+    expect(createFromToken).toHaveBeenCalledOnce()
+    expect(getOwn).toHaveBeenCalledTimes(2)
+})
+
+it('restricts management to the right course and ignores a course-bound admin grant', async () => {
+    const {context} = setup()
+    const [role] = await firstValueFrom(context.load(1))
+    const course = {id: 'mine', abbreviation: 'M'}
+    context.updateRole({...role, course, id: 'legacy', role: {label: UserRole.admin}})
+    expect(context.isAdmin()).toBe(false)
+    expect(context.canManageCourse('mine')).toBe(false)
+    context.updateRole({...role, course, id: 'manager', role: {label: UserRole.courseManager}})
+    expect(context.canManageCourse('mine')).toBe(true)
+    expect(context.canManageCourse('other')).toBe(false)
+})
+
+it.each(['missing', 401, 403])('clears the previous identity on %s and cancels navigation', async reason => {
+    const {context, token, getOwn, createFromToken} = setup()
+    const [role] = await firstValueFrom(context.load(1))
+    context.updateRole({...role, id: 'admin', role: {label: UserRole.admin}})
+    expect(context.isAdmin()).toBe(true)
+    if (reason === 'missing') token.get.mockReturnValue(undefined)
+    else getOwn.mockReturnValueOnce(throwError(() => ({status: reason})))
+
+    expect(await firstValueFrom(context.load(2), {defaultValue: null})).toBeNull()
+    expect(await firstValueFrom(context.load(2), {defaultValue: null})).toBeNull()
+    expect(getOwn).toHaveBeenCalledTimes(reason === 'missing' ? 1 : 2)
+    expect(context.currentUser()).toBeUndefined()
+    expect(context.isAdmin()).toBe(false)
+    expect(context.accessDenied()).toBe(true)
+    expect(createFromToken).not.toHaveBeenCalled()
+    token.get.mockReturnValue('one')
+    await firstValueFrom(context.load(3))
+    expect(context.accessDenied()).toBe(false)
+})
+
+it('does not repeat registration after access has been denied', async () => {
+    const {context, getOwn, createFromToken} = setup()
+    getOwn.mockReturnValueOnce(throwError(() => ({status: 409}))).mockReturnValueOnce(throwError(() => ({status: 403})))
+    await firstValueFrom(context.load(1), {defaultValue: null})
+    expect(context.accessDenied()).toBe(true)
     expect(createFromToken).toHaveBeenCalledOnce()
     expect(getOwn).toHaveBeenCalledTimes(2)
 })

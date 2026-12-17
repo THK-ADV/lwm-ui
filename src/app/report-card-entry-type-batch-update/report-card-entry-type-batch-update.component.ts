@@ -1,3 +1,4 @@
+import {UserContext} from '../security/user-context'
 import {Component, DestroyRef, inject} from '@angular/core'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {ReportCardEntryTypeService} from '../services/report-card-entry-type.service'
@@ -10,7 +11,7 @@ import {FormControl, FormGroup, Validators, ReactiveFormsModule, FormsModule} fr
 import {partitionWith} from '../utils/functions'
 import {User} from '../models/user.model'
 import {ReportCardEntryService} from '../services/report-card-entry.service'
-import {firstByKey} from '../utils/group-by'
+import {groupBy} from '../utils/group-by'
 import {openConfirmationDialog} from '../shared-dialogs/dialog-open-combinator'
 import {MatDialog, MatDialogContent, MatDialogActions} from '@angular/material/dialog'
 import {ConfirmDialogComponent} from '../shared-dialogs/confirm-dialog/confirm-dialog.component'
@@ -50,6 +51,7 @@ type Participant = Pick<User, 'id' | 'systemId'>
     ]
 })
 export class ReportCardEntryTypeBatchUpdateComponent {
+    private readonly currentUser = inject(UserContext).currentUser
     private readonly entryTypeService = inject(ReportCardEntryTypeService)
     private readonly labworkService = inject(LabworkService)
     private readonly assignmentEntryService = inject(AssignmentEntriesService)
@@ -149,10 +151,22 @@ export class ReportCardEntryTypeBatchUpdateComponent {
     }
 
     private validateStudents = (students: Participant[]) => {
-        const gmids = (this.studentsFc.value as string).split(',')
-
-        const bySystemId = firstByKey(students, student => student.systemId.toLowerCase())
-        const [valid, invalid] = partitionWith(gmids, gmid => bySystemId.get(gmid.toLowerCase()))
+        const normalize = (id: string) => id.trim().toLowerCase()
+        const gmids = (this.studentsFc.value as string).split(',').map(normalize)
+        const bySystemId = groupBy(students, student => normalize(student.systemId))
+        const ambiguous = gmids.find(gmid => (bySystemId.get(gmid)?.length ?? 0) > 1)
+        if (ambiguous !== undefined) {
+            this.alertService.reportError(new Error(`GMID ${ambiguous} ist nicht eindeutig. Keine Abnahmen vergeben.`))
+            return
+        }
+        const [valid, invalid] = partitionWith(gmids, gmid => bySystemId.get(gmid)?.[0])
+        const grader = this.currentUser()?.id
+        if (valid.some(student => student.id === grader)) {
+            this.alertService.reportError(
+                new Error('Selbstbewertung ist nicht erlaubt. Bitte die eigene GMID entfernen.')
+            )
+            return
+        }
 
         if (valid.length === 0) {
             ConfirmDialogComponent.instance(this.dialog, {

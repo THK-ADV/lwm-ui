@@ -15,8 +15,8 @@
                         </mat-expansion-panel-header>
                         <ng-template matExpansionPanelContent>
                             <lwm-report-card-table
-                                [allowAnnotations]="true"
-                                [allowRescheduling]="true"
+                                [studentId]="dashboard.user.id"
+                                [courseId]="course.id"
                                 [tableModel]="
                                     item.reportCardEntries
                                         | reportCardTable: dashboard.user : course.id : item.semester.id

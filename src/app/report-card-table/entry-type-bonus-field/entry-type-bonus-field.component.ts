@@ -1,4 +1,4 @@
-import {Component, DestroyRef, OnInit, inject, input} from '@angular/core'
+import {Component, DestroyRef, OnChanges, OnInit, inject, input} from '@angular/core'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {GradableEntry} from '../../models/report-card-entry.model'
 import {FormControl, ReactiveFormsModule} from '@angular/forms'
@@ -13,7 +13,7 @@ import {MatFormField} from '@angular/material/form-field'
     styleUrls: ['./entry-type-bonus-field.component.scss'],
     imports: [MatFormField, MatInput, ReactiveFormsModule]
 })
-export class EntryTypeBonusFieldComponent implements OnInit {
+export class EntryTypeBonusFieldComponent implements OnInit, OnChanges {
     private readonly destroyRef = inject(DestroyRef)
 
     fc?: FormControl<number | null>
@@ -30,7 +30,7 @@ export class EntryTypeBonusFieldComponent implements OnInit {
         this.fc = new FormControl({value: bonus.int, disabled: !this.canApprove()})
         this.fc.valueChanges
             .pipe(
-                filter((value): value is number => Number.isFinite(value)),
+                filter((value): value is number => this.canApprove() && Number.isFinite(value)),
                 takeUntilDestroyed(this.destroyRef)
             )
             .subscribe(int => {
@@ -38,6 +38,11 @@ export class EntryTypeBonusFieldComponent implements OnInit {
                     if (this.fc?.value !== null && this.fc?.value !== this.bonus()?.int) this.resetValue()
                 })
             })
+    }
+
+    ngOnChanges() {
+        if (this.canApprove()) this.fc?.enable({emitEvent: false})
+        else this.fc?.disable({emitEvent: false})
     }
 
     private bonus() {

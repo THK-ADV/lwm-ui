@@ -10,4 +10,6 @@
             </div>
         </div>
     </app-nav>
+} @else if (user.accessDenied()) {
+    <p role="alert">Kein Zugriff. Bitte melde dich erneut an oder wende dich an die Administration.</p>
 }

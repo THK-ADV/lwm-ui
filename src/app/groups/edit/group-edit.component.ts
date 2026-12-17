@@ -1,4 +1,5 @@
-import {Component, inject, signal} from '@angular/core'
+import {UserContext} from '../../security/user-context'
+import {Component, computed, inject, signal} from '@angular/core'
 import {takeUntilDestroyed, toObservable, toSignal} from '@angular/core/rxjs-interop'
 import {FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms'
 import {MatDialog} from '@angular/material/dialog'
@@ -83,6 +84,9 @@ const cardsMessage = (change: string, entries: number): string =>
     ]
 })
 export class GroupEditComponent {
+    private readonly user = inject(UserContext)
+    readonly currentUser = this.user.currentUser
+    readonly canManage = computed(() => this.user.canManageCourse(this.course()))
     readonly actions = actions
     private readonly route = inject(ActivatedRoute)
     private readonly groupService = inject(GroupService)

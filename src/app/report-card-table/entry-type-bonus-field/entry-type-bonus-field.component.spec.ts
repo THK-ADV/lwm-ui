@@ -59,3 +59,20 @@ it('keeps a repeated bonus pending when the first write of that value fails', as
     expect(control.value).toBe(23)
     expect(update.mock.calls.map(([, , body]) => body.int)).toEqual([2, 23, 2])
 })
+
+it('reacts to revoked and restored permissions without writing a bonus', async () => {
+    const update = vi.fn()
+    TestBed.configureTestingModule({providers: [{provide: ReportCardEntryTypeService, useValue: {update}}]})
+    const fixture = TestBed.createComponent(EntryTypeBonusFieldComponent)
+    fixture.componentRef.setInput('entry', {
+        labwork: {course: 'c'},
+        entryTypes: [{entryType: 'Bonus', int: 1, id: 'b'}]
+    })
+    fixture.componentRef.setInput('attr', 'Bonus')
+    for (const canApprove of [true, false, true]) {
+        fixture.componentRef.setInput('canApprove', canApprove)
+        await fixture.whenStable()
+        expect(fixture.nativeElement.querySelector('input').disabled).toBe(!canApprove)
+    }
+    expect(update).not.toHaveBeenCalled()
+})

@@ -1,3 +1,6 @@
+import {vi} from 'vitest'
+import {ReportCardEntryTypeService} from '../services/report-card-entry-type.service'
+import {UserContext} from '../security/user-context'
 import {TestBed} from '@angular/core/testing'
 import {ActivatedRoute, convertToParamMap, Router} from '@angular/router'
 import {BehaviorSubject, of, Subject} from 'rxjs'
@@ -6,7 +9,7 @@ import {ReportCardEntryService} from '../services/report-card-entry.service'
 import {ScheduleEntryService} from '../services/schedule-entry.service'
 import {ScheduleEntryComponent} from './schedule-entry.component'
 
-it('counts moved participants and sorts the roster, ignoring old route responses', () => {
+it('counts moved participants and sorts the roster, ignoring old route responses', async () => {
     const params = (sid: string) => convertToParamMap({cid: 'course', sid})
     const paramMap = new BehaviorSubject(params('first'))
     const delayed = new Subject<unknown>()
@@ -20,12 +23,23 @@ it('counts moved participants and sorts the roster, ignoring old route responses
         supervisor: []
     }
     const participant = (lastname: string, moved: 'in' | 'out' | null) => ({
-        entry: {student: {lastname, firstname: 'A'}, entryTypes: [], assignmentIndex: 0, label: 'Test'},
+        entry: {
+            student: {id: lastname, lastname, firstname: 'A'},
+            entryTypes: [
+                {id: lastname + '1', entryType: 'Bonus', int: 1},
+                {id: lastname + '2', entryType: 'Testat'}
+            ],
+            assignmentIndex: 0,
+            label: 'Test'
+        },
         annotations: 0,
         moved
     })
+    const update = vi.fn()
     TestBed.configureTestingModule({
         providers: [
+            {provide: UserContext, useValue: {currentUser: () => ({id: 'C'})}},
+            {provide: ReportCardEntryTypeService, useValue: {update}},
             {provide: ActivatedRoute, useValue: {paramMap}},
             {provide: Router, useValue: {}},
             {provide: ScheduleEntryService, useValue: {get: () => of(slot)}},
@@ -40,10 +54,24 @@ it('counts moved participants and sorts the roster, ignoring old route responses
             }
         ]
     })
-    const component = TestBed.createComponent(ScheduleEntryComponent).componentInstance
+    const fixture = TestBed.createComponent(ScheduleEntryComponent)
+    const component = fixture.componentInstance
     paramMap.next(params('second'))
     delayed.next([])
     delayed.complete()
+    await fixture.whenStable()
+    const rows = fixture.nativeElement.querySelectorAll('tr[mat-row]')
+    expect(rows[0].querySelector('input')).toBeNull()
+    for (const [row, own] of [
+        [rows[1], true],
+        [rows[2], false]
+    ] as const) {
+        expect(row.querySelector('input').disabled).toBe(own)
+        const buttons = row.querySelectorAll('mat-button-toggle button')
+        expect(buttons).toHaveLength(3)
+        for (const button of buttons) expect(button.disabled).toBe(own)
+    }
+    expect(update).not.toHaveBeenCalled()
     expect(component.view()?.rows.map(row => row.moved)).toEqual(['out', null, 'in'])
     expect(component.view()?.details).toContainEqual(['Teilnehmer', '2 Teilnehmer (1 hinzugefügt und 1 entfernt)'])
 })

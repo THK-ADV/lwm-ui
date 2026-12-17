@@ -1,3 +1,4 @@
+import {AuthorityAtom} from '../models/authority.model'
 import {Component, computed, inject, input, signal} from '@angular/core'
 import {rxResource, toSignal} from '@angular/core/rxjs-interop'
 import {FormControl, ReactiveFormsModule} from '@angular/forms'
@@ -20,7 +21,7 @@ export class SearchComponent {
     private readonly userService = inject(UserService)
     private readonly router = inject(Router)
 
-    readonly courseId = input.required<string>()
+    readonly authorities = input.required<AuthorityAtom[]>()
     readonly userControl = new FormControl<User | string>('', {nonNullable: true})
     readonly displayFn = (user: User | null) => (user ? formatUser(user) : '')
     readonly limit = 50
@@ -33,9 +34,23 @@ export class SearchComponent {
 
     // The search is part of every page, but the list of all students is large and rarely needed.
     readonly used = signal(false)
+    // The URL uses one course, but the result covers every course of the current user.
+    private readonly scope = computed(
+        () => {
+            const roles = this.authorities()
+            const grants = roles.map(a => [a.course?.id ?? '', a.role.label].join(':')).sort()
+            const course = roles.find(a => a.course)?.course?.id
+            if (!course) return undefined
+            return {
+                course,
+                key: [roles[0]?.user.id, ...grants].join('|')
+            }
+        },
+        {equal: (a, b) => a?.key === b?.key}
+    )
     private readonly students = rxResource({
-        params: () => (this.used() ? this.courseId() : undefined),
-        stream: ({params}) => this.userService.allStudentsRestricted(params)
+        params: () => (this.used() ? this.scope() : undefined),
+        stream: ({params}) => this.userService.allStudentsRestricted(params.course)
     })
 
     private readonly index = computed(() => {

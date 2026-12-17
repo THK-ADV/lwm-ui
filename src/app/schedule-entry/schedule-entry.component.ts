@@ -1,3 +1,4 @@
+import {UserContext} from '../security/user-context'
 import {Component, inject} from '@angular/core'
 import {toSignal} from '@angular/core/rxjs-interop'
 import {MatBadge} from '@angular/material/badge'
@@ -26,6 +27,7 @@ import {scheduleView} from './schedule-entry-view-model'
     ]
 })
 export class ScheduleEntryComponent {
+    readonly currentUser = inject(UserContext).currentUser
     private readonly router = inject(Router)
     private readonly schedule = inject(ScheduleEntryService)
     private readonly reportCards = inject(ReportCardEntryService)
