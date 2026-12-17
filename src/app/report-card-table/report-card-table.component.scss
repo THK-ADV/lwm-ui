@@ -1,4 +1,5 @@
-div {
-    width: 100%;
-    overflow: auto;
+// Between the width for cards and a wide screen the many columns may not fit.
+:host {
+    display: block;
+    overflow-x: auto;
 }

@@ -1,8 +1,10 @@
-@use "../../../lwm.vars" as *;
+@use '../../../lwm.vars' as *;
 
 .reportcard-bonus {
-    max-width: 100px;
-    margin: auto $med-spacing;
+    max-width: 84px;
+    padding: 4px 0;
+    --mat-form-field-container-height: 44px;
+    --mat-form-field-container-vertical-padding: 10px;
 
     input:disabled {
         color: $lwm-font-color;

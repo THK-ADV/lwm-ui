@@ -1,15 +1,24 @@
+.appointment {
+    margin-bottom: 24px;
+}
+
 dl {
-  display: grid;
-  grid-template-columns: 140px 1fr;
-  margin: 0;
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 4px 24px;
+    margin: 16px 0 0;
+}
+
+dt {
+    font-weight: 500;
 }
 
 dd {
-  margin: 0;
+    margin: 0;
 }
 
 .text-with-icon {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
 }

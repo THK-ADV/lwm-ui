@@ -1,0 +1,15 @@
+div {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+mat-icon {
+    flex: none;
+}
+
+a,
+span {
+    overflow-wrap: anywhere;
+}

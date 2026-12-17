@@ -1,0 +1,19 @@
+@use '../../lwm.vars' as *;
+
+form {
+    display: grid;
+    gap: 12px;
+    max-width: 560px;
+}
+
+button {
+    justify-self: end;
+    margin-top: 12px;
+}
+
+@include phone {
+    button {
+        justify-self: stretch;
+        min-height: 44px;
+    }
+}

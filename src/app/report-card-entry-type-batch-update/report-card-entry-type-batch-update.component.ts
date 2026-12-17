@@ -13,7 +13,7 @@ import {User} from '../models/user.model'
 import {ReportCardEntryService} from '../services/report-card-entry.service'
 import {groupBy} from '../utils/group-by'
 import {openConfirmationDialog} from '../shared-dialogs/dialog-open-combinator'
-import {MatDialog, MatDialogContent, MatDialogActions} from '@angular/material/dialog'
+import {MatDialog} from '@angular/material/dialog'
 import {ConfirmDialogComponent} from '../shared-dialogs/confirm-dialog/confirm-dialog.component'
 import {AlertService} from '../services/alert.service'
 import {LabworkService} from '../services/labwork.service'
@@ -37,14 +37,12 @@ type Participant = Pick<User, 'id' | 'systemId'>
         AbstractHeaderComponent,
         ReactiveFormsModule,
         FormsModule,
-        MatDialogContent,
         MatFormField,
         MatLabel,
         MatSelect,
         MatOption,
         MatInput,
         MatHint,
-        MatDialogActions,
         MatButton,
         AsyncPipe,
         SortPipe

@@ -1,26 +1,30 @@
 @if (!reschedules().length) {
-    {{content()}}
+    {{ content() }}
 } @else {
     @switch (column()) {
         @case ('label') {
+            <p>{{ content() }}</p>
             @for (move of reschedules(); track move) {
-                <p>Grund: {{move.reason ?? 'Kein Grund angegeben'}}</p>
+                <p class="reason">Grund: {{ move.reason ?? 'Kein Grund angegeben' }}</p>
             }
-            <p>{{content()}}</p>
         }
         @case ('assignmentIndex') {
-            <p>{{content()}}</p>
+            <p>{{ content() }}</p>
             @for (move of reschedules(); track move) {
                 <p><mat-icon color="primary">repeat</mat-icon></p>
             }
         }
         @default {
-            <p><del class="strikethroughText">{{content()}}</del></p>
+            <p>
+                <del class="strikethroughText">{{ content() }}</del>
+            </p>
             @for (move of reschedules(); track move) {
                 @if ($last) {
-                    <p>{{slotContent(move)}}</p>
+                    <p>{{ slotContent(move) }}</p>
                 } @else {
-                    <p><del class="strikethroughText">{{slotContent(move)}}</del></p>
+                    <p>
+                        <del class="strikethroughText">{{ slotContent(move) }}</del>
+                    </p>
                 }
             }
         }

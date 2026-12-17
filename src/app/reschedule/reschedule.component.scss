@@ -1,21 +1,26 @@
 .lwmDatepicker {
-  display: flex;
-  flex-direction: row;
-  justify-content: flex-start;
-  align-items: flex-end;
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: center;
+
+    // The button is taller than the line of text and would stretch the field.
+    mat-datepicker-toggle {
+        margin: -12px -8px -12px 0;
+    }
 }
 
 .reschedule-available {
-  background: orange;
-  border-radius: 100%;
+    background: orange;
+    border-radius: 100%;
 }
 
 .reschedule-modes {
-  display: flex;
-  flex-direction: column;
-  margin: 15px 0;
+    display: flex;
+    flex-direction: column;
+    margin: 15px 0;
 
-  mat-radio-button {
-    margin: 5px;
-  }
+    mat-radio-button {
+        margin: 5px;
+    }
 }

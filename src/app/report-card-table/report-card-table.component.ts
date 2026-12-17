@@ -24,7 +24,7 @@ import {ReportCardEntryRowRescheduleComponent} from './report-card-entry-row-res
 import {MatBadge} from '@angular/material/badge'
 import {MatIcon} from '@angular/material/icon'
 import {MatTooltip} from '@angular/material/tooltip'
-import {MatButton} from '@angular/material/button'
+import {MatIconButton} from '@angular/material/button'
 import {EntryTypeBonusFieldComponent} from './entry-type-bonus-field/entry-type-bonus-field.component'
 import {TernaryEntryTypeToggleComponent} from './ternary-entry-type-toggle/ternary-entry-type-toggle.component'
 
@@ -42,7 +42,7 @@ import {TernaryEntryTypeToggleComponent} from './ternary-entry-type-toggle/terna
         TernaryEntryTypeToggleComponent,
         EntryTypeBonusFieldComponent,
         ReportCardEntryRowRescheduleComponent,
-        MatButton,
+        MatIconButton,
         MatTooltip,
         MatIcon,
         MatBadge,
