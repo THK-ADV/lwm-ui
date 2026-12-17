@@ -1,7 +1,7 @@
 import {Component, DestroyRef, OnInit, inject, input, signal, viewChild} from '@angular/core'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {TableHeaderColumn} from '../../abstract-crud/abstract-crud.component'
-import {Observable} from 'rxjs'
+import {catchError, EMPTY, exhaustMap, merge, Observable, Subject, takeUntil} from 'rxjs'
 import {ReportCardEvaluation} from '../../models/report-card-evaluation'
 import {ReportCardEvaluationService} from '../../services/report-card-evaluation.service'
 import {format} from '../../utils/lwmdate-adapter'
@@ -87,6 +87,8 @@ export class EvaluationListComponent implements OnInit {
     private readonly router = inject(Router)
     private readonly destroyRef = inject(DestroyRef)
 
+    private readonly evaluate = new Subject<void>()
+
     private static readonly evalLabel = 'Evaluieren'
 
     private static readonly pssoLabel = 'Prüfungsleistungen (PSSO) herunterladen'
@@ -133,14 +135,24 @@ export class EvaluationListComponent implements OnInit {
     ngOnInit(): void {
         this.setupDataSource()
 
-        this.updateUI(this.toEval(this.evalService.getAll(this.courseId(), this.labworkId())))
-    }
-
-    private updateUI = (evals: Observable<Eval[]>) => {
-        evals.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(xs => {
-            this.dataSource.data = xs
-            this.sortDataSource()
-        })
+        const initial = this.evalService.getAll(this.courseId(), this.labworkId()).pipe(
+            takeUntil(this.evaluate),
+            catchError(() => EMPTY)
+        )
+        const evaluations = this.evaluate.pipe(
+            exhaustMap(() =>
+                this.evalService.create(this.courseId(), this.labworkId()).pipe(
+                    this.loadingService.withSpinning(),
+                    catchError(() => EMPTY)
+                )
+            )
+        )
+        this.toEval(merge(initial, evaluations))
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(xs => {
+                this.dataSource.data = xs
+                this.sortDataSource()
+            })
     }
 
     private setupDataSource = () => {
@@ -179,7 +191,7 @@ export class EvaluationListComponent implements OnInit {
     onAction = (action: ActionType) => {
         switch (action.type) {
             case 'evaluate':
-                this.evaluate()
+                this.evaluate.next()
                 break
             case 'download':
                 switch (action.label) {
@@ -218,16 +230,10 @@ export class EvaluationListComponent implements OnInit {
             })
     }
 
-    private evaluate = () =>
-        this.updateUI(
-            this.toEval(this.evalService.create(this.courseId(), this.labworkId())).pipe(
-                this.loadingService.withSpinning()
-            )
-        )
-
     private toEval = (evals$: Observable<ReportCardEvaluation[]>): Observable<Eval[]> => {
         const updateStats = (evals: Eval[]) => {
             if (!evals.length) {
+                this.summary.set([])
                 return
             }
 
