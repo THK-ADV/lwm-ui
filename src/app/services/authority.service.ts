@@ -20,6 +20,6 @@ export class AuthorityService {
     create = (courseId: string, protocol: AuthorityProtocol): Observable<AuthorityAtom> =>
         this.http.create(makePath(this.path, courseId), protocol)
 
-    delete = (courseId: string, id: string): Observable<AuthorityAtom> =>
+    delete = (courseId: string, id: string): Observable<Pick<AuthorityAtom, 'id'>> =>
         this.http.deleteById(makePath(this.path, courseId), id)
 }

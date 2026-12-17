@@ -1,5 +1,5 @@
 import {Injectable, inject} from '@angular/core'
-import {atomicParams, HttpService, nonAtomicParams} from './http.service'
+import {HttpService, nonAtomicParams} from './http.service'
 import {Observable} from 'rxjs'
 import {Annotation, AnnotationAtom} from '../models/annotation'
 import {makePath} from '../utils/component.utils'
@@ -37,7 +37,12 @@ export class AnnotationService {
 
     update = (courseId: string, protocol: AnnotationProtocol, id: string): Observable<Annotation> =>
         this.http
-            .putById<AnnotationProtocol, AnnotationJSON>(makePath(this.resource, courseId), id, protocol, atomicParams)
+            .putById<AnnotationProtocol, AnnotationJSON>(
+                makePath(this.resource, courseId),
+                id,
+                protocol,
+                nonAtomicParams
+            )
             .pipe(map(mapLastModified))
 
     delete = (courseId: string, id: string): Observable<Annotation> =>
