@@ -1,3 +1,4 @@
+import {BreakpointObserver} from '@angular/cdk/layout'
 import {UserContext} from '../security/user-context'
 import {TestBed} from '@angular/core/testing'
 import {ActivatedRoute, convertToParamMap} from '@angular/router'
@@ -10,7 +11,7 @@ import {AuthorityService} from '../services/authority.service'
 import {RoomService} from '../services/room.service'
 import {TimetableEditComponent} from './timetable/edit/timetable-edit.component'
 import {TimetableBlacklistsComponent} from './timetable-blacklists/timetable-blacklists.component'
-import {of, Subject} from 'rxjs'
+import {BehaviorSubject, of, Subject} from 'rxjs'
 import {UserRole} from '../models/role.model'
 import {AssignmentEntriesService} from '../services/assignment-entries.service'
 import {BlacklistService} from '../services/blacklist.service'
@@ -60,6 +61,27 @@ it('keeps the plan and the schedule read-only without manager permissions', () =
     counts.next(0)
     expect(chain.planLocked()).toBe(true)
     expect(chain.hasPermission()).toBe(false)
+})
+
+it('shows the current step name below the icons only on phones', async () => {
+    const media = new BehaviorSubject({matches: true})
+    TestBed.configureTestingModule({providers: [{provide: BreakpointObserver, useValue: {observe: () => media}}]})
+    const {fixture, chain} = setup(UserRole.admin, {
+        id: 'tt',
+        labwork: {id: 'first', course: 'course'},
+        start: new Date(2026, 1, 2),
+        entries: [],
+        localBlacklist: []
+    })
+    await fixture.whenStable()
+    chain.stepper().selectedIndex = 2
+    await fixture.whenStable()
+    const label = () => fixture.nativeElement.querySelector('[role="tabpanel"]:not([inert]) .step-label')
+    expect(label().textContent).toContain('Schritt 3 von 6: Geblockte Tage')
+    media.next({matches: false})
+    await fixture.whenStable()
+    expect(label()).toBeNull()
+    expect(chain.stepper().selectedIndex).toBe(2)
 })
 
 it('locks the plan for a preview and ignores late responses for the previous labwork', () => {

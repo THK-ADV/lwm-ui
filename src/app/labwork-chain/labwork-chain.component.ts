@@ -27,6 +27,7 @@ import {TimetableEditComponent} from './timetable/edit/timetable-edit.component'
 import {AssignmentPlanComponent} from './assignment-plan/assignment-plan.component'
 import {MatIcon} from '@angular/material/icon'
 import {MatButton} from '@angular/material/button'
+import {injectPhone} from '../utils/breakpoints'
 
 enum Step {
     assignments = 'Ablaufplan',
@@ -80,6 +81,7 @@ export class LabworkChainComponent implements OnInit {
     readonly applications = signal<number | undefined>(undefined)
     readonly reportCards = signal<number | undefined>(undefined)
 
+    protected readonly phone = injectPhone()
     readonly Step = Step
     readonly steps = Object.values(Step)
     readonly stepper = viewChild.required(MatStepper)

@@ -1,0 +1,36 @@
+@use '../../../lwm.vars' as *;
+
+.start {
+    max-width: 320px;
+}
+
+.days {
+    display: flex;
+    margin-bottom: 12px;
+    background-color: $surface;
+
+    mat-button-toggle {
+        flex: 1 1 auto;
+    }
+}
+
+.touch-hint {
+    display: none;
+    font-size: 0.875rem;
+    color: $muted-text;
+
+    @include touch {
+        display: block;
+    }
+}
+
+// Dragging scrolls the calendar at its edges, so it keeps its own scroll area on phones.
+@include phone {
+    .start {
+        max-width: none;
+    }
+
+    full-calendar {
+        height: 68dvh;
+    }
+}
