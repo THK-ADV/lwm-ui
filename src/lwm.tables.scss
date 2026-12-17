@@ -1,0 +1,265 @@
+// Tables, and the cards they turn into where there is no room for columns.
+//
+// A cell names its column with `data-label`, which is shown next to the value.
+// `lwm-card-title` marks the cell that heads the card and `lwm-card-corner` the one
+// next to it, such as the number of the row. Cells without a value are left out. Material sets the ARIA
+// table roles explicitly, so they survive the changed `display`.
+@use 'lwm.vars' as *;
+
+.lwm-page,
+.mat-expansion-panel-body {
+    container: lwm-content / inline-size;
+}
+
+table.mat-mdc-table {
+    width: 100%;
+    border-collapse: separate;
+    background-color: $surface;
+
+    .mat-mdc-header-cell,
+    .mat-mdc-cell {
+        padding: 8px 10px;
+
+        &:first-child {
+            padding-left: 16px;
+        }
+
+        &:last-child {
+            padding-right: 16px;
+        }
+    }
+
+    .mat-mdc-cell {
+        vertical-align: middle;
+    }
+
+    .mat-mdc-row:hover {
+        background-color: $hover-color;
+        cursor: pointer;
+    }
+
+    p {
+        margin: 0 0 4px;
+    }
+}
+
+// Tables outside of a dialog stand on the canvas of the page.
+@include wide {
+    table.mat-mdc-table:not(.mat-expansion-panel *, mat-dialog-content *) {
+        border: 1px solid $line;
+        border-radius: $lwm-border-radius;
+
+        .mat-mdc-row:last-child > .mat-mdc-cell {
+            border-bottom: 0;
+        }
+    }
+}
+
+.lwm-actions {
+    display: flex;
+    justify-content: flex-end;
+
+    .lwm-action-label {
+        // Names the icon for screen readers. The tooltip shows the same text.
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+}
+
+// Dialogs stay small on large screens as well, so they keep tight columns everywhere.
+mat-dialog-content table.mat-mdc-table {
+    .mat-mdc-header-cell,
+    .mat-mdc-cell {
+        padding: 4px 8px;
+        overflow-wrap: break-word;
+        hyphens: auto;
+    }
+}
+
+@include compact {
+    table.mat-mdc-table:not(mat-dialog-content *) {
+        display: block;
+        background-color: transparent;
+
+        // Without columns the sortable headers become a row of sort buttons.
+        thead {
+            display: none;
+
+            &:has(.mat-sort-header) {
+                display: block;
+            }
+        }
+
+        .mat-mdc-header-row {
+            display: flex;
+            gap: 8px;
+            height: auto;
+            margin-bottom: 12px;
+            padding: 2px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .mat-mdc-header-cell {
+            display: none;
+
+            &.mat-sort-header {
+                display: flex;
+                flex: none;
+                align-items: center;
+                position: static !important;
+                min-height: 40px;
+                padding: 0 6px 0 14px;
+                border: 1px solid $line;
+                border-radius: 20px;
+                background-color: $surface;
+            }
+
+            &[aria-sort='ascending'],
+            &[aria-sort='descending'] {
+                color: $th-magenta;
+                border-color: currentcolor;
+            }
+        }
+
+        tbody {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+            gap: 12px;
+        }
+
+        .mat-mdc-row:has(> .lwm-card-corner) > .lwm-card-title {
+            padding-right: 56px;
+        }
+
+        .mat-mdc-row {
+            container: lwm-card / inline-size;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            height: auto;
+            padding: 12px 16px;
+            border: 1px solid $line;
+            border-radius: $lwm-border-radius;
+            background-color: $surface;
+        }
+
+        .mat-mdc-cell {
+            display: block;
+            min-height: 32px;
+            padding: 6px 0;
+            border: 0;
+            overflow-wrap: anywhere;
+
+            // Both the label and the value contribute to the height of the cell.
+            &:where([data-label]:not(.lwm-card-title, .lwm-card-corner)) {
+                display: grid;
+                grid-template-columns: 42% minmax(0, 1fr);
+                column-gap: 2%;
+
+                &::before {
+                    content: attr(data-label);
+                    font-size: 0.8125rem;
+                    color: $muted-text;
+                    hyphens: auto;
+                }
+
+                > p {
+                    grid-column: 2;
+                }
+
+                &:has(mat-button-toggle-group, mat-form-field) {
+                    align-items: center;
+                }
+
+                @container lwm-card (width < 20rem) {
+                    &:has(mat-button-toggle-group, mat-chip-set) {
+                        grid-template-columns: minmax(0, 1fr);
+                        row-gap: 4px;
+                    }
+                }
+            }
+
+            &:empty,
+            &:has(> :only-child:empty) {
+                display: none;
+            }
+
+            &.lwm-card-title {
+                order: -1;
+                padding: 0 0 8px;
+                font-size: 1rem;
+                font-weight: 500;
+            }
+
+            &.lwm-card-corner {
+                position: absolute;
+                top: 12px;
+                right: 16px;
+                min-height: 0;
+                padding: 0;
+                color: $muted-text;
+            }
+
+            &.mat-column-action {
+                margin-top: auto;
+                padding: 8px 0 0;
+
+                &:not(:has(button)) {
+                    display: none;
+                }
+            }
+        }
+    }
+
+    // Touch has no tooltips, so the cards spell out what each icon does.
+    .mat-mdc-cell:not(mat-dialog-content *) .lwm-actions {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(4.75rem, 1fr));
+        gap: 4px;
+        padding-top: 8px;
+        border-top: 1px solid $line;
+
+        .mat-mdc-icon-button.mat-mdc-button-base {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            width: auto;
+            height: auto;
+            min-height: 56px;
+            padding: 6px 2px;
+            border-radius: $lwm-border-radius;
+        }
+
+        @container lwm-card (width >= 16rem) {
+            &:not(:has(> :nth-child(3))) .mat-mdc-icon-button.mat-mdc-button-base {
+                flex-direction: row;
+                justify-content: center;
+                gap: 8px;
+                min-height: 48px;
+
+                mat-icon {
+                    flex: none;
+                }
+            }
+        }
+
+        .lwm-action-label {
+            position: static;
+            width: auto;
+            height: auto;
+            overflow: visible;
+            clip-path: none;
+            color: $lwm-font-color;
+            font-size: 0.8125rem;
+            line-height: 1.2;
+            white-space: normal;
+            hyphens: auto;
+        }
+    }
+}

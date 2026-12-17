@@ -37,8 +37,7 @@ import {formatUser} from '../utils/component.utils'
 import {FormInputOption} from '../shared-dialogs/forms/form.input.option'
 import {isRole, isUser} from '../utils/type.check.utils'
 import {AsyncPipe} from '@angular/common'
-import {MatIcon} from '@angular/material/icon'
-import {MatTooltip} from '@angular/material/tooltip'
+import {TableActionButtonComponent} from '../table-action-button/table-action-button.component'
 import {MatButton} from '@angular/material/button'
 import {MatOption} from '@angular/material/core'
 import {MatAutocompleteTrigger, MatAutocomplete} from '@angular/material/autocomplete'
@@ -71,8 +70,7 @@ import {MatCard, MatCardContent, MatCardActions} from '@angular/material/card'
         MatHeaderCell,
         MatCellDef,
         MatCell,
-        MatTooltip,
-        MatIcon,
+        TableActionButtonComponent,
         MatHeaderRowDef,
         MatHeaderRow,
         MatRowDef,

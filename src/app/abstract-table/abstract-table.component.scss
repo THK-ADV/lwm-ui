@@ -1,25 +1,3 @@
-@use "../../lwm.vars" as *;
-
-.abstractTableMainTitle {
-  h1 {
-    display: inline;
-  }
-
-  span button {
-    float: right;
-  }
-
-  margin: 20px 0 40px 0;
-}
-
-table {
-  button {
-    margin: $small-spacing;
-  }
-}
-
 th.mat-sort-header-sorted {
-  color: black;
+    color: black;
 }
-
-

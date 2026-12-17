@@ -1,26 +1,22 @@
-<h1 mat-dialog-title>{{title}}</h1>
+<h1 mat-dialog-title>{{ title }}</h1>
 
 <div class="modalContainer">
-
     <mat-dialog-content>
         <mat-card [formGroup]="authGroup">
             <mat-card-content>
-
                 @for (d of inputs; track d) {
                     <mat-form-field color="primary">
-                        <mat-label>{{d.label}}</mat-label>
-                        <input type="text" matInput
-                            [formControlName]="d.data.controlName" [matAutocomplete]="auto">
+                        <mat-label>{{ d.label }}</mat-label>
+                        <input type="text" matInput [formControlName]="d.data.controlName" [matAutocomplete]="auto" />
                         <mat-autocomplete #auto="matAutocomplete" [displayWith]="d.data.displayFn">
                             @for (option of d.data.filteredOptions | async; track option.id) {
                                 <mat-option [value]="option">
-                                    {{d.data.displayFn(option)}}
+                                    {{ d.data.displayFn(option) }}
                                 </mat-option>
                             }
                         </mat-autocomplete>
                         @if (d.data.hasError()) {
-                            <mat-error>{{d.data.getErrorMessage()}}
-                            </mat-error>
+                            <mat-error>{{ d.data.getErrorMessage() }} </mat-error>
                         }
                     </mat-form-field>
                 }
@@ -34,28 +30,25 @@
     </mat-dialog-content>
 
     @if (authorities().length) {
-        <h2 mat-dialog-title>Mitarbeiter ({{employeeCount()}}) und Hilfskräfte ({{studentCount()}})</h2>
+        <h2 mat-dialog-title>Mitarbeiter ({{ employeeCount() }}) und Hilfskräfte ({{ studentCount() }})</h2>
         <mat-dialog-content>
             <table mat-table [dataSource]="authorities()">
                 <ng-container matColumnDef="user">
                     <th mat-header-cell *matHeaderCellDef>Nutzer</th>
-                    <td mat-cell *matCellDef="let auth">{{display(auth.user)}}</td>
+                    <td mat-cell *matCellDef="let auth">{{ display(auth.user) }}</td>
                 </ng-container>
                 <ng-container matColumnDef="role">
                     <th mat-header-cell *matHeaderCellDef>Rolle</th>
-                    <td mat-cell *matCellDef="let auth">{{auth.role.label}}</td>
+                    <td mat-cell *matCellDef="let auth">{{ auth.role.label }}</td>
                 </ng-container>
                 <ng-container matColumnDef="action">
                     <th mat-header-cell *matHeaderCellDef></th>
                     <td mat-cell *matCellDef="let element" (click)="$event.stopPropagation()">
-                        <button mat-stroked-button color="warn" (click)="onDelete(element)" matTooltip="Löschen"
-                            matTooltipPosition="right">
-                            <mat-icon>delete</mat-icon>
-                        </button>
+                        <lwm-table-action-button [actions]="['delete']" (performAction)="onDelete(element)" />
                     </td>
                 </ng-container>
                 <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-                <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+                <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
             </table>
         </mat-dialog-content>
     }

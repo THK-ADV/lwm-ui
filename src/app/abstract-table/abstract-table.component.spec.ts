@@ -13,7 +13,8 @@ it('sorts incoming rows and resets the page on filtering', async () => {
     await fixture.whenStable()
     fixture.componentRef.setInput('rows', [{name: 'Zoe'}, {name: 'Ada'}])
     await fixture.whenStable()
-    const names = () => Array.from(fixture.nativeElement.querySelectorAll('td'), (cell: HTMLElement) => cell.textContent.trim())
+    const names = () =>
+        Array.from(fixture.nativeElement.querySelectorAll('td'), (cell: HTMLElement) => cell.textContent.trim())
     expect(names()).toEqual(['Ada', 'Zoe'])
     const paginator = fixture.componentInstance.paginator()
     paginator.pageIndex = 1
@@ -38,4 +39,31 @@ it('discards late responses when the list source changes and keeps local edits',
     rows.remove({id: 'current'})
     first.next([{id: 'late'}])
     expect(rows.values()).toEqual([{id: 'created'}])
+})
+
+it('names the column of each value and offers only permitted actions', async () => {
+    const fixture = TestBed.createComponent(AbstractTableComponent)
+    fixture.componentRef.setInput('columns', [
+        {attr: 'name', title: 'Name'},
+        {attr: 'size', title: 'Größe'},
+        {attr: 'note', title: 'Notiz'}
+    ])
+    fixture.componentRef.setInput('sort', {active: 'name', direction: 'asc'})
+    fixture.componentRef.setInput('canEdit', true)
+    fixture.componentRef.setInput('canDelete', false)
+    fixture.componentRef.setInput('rows', [{name: 'Ada', size: 3, note: ''}])
+    const edited: unknown[] = []
+    fixture.componentInstance.editEmitter.subscribe(row => edited.push(row))
+    await fixture.whenStable()
+
+    const root: HTMLElement = fixture.nativeElement
+    expect(root.querySelector('.lwm-card-title')!.textContent.trim()).toBe('Ada')
+    expect(root.querySelector('[data-label="Größe"]')!.textContent.trim()).toBe('3')
+    expect(root.querySelector('[data-label="Notiz"]:empty')).toBeTruthy()
+    const buttons = root.querySelectorAll<HTMLElement>('td button')
+    expect(Array.from(buttons, button => button.querySelector('.lwm-action-label')!.textContent)).toEqual([
+        'Bearbeiten'
+    ])
+    buttons[0].click()
+    expect(edited).toEqual([{name: 'Ada', size: 3, note: ''}])
 })

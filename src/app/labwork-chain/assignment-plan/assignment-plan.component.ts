@@ -15,9 +15,7 @@ import {
 } from '@angular/material/table'
 import {TableHeaderColumn} from '../../abstract-crud/abstract-crud.component'
 import {ActionType, AbstractHeaderComponent} from '../../abstract-header/abstract-header.component'
-import {MatIcon} from '@angular/material/icon'
-import {MatTooltip} from '@angular/material/tooltip'
-import {MatButton} from '@angular/material/button'
+import {TableActionButtonComponent} from '../../table-action-button/table-action-button.component'
 import {MatChipSet, MatChip} from '@angular/material/chips'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {map, Observable, switchMap} from 'rxjs'
@@ -43,9 +41,7 @@ import {AssignmentEntryTakeoverDialogComponent} from './takeover-dialog/assignme
         MatCell,
         MatChipSet,
         MatChip,
-        MatButton,
-        MatTooltip,
-        MatIcon,
+        TableActionButtonComponent,
         MatHeaderRowDef,
         MatHeaderRow,
         MatRowDef,

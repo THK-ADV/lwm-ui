@@ -19,7 +19,7 @@ import {openDialogFromPayload} from '../shared-dialogs/dialog-open-combinator'
 import {UserContext} from '../security/user-context'
 import {AbstractHeaderComponent} from '../abstract-header/abstract-header.component'
 import {LabworkSemesterDirective} from './labwork-semester.directive'
-import {MatIcon} from '@angular/material/icon'
+import {MatButton} from '@angular/material/button'
 import {MatSort, MatSortHeader} from '@angular/material/sort'
 import {MatTableModule} from '@angular/material/table'
 import {TableActionButtonComponent} from '../table-action-button/table-action-button.component'
@@ -38,7 +38,7 @@ import {CourseDetailComponent} from '../course-detail/course-detail.component'
         MatTableModule,
         MatSort,
         MatSortHeader,
-        MatIcon,
+        MatButton,
         TableActionButtonComponent
     ]
 })
