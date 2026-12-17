@@ -1,7 +1,5 @@
 @if (dashboard(); as dashboard) {
-    <div class="jumbotron">
-        <h1>{{ dashboard.semester.label }}</h1>
-    </div>
+    <h1>{{ dashboard.semester.label }}</h1>
     <lwm-application-list
         [labworks]="dashboard.labworks"
         [apps]="dashboard.labworkApplications"

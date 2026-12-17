@@ -4,7 +4,14 @@ import {FullCalendarComponent, FullCalendarModule} from '@fullcalendar/angular'
 import {CalendarOptions, EventInput} from '@fullcalendar/core'
 import {DashboardReportCard, DashboardSchedule, DashboardSemester} from '../../models/dashboard.model'
 import {calendarRange, TimeRange} from '../../models/time.model'
-import {calendarPlugins} from '../../utils/calendar-plugins'
+import {injectPhone} from '../../utils/breakpoints'
+import {
+    calendarPlugins,
+    noEventsText,
+    phoneCalendar,
+    syncCalendarView,
+    wideCalendar
+} from '../../utils/calendar-plugins'
 import {whiteColor} from '../../utils/colors'
 import {colorForCourse} from '../../utils/course-colors'
 
@@ -52,7 +59,8 @@ export class DashboardCalendarComponent {
     private readonly route = inject(ActivatedRoute)
     private readonly router = inject(Router)
     private readonly calendar = viewChild.required(FullCalendarComponent)
-    private readonly view = signal<CalendarView>('month')
+    private readonly phone = injectPhone()
+    private readonly view = signal<CalendarView>(this.phone() ? 'list' : 'month')
 
     readonly semester = input.required<DashboardSemester>()
     readonly schedules = input.required<DashboardSchedule[]>()
@@ -61,13 +69,15 @@ export class DashboardCalendarComponent {
 
     private readonly events = computed(() => {
         const view = this.view()
+        // A day of the month view is too narrow on phones for more than the course.
+        const short = view === 'month' && this.phone()
         return [
             ...this.reportCards().flatMap(card =>
                 card.entries.map(entry =>
                     calendarEvent(
                         entry,
                         card.course.id,
-                        reportCardTitle(view, card, entry),
+                        short ? card.course.abbreviation : reportCardTitle(view, card, entry),
                         `reportCards/labworks/${card.id}/students/${this.studentId()}`
                     )
                 )
@@ -77,7 +87,7 @@ export class DashboardCalendarComponent {
                     calendarEvent(
                         entry,
                         schedule.course.id,
-                        scheduleTitle(view, schedule, entry),
+                        short ? schedule.course.abbreviation : scheduleTitle(view, schedule, entry),
                         `courses/${schedule.course.id}/scheduleEntries/${entry.id}`
                     )
                 )
@@ -88,19 +98,17 @@ export class DashboardCalendarComponent {
     // Keep FullCalendar's configuration stable when only the events change.
     private readonly options: CalendarOptions = {
         plugins: calendarPlugins,
-        initialView: 'dayGridMonth',
+        initialView: this.phone() ? 'listMonth' : 'dayGridMonth',
         locale: 'de',
-        editable: true,
         weekends: false,
         firstDay: 1,
-        weekNumbers: true,
+        noEventsText,
         headerToolbar: {left: 'month list today', center: 'title', right: 'prev next'},
-        dayHeaderFormat: {weekday: 'long'},
         eventTimeFormat: {hour: '2-digit', minute: '2-digit', omitZeroMinute: false, meridiem: false},
         customButtons: {
             today: {text: 'Heute', click: () => this.calendar().getApi().today()},
-            month: {text: 'Monat', click: () => this.changeView('month')},
-            list: {text: 'Liste', click: () => this.changeView('list')}
+            month: {text: 'Monat', click: () => this.view.set('month')},
+            list: {text: 'Liste', click: () => this.view.set('list')}
         },
         eventClick: ({event}) => void this.router.navigate([event.extendedProps.path], {relativeTo: this.route})
     }
@@ -111,14 +119,12 @@ export class DashboardCalendarComponent {
     })
     readonly calendarOptions = computed<CalendarOptions>(() => ({
         ...this.options,
+        ...(this.phone() ? phoneCalendar : wideCalendar),
         validRange: this.validRange(),
         events: this.events()
     }))
 
-    private changeView(view: CalendarView) {
-        this.view.set(view)
-        this.calendar()
-            .getApi()
-            .changeView(view === 'month' ? 'dayGridMonth' : 'listWeek')
+    constructor() {
+        syncCalendarView(this.calendar, this.view, this.phone)
     }
 }

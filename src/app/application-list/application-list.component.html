@@ -3,26 +3,28 @@
 @if (!hasSubscribableLabworks()) {
     <p>Es stehen aktuell keine Praktika zur Anmeldung bereit!</p>
 } @else {
-    <div class="application-card-list">
+    <div class="cards">
         @for (card of cards(); track card.labwork.id) {
             @let labwork = card.labwork;
-            <div class="application-card-container">
-                <div class="application-card-header">
-                    <div class="application-card-title">{{labwork.label}}</div>
-                    <div class="application-card-subtitle">
-                        @if (card.app) {
-                            Angemeldet seit: {{card.timestamp}}
-                        }
-                    </div>
-                </div>
-                <div class="application-card-content">
-                    <p>{{labwork.description}}</p>
-                </div>
-                <div class="application-card-actions">
+            <section class="lwm-surface">
+                <h3>{{ labwork.label }}</h3>
+                @if (card.app) {
+                    <p class="applied">Angemeldet seit: {{ card.timestamp }}</p>
+                }
+                <p class="description">{{ labwork.description }}</p>
+                <div class="actions">
                     @if (labwork.subscribable) {
                         @if (card.app) {
-                            <button mat-flat-button color="accent" (click)="openApplication(labwork, card.app)">Bearbeiten</button>
-                            <button mat-flat-button color="warn" (click)="revokeApplication(card.app, labwork.label, card.timestamp)">Abmelden</button>
+                            <button
+                                mat-stroked-button
+                                color="warn"
+                                (click)="revokeApplication(card.app, labwork.label, card.timestamp)"
+                            >
+                                Abmelden
+                            </button>
+                            <button mat-flat-button color="accent" (click)="openApplication(labwork, card.app)">
+                                Bearbeiten
+                            </button>
                         } @else {
                             <button mat-flat-button color="primary" (click)="openApplication(labwork)">Anmelden</button>
                         }
@@ -30,7 +32,7 @@
                         <button mat-flat-button disabled>Warten auf Notenhefte...</button>
                     }
                 </div>
-            </div>
+            </section>
         }
     </div>
 }

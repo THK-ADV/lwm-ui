@@ -1,6 +1,10 @@
+import {BreakpointObserver} from '@angular/cdk/layout'
 import {TestBed} from '@angular/core/testing'
+import {By} from '@angular/platform-browser'
 import {ActivatedRoute, Router} from '@angular/router'
+import {FullCalendarComponent} from '@fullcalendar/angular'
 import {EventInput} from '@fullcalendar/core'
+import {BehaviorSubject, Observable, of} from 'rxjs'
 import {vi} from 'vitest'
 import {DashboardReportCard, DashboardSchedule} from '../../models/dashboard.model'
 import {Time} from '../../models/time.model'
@@ -26,10 +30,11 @@ const schedule: DashboardSchedule = {
 }
 const semester = {label: 'WS', start: '2026-09-01', end: '2027-02-28'}
 
-async function create() {
+async function create(media: Observable<{matches: boolean}> = of({matches: false})) {
     TestBed.configureTestingModule({
         providers: [
             {provide: ActivatedRoute, useValue: {}},
+            {provide: BreakpointObserver, useValue: {observe: () => media}},
             {provide: Router, useValue: {navigate: vi.fn()}}
         ]
     })
@@ -73,4 +78,43 @@ it('changes only the events when entries of the same semester are reloaded', asy
     const after = fixture.componentInstance.calendarOptions()
     const changed = (Object.keys(after) as (keyof typeof after)[]).filter(key => after[key] !== before[key])
     expect(changed).toEqual(['events'])
+})
+
+it('starts with the list on phones and names only the course in the month', async () => {
+    const fixture = await create(of({matches: true}))
+    const titles = () => (fixture.componentInstance.calendarOptions().events as EventInput[]).map(event => event.title)
+    expect(fixture.nativeElement.querySelector('.fc-listMonth-view')).toBeTruthy()
+    expect(titles()[0]).toBe('#2 AP in R1: Sorting Gruppe G')
+
+    fixture.nativeElement.querySelector('.fc-month-button').click()
+    await fixture.whenStable()
+    expect(fixture.nativeElement.querySelector('.fc-dayGridMonth-view')).toBeTruthy()
+    expect(titles()).toEqual(['A', 'A', 'B'])
+})
+
+it('adapts the selected list to rotation while preserving the date and an explicit month choice', async () => {
+    const media = new BehaviorSubject({matches: false})
+    const fixture = await create(media)
+    const calendar = fixture.debugElement
+        .query(By.directive(FullCalendarComponent))
+        .injector.get(FullCalendarComponent)
+        .getApi()
+    const rotate = async (matches: boolean) => {
+        media.next({matches})
+        await fixture.whenStable()
+    }
+    fixture.nativeElement.querySelector('.fc-list-button').click()
+    await fixture.whenStable()
+    expect(calendar.view.type).toBe('listWeek')
+    const date = new Date(2026, 10, 18)
+    calendar.gotoDate(date)
+    await rotate(true)
+    expect(calendar.view.type).toBe('listMonth')
+    expect(calendar.getDate()).toEqual(date)
+    await rotate(false)
+    expect(calendar.view.type).toBe('listWeek')
+    expect(calendar.getDate()).toEqual(date)
+    fixture.nativeElement.querySelector('.fc-month-button').click()
+    await rotate(true)
+    expect(calendar.view.type).toBe('dayGridMonth')
 })
