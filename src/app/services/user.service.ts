@@ -18,7 +18,7 @@ export interface UserOverview extends User {
 
 export interface BuddyResult {
     type: string
-    buddy: User
+    buddy: Buddy | null
     message: string
 }
 
