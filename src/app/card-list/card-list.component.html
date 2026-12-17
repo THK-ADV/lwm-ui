@@ -1,29 +1,27 @@
-<div class="lwm-card-list">
-    @for (card of cards(); track card) {
-        <div class="lwm-card-container">
-            <div class="lwm-card-header">
-                <div class="lwm-card-title">
-                    <span>{{cardTitle()(card.value)}}</span>
-                    @if (canEdit()()) {
-                        <button mat-flat-button color="primary" (click)="onEdit()(card.value)"
-                            matTooltip="Bearbeiten" matTooltipPosition="left">
-                            <mat-icon>edit</mat-icon>
-                        </button>
-                    }
-                </div>
-            </div>
-            <div class="lwm-card-content">
-                <mat-list>
-                    @for (entry of card.entries; track entry) {
-                        <mat-list-item>
-                            <p mat-line (click)="onEntryClick.emit(entry)">
-                                <span>{{leftEntryLabel()(entry)}}</span>
-                                <span>{{rightEntryLabel()(entry)}}</span>
-                            </p>
-                        </mat-list-item>
-                    }
-                </mat-list>
-            </div>
-        </div>
-    }
-</div>
+@for (card of cards(); track card) {
+    <section class="lwm-surface">
+        <header>
+            <h2>{{ cardTitle()(card.value) }}</h2>
+            @if (canEdit()()) {
+                <button
+                    mat-icon-button
+                    color="primary"
+                    aria-label="Bearbeiten"
+                    (click)="onEdit()(card.value)"
+                    matTooltip="Bearbeiten"
+                    matTooltipPosition="left"
+                >
+                    <mat-icon>edit</mat-icon>
+                </button>
+            }
+        </header>
+        <ul>
+            @for (entry of card.entries; track entry) {
+                <li>
+                    <span>{{ leftEntryLabel()(entry) }}</span>
+                    <span>{{ rightEntryLabel()(entry) }}</span>
+                </li>
+            }
+        </ul>
+    </section>
+}

@@ -1,12 +1,34 @@
-@use "../../lwm.vars" as *;
+@use '../../lwm.vars' as *;
 
-.abstractTableMainTitle {
-  h1 {
-    display: inline;
-  }
-  span button{
-    float: right;
-    margin-left: $small-spacing;
-  }
-  margin: 20px 0 40px 0;
+:host {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+    margin-bottom: 24px;
+}
+
+h1 {
+    margin: 0;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-left: auto;
+}
+
+@include phone {
+    .actions {
+        width: 100%;
+    }
+
+    button {
+        flex: 1 1 auto;
+        height: auto;
+        min-height: 44px;
+        padding-block: 8px;
+    }
 }

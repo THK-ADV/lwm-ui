@@ -1,63 +1,44 @@
-@use "../../lwm.vars" as *;
+@use '../../lwm.vars' as *;
 
-.lwm-card-list {
-  display: -webkit-box;
-  display: -ms-flexbox;
-  display: flex;
-  -webkit-box-orient: horizontal;
-  -webkit-box-direction: normal;
-  -ms-flex-direction: row;
-  flex-direction: row;
-  -ms-flex-wrap: wrap;
-  flex-wrap: wrap;
+:host {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+    align-items: start;
+    gap: 16px;
+}
 
-  .lwm-card-container {
-    -webkit-box-pack: start;
-    -ms-flex-pack: start;
-    justify-content: flex-start;
-    margin: 0 $med-spacing $med-spacing 0;
-    width: 400px;
-    border-radius: $lwm-border-radius;
-    border: 1px solid $light-bordercolor;
+header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 56px;
+    padding: 0 4px 0 16px;
+    border-bottom: 1px solid $line;
+}
 
-    .lwm-card-header {
-      background-color: $heading-background;
-      padding: $low-spacing;
-      border-bottom: 1px solid $light-bordercolor;
-      font-weight: 600;
+h2 {
+    margin: 0;
+    font-size: 1rem;
+}
 
-      .lwm-card-title {
-        display: -webkit-box;
-        display: -ms-flexbox;
-        display: flex;
-        -webkit-box-align: center;
-        -ms-flex-align: center;
-        align-items: center;
-        -webkit-box-pack: justify;
-        -ms-flex-pack: justify;
-        justify-content: space-between;
-      }
+ul {
+    margin: 0;
+    padding: 4px 16px;
+    list-style: none;
+}
+
+li {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 8px 0;
+
+    :first-child {
+        min-width: 0;
+        overflow-wrap: anywhere;
     }
 
-    .lwm-card-content {
-      // MDC list: restore the legacy layout (no bottom list padding)
-      .mat-mdc-list-base {
-        padding-bottom: 0;
-      }
-
-      .mat-mdc-list-item p{
-        margin: 0; // legacy [mat-line] reset bootstrap's p margin, the MDC list does not
-        display: -webkit-box;
-        display: -ms-flexbox;
-        display: flex;
-        -webkit-box-pack: justify;
-        -ms-flex-pack: justify;
-        justify-content: space-between;
-      }
-
-      .mat-mdc-list-item:hover {
-        background-color: $hover-color;
-      }
+    + li {
+        border-top: 1px solid $line;
     }
-  }
 }

@@ -1,36 +1,20 @@
-<div class="courseDetailCard">
-    <h1>{{course().label}}</h1>
-
-    <div class="detailHeader">
-        <div class="courseInfo detailHeaderInfo">
-            <div class="infoBubble">{{course().abbreviation}}</div>
-        </div>
-        <div class="lecturerInfo detailHeaderInfo">
-            <div class="infoBubble">{{getInitials_()}}</div>
-            <div class="infoContent">
-                <div class="infoText hidden-xs hidden-sm">{{course().lecturer.lastname}}, {{course().lecturer.firstname}}
-                </div>
-                <div class="infoEmail"><a href="mailto:{{course().lecturer.email}}"><span
-                class=" glyphicon glyphicon-envelope"></span> <span
-            class="hidden-xs hidden-sm">Kontakt</span></a></div>
-        </div>
+<header>
+    <span class="abbreviation" aria-hidden="true">{{ course().abbreviation }}</span>
+    <div>
+        <h1>{{ course().label }}</h1>
+        <p>
+            Fachsemester {{ course().semesterIndex }}, {{ course().lecturer.firstname }}
+            {{ course().lecturer.lastname }}
+        </p>
+        <a href="mailto:{{ course().lecturer.email }}">{{ course().lecturer.email }}</a>
     </div>
-</div>
+</header>
 
-<div class="courseDescBox">
-    <div class="descHeader">Beschreibung</div>
-    <div class="descContent">{{course().description}}</div>
-    <div class="descFooter">
-        <span>Fachsemester {{course().semesterIndex}}</span>
-        @if (hasPermission()) {
-            <div>
-                <button mat-stroked-button color="accent" (click)="editAuthorities()">Kursberechtigungen
-                </button>
-                <button mat-stroked-button color="primary" (click)="onEdit()">Bearbeiten
-                </button>
-            </div>
-        }
+<p class="description">{{ course().description }}</p>
+
+@if (hasPermission()) {
+    <div class="actions">
+        <button mat-stroked-button color="primary" (click)="onEdit()">Bearbeiten</button>
+        <button mat-stroked-button color="accent" (click)="editAuthorities()">Kursberechtigungen</button>
     </div>
-</div>
-
-</div>
+}

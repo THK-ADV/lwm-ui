@@ -1,5 +1,4 @@
-import {MediaMatcher} from '@angular/cdk/layout'
-import {Component, DestroyRef, Signal, computed, inject, input, signal} from '@angular/core'
+import {Component, DestroyRef, computed, inject, input, viewChild} from '@angular/core'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {from} from 'rxjs'
 import {AuthorityAtom} from '../models/authority.model'
@@ -8,16 +7,24 @@ import {User} from '../models/user.model'
 import Keycloak from 'keycloak-js'
 import {getInitials} from '../utils/component.utils'
 import {isAdmin} from '../utils/role-checker'
-import {Router, RouterLink, RouterLinkActive} from '@angular/router'
+import {
+    NavigationEnd,
+    NavigationSkipped,
+    NavigationSkippedCode,
+    Router,
+    RouterLink,
+    RouterLinkActive
+} from '@angular/router'
 import {partition} from '../utils/functions'
 import {switchMap} from 'rxjs/operators'
 import {MiscLink, standardMiscLinks} from './misc-links'
-import {MatNavList, MatListSubheaderCssMatStyler, MatListItem} from '@angular/material/list'
+import {MatNavList, MatListItem} from '@angular/material/list'
 import {MatSidenavContainer, MatSidenav, MatSidenavContent} from '@angular/material/sidenav'
 import {SearchComponent} from '../search/search.component'
 import {MatIcon} from '@angular/material/icon'
 import {MatIconButton} from '@angular/material/button'
 import {MatToolbar} from '@angular/material/toolbar'
+import {injectNarrow} from '../utils/breakpoints'
 
 type ModuleAuthority = AuthorityAtom & Required<Pick<AuthorityAtom, 'course'>>
 
@@ -36,7 +43,6 @@ const isModuleAuthority = (a: AuthorityAtom): a is ModuleAuthority => a.course !
         MatSidenav,
         RouterLink,
         MatNavList,
-        MatListSubheaderCssMatStyler,
         MatListItem,
         RouterLinkActive,
         MatSidenavContent
@@ -66,16 +72,19 @@ export class NavComponent {
     readonly isAdmin = computed(() => isAdmin(this.partitionedAuthorities()[0]))
     readonly initials = computed(() => getInitials(this.user()))
 
-    readonly isMobile: Signal<boolean>
+    protected readonly narrow = injectNarrow()
+    private readonly sidenav = viewChild(MatSidenav)
+    private readonly content = viewChild(MatSidenavContent)
 
     constructor() {
-        const mobileQuery = inject(MediaMatcher).matchMedia('(max-width: 600px)')
-        const isMobile = signal(mobileQuery.matches)
-        const mobileQueryListener = () => isMobile.set(mobileQuery.matches)
-        mobileQuery.addListener(mobileQueryListener)
-        this.isMobile = isMobile.asReadonly()
-
-        this.destroyRef.onDestroy(() => mobileQuery.removeListener(mobileQueryListener))
+        this.router.events.pipe(takeUntilDestroyed()).subscribe(event => {
+            const samePage =
+                event instanceof NavigationSkipped && event.code === NavigationSkippedCode.IgnoredSameUrlNavigation
+            if (!(event instanceof NavigationEnd) && !samePage) return
+            if (this.narrow()) void this.sidenav()?.close()
+            // The router only resets the scroll position of the window.
+            if (!samePage) this.content()?.scrollTo({top: 0})
+        })
     }
 
     logout = (): void => {

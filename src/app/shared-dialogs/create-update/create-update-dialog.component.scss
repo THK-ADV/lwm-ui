@@ -1,6 +1,11 @@
 .lwmDatepicker {
-  display: flex;
-  flex-direction: row;
-  justify-content: flex-start;
-  align-items: flex-end;
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: center;
+
+    // The button is taller than the line of text and would stretch the field.
+    mat-datepicker-toggle {
+        margin: -12px -8px -12px 0;
+    }
 }

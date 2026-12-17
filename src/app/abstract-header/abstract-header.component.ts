@@ -1,7 +1,6 @@
 import {Component, input, output} from '@angular/core'
 import {actions, LWMActionType} from '../table-action-button/lwm-actions'
 import {MatIcon} from '@angular/material/icon'
-import {MatTooltip} from '@angular/material/tooltip'
 import {MatButton} from '@angular/material/button'
 
 export interface ActionType {
@@ -13,7 +12,7 @@ export interface ActionType {
     selector: 'lwm-abstract-header',
     templateUrl: './abstract-header.component.html',
     styleUrls: ['./abstract-header.component.scss'],
-    imports: [MatButton, MatTooltip, MatIcon]
+    imports: [MatButton, MatIcon]
 })
 export class AbstractHeaderComponent {
     readonly headerTitle = input.required<string>()
