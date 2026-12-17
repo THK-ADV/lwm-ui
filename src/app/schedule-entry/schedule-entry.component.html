@@ -1,10 +1,10 @@
 @if (view(); as model) {
     <div class="jumbotron">
-        <h1>{{model.title}}</h1>
+        <h1>{{ model.title }}</h1>
         <dl>
             @for (detail of model.details; track detail[0]) {
-                <dt>{{detail[0]}}:</dt>
-                <dd>{{detail[1]}}</dd>
+                <dt>{{ detail[0] }}:</dt>
+                <dd>{{ detail[1] }}</dd>
             }
         </dl>
     </div>
@@ -13,54 +13,76 @@
         <table mat-table [dataSource]="model.rows">
             @for (column of model.columns; track column.attr) {
                 <ng-container [matColumnDef]="column.attr">
-                    <th mat-header-cell *matHeaderCellDef>{{column.title}}</th>
-                    <td mat-cell *matCellDef="let row; let index = index" (mousedown)="onMouseDown($event)"
-                        (click)="onClick($event, row.entry.student.id)">
+                    <th mat-header-cell *matHeaderCellDef>{{ column.title }}</th>
+                    <td
+                        mat-cell
+                        *matCellDef="let row; let index = index"
+                        (mousedown)="onMouseDown($event)"
+                        (click)="onClick($event, row.entry.student.id)"
+                    >
                         @let removed = row.moved === 'out';
                         @switch (column.attr) {
                             @case ('index') {
                                 <span class="text-with-icon">
-                                    {{index + 1}}
+                                    {{ index + 1 }}
                                     @if (row.moved) {
-                                        <mat-icon [matTooltip]="removed ? 'Aus diesem Termin verschoben' : 'In diesen Termin verschoben'"
-                                                  [color]="removed ? 'warn' : 'primary'">
-                                            {{removed ? 'person_remove' : 'person_add'}}
+                                        <mat-icon
+                                            [matTooltip]="
+                                                removed ? 'Aus diesem Termin verschoben' : 'In diesen Termin verschoben'
+                                            "
+                                            [color]="removed ? 'warn' : 'primary'"
+                                        >
+                                            {{ removed ? 'person_remove' : 'person_add' }}
                                         </mat-icon>
                                     }
                                 </span>
                             }
                             @case ('name') {
                                 @if (removed) {
-                                    <del class="strikethroughText">{{row.name}}</del>
+                                    <del class="strikethroughText">{{ row.name }}</del>
                                 } @else if (row.annotations) {
                                     <span class="text-with-icon">
-                                        {{row.name}}
-                                        <mat-icon matTooltip="Annotationen für Studierende" color="primary"
-                                                  [matBadge]="row.annotations" matBadgePosition="above after"
-                                                  matBadgeSize="medium" matBadgeColor="primary"
-                                                  fontSet="material-icons-outlined">message</mat-icon>
+                                        {{ row.name }}
+                                        <mat-icon
+                                            matTooltip="Annotationen für Studierende"
+                                            color="primary"
+                                            [matBadge]="row.annotations"
+                                            matBadgePosition="above after"
+                                            matBadgeSize="medium"
+                                            matBadgeColor="primary"
+                                            fontSet="material-icons-outlined"
+                                            >message</mat-icon
+                                        >
                                     </span>
                                 } @else {
-                                    {{row.name}}
+                                    {{ row.name }}
                                 }
                             }
                             @case ('systemId') {
                                 @if (removed) {
-                                    <del class="strikethroughText">{{row.entry.student.systemId}}</del>
+                                    <del class="strikethroughText">{{ row.entry.student.systemId }}</del>
                                 } @else {
-                                    {{row.entry.student.systemId}}
+                                    {{ row.entry.student.systemId }}
                                 }
                             }
                             @case ('Bonus') {
                                 @if (!removed) {
-                                    <lwm-entry-type-bonus-field [entry]="row.entry" [attr]="column.attr"
-                                        [canApprove]="true" (click)="$event.stopPropagation()" />
+                                    <lwm-entry-type-bonus-field
+                                        [entry]="row.entry"
+                                        [attr]="column.attr"
+                                        [canApprove]="row.entry.student.id !== currentUser()?.id"
+                                        (click)="$event.stopPropagation()"
+                                    />
                                 }
                             }
                             @default {
                                 @if (!removed) {
-                                    <lwm-ternary-entry-type-toggle [entry]="row.entry" [attr]="column.attr"
-                                        [canApprove]="true" (click)="$event.stopPropagation()" />
+                                    <lwm-ternary-entry-type-toggle
+                                        [entry]="row.entry"
+                                        [attr]="column.attr"
+                                        [canApprove]="row.entry.student.id !== currentUser()?.id"
+                                        (click)="$event.stopPropagation()"
+                                    />
                                 }
                             }
                         }

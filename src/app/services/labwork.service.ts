@@ -2,7 +2,7 @@ import {Injectable, inject} from '@angular/core'
 import {HttpService} from './http.service'
 import {Observable} from 'rxjs'
 import {HttpParams} from '@angular/common/http'
-import {Labwork, LabworkAtom, LabworkAtomJSON, LabworkProtocol} from '../models/labwork.model'
+import {LabworkAtom, LabworkAtomJSON, LabworkProtocol} from '../models/labwork.model'
 import {makePath} from '../utils/component.utils'
 import {map} from 'rxjs/operators'
 import {mapLabworkJSON} from '../utils/http-utils'
@@ -29,9 +29,6 @@ export class LabworkService {
         this.http
             .getAll<LabworkAtomJSON & ApplicationCount>(makePath(this.path, courseId), this.withSemester(semester))
             .pipe(map(rows => rows.map(row => ({...mapLabworkJSON(row), applications: row.applications}))))
-
-    delete = (courseId: string, id: string): Observable<Labwork> =>
-        this.http.deleteById(makePath(this.path, courseId), id)
 
     update = (courseId: string, labwork: LabworkProtocol, id: string): Observable<LabworkAtom> =>
         this.http

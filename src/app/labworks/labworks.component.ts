@@ -8,15 +8,14 @@ import {CourseService} from '../services/course.service'
 import {SemesterService} from '../services/semester.service'
 import {Semester} from '../models/semester.model'
 import {MatDialog} from '@angular/material/dialog'
-import {DeleteDialogComponent} from '../shared-dialogs/delete/delete-dialog.component'
 import {LabworkService, LabworkWithApplications} from '../services/labwork.service'
-import {LabworkAtom, LabworkProtocol} from '../models/labwork.model'
+import {LabworkProtocol} from '../models/labwork.model'
 import {AlertService} from '../services/alert.service'
 import {dateOrderingDESC} from '../utils/functions'
 import {Degree} from '../models/degree.model'
 import {DegreeService} from '../services/degree.service'
 import {LWMActionType} from '../table-action-button/lwm-actions'
-import {openDialog, openDialogFromPayload} from '../shared-dialogs/dialog-open-combinator'
+import {openDialogFromPayload} from '../shared-dialogs/dialog-open-combinator'
 import {UserContext} from '../security/user-context'
 import {AbstractHeaderComponent} from '../abstract-header/abstract-header.component'
 import {LabworkSemesterDirective} from './labwork-semester.directive'
@@ -93,7 +92,6 @@ export class LabworksComponent {
             'reportCardEntryType'
         ]
         if (this.hasPermission()) actions.push('edit')
-        if (this.user.isAdmin()) actions.push('delete')
         return actions
     })
 
@@ -101,9 +99,6 @@ export class LabworksComponent {
         switch (action) {
             case 'edit':
                 this.openUpdateDialog(labwork)
-                break
-            case 'delete':
-                this.delete(labwork)
                 break
             case 'chain':
             case 'groups':
@@ -118,21 +113,6 @@ export class LabworksComponent {
             default:
                 break
         }
-    }
-
-    private delete = (labwork: LabworkAtom) => {
-        const dialogRef = DeleteDialogComponent.instance(this.dialog, {
-            label: `${labwork.label} - ${labwork.semester.abbreviation}`,
-            id: labwork.id
-        })
-
-        openDialog(dialogRef, id => this.labworkService.delete(labwork.course.id, id))
-            .pipe(takeUntilDestroyed(this.destroyRef))
-            .subscribe(deleted => {
-                if (this.courseId() !== labwork.course.id) return
-                this.labworks.update(rows => rows?.filter(l => l.id !== deleted.id))
-                this.alertService.reportSuccess(`Praktikum „${labwork.label}“ gelöscht.`)
-            })
     }
 
     openUpdateDialog(existing?: LabworkWithApplications) {

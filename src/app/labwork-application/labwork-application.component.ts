@@ -7,8 +7,6 @@ import {ActivatedRoute} from '@angular/router'
 import {formatUser} from '../utils/component.utils'
 import {LabworkService} from '../services/labwork.service'
 import {format} from '../utils/lwmdate-adapter'
-import {hasAnyRole} from '../utils/role-checker'
-import {UserRole} from '../models/role.model'
 import {UserContext} from '../security/user-context'
 import {LWMActionType} from '../table-action-button/lwm-actions'
 import {MatDialog} from '@angular/material/dialog'
@@ -47,7 +45,7 @@ export class LabworkApplicationComponent {
         return this.labworkApplicationService.getAllByLabwork(params.get('cid')!, params.get('lid')!)
     })
     readonly canDownloadApplicants = computed(
-        () => this.labwork.hasValue() && hasAnyRole(this.user.authorities(), UserRole.courseManager, UserRole.admin)
+        () => this.labwork.hasValue() && this.user.canManageCourse(this.labwork.value().course.id)
     )
     readonly canCreateOrUpdate = computed(() => this.canDownloadApplicants() && !this.labwork.value()?.published)
 
