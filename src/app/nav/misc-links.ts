@@ -17,6 +17,5 @@ export interface MiscLink {
 
 export const standardMiscLinks = (): MiscLink[] => [
     {label: 'Datenschutzerklärung', url: {kind: 'internal', path: 'privacy'}},
-    {label: 'Release notes', url: {kind: 'internal', path: 'release-notes'}},
-    {label: 'Issue Tracker', url: {kind: 'external', path: 'https://github.com/THK-ADV/lwm-ui/issues'}},
+    {label: 'Issue Tracker', url: {kind: 'external', path: 'https://github.com/THK-ADV/lwm-ui/issues'}}
 ]

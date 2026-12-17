@@ -13,20 +13,24 @@ const pages: Routes = [
         children: [
             {
                 path: 'reportCards/labworks/:lid/students/:sid',
-                loadComponent: () => import('./dashboard/student-dashboard/student-reportcard/student-report-card.component')
-                    .then(m => m.StudentReportCardComponent)
+                loadComponent: () =>
+                    import('./dashboard/student-dashboard/student-reportcard/student-report-card.component').then(
+                        m => m.StudentReportCardComponent
+                    )
             },
             {
                 path: 'courses/:cid/scheduleEntries/:sid',
                 resolve: {user: resolveUser},
                 runGuardsAndResolvers: 'always',
-                loadComponent: () => import('./schedule-entry/schedule-entry.component')
-                    .then(m => m.ScheduleEntryComponent)
+                loadComponent: () =>
+                    import('./schedule-entry/schedule-entry.component').then(m => m.ScheduleEntryComponent)
             },
             {
                 path: '',
-                loadComponent: () => import('./dashboard/student-dashboard/student-dashboard.component')
-                    .then(m => m.StudentDashboardComponent)
+                loadComponent: () =>
+                    import('./dashboard/student-dashboard/student-dashboard.component').then(
+                        m => m.StudentDashboardComponent
+                    )
             }
         ]
     },
@@ -60,8 +64,10 @@ const pages: Routes = [
             },
             {
                 path: '',
-                loadComponent: () => import('./dashboard/employee-dashboard/employee-dashboard.component')
-                    .then(m => m.EmployeeDashboardComponent)
+                loadComponent: () =>
+                    import('./dashboard/employee-dashboard/employee-dashboard.component').then(
+                        m => m.EmployeeDashboardComponent
+                    )
             },
             {
                 path: 'courses/:cid',
@@ -70,18 +76,22 @@ const pages: Routes = [
                 children: [
                     {
                         path: 'scheduleEntries/:sid',
-                        loadComponent: () => import('./schedule-entry/schedule-entry.component')
-                            .then(m => m.ScheduleEntryComponent)
+                        loadComponent: () =>
+                            import('./schedule-entry/schedule-entry.component').then(m => m.ScheduleEntryComponent)
                     },
                     {
                         path: 'semesters/:sid/statistics',
-                        loadComponent: () => import('./report-card-evaluation/evaluation-visualisation/evaluation-visualisation.component')
-                            .then(m => m.EvaluationVisualisationComponent)
+                        loadComponent: () =>
+                            import('./report-card-evaluation/evaluation-visualisation/evaluation-visualisation.component').then(
+                                m => m.EvaluationVisualisationComponent
+                            )
                     },
                     {
                         path: 'labworks/:lid/applications',
-                        loadComponent: () => import('./labwork-application/labwork-application.component')
-                            .then(m => m.LabworkApplicationComponent)
+                        loadComponent: () =>
+                            import('./labwork-application/labwork-application.component').then(
+                                m => m.LabworkApplicationComponent
+                            )
                     },
                     {
                         path: 'labworks/:lid/groups',
@@ -89,24 +99,29 @@ const pages: Routes = [
                     },
                     {
                         path: 'labworks/:lid/groups/:gid',
-                        loadComponent: () => import('./groups/edit/group-edit.component').then(m => m.GroupEditComponent)
+                        loadComponent: () =>
+                            import('./groups/edit/group-edit.component').then(m => m.GroupEditComponent)
                     },
                     {
                         path: 'labworks/:lid/graduates',
                         resolve: {params: courseLabworkParamResolver},
-                        loadComponent: () => import('./report-card-evaluation/report-card-evaluation.component')
-                            .then(m => m.ReportCardEvaluationComponent)
+                        loadComponent: () =>
+                            import('./report-card-evaluation/report-card-evaluation.component').then(
+                                m => m.ReportCardEvaluationComponent
+                            )
                     },
                     {
                         path: 'labworks/:lid/reportCardEntryType',
                         resolve: {params: courseLabworkParamResolver},
-                        loadComponent: () => import('./report-card-entry-type-batch-update/report-card-entry-type-batch-update.component')
-                            .then(m => m.ReportCardEntryTypeBatchUpdateComponent)
+                        loadComponent: () =>
+                            import('./report-card-entry-type-batch-update/report-card-entry-type-batch-update.component').then(
+                                m => m.ReportCardEntryTypeBatchUpdateComponent
+                            )
                     },
                     {
                         path: 'labworks/:lid/chain',
-                        loadComponent: () => import('./labwork-chain/labwork-chain.component')
-                            .then(m => m.LabworkChainComponent)
+                        loadComponent: () =>
+                            import('./labwork-chain/labwork-chain.component').then(m => m.LabworkChainComponent)
                     },
                     {
                         path: '',
@@ -127,10 +142,6 @@ const pages: Routes = [
         loadComponent: () => import('./nav/privacy/privacy.component').then(m => m.PrivacyComponent)
     },
     {
-        path: 'release-notes',
-        loadComponent: () => import('./nav/release-notes/release-notes.component').then(m => m.ReleaseNotesComponent)
-    },
-    {
         path: '',
         component: EntryPageComponent,
         canActivate: [dashboardGuard]
@@ -142,6 +153,4 @@ const pages: Routes = [
     }
 ]
 
-export const routes: Routes = [
-    {path: '', resolve: {user: resolveUser}, children: pages}
-]
+export const routes: Routes = [{path: '', resolve: {user: resolveUser}, children: pages}]
