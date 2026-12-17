@@ -1,8 +1,9 @@
 import {Component, DestroyRef, computed, inject, input} from '@angular/core'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
+import {catchError, EMPTY} from 'rxjs'
 import {GradableEntry, ReportCardEntryType} from '../../models/report-card-entry.model'
 import {ReportCardEntryTypeService} from '../../services/report-card-entry-type.service'
-import {MatButtonToggleGroup, MatButtonToggle} from '@angular/material/button-toggle'
+import {MatButtonToggle, MatButtonToggleChange, MatButtonToggleGroup} from '@angular/material/button-toggle'
 
 @Component({
     selector: 'lwm-ternary-entry-type-toggle',
@@ -18,12 +19,25 @@ export class TernaryEntryTypeToggleComponent {
     readonly attr = input.required<string>()
     readonly canApprove = input.required<boolean>()
 
-    readonly currentType = computed(() => this.entry().entryTypes.find(t => t.entryType === this.attr()))
+    readonly currentType = computed(() => this.storedType())
 
-    onChange(type: ReportCardEntryType, value: boolean | null) {
+    onChange(type: ReportCardEntryType, {source, value}: MatButtonToggleChange) {
         this.service
             .update(this.entry().labwork.course, type.id, {...type, bool: value ?? undefined})
-            .pipe(takeUntilDestroyed(this.destroyRef))
-            .subscribe()
+            .pipe(
+                catchError(() => {
+                    const group = source.buttonToggleGroup
+                    if (group.value === value) group.value = this.storedType()?.bool ?? null
+                    return EMPTY
+                }),
+                takeUntilDestroyed(this.destroyRef)
+            )
+            .subscribe(updated => {
+                this.entry().entryTypes = this.entry().entryTypes.map(type => (type.id === updated.id ? updated : type))
+            })
+    }
+
+    private storedType() {
+        return this.entry().entryTypes.find(type => type.entryType === this.attr())
     }
 }

@@ -1,8 +1,10 @@
 @if (currentType(); as type) {
-    <mat-button-toggle-group class="toggle-group"
+    <mat-button-toggle-group
+        class="toggle-group"
         [disabled]="!canApprove()"
         [value]="type.bool ?? null"
-        (change)="onChange(type, $event.value)">
+        (change)="onChange(type, $event)"
+    >
         <mat-button-toggle class="failed" [value]="false">
             <i class="material-icons">block</i>
         </mat-button-toggle>
