@@ -182,7 +182,7 @@ mat-dialog-content table.mat-mdc-table {
     // Touch has no tooltips, so the cards spell out what each icon does.
     .mat-mdc-cell:not(mat-dialog-content *) .lwm-actions {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(4.75rem, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr));
         gap: 4px;
         padding-top: 8px;
         border-top: 1px solid $line;
@@ -199,11 +199,11 @@ mat-dialog-content table.mat-mdc-table {
             border-radius: $lwm-border-radius;
         }
 
-        @container lwm-card (width >= 16rem) {
+        @container lwm-card (width >= 21rem) {
             &:not(:has(> :nth-child(3))) .mat-mdc-icon-button.mat-mdc-button-base {
                 flex-direction: row;
                 justify-content: center;
-                gap: 8px;
+                gap: 16px;
                 min-height: 48px;
 
                 mat-icon {
@@ -222,7 +222,6 @@ mat-dialog-content table.mat-mdc-table {
             font-size: 0.8125rem;
             line-height: 1.2;
             white-space: normal;
-            hyphens: auto;
         }
     }
 }

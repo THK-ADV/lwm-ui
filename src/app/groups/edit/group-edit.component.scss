@@ -20,8 +20,11 @@ mat-card {
         border-top: 1px solid $line;
 
         button {
+            justify-content: flex-start;
+            text-align: start;
             height: auto;
             min-height: 44px;
+            padding-block: 4px;
         }
     }
 }

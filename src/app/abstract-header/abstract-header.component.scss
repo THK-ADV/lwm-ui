@@ -23,6 +23,15 @@ h1 {
 @include phone {
     .actions {
         width: 100%;
+
+        &:has(> :nth-child(3)) {
+            flex-direction: column;
+
+            button {
+                justify-content: flex-start;
+                text-align: start;
+            }
+        }
     }
 
     button {
