@@ -1,0 +1,10 @@
+@use '../../lwm.vars' as *;
+
+.new {
+    display: grid;
+    gap: 4px;
+
+    button {
+        justify-self: end;
+    }
+}

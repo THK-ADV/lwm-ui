@@ -1,14 +1,9 @@
 @for (alert of alerts(); track alert) {
-    <ngb-alert
-        [type]="alert.type"
-        (closed)="close(alert)">
-        @switch (alert.body.kind) {
-            @case ('message') {
-                <p>{{alert.body.value}}</p>
-            }
-            @case ('html') {
-                <div [innerHTML]="alert.body.value | safeHtml"></div>
-            }
-        }
-    </ngb-alert>
+    <div class="alert" [class.error]="alert.type === 'error'">
+        <mat-icon aria-hidden="true">{{ alert.type === 'error' ? 'error_outline' : 'check_circle' }}</mat-icon>
+        <p>{{ alert.message }}</p>
+        <button mat-icon-button aria-label="Meldung schließen" (click)="close(alert)">
+            <mat-icon>close</mat-icon>
+        </button>
+    </div>
 }

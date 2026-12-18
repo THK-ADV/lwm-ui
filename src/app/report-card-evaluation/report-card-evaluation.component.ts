@@ -8,13 +8,22 @@ import {LabworkService} from '../services/labwork.service'
 import {AsyncPipe} from '@angular/common'
 import {EvaluationPatternComponent} from './evaluation-pattern/evaluation-pattern.component'
 import {EvaluationListComponent} from './evaluation-list/evaluation-list.component'
+import {LabworkHeaderComponent} from '../labwork-header/labwork-header.component'
 import {MatTabGroup, MatTab, MatTabContent} from '@angular/material/tabs'
 
 @Component({
     selector: 'lwm-report-card-evaluation',
     templateUrl: './report-card-evaluation.component.html',
     styleUrls: ['./report-card-evaluation.component.scss'],
-    imports: [MatTabGroup, MatTab, MatTabContent, EvaluationListComponent, EvaluationPatternComponent, AsyncPipe]
+    imports: [
+        LabworkHeaderComponent,
+        MatTabGroup,
+        MatTab,
+        MatTabContent,
+        EvaluationListComponent,
+        EvaluationPatternComponent,
+        AsyncPipe
+    ]
 })
 export class ReportCardEvaluationComponent {
     private readonly user = inject(UserContext)

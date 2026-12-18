@@ -1,3 +1,25 @@
-th.mat-sort-header-sorted {
-    color: black;
+@use '../../lwm.vars' as *;
+
+:host {
+    display: block;
+    padding: 16px 0 8px;
+}
+
+lwm-table-filter {
+    margin: 0 20px 8px;
+
+    @include compact {
+        margin: 0 0 12px;
+    }
+}
+
+.empty {
+    margin: 0;
+    padding: 24px 20px;
+    color: $muted-text;
+}
+
+// Nothing to turn over
+.single-page {
+    display: none;
 }

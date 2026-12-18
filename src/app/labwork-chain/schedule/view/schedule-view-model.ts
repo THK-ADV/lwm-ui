@@ -1,7 +1,7 @@
 import {LabworkScheduleEntry} from '../../../services/schedule-entry.service'
 import {calendarRange} from '../../../models/time.model'
 import {Blacklist} from '../../../models/blacklist.model'
-import {color, whiteColor} from '../../../utils/colors'
+import {blockedColor, defaultColor, eventColors} from '../../../utils/colors'
 import {User} from '../../../models/user.model'
 import {shortUserName} from '../../timetable/timetable-view-model'
 import {Room} from '../../../models/room.model'
@@ -36,17 +36,13 @@ export const makeScheduleEntryEvents = (
     entries: Readonly<LabworkScheduleEntry[]>
 ): ScheduleEntryEvent<ScheduleEntryProps>[] => {
     const go = (e: LabworkScheduleEntry): ScheduleEntryEvent<ScheduleEntryProps> => {
-        const backgroundColor = color('primary')
-        const foregroundColor = whiteColor()
         const props = scheduleEntryProps(e.supervisor, e.room, e.group)
 
         return {
             allDay: false,
             ...calendarRange(e),
             title: `${labwork} in ${e.room.label} (Grp. ${e.group.label})`,
-            borderColor: backgroundColor,
-            backgroundColor: backgroundColor,
-            textColor: foregroundColor,
+            ...eventColors(defaultColor),
             extendedProps: props
         }
     }
@@ -57,24 +53,19 @@ export const makeScheduleEntryEvents = (
 export const scheduleEntryEventTitleShort = (view: CalendarView, props: ScheduleEntryProps) => {
     switch (view) {
         case 'month':
-            return `- Grp. ${props.group.label} - ${props.roomLabel}`
+            return `Grp. ${props.group.label}, ${props.roomLabel}`
         case 'list':
-            return `Grp. ${props.group.label} - ${props.roomLabel}: ${props.supervisorLabel}`
+            return `Grp. ${props.group.label}, ${props.roomLabel}: ${props.supervisorLabel}`
     }
 }
 
 export const makeBlacklistEvents = (blacklists: Blacklist[]): ScheduleEntryEvent<never>[] => {
     const go = (b: Blacklist): ScheduleEntryEvent<never> => {
-        const backgroundColor = color('warn')
-        const foregroundColor = whiteColor()
-
         return {
             allDay: true,
             ...calendarRange(b),
             title: b.label,
-            borderColor: backgroundColor,
-            backgroundColor: backgroundColor,
-            textColor: foregroundColor
+            ...eventColors(blockedColor)
         }
     }
 

@@ -1,0 +1,27 @@
+<h1>{{ semester().label }}</h1>
+
+@if (nextDay(); as day) {
+    <section class="lwm-sheet" aria-labelledby="next-day">
+        <h2 id="next-day">
+            {{ day.relative ? day.relative + ', ' : '' }}{{ day.date | date: 'EEEE, d. MMMM' : undefined : 'de' }}
+        </h2>
+        <ul>
+            @for (appointment of next() | slice: 0 : visible; track $index) {
+                <li>
+                    <a [routerLink]="appointment.path" [relativeTo]="route">
+                        <span class="time">
+                            {{ formatTime(appointment.start, 'HH:mm') }}–{{ formatTime(appointment.end, 'HH:mm') }}
+                        </span>
+                        <span class="labwork">{{ appointment.labwork }}</span>
+                        <span class="details">{{ describe(appointment) }}</span>
+                    </a>
+                </li>
+            }
+        </ul>
+        @if (next().length > visible) {
+            <p>und {{ next().length - visible }} weitere, siehe Kalender</p>
+        }
+    </section>
+} @else {
+    <p>{{ appointments().length ? 'Keine Termine mehr' : 'Noch keine Termine' }} in diesem Semester</p>
+}

@@ -1,23 +1,25 @@
-import {LWMColor} from '../utils/colors'
+interface Action {
+    iconName: string
+    tooltipName: string
+    /** The main thing to do on a page */
+    primary?: boolean
+    danger?: boolean
+}
 
 export const actions = {
-    chain: {color: 'primary', iconName: 'schedule', tooltipName: 'Staffelplan'},
-    applications: {color: 'accent', iconName: 'assignment_ind', tooltipName: 'Anmeldungen'},
-    groups: {color: 'accent', iconName: 'group', tooltipName: 'Gruppen'},
-    graduates: {color: 'accent', iconName: 'school', tooltipName: 'Absolventen'},
-    edit: {color: 'accent', iconName: 'edit', tooltipName: 'Bearbeiten'},
-    delete: {color: 'warn', iconName: 'delete', tooltipName: 'Löschen'},
-    create: {color: 'primary', iconName: 'add', tooltipName: 'Hinzufügen'},
-    swap: {color: 'primary', iconName: 'swap_horiz', tooltipName: 'Wechseln'},
-    preview: {color: 'accent', iconName: 'autorenew', tooltipName: 'Vorschau'},
-    upload: {color: 'accent', iconName: 'cloud_upload', tooltipName: 'Übernehmen'},
-    download: {color: 'accent', iconName: 'cloud_download', tooltipName: 'Herunterladen'},
-    sync: {color: 'primary', iconName: 'sync', tooltipName: 'Mit LDAP abgleichen'},
-    evaluate: {color: 'primary', iconName: 'school', tooltipName: 'Notenhefte evaluieren'},
-    reportCardEntryType: {color: 'accent', iconName: 'assignment_turned_in', tooltipName: 'Abnahmen vergeben'},
-    fire: {color: 'warn', iconName: 'local_fire_department', tooltipName: 'Sofort durchgefallen'},
-    honor: {color: 'accent', iconName: 'emoji_events', tooltipName: 'Sofort bestanden'},
-    chart: {color: 'accent', iconName: 'show_chart', tooltipName: 'Statistik'}
-} as const satisfies Record<string, {color: LWMColor, iconName: string, tooltipName: string}>
+    edit: {iconName: 'edit', tooltipName: 'Bearbeiten'},
+    delete: {iconName: 'delete', tooltipName: 'Löschen', danger: true},
+    create: {iconName: 'add', tooltipName: 'Hinzufügen', primary: true},
+    swap: {iconName: 'swap_horiz', tooltipName: 'Verschieben'},
+    preview: {iconName: 'autorenew', tooltipName: 'Vorschau', primary: true},
+    upload: {iconName: 'check', tooltipName: 'Übernehmen', primary: true},
+    download: {iconName: 'download', tooltipName: 'Herunterladen'},
+    sync: {iconName: 'sync', tooltipName: 'Mit LDAP abgleichen'},
+    evaluate: {iconName: 'school', tooltipName: 'Notenhefte evaluieren', primary: true},
+    fire: {iconName: 'person_off', tooltipName: 'Sofort durchgefallen', danger: true},
+    honor: {iconName: 'emoji_events', tooltipName: 'Sofort bestanden'}
+} as const satisfies Record<string, Action>
 
 export type LWMActionType = keyof typeof actions
+
+export const actionOf = (type: LWMActionType): Action => actions[type]

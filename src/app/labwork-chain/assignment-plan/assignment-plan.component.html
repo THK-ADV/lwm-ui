@@ -1,4 +1,4 @@
-<lwm-abstract-header [headerTitle]="headerTitle()" [actionTypes]="actions()" (performAction)="onCreate()" />
+<lwm-abstract-header headerTitle="Ablaufplan" [level]="2" [actionTypes]="actions()" (performAction)="onCreate()" />
 
 <table mat-table [dataSource]="rows()">
     @for (column of columns; track column) {
@@ -52,3 +52,12 @@
     <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
     <tr mat-row *matRowDef="let row; columns: displayedColumns" (click)="canEdit() && onEdit(row)"></tr>
 </table>
+
+@if (!rows().length) {
+    <p class="lwm-empty">
+        Noch keine Aufgaben.
+        @if (canEdit()) {
+            Lege sie über „Hinzufügen“ an oder kopiere sie aus einem anderen Praktikum.
+        }
+    </p>
+}

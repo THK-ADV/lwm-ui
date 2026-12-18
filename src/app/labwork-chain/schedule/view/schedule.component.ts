@@ -39,7 +39,6 @@ export class ScheduleComponent {
     readonly dates = computed<ScheduleEntryEvent<ScheduleEntryProps>[]>(() =>
         makeScheduleEntryEvents(this.labwork().label, this.scheduleEntries())
     )
-    readonly headerTitle = computed(() => `Staffelplan für ${this.labwork().label}`)
 
     canDelete = (): ActionType[] => (this.hasPermission() ? [{type: 'delete'}] : [])
 

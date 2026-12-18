@@ -1,11 +1,13 @@
 @if (dashboard(); as dashboard) {
-    <div class="header">
-        <h1>{{ dashboard.semester.label }}</h1>
-        <mat-slide-toggle color="primary" [checked]="ownEntriesOnly()" (change)="ownEntriesOnly.set($event.checked)">
-            {{ ownEntriesOnly() ? 'Nur meine Termine anzeigen' : 'Alle Termine anzeigen' }}
+    <lwm-next-appointments [semester]="dashboard.semester" [appointments]="appointments()" />
+    <div class="controls">
+        <lwm-dashboard-cal-legend [courses]="courses()" />
+        <mat-slide-toggle [checked]="ownEntriesOnly()" (change)="ownEntriesOnly.set($event.checked)">
+            Nur meine Termine
         </mat-slide-toggle>
     </div>
-    <lwm-dashboard-cal-legend title="Termine" [courses]="courses()" (legendClicked)="routeToCourse($event.id)" />
+} @else if (dashboard() === null) {
+    <p class="lwm-empty">Das Dashboard konnte nicht geladen werden. Bitte lade die Seite neu.</p>
 }
 
 <!-- The calendar is the largest part of the page. Load it next to the data instead of before the request. -->
@@ -14,5 +16,5 @@
         <lwm-dashboard-calendar [schedules]="dashboard.schedules" [semester]="dashboard.semester" />
     }
 } @error {
-    <p>Der Kalender konnte nicht geladen werden. Bitte lade die Seite neu.</p>
+    <p class="lwm-empty" role="alert">Der Kalender konnte nicht geladen werden. Bitte lade die Seite neu.</p>
 }

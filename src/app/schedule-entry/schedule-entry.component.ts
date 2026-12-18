@@ -5,7 +5,7 @@ import {MatBadge} from '@angular/material/badge'
 import {MatIcon} from '@angular/material/icon'
 import {MatTableModule} from '@angular/material/table'
 import {MatTooltip} from '@angular/material/tooltip'
-import {ActivatedRoute, Router} from '@angular/router'
+import {ActivatedRoute, Router, RouterLink} from '@angular/router'
 import {catchError, forkJoin, map, of, startWith, switchMap} from 'rxjs'
 import {EntryTypeBonusFieldComponent} from '../report-card-table/entry-type-bonus-field/entry-type-bonus-field.component'
 import {TernaryEntryTypeToggleComponent} from '../report-card-table/ternary-entry-type-toggle/ternary-entry-type-toggle.component'
@@ -22,6 +22,7 @@ import {scheduleView} from './schedule-entry-view-model'
         MatIcon,
         MatTooltip,
         MatBadge,
+        RouterLink,
         TernaryEntryTypeToggleComponent,
         EntryTypeBonusFieldComponent
     ]

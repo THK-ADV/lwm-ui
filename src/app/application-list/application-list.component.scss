@@ -2,31 +2,37 @@
 
 .cards {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
-    gap: 16px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+    gap: 12px;
 }
 
 section {
     display: flex;
     flex-direction: column;
-    padding: 16px;
+    padding: 18px 20px;
 }
 
-h3 {
-    margin: 0 0 4px;
-}
-
-.applied {
-    margin: 0 0 4px;
-    font-size: 0.875rem;
-    color: $muted-text;
+header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 12px;
 }
 
 .description {
-    margin: 8px 0 16px;
+    margin: 10px 0 12px;
     max-height: 12em;
     overflow: auto;
+    font-size: 0.9375rem;
     white-space: pre-line;
+}
+
+.applied,
+.waiting {
+    margin: 0;
+    font-size: 0.875rem;
+    color: $muted-text;
 }
 
 .actions {
@@ -35,11 +41,12 @@ h3 {
     justify-content: flex-end;
     gap: 8px;
     margin-top: auto;
+    padding-top: 12px;
 }
 
 @include phone {
     .actions button {
         flex: 1 1 auto;
-        min-height: 44px;
+        min-height: 48px;
     }
 }

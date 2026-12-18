@@ -8,7 +8,7 @@ import {format} from '../../utils/lwmdate-adapter'
 import {map, tap} from 'rxjs/operators'
 import {LoadingService} from '../../services/loading.service'
 import {count, propertyOf} from '../../utils/functions'
-import {LWMColor} from '../../utils/colors'
+import {TableFilterComponent} from '../../table-filter/table-filter.component'
 import {initiateDownloadWithDefaultFilenameSuffix} from '../../xls-download/xls-download'
 import {ActionType, AbstractHeaderComponent} from '../../abstract-header/abstract-header.component'
 import {ReportCardEntryService} from '../../services/report-card-entry.service'
@@ -30,12 +30,9 @@ import {
     MatRow
 } from '@angular/material/table'
 import {ExplicitEvaluationKind} from '../../services/lwm.service'
-import {Router} from '@angular/router'
+import {Router, RouterLink} from '@angular/router'
 import {MatTooltip} from '@angular/material/tooltip'
 import {MatIcon} from '@angular/material/icon'
-import {MatInput} from '@angular/material/input'
-import {MatFormField, MatLabel} from '@angular/material/form-field'
-import {MatChipSet, MatChip} from '@angular/material/chips'
 import {germanPaginator} from '../../utils/german-paginator'
 
 interface Eval {
@@ -49,8 +46,8 @@ interface Eval {
 }
 
 interface Summary {
-    text: string
-    color: LWMColor
+    total: number
+    passed: number
 }
 
 @Component({
@@ -60,11 +57,7 @@ interface Summary {
     providers: [germanPaginator],
     imports: [
         AbstractHeaderComponent,
-        MatChipSet,
-        MatChip,
-        MatFormField,
-        MatLabel,
-        MatInput,
+        TableFilterComponent,
         MatTable,
         MatSort,
         MatColumnDef,
@@ -75,6 +68,7 @@ interface Summary {
         MatCell,
         MatIcon,
         MatTooltip,
+        RouterLink,
         MatHeaderRowDef,
         MatHeaderRow,
         MatRowDef,
@@ -95,7 +89,7 @@ export class EvaluationListComponent implements OnInit {
 
     private static readonly pssoLabel = 'Prüfungsleistungen (PSSO) herunterladen'
 
-    private static readonly detailReportCardsLabel = 'Detailierte Praktikumsleistungen herunterladen'
+    private static readonly detailReportCardsLabel = 'Detaillierte Praktikumsleistungen herunterladen'
 
     readonly labwork = input.required<LabworkAtom>()
     readonly hasPermission = input.required<boolean>()
@@ -110,7 +104,7 @@ export class EvaluationListComponent implements OnInit {
     readonly tableContent: (model: Readonly<Eval>, attr: string) => string
     readonly sort: Sort = {active: 'lastModified', direction: 'desc'}
 
-    readonly summary = signal<Summary[]>([])
+    readonly summary = signal<Summary | undefined>(undefined)
 
     constructor() {
         this.columns = [
@@ -233,26 +227,10 @@ export class EvaluationListComponent implements OnInit {
     }
 
     private toEval = (evals$: Observable<ReportCardEvaluation[]>): Observable<Eval[]> => {
-        const updateStats = (evals: Eval[]) => {
-            if (!evals.length) {
-                this.summary.set([])
-                return
-            }
-
-            const formatPercent = (n: number) => (n * 100).toFixed(2)
-
-            const attendees = evals.length
-            const passed = count(evals, _ => _.passed)
-            const failed = attendees - passed
-            const passedPercent = passed / attendees
-            const failedPercent = 1.0 - passedPercent
-
-            this.summary.set([
-                {color: 'primary', text: `Teilnehmer ${attendees}`},
-                {color: 'primary', text: `Bestanden ${passed} (${formatPercent(passedPercent)} %)`},
-                {color: 'primary', text: `Durchgefallen ${failed} (${formatPercent(failedPercent)} %)`}
-            ])
-        }
+        const updateStats = (evals: Eval[]) =>
+            this.summary.set(
+                evals.length ? {total: evals.length, passed: count(evals, ({passed}) => passed)} : undefined
+            )
 
         return evals$.pipe(
             map(evals =>
@@ -269,6 +247,9 @@ export class EvaluationListComponent implements OnInit {
             tap(updateStats)
         )
     }
+
+    protected percent = (part: number, total: number) =>
+        new Intl.NumberFormat('de', {style: 'percent', maximumFractionDigits: 1}).format(part / total)
 
     isEvaluatedExplicitly = (e: Eval) => e.evalKind !== null
 

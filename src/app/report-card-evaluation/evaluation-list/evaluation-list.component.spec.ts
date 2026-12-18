@@ -1,4 +1,5 @@
 import {TestBed} from '@angular/core/testing'
+import {provideRouter} from '@angular/router'
 import {Subject} from 'rxjs'
 import {vi} from 'vitest'
 import {ReportCardEvaluation} from '../../models/report-card-evaluation'
@@ -20,6 +21,7 @@ async function setup() {
     const create = vi.fn(() => result)
     TestBed.configureTestingModule({
         providers: [
+            provideRouter([]),
             {provide: ReportCardEvaluationService, useValue: {getAll: () => initial, create}},
             {provide: ReportCardEntryService, useValue: {}}
         ]
@@ -40,7 +42,7 @@ it('keeps the evaluation results when the initial request finishes late', async 
     result.complete()
     initial.next([{...row, passed: false}])
     expect(list.dataSource.data[0].passed).toBe(true)
-    expect(list.summary()[1].text).toContain('Bestanden 1')
+    expect(list.summary()).toMatchObject({passed: 1})
 })
 
 it('ignores repeated clicks during an evaluation, allows retry and clears an empty summary', async () => {
@@ -48,7 +50,7 @@ it('ignores repeated clicks during an evaluation, allows retry and clears an emp
     const loading = TestBed.inject(LoadingService)
     initial.next([row])
     initial.complete()
-    expect(list.summary()).toHaveLength(3)
+    expect(list.summary()).toBeDefined()
     evaluate()
     evaluate()
     expect(create).toHaveBeenCalledOnce()
@@ -62,6 +64,6 @@ it('ignores repeated clicks during an evaluation, allows retry and clears an emp
     retry.next([])
     retry.complete()
     expect(list.dataSource.data).toEqual([])
-    expect(list.summary()).toEqual([])
+    expect(list.summary()).toBeUndefined()
     expect(loading.isSpinning()).toBe(false)
 })

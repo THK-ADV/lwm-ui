@@ -9,13 +9,13 @@ import {User} from '../models/user.model'
 import {HighlightPipe} from '../pipe/highlight.pipe'
 import {MatOption} from '@angular/material/core'
 import {MatAutocompleteTrigger, MatAutocomplete} from '@angular/material/autocomplete'
-import {MatInput} from '@angular/material/input'
+import {MatIcon} from '@angular/material/icon'
 
 @Component({
     selector: 'lwm-search',
     templateUrl: './search.component.html',
     styleUrls: ['./search.component.scss'],
-    imports: [ReactiveFormsModule, MatInput, MatAutocompleteTrigger, MatAutocomplete, MatOption, HighlightPipe]
+    imports: [ReactiveFormsModule, MatIcon, MatAutocompleteTrigger, MatAutocomplete, MatOption, HighlightPipe]
 })
 export class SearchComponent {
     private readonly userService = inject(UserService)

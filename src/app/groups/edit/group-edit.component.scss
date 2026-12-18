@@ -1,30 +1,36 @@
 @use '../../../lwm.vars' as *;
 
+lwm-abstract-header {
+    margin-bottom: 4px;
+}
+
 .member-actions {
     display: flex;
     flex-wrap: wrap;
     justify-content: flex-end;
-    gap: 8px;
+    gap: 4px;
 }
 
-mat-card {
-    margin-top: 24px;
+form {
+    display: grid;
     max-width: 480px;
+    margin-top: 20px;
+    padding: 20px 24px;
+
+    h2 {
+        margin: 0 0 16px;
+        font-size: 1.125rem;
+    }
+
+    button {
+        justify-self: end;
+    }
 }
 
 @include compact {
     .member-actions {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+        justify-content: flex-start;
         padding-top: 12px;
         border-top: 1px solid $line;
-
-        button {
-            justify-content: flex-start;
-            text-align: start;
-            height: auto;
-            min-height: 44px;
-            padding-block: 4px;
-        }
     }
 }

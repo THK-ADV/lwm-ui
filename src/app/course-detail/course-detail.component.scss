@@ -1,41 +1,30 @@
 @use '../../lwm.vars' as *;
 
-:host {
-    display: block;
-    margin-bottom: 40px;
-}
-
 header {
     display: flex;
+    flex-wrap: wrap;
     align-items: flex-start;
-    gap: 20px;
+    justify-content: space-between;
+    gap: 20px 40px;
+
+    > :first-child {
+        flex: 1 1 24rem;
+        min-width: 0;
+    }
 }
 
-h1,
-p {
-    margin: 0 0 4px;
-}
+.lecturer {
+    margin: 4px 0 0;
+    color: $muted-text;
 
-.abbreviation {
-    flex: none;
-    display: grid;
-    place-items: center;
-    min-width: 64px;
-    height: 64px;
-    padding: 0 12px;
-    border-radius: $lwm-border-radius;
-    color: #fff;
-    font-weight: 500;
-    background-color: $th-magenta;
-}
-
-a {
-    overflow-wrap: anywhere;
+    a {
+        overflow-wrap: anywhere;
+    }
 }
 
 .description {
-    max-width: 75ch;
-    margin: 20px 0;
+    max-width: 70ch;
+    margin: 16px 0 0;
     overflow-wrap: break-word;
     white-space: pre-line;
 }
@@ -47,18 +36,8 @@ a {
 }
 
 @include phone {
-    header {
-        gap: 14px;
-    }
-
-    .abbreviation {
-        min-width: 52px;
-        height: 52px;
-        padding: 0 8px;
-    }
-
-    .actions button {
-        flex: 1 1 auto;
-        min-height: 44px;
+    .actions {
+        width: 100%;
+        margin-left: -12px; // Lines the labels of the text buttons up with the text
     }
 }

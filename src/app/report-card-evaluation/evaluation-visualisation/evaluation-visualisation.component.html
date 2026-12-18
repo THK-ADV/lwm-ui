@@ -1,3 +1,32 @@
-<lwm-abstract-header [headerTitle]="title()" />
+<lwm-abstract-header [headerTitle]="title()" [back]="back()" />
 
-<div #chart id="svgContainer" class="lwm-surface"></div>
+<p>Durchgezogen: anwesend. Gestrichelt: Testat bestanden.</p>
+<div #chart id="svgContainer" class="lwm-sheet"></div>
+
+@if (labworks().length) {
+    <details class="values">
+        <summary>Alle Werte als Tabelle</summary>
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col">Praktikum</th>
+                    <th scope="col">Aufgabe</th>
+                    <th scope="col">Anwesend</th>
+                    <th scope="col">Testat</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (labwork of labworks(); track $index) {
+                    @for (assignment of labwork.assignments; track assignment.index) {
+                        <tr>
+                            <td>{{ labwork.label }}</td>
+                            <td>{{ assignment.index + 1 }}</td>
+                            <td>{{ assignment.attended }} von {{ assignment.total }}</td>
+                            <td>{{ assignment.certified }} von {{ assignment.total }}</td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </details>
+}

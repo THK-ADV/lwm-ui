@@ -1,254 +1,190 @@
-@use 'sass:color';
-// Angular Material theme of the LWM (MDC-based components).
-// https://material.angular.io/guide/theming
-//
-// The Material defaults (type scale, density, component metrics) are used as
-// they are. Only the LWM branding and app-specific layouts are customized here.
+// Angular Material (M3) in the colors, type and shapes of lwm.vars.scss.
+// Components read the system tokens. Overrides below only cover what those cannot express.
 @use '@angular/material' as mat;
 @use 'lwm.vars' as *;
 
-// Material palette (hues 50..A700 incl. contrast colors) derived from one color.
-@function palette-from($color) {
-    $dark-text: rgba(black, 0.87);
-    $light-text: rgba(white, 0.87);
+html {
+    color-scheme: light;
 
-    @return (
-        50: color.adjust($color, $lightness: 50%),
-        100: color.adjust($color, $lightness: 40%),
-        200: color.adjust($color, $lightness: 30%),
-        300: color.adjust($color, $lightness: 20%),
-        400: color.adjust($color, $lightness: 10%),
-        500: $color,
-        600: color.adjust($color, $lightness: -10%),
-        700: color.adjust($color, $lightness: -20%),
-        800: color.adjust($color, $lightness: -30%),
-        900: color.adjust($color, $lightness: -40%),
-        A100: color.adjust($color, $lightness: -50%),
-        A200: color.adjust($color, $lightness: -60%),
-        A400: color.adjust($color, $lightness: -70%),
-        A700: color.adjust($color, $lightness: -80%),
-        contrast: (
-            50: $dark-text,
-            100: $dark-text,
-            200: $dark-text,
-            300: $dark-text,
-            400: $dark-text,
-            500: white,
-            600: white,
-            700: white,
-            800: $light-text,
-            900: $light-text,
-            A100: $dark-text,
-            A200: white,
-            A400: white,
-            A700: white
+    @include mat.theme(
+        (
+            color: (
+                primary: mat.$green-palette,
+                theme-type: light
+            ),
+            typography: (
+                plain-family: $font,
+                brand-family: $font,
+                medium-weight: 500
+            ),
+            density: 0
         )
     );
-}
-
-$lwm-theme: mat.m2-define-light-theme(
-    (
-        color: (
-            primary: mat.m2-define-palette(palette-from($th-magenta)),
-            accent: mat.m2-define-palette(palette-from($th-orange)),
-            warn: mat.m2-define-palette(palette-from($th-red))
-        ),
-        typography: mat.m2-define-typography-config(
-                $font-family: $lwm-font-family
-            ),
-        density: 0
-    )
-);
-
-@include mat.elevation-classes();
-@include mat.app-background();
-@include mat.all-component-themes($lwm-theme);
-
-// ---------------------------------------------------------------------------
-// Buttons
-// ---------------------------------------------------------------------------
-// Outlined buttons get a border in a light tint of their color (the extra
-// class beats the border color of the component styles, which load later).
-@each $name, $color in (primary: $th-magenta, accent: $th-orange, warn: $th-red) {
-    .mat-mdc-outlined-button.mat-mdc-button-base.mat-#{$name} {
-        border-color: color.adjust($color, $lightness: 30%);
-    }
-}
-
-html {
-    // Material 2 tracks button labels out, which only suits the upper case it once used.
+    @include mat.theme-overrides(
+        (
+            primary: $primary,
+            on-primary: #fff,
+            primary-container: $primary-soft,
+            on-primary-container: $ink,
+            secondary: $muted-text,
+            on-secondary: #fff,
+            secondary-container: $primary-soft,
+            on-secondary-container: $ink,
+            tertiary: $open,
+            on-tertiary: #fff,
+            tertiary-container: $open-soft,
+            on-tertiary-container: $open,
+            error: $failed,
+            on-error: #fff,
+            error-container: $failed-soft,
+            on-error-container: #7a1510,
+            background: $canvas,
+            on-background: $ink,
+            surface: $surface,
+            on-surface: $ink,
+            on-surface-variant: $muted-text,
+            surface-variant: $canvas,
+            surface-container-lowest: $surface,
+            surface-container-low: $surface,
+            surface-container: $surface,
+            surface-container-high: $surface,
+            surface-container-highest: $canvas,
+            surface-tint: $primary,
+            outline: #8fa099,
+            outline-variant: $line,
+            inverse-surface: $ink,
+            inverse-on-surface: #fff,
+            inverse-primary: $primary-soft,
+            scrim: $ink,
+            corner-extra-large: 16px,
+            corner-large: $radius-sheet,
+            corner-medium: $radius-control,
+            corner-extra-small: 4px
+        )
+    );
     @include mat.button-overrides(
         (
-            filled-label-text-color: #000,
-            filled-label-text-tracking: normal,
-            outlined-label-text-color: #000,
-            outlined-label-text-tracking: normal,
-            protected-label-text-color: #000,
-            protected-label-text-tracking: normal,
-            text-label-text-color: #000,
-            text-label-text-tracking: normal
+            text-label-text-tracking: 0,
+            filled-label-text-tracking: 0,
+            outlined-label-text-tracking: 0,
+            tonal-label-text-tracking: 0
         )
     );
     @include mat.form-field-overrides(
         (
-            outlined-label-text-color: rgba(0, 0, 0, 0.6),
-            outlined-hover-label-text-color: rgba(0, 0, 0, 0.6),
-            outlined-outline-color: color.adjust($line, $lightness: -20%)
+            outlined-container-shape: $radius-control,
+            outlined-label-text-tracking: 0,
+            container-text-tracking: 0
         )
     );
     @include mat.select-overrides(
         (
-            placeholder-text-color: rgba(0, 0, 0, 0.6)
+            trigger-text-tracking: 0
         )
     );
     @include mat.dialog-overrides(
         (
-            supporting-text-color: rgba(0, 0, 0, 0.7),
-            container-shape: 12px
-        )
-    );
-    @include mat.sort-overrides(
-        (
-            arrow-color: #757575
+            subhead-size: 1.25rem,
+            subhead-line-height: 1.3,
+            subhead-weight: 500,
+            supporting-text-tracking: 0,
+            container-elevation-shadow: 0 12px 40px rgb(29 37 35 / 0.18)
         )
     );
     @include mat.table-overrides(
         (
+            background-color: transparent,
+            header-container-height: 44px,
             header-headline-color: $muted-text,
-            header-headline-size: 13px,
-            header-headline-tracking: normal,
-            row-item-label-text-tracking: normal,
-            row-item-outline-color: $line
+            header-headline-size: 0.8125rem,
+            header-headline-tracking: 0,
+            row-item-outline-color: $line,
+            row-item-label-text-size: 0.9375rem,
+            row-item-label-text-tracking: 0
         )
     );
-}
-
-// The theme emits tab and chip tokens on the component classes, so override them there
-.mat-mdc-tab-group,
-.mat-mdc-tab-nav-bar {
+    @include mat.slide-toggle-overrides(
+        (
+            label-text-size: 0.9375rem,
+            label-text-tracking: 0
+        )
+    );
+    @include mat.expansion-overrides(
+        (
+            container-elevation-shadow: none,
+            container-shape: $radius-sheet,
+            header-text-tracking: 0,
+            container-text-tracking: 0
+        )
+    );
+    @include mat.paginator-overrides(
+        (
+            container-background-color: transparent,
+            container-text-tracking: 0
+        )
+    );
+    @include mat.menu-overrides(
+        (
+            container-shape: $radius-control,
+            container-elevation-shadow: 0 4px 20px rgb(29 37 35 / 0.14),
+            item-label-text-tracking: 0
+        )
+    );
     @include mat.tabs-overrides(
         (
-            inactive-label-text-color: rgba(0, 0, 0, 0.6),
-            inactive-hover-label-text-color: rgba(0, 0, 0, 0.6),
-            inactive-focus-label-text-color: rgba(0, 0, 0, 0.6)
+            label-text-size: 0.9375rem,
+            label-text-tracking: 0,
+            active-indicator-height: 2px,
+            active-label-text-color: $primary,
+            inactive-label-text-color: $muted-text,
+            divider-color: $line
         )
     );
-
-    .mdc-tab {
-        letter-spacing: normal;
-    }
-}
-
-.mat-mdc-standard-chip {
-    @include mat.chips-overrides(
+    @include mat.badge-overrides(
         (
-            elevated-container-color: #ebe8ef,
-            label-text-color: #212121
+            background-color: $primary,
+            text-color: #fff
+        )
+    );
+    @include mat.sidenav-overrides(
+        (
+            container-background-color: $surface,
+            container-width: min(272px, 85vw),
+            content-background-color: transparent,
+            container-shape: 0
         )
     );
 }
 
-// Icon-only buttons show the icon in full size and centered; MDC sizes button
-// icons for an icon + label combination.
-.mat-mdc-button-base:has(> .mdc-button__label:empty) > .mat-icon {
-    font-size: 24px;
-    width: 24px;
-    height: 24px;
-    margin: 0;
+// Deleting and failing. Everything else is told apart by emphasis, not by hue.
+.lwm-danger {
+    @include mat.button-overrides(
+        (
+            filled-container-color: $failed,
+            text-label-text-color: $failed,
+            text-state-layer-color: $failed,
+            outlined-label-text-color: $failed,
+            outlined-outline-color: rgb(179 38 30 / 0.4),
+            outlined-state-layer-color: $failed
+        )
+    );
+    @include mat.icon-button-overrides(
+        (
+            icon-color: $failed,
+            state-layer-color: $failed
+        )
+    );
+    @include mat.menu-overrides(
+        (
+            item-label-text-color: $failed,
+            item-icon-color: $failed
+        )
+    );
 }
 
-// Ternary toggle of the report card entries (failed / neutral / passed).
-// The button toggle is not MDC-based.
-.toggle-group.mat-button-toggle-group-appearance-standard {
-    border: none;
-    // Material 17 sizes the toggle label via tokens (16px); the toggle layout is based on 14px
-    --mat-button-toggle-label-text-size: 14px;
-
-    .mat-button-toggle-label-content {
-        line-height: 2.5em;
-        padding: 0 7px;
-
-        @include touch {
-            line-height: 44px;
-            padding: 0 12px;
-        }
-    }
-
-    i {
-        font-size: 1.5em;
-    }
-
-    // The extra class beats the divider between the toggles, which Material
-    // defines in the component styles (they load after the global styles).
-    .mat-button-toggle.mat-button-toggle-appearance-standard {
-        border: none;
-        margin: 0;
-        background-color: #c0c0c0;
-        color: white;
-
-        &.failed {
-            border-radius: 5px 0 0 5px;
-        }
-
-        &.passed {
-            border-radius: 0 5px 5px 0;
-        }
-    }
-
-    .mat-button-toggle-checked {
-        &.failed {
-            background-color: #ff4500;
-        }
-
-        &.neutral {
-            background-color: #888;
-        }
-
-        &.passed {
-            background-color: #32cd32;
-        }
-    }
-}
-
-// ---------------------------------------------------------------------------
-// Surfaces, cards (used as flat form containers) and expansion panels
-// ---------------------------------------------------------------------------
-.lwm-surface,
-.mat-expansion-panel.mat-expansion-panel:not([class*='mat-elevation-z']) {
-    background-color: $surface;
-    border: 1px solid $line;
-    border-radius: $lwm-border-radius;
-    box-shadow: none;
-}
-
-.mat-accordion .mat-expansion-panel.mat-expansion-panel:not(:first-child) {
-    margin-top: 12px;
-}
-
-mat-card.mat-mdc-card {
-    margin: $low-spacing 0 $med-spacing;
-    box-shadow: none;
-    background-color: transparent;
-
-    .mat-mdc-card-content {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: flex-start;
-        gap: $h-spacing;
-        padding: 0;
-
-        > * {
-            flex: 1 1 14rem;
-        }
-    }
-
-    .mat-mdc-card-actions {
-        min-height: 0;
-        padding: 0;
-
-        button {
-            width: 100%;
-        }
+@include touch {
+    .mat-mdc-button-base.mat-mdc-button-base:not(.mat-mdc-icon-button, .mat-button-toggle-button) {
+        min-height: 44px;
     }
 }
 
@@ -259,21 +195,32 @@ mat-card.mat-mdc-card {
     width: 100%;
 }
 
-// Slide toggles in forms are placed between the form fields.
 .lwm-toggle-field {
-    padding: $low-spacing 0 $med-spacing;
+    padding: 4px 0 20px;
 }
 
-.mat-mdc-dialog-container .mat-mdc-dialog-actions {
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 8px;
-    padding: $v-spacing 24px;
-    border-top: 1px solid $line;
+.mat-mdc-dialog-container {
+    .mat-mdc-dialog-title {
+        padding: 12px 28px 4px;
+        text-wrap: balance;
+    }
 
-    // Material spaces the buttons with margins, which do not work once they wrap.
-    .mat-mdc-button-base.mat-mdc-button-base {
-        margin: 0;
+    .mat-mdc-dialog-content {
+        padding-inline: 28px;
+        // Leaves room for the label of an outlined field, which lies on its border.
+        padding-top: 12px !important;
+    }
+
+    .mat-mdc-dialog-actions {
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 8px;
+        padding: 12px 28px 24px;
+
+        // Material spaces the buttons with margins, which do not work once they wrap.
+        .mat-mdc-button-base.mat-mdc-button-base {
+            margin: 0;
+        }
     }
 }
 
@@ -288,46 +235,55 @@ mat-card.mat-mdc-card {
     }
 
     .mat-mdc-dialog-container.mat-mdc-dialog-container {
-        --mat-dialog-container-shape: 16px 16px 0 0;
+        --mat-dialog-container-shape: 24px 24px 0 0;
         max-height: 92dvh;
 
         .mat-mdc-dialog-title {
-            padding: 0 16px 8px;
+            padding: 8px 20px;
         }
 
         .mat-mdc-dialog-content {
-            padding: 8px 16px 16px;
+            padding: 8px 20px 16px;
             max-height: 62dvh;
         }
 
         .mat-mdc-dialog-actions {
-            padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+            padding: 12px 20px calc(16px + env(safe-area-inset-bottom));
 
             .mat-mdc-button-base {
                 flex: 1 1 auto;
-                min-height: 44px;
+                min-height: 48px;
             }
         }
     }
 }
 
 // ---------------------------------------------------------------------------
-// Sidenav, lists and paginator
+// Expansion panels, paginator and stepper
 // ---------------------------------------------------------------------------
-// The background is set via a design token since Material 16; overriding the
-// token beats the component styles, which load after the global styles.
-.mat-drawer-container {
-    --mat-sidenav-content-background-color: transparent;
-}
+.mat-accordion .mat-expansion-panel.mat-expansion-panel {
+    border: 1px solid $line;
+    border-radius: $radius-sheet;
 
-// List items take the text color of their host (e.g. the dark sidenav).
-.mat-mdc-list-item .mdc-list-item__primary-text {
-    color: inherit;
+    &:not(:first-child) {
+        margin-top: 12px;
+    }
+
+    @include phone {
+        .mat-expansion-panel-header {
+            height: auto;
+            min-height: 64px;
+            padding-block: 12px;
+        }
+
+        .mat-content {
+            flex-wrap: wrap;
+            gap: 2px 12px;
+        }
+    }
 }
 
 .mat-mdc-paginator.mat-mdc-paginator {
-    background-color: transparent;
-
     @include phone {
         .mat-mdc-paginator-container {
             justify-content: space-between;
@@ -351,14 +307,26 @@ mat-card.mat-mdc-card {
     }
 }
 
-// ---------------------------------------------------------------------------
-// Stepper
-// ---------------------------------------------------------------------------
 .mat-stepper-horizontal.mat-stepper-horizontal {
     background-color: transparent;
 
     .mat-horizontal-content-container {
         padding: 0;
+        // The shadow tree of the steps must not cut off focus rings and sticky parts.
+        overflow: visible;
+    }
+
+    .mat-step-header {
+        border-radius: $radius-control;
+    }
+
+    .mat-step-icon-selected {
+        background-color: $primary;
+        color: #fff;
+    }
+
+    .mat-step-label-selected {
+        font-weight: 500;
     }
 
     @include phone {

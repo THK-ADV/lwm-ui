@@ -1,14 +1,9 @@
-@if (courses().length) {
-    <h2>{{ title() }}</h2>
-    <div class="legend">
-        @for (course of courses(); track $index) {
-            <button
-                type="button"
-                [style.backgroundColor]="colorForCourse(course.id)"
-                (click)="legendClicked.emit(course)"
-            >
-                {{ course.abbreviation }}
-            </button>
-        }
-    </div>
-}
+<ul class="legend" aria-label="Module im Kalender">
+    @for (course of courses(); track course.id) {
+        <li>
+            <a [routerLink]="['courses', course.id]" [relativeTo]="route">
+                <span [style.background-color]="colorForCourse(course.id)"></span>{{ course.abbreviation }}
+            </a>
+        </li>
+    }
+</ul>

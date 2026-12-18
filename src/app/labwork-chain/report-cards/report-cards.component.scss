@@ -1,0 +1,11 @@
+@use '../../../lwm.vars' as *;
+
+div {
+    max-width: 36rem;
+    padding: 24px;
+}
+
+.count strong {
+    font-weight: 500;
+    font-size: 2rem;
+}

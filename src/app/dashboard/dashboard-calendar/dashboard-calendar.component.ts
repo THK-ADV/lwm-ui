@@ -4,28 +4,29 @@ import {FullCalendarComponent, FullCalendarModule} from '@fullcalendar/angular'
 import {CalendarOptions, EventInput} from '@fullcalendar/core'
 import {DashboardReportCard, DashboardSchedule, DashboardSemester} from '../../models/dashboard.model'
 import {calendarRange, TimeRange} from '../../models/time.model'
+import {appointmentPath, reportCardPath} from '../appointments'
 import {injectPhone} from '../../utils/breakpoints'
 import {
     calendarPlugins,
+    eventDisplay,
+    buttonHints,
+    headerToolbar,
     noEventsText,
     phoneCalendar,
     syncCalendarView,
     wideCalendar
 } from '../../utils/calendar-plugins'
-import {whiteColor} from '../../utils/colors'
+import {eventColors} from '../../utils/colors'
 import {colorForCourse} from '../../utils/course-colors'
 
 type CalendarView = 'month' | 'list'
 
 function calendarEvent(slot: TimeRange, courseId: string, title: string, path: string): EventInput {
-    const backgroundColor = colorForCourse(courseId)
     return {
         allDay: false,
         ...calendarRange(slot),
         title,
-        borderColor: backgroundColor,
-        backgroundColor,
-        textColor: whiteColor(),
+        ...eventColors(colorForCourse(courseId)),
         extendedProps: {path}
     }
 }
@@ -78,7 +79,7 @@ export class DashboardCalendarComponent {
                         entry,
                         card.course.id,
                         short ? card.course.abbreviation : reportCardTitle(view, card, entry),
-                        `reportCards/labworks/${card.id}/students/${this.studentId()}`
+                        reportCardPath(card, this.studentId())
                     )
                 )
             ),
@@ -88,7 +89,7 @@ export class DashboardCalendarComponent {
                         entry,
                         schedule.course.id,
                         short ? schedule.course.abbreviation : scheduleTitle(view, schedule, entry),
-                        `courses/${schedule.course.id}/scheduleEntries/${entry.id}`
+                        appointmentPath(schedule, entry)
                     )
                 )
             )
@@ -103,7 +104,9 @@ export class DashboardCalendarComponent {
         weekends: false,
         firstDay: 1,
         noEventsText,
-        headerToolbar: {left: 'month list today', center: 'title', right: 'prev next'},
+        eventDisplay,
+        buttonHints,
+        headerToolbar,
         eventTimeFormat: {hour: '2-digit', minute: '2-digit', omitZeroMinute: false, meridiem: false},
         customButtons: {
             today: {text: 'Heute', click: () => this.calendar().getApi().today()},

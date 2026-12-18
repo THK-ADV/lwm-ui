@@ -1,8 +1,16 @@
 import {Component, inject} from '@angular/core'
-import {MAT_DIALOG_DATA, MatDialog, MatDialogRef, MatDialogTitle, MatDialogContent, MatDialogActions} from '@angular/material/dialog'
+import {
+    MAT_DIALOG_DATA,
+    MatDialog,
+    MatDialogRef,
+    MatDialogTitle,
+    MatDialogContent,
+    MatDialogActions
+} from '@angular/material/dialog'
 import {ReactiveFormsModule} from '@angular/forms'
 import {DIALOG_WIDTH} from '../dialog-constants'
 import {LWMDateAdapter} from '../../utils/lwmdate-adapter'
+import {germanDatepicker} from '../../utils/german-datepicker'
 import {FormPayload} from '../forms/form.input'
 import {AsyncPipe} from '@angular/common'
 import {MatButton} from '@angular/material/button'
@@ -18,8 +26,28 @@ import {MatSlideToggle} from '@angular/material/slide-toggle'
     selector: 'app-create-update-dialog',
     templateUrl: './create-update-dialog.component.html',
     styleUrls: ['./create-update-dialog.component.scss'],
-    providers: LWMDateAdapter.defaultProviders(),
-    imports: [MatDialogTitle, ReactiveFormsModule, MatDialogContent, MatSlideToggle, MatFormField, MatLabel, MatInput, MatDatepickerInput, MatDatepickerToggle, MatSuffix, MatDatepicker, MatAutocompleteTrigger, MatAutocomplete, MatOption, MatSelect, MatError, MatDialogActions, MatButton, AsyncPipe]
+    providers: [LWMDateAdapter.defaultProviders(), germanDatepicker],
+    imports: [
+        MatDialogTitle,
+        ReactiveFormsModule,
+        MatDialogContent,
+        MatSlideToggle,
+        MatFormField,
+        MatLabel,
+        MatInput,
+        MatDatepickerInput,
+        MatDatepickerToggle,
+        MatSuffix,
+        MatDatepicker,
+        MatAutocompleteTrigger,
+        MatAutocomplete,
+        MatOption,
+        MatSelect,
+        MatError,
+        MatDialogActions,
+        MatButton,
+        AsyncPipe
+    ]
 })
 export class CreateUpdateDialogComponent<Protocol> {
     private readonly dialogRef = inject<MatDialogRef<CreateUpdateDialogComponent<Protocol>, Protocol>>(MatDialogRef)
@@ -39,10 +67,13 @@ export class CreateUpdateDialogComponent<Protocol> {
         dialog: MatDialog,
         payload: FormPayload<Protocol>
     ): MatDialogRef<CreateUpdateDialogComponent<Protocol>, Protocol> {
-        return dialog.open<CreateUpdateDialogComponent<Protocol>, FormPayload<Protocol>, Protocol>(CreateUpdateDialogComponent, {
-            width: DIALOG_WIDTH,
-            data: payload
-        })
+        return dialog.open<CreateUpdateDialogComponent<Protocol>, FormPayload<Protocol>, Protocol>(
+            CreateUpdateDialogComponent,
+            {
+                width: DIALOG_WIDTH,
+                data: payload
+            }
+        )
     }
 
     onCancel() {

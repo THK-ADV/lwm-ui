@@ -1,0 +1,49 @@
+@use '../../../lwm.vars' as *;
+
+mat-button-toggle-group {
+    --mat-button-toggle-height: 36px;
+    --mat-button-toggle-shape: 8px;
+    --mat-button-toggle-background-color: #{$surface};
+    --mat-button-toggle-divider-color: #{$line};
+    --mat-button-toggle-text-color: #7c8783;
+    --mat-button-toggle-disabled-state-text-color: #b9c4be;
+    --mat-button-toggle-disabled-state-background-color: #{$surface};
+
+    @include touch {
+        --mat-button-toggle-height: 44px;
+    }
+}
+
+mat-button-toggle {
+    --mat-button-toggle-label-padding: 0 8px;
+}
+
+mat-icon {
+    display: block;
+    width: 20px;
+    height: var(--mat-button-toggle-height);
+    font-size: 20px;
+    line-height: var(--mat-button-toggle-height);
+}
+
+// The icon tells the states apart without their color.
+.failed {
+    --mat-button-toggle-selected-state-text-color: #{$failed};
+    --mat-button-toggle-selected-state-background-color: #{$failed-soft};
+    --mat-button-toggle-disabled-selected-state-text-color: #{$failed};
+    --mat-button-toggle-disabled-selected-state-background-color: #{$failed-soft};
+}
+
+.neutral {
+    --mat-button-toggle-selected-state-text-color: #{$ink};
+    --mat-button-toggle-selected-state-background-color: #{$line};
+    --mat-button-toggle-disabled-selected-state-text-color: #{$muted-text};
+    --mat-button-toggle-disabled-selected-state-background-color: #{$canvas};
+}
+
+.passed {
+    --mat-button-toggle-selected-state-text-color: #{$passed};
+    --mat-button-toggle-selected-state-background-color: #{$passed-soft};
+    --mat-button-toggle-disabled-selected-state-text-color: #{$passed};
+    --mat-button-toggle-disabled-selected-state-background-color: #{$passed-soft};
+}

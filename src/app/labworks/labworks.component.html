@@ -3,82 +3,77 @@
         [course]="course.value()"
         [hasPermission]="hasPermission()"
         (courseUpdateEmitter)="course.set($event)"
-    >
-    </lwm-course-detail>
+    />
 
     @if (labworks.hasValue()) {
         <lwm-abstract-header
             headerTitle="Praktika"
-            [actionTypes]="hasPermission() ? [{type: 'create'}] : []"
+            [level]="2"
+            [actionTypes]="hasPermission() ? [{type: 'create', label: 'Praktikum anlegen'}] : []"
             (performAction)="openUpdateDialog()"
-        >
-        </lwm-abstract-header>
-        <mat-accordion>
+        />
+        <mat-accordion multi>
             @for (group of semesters(); track group.semester.id) {
-                <mat-expansion-panel
-                    [labworks]="group.labworks"
-                    #semester="labworkSemester"
-                    [expanded]="group.semester.id === currentSemester()"
-                >
+                <mat-expansion-panel [expanded]="group.semester.id === currentSemester()">
                     <mat-expansion-panel-header>
-                        <mat-panel-title>{{ group.semester.abbreviation }}</mat-panel-title>
-                        <mat-panel-description>
-                            {{ group.labworks.length }} Praktika
-                            @if (semester.total() !== undefined) {
-                                mit {{ semester.total() }} Anmeldungen
-                            }
-                        </mat-panel-description>
+                        <mat-panel-title>{{ group.semester.label }}</mat-panel-title>
+                        <mat-panel-description>{{ summaryOf(group) }}</mat-panel-description>
                     </mat-expansion-panel-header>
 
                     <ng-template matExpansionPanelContent>
-                        <table mat-table [dataSource]="semester.table" [trackBy]="semester.trackLabwork" matSort>
-                            <ng-container matColumnDef="label">
-                                <th mat-header-cell *matHeaderCellDef mat-sort-header>Bezeichnung</th>
-                                <td mat-cell *matCellDef="let row" class="lwm-card-title">{{ row.label }}</td>
-                            </ng-container>
-                            <ng-container matColumnDef="applications">
-                                <th mat-header-cell *matHeaderCellDef mat-sort-header>Anmeldungen</th>
-                                <td mat-cell *matCellDef="let row" data-label="Anmeldungen">
-                                    {{ row.applications ?? 'Nicht verfügbar' }}
-                                </td>
-                            </ng-container>
-                            <ng-container matColumnDef="subscribable">
-                                <th mat-header-cell *matHeaderCellDef mat-sort-header>Anmeldbar</th>
-                                <td mat-cell *matCellDef="let row" data-label="Anmeldbar">
-                                    {{ row.subscribable ? 'Ja' : 'Nein' }}
-                                </td>
-                            </ng-container>
-                            <ng-container matColumnDef="published">
-                                <th mat-header-cell *matHeaderCellDef mat-sort-header>Veröffentlicht</th>
-                                <td mat-cell *matCellDef="let row" data-label="Veröffentlicht">
-                                    {{ row.published ? 'Ja' : 'Nein' }}
-                                </td>
-                            </ng-container>
-                            <ng-container matColumnDef="action">
-                                <th mat-header-cell *matHeaderCellDef></th>
-                                <td mat-cell *matCellDef="let row" (click)="$event.stopPropagation()">
-                                    <lwm-table-action-button
-                                        [actions]="labworkActions()"
-                                        (performAction)="onAction($event, row)"
-                                    />
-                                </td>
-                            </ng-container>
-                            <tr mat-header-row *matHeaderRowDef="semester.columns"></tr>
-                            <tr
-                                mat-row
-                                *matRowDef="let row; columns: semester.columns"
-                                (click)="onAction('chain', row)"
-                            ></tr>
-                        </table>
+                        <ul>
+                            @for (labwork of group.labworks; track labwork.id) {
+                                <li>
+                                    <div class="title">
+                                        <h3>{{ labwork.label }}</h3>
+                                        @if (labwork.subscribable) {
+                                            <span class="lwm-state open">Anmeldung offen</span>
+                                        }
+                                        @if (labwork.published) {
+                                            <span class="lwm-state passed">Veröffentlicht</span>
+                                        }
+                                        @if (hasPermission()) {
+                                            <button
+                                                matIconButton
+                                                matTooltip="Praktikum bearbeiten"
+                                                [attr.aria-label]="labwork.label + ' bearbeiten'"
+                                                (click)="openUpdateDialog(labwork)"
+                                            >
+                                                <mat-icon>edit</mat-icon>
+                                            </button>
+                                        }
+                                    </div>
+                                    <p>{{ applicationsOf(labwork) }}</p>
+                                    <nav [attr.aria-label]="labwork.label">
+                                        @for (view of views; track view.path) {
+                                            <a matButton [routerLink]="['labworks', labwork.id, view.path]">{{
+                                                view.label
+                                            }}</a>
+                                        }
+                                    </nav>
+                                </li>
+                            }
+                        </ul>
+                        <a matButton class="statistics" [routerLink]="['semesters', group.semester.id, 'statistics']">
+                            <mat-icon>show_chart</mat-icon>Statistik für das Semester
+                        </a>
                     </ng-template>
                 </mat-expansion-panel>
+            } @empty {
+                <p class="lwm-empty">Für dieses Modul gibt es noch kein Praktikum.</p>
             }
         </mat-accordion>
     } @else if (labworks.isLoading()) {
-        <p role="status">Praktika werden geladen …</p>
+        <p class="lwm-empty" role="status">Praktika werden geladen …</p>
     } @else if (labworks.error()) {
-        <button mat-stroked-button type="button" (click)="labworks.reload()">Praktika erneut laden</button>
+        <div class="lwm-empty">
+            <p>Die Praktika konnten nicht geladen werden.</p>
+            <button matButton="tonal" type="button" (click)="labworks.reload()">Praktika erneut laden</button>
+        </div>
     }
 } @else if (course.error()) {
-    <button mat-stroked-button type="button" (click)="course.reload()">Modul erneut laden</button>
+    <div class="lwm-empty">
+        <p>Das Modul konnte nicht geladen werden.</p>
+        <button matButton="tonal" type="button" (click)="course.reload()">Modul erneut laden</button>
+    </div>
 }

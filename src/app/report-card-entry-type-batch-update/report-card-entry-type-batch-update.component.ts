@@ -18,6 +18,7 @@ import {ConfirmDialogComponent} from '../shared-dialogs/confirm-dialog/confirm-d
 import {AlertService} from '../services/alert.service'
 import {LabworkService} from '../services/labwork.service'
 import {LabworkAtom} from '../models/labwork.model'
+import {LabworkHeaderComponent} from '../labwork-header/labwork-header.component'
 import {SortPipe} from '../pipe/sort.pipe'
 import {AsyncPipe} from '@angular/common'
 import {MatButton} from '@angular/material/button'
@@ -34,6 +35,7 @@ type Participant = Pick<User, 'id' | 'systemId'>
     templateUrl: './report-card-entry-type-batch-update.component.html',
     styleUrls: ['./report-card-entry-type-batch-update.component.scss'],
     imports: [
+        LabworkHeaderComponent,
         AbstractHeaderComponent,
         ReactiveFormsModule,
         FormsModule,
@@ -91,6 +93,9 @@ export class ReportCardEntryTypeBatchUpdateComponent {
         this.entryTypeFc = new FormControl(undefined, Validators.required)
         this.studentsFc = new FormControl(undefined, Validators.required)
         this.entryTypeValueFc = new FormControl(undefined, Validators.required)
+        // The types depend on the assignment and the values on the type.
+        this.assignmentEntryFc.valueChanges.subscribe(() => this.entryTypeFc.reset())
+        this.entryTypeFc.valueChanges.subscribe(() => this.entryTypeValueFc.reset())
         this.formGroup = new FormGroup({
             assignment: this.assignmentEntryFc,
             entryType: this.entryTypeFc,
@@ -168,22 +173,19 @@ export class ReportCardEntryTypeBatchUpdateComponent {
 
         if (valid.length === 0) {
             ConfirmDialogComponent.instance(this.dialog, {
-                title: 'Keine validen Studierende gefunden',
-                body: {
-                    kind: 'text',
-                    value: `Folgende Studierenden wurden nicht gefunden: ${invalid.join(',')}. Bitte darauf achten, dass es sich um das richtige Praktikum handelt`
-                }
+                title: 'Keine Studierenden gefunden',
+                body: [`Nicht gefunden: ${invalid.join(', ')}`, 'Prüfe, ob es das richtige Praktikum ist.']
             })
             return
         }
 
         if (invalid.length > 0) {
             const dialogRef = ConfirmDialogComponent.instance(this.dialog, {
-                title: 'Fehlerhafte Studierende',
-                body: {
-                    kind: 'text',
-                    value: `Folgende Studierenden wurden nicht gefunden: ${invalid.join(',')}. Bitte darauf achten, dass es sich um das richtige Praktikum handelt. Trotzdem mit den anderen ${valid.length} fortfahren?`
-                }
+                title: 'Einige Studierende wurden nicht gefunden',
+                body: [
+                    `Nicht gefunden: ${invalid.join(', ')}`,
+                    `Prüfe, ob es das richtige Praktikum ist. Trotzdem mit den anderen ${valid.length} fortfahren?`
+                ]
             })
 
             this.go(openConfirmationDialog(dialogRef, () => this.update(valid)))
@@ -208,7 +210,4 @@ export class ReportCardEntryTypeBatchUpdateComponent {
         )
 
     isValidForm = () => this.formGroup.valid
-
-    headerTitle = (labwork: LabworkAtom): string =>
-        `Abnahmen vergeben in ${labwork.label} (${labwork.semester.abbreviation})`
 }

@@ -2,7 +2,7 @@ import {autocomplete, dialogForm, textArea, textField, toggle} from '../shared-d
 import {DialogMode} from '../shared-dialogs/dialog.mode'
 import {Component, DestroyRef, computed, inject} from '@angular/core'
 import {rxResource, takeUntilDestroyed, toSignal} from '@angular/core/rxjs-interop'
-import {ActivatedRoute, Router} from '@angular/router'
+import {ActivatedRoute, RouterLink} from '@angular/router'
 import {groupBy} from '../utils/group-by'
 import {CourseService} from '../services/course.service'
 import {SemesterService} from '../services/semester.service'
@@ -14,15 +14,13 @@ import {AlertService} from '../services/alert.service'
 import {dateOrderingDESC} from '../utils/functions'
 import {Degree} from '../models/degree.model'
 import {DegreeService} from '../services/degree.service'
-import {LWMActionType} from '../table-action-button/lwm-actions'
 import {openDialogFromPayload} from '../shared-dialogs/dialog-open-combinator'
 import {UserContext} from '../security/user-context'
 import {AbstractHeaderComponent} from '../abstract-header/abstract-header.component'
-import {LabworkSemesterDirective} from './labwork-semester.directive'
-import {MatButton} from '@angular/material/button'
-import {MatSort, MatSortHeader} from '@angular/material/sort'
-import {MatTableModule} from '@angular/material/table'
-import {TableActionButtonComponent} from '../table-action-button/table-action-button.component'
+import {labworkViews} from '../labwork-header/labwork-header.component'
+import {MatIcon} from '@angular/material/icon'
+import {MatTooltip} from '@angular/material/tooltip'
+import {MatButton, MatIconButton} from '@angular/material/button'
 import {MatExpansionModule} from '@angular/material/expansion'
 import {CourseDetailComponent} from '../course-detail/course-detail.component'
 
@@ -34,12 +32,11 @@ import {CourseDetailComponent} from '../course-detail/course-detail.component'
         CourseDetailComponent,
         AbstractHeaderComponent,
         MatExpansionModule,
-        LabworkSemesterDirective,
-        MatTableModule,
-        MatSort,
-        MatSortHeader,
         MatButton,
-        TableActionButtonComponent
+        MatIconButton,
+        MatIcon,
+        MatTooltip,
+        RouterLink
     ]
 })
 export class LabworksComponent {
@@ -51,7 +48,6 @@ export class LabworksComponent {
     private readonly semesterService = inject(SemesterService)
     private readonly labworkService = inject(LabworkService)
     private readonly degreeService = inject(DegreeService)
-    private readonly router = inject(Router)
     private readonly destroyRef = inject(DestroyRef)
 
     private readonly params = toSignal(this.route.paramMap, {requireSync: true})
@@ -82,37 +78,21 @@ export class LabworksComponent {
     })
 
     readonly hasPermission = computed(() => this.user.canManageCourse(this.courseId()))
-    readonly labworkActions = computed(() => {
-        const actions: LWMActionType[] = [
-            'chain',
-            'applications',
-            'groups',
-            'graduates',
-            'chart',
-            'reportCardEntryType'
-        ]
-        if (this.hasPermission()) actions.push('edit')
-        return actions
-    })
+    protected readonly views = labworkViews
 
-    onAction = (action: LWMActionType, labwork: LabworkWithApplications) => {
-        switch (action) {
-            case 'edit':
-                this.openUpdateDialog(labwork)
-                break
-            case 'chain':
-            case 'groups':
-            case 'graduates':
-            case 'applications':
-            case 'reportCardEntryType':
-                void this.router.navigate(['labworks', labwork.id, action], {relativeTo: this.route})
-                break
-            case 'chart':
-                void this.router.navigate(['semesters', labwork.semester.id, 'statistics'], {relativeTo: this.route})
-                break
-            default:
-                break
-        }
+    // A single unknown count makes the total unknown.
+    protected summaryOf({labworks}: {labworks: LabworkWithApplications[]}) {
+        const total = labworks.reduce<number | null>(
+            (sum, {applications}) => (sum === null || applications === null ? null : sum + applications),
+            0
+        )
+        const count = labworks.length === 1 ? '1 Praktikum' : `${labworks.length} Praktika`
+        return total === null ? count : `${count} mit ${total} Anmeldungen`
+    }
+
+    protected applicationsOf({applications}: LabworkWithApplications) {
+        if (applications === null) return 'Anzahl der Anmeldungen nicht verfügbar'
+        return applications === 1 ? '1 Anmeldung' : `${applications} Anmeldungen`
     }
 
     openUpdateDialog(existing?: LabworkWithApplications) {
