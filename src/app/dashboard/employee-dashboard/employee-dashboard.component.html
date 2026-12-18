@@ -1,9 +1,6 @@
 @if (dashboard(); as dashboard) {
-    <div class="jumbotron">
+    <div class="header">
         <h1>{{ dashboard.semester.label }}</h1>
-    </div>
-    <div class="settings">
-        <h2>Einstellungen</h2>
         <mat-slide-toggle color="primary" [checked]="ownEntriesOnly()" (change)="ownEntriesOnly.set($event.checked)">
             {{ ownEntriesOnly() ? 'Nur meine Termine anzeigen' : 'Alle Termine anzeigen' }}
         </mat-slide-toggle>

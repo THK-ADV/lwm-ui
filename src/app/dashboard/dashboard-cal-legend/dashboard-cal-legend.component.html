@@ -1,12 +1,14 @@
 @if (courses().length) {
-    <h2>{{title()}}</h2>
-    <div class="ed-chips legend">
+    <h2>{{ title() }}</h2>
+    <div class="legend">
         @for (course of courses(); track $index) {
-            <div
+            <button
+                type="button"
                 [style.backgroundColor]="colorForCourse(course.id)"
-                (click)="legendClicked.emit(course)">
-                {{course.abbreviation}}
-            </div>
+                (click)="legendClicked.emit(course)"
+            >
+                {{ course.abbreviation }}
+            </button>
         }
     </div>
 }

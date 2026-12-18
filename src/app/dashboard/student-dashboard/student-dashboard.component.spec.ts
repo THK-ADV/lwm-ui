@@ -39,7 +39,7 @@ it('shows the calendar, and supervised and applied courses that link to the own 
 
     await vi.waitFor(() => expect(root.querySelector('full-calendar')).toBeTruthy())
     expect(root.textContent).toContain('C - SS: nicht bestanden')
-    const chips = Array.from(root.querySelectorAll<HTMLElement>('.legend div'))
+    const chips = Array.from(root.querySelectorAll<HTMLElement>('.legend button'))
     expect(chips.map(chip => chip.textContent.trim())).toEqual(['A', 'B'])
     chips[0].click()
     expect(navigate).not.toHaveBeenCalled()

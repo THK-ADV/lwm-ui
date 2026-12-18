@@ -1,16 +1,15 @@
-@use "../../lwm.vars" as *;
+@use '../../lwm.vars' as *;
 
 .annotations {
-  margin-bottom: $v-spacing;
-  margin-left: $h-spacing;
+    margin-bottom: $v-spacing;
 
-  .annotationData::after {
-    content: '\A';
-    white-space: pre;
-  }
+    .annotationData::after {
+        content: '\A';
+        white-space: pre;
+    }
 
-  .annotationMetadata {
-    font-size: 11px;
-    color: $light-secondary-text;
-  }
+    .annotationMetadata {
+        font-size: 0.8125rem;
+        color: $muted-text;
+    }
 }

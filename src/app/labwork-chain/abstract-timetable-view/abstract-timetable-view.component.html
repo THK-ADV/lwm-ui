@@ -1,14 +1,38 @@
 <lwm-abstract-header [headerTitle]="headerTitle()" />
 
-<mat-form-field>
+<mat-form-field class="start">
     <mat-label>Beginn des Praktikums</mat-label>
     <input matInput readonly [formControl]="startDate" [matDatepicker]="dp" (click)="dp.open()" />
     <mat-datepicker-toggle matSuffix [for]="dp" />
     <mat-datepicker #dp color="primary" />
 </mat-form-field>
 
+@if (phone()) {
+    <mat-button-toggle-group
+        class="days"
+        aria-label="Angezeigte Tage"
+        [value]="shown()"
+        (change)="shown.set($event.value)"
+    >
+        @for (day of weekdays; track day) {
+            <mat-button-toggle [value]="$index + 1">{{ day }}</mat-button-toggle>
+        }
+        <mat-button-toggle value="week">Woche</mat-button-toggle>
+    </mat-button-toggle-group>
+}
+@if (canEdit()) {
+    <p class="touch-hint">
+        Für einen neuen Eintrag eine Uhrzeit gedrückt halten und ziehen. Zum Verschieben den Eintrag gedrückt halten.
+    </p>
+}
+
 <full-calendar [options]="calendarOptions()" />
 
-@for (workload of workloads(); track workload.user.id) {
-    <p>{{ workload.user.lastname }}, {{ workload.user.firstname }} ({{ workload.workload }}h)</p>
+@if (workloads().length) {
+    <h2>Stunden pro Woche</h2>
+    <ul>
+        @for (workload of workloads(); track workload.user.id) {
+            <li>{{ workload.user.lastname }}, {{ workload.user.firstname }} ({{ workload.workload }}h)</li>
+        }
+    </ul>
 }

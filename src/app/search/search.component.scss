@@ -1,39 +1,27 @@
-@use "sass:color";
-$ft-color: #ababab;
-$border-color: #262429;
-$bg-color: #333333;
-$boder-color: #b43092;
+@use '../../lwm.vars' as *;
 
-* {
-    margin-left: 4px;
-    input {
-        width: 400px;
-        background-color: #0d0c0e;//$bg-color;
-        color: $ft-color;
-        border: none;
-        //border-left: 4px $boder-color solid;
-        border-bottom: 1px $ft-color solid;
-        padding-left: 0px;
-        caret-color: $ft-color;
-        font-size: 16px;//1em;
+:host {
+    display: block;
+}
+
+input {
+    width: 100%;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid transparent;
+    border-radius: $lwm-border-radius;
+    font-size: 16px; // Below 16px iOS zooms in on focus.
+    color: #fff;
+    caret-color: #fff;
+    background-color: rgba(#fff, 0.12);
+
+    &::placeholder {
+        color: #c6c3cb;
+        opacity: 1;
     }
-    input:focus {
+
+    &:focus {
         outline: none;
-    }
-
-    ::placeholder {
-        /* Chrome, Firefox, Opera, Safari 10.1+ */
-        color: color.adjust($ft-color, $lightness: -10%);
-        opacity: 1; /* Firefox */
-    }
-
-    :-ms-input-placeholder {
-        /* Internet Explorer 10-11 */
-        color: color.adjust($ft-color, $lightness: -10%);
-    }
-
-    ::-ms-input-placeholder {
-        /* Microsoft Edge */
-        color: color.adjust($ft-color, $lightness: -10%);
+        border-color: #fff;
     }
 }

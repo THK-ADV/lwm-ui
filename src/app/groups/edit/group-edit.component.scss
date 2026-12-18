@@ -1,4 +1,30 @@
-table {
-  -webkit-box-shadow: none;
-          box-shadow: none;
+@use '../../../lwm.vars' as *;
+
+.member-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+mat-card {
+    margin-top: 24px;
+    max-width: 480px;
+}
+
+@include compact {
+    .member-actions {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+        padding-top: 12px;
+        border-top: 1px solid $line;
+
+        button {
+            justify-content: flex-start;
+            text-align: start;
+            height: auto;
+            min-height: 44px;
+            padding-block: 4px;
+        }
+    }
 }

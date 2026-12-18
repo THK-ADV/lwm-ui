@@ -1,0 +1,11 @@
+@use '../../../lwm.vars' as *;
+
+p {
+    margin: 0 0 4px;
+}
+
+.reason {
+    font-size: 0.8125rem;
+    font-weight: 400;
+    color: $muted-text;
+}

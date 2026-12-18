@@ -16,8 +16,8 @@ interface AreaData {
     y1p: number
 }
 
-export type ChartSelection = d3.Selection<SVGGElement, unknown, HTMLElement, unknown>
-export type LegendSelection = d3.Selection<d3.BaseType, unknown, HTMLElement, unknown>
+export type ChartSelection = d3.Selection<SVGGElement, unknown, null, undefined>
+export type LegendSelection = d3.Selection<HTMLElement, unknown, null, undefined>
 export type LinearScale = d3.ScaleLinear<number, number>
 
 const toLineData = (

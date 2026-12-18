@@ -1,17 +1,18 @@
 @if (currentType(); as type) {
     <mat-button-toggle-group
         class="toggle-group"
+        [attr.aria-label]="attr()"
         [disabled]="!canApprove()"
         [value]="type.bool ?? null"
         (change)="onChange(type, $event)"
     >
-        <mat-button-toggle class="failed" [value]="false">
+        <mat-button-toggle class="failed" aria-label="Nicht bestanden" [value]="false">
             <i class="material-icons">block</i>
         </mat-button-toggle>
-        <mat-button-toggle class="neutral" [value]="null">
+        <mat-button-toggle class="neutral" aria-label="Offen" [value]="null">
             <i class="material-icons">remove_circle_outline</i>
         </mat-button-toggle>
-        <mat-button-toggle class="passed" [value]="true">
+        <mat-button-toggle class="passed" aria-label="Bestanden" [value]="true">
             <i class="material-icons">check_circle_outline</i>
         </mat-button-toggle>
     </mat-button-toggle-group>

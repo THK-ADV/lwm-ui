@@ -1,21 +1,22 @@
-.ed-chips {
-  div {
-    display:inline-block;
-    cursor:pointer;
-    vertical-align:middle;
-    max-width: 100px;
-    padding: 10px;
-    margin: 10px;
-    text-align: center;
-    border-radius: 5px;
-    color: white;
-  }
-
-  div:first-child {
-    margin-left: 0;
-  }
-}
+@use '../../../lwm.vars' as *;
 
 .legend {
-  margin-bottom: 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 24px;
+}
+
+button {
+    min-width: 56px;
+    min-height: 40px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: $lwm-border-radius;
+    color: #fff;
+    font-weight: 500;
+
+    @include touch {
+        min-height: 44px;
+    }
 }

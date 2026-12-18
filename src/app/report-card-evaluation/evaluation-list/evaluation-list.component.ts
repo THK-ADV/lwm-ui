@@ -36,6 +36,7 @@ import {MatIcon} from '@angular/material/icon'
 import {MatInput} from '@angular/material/input'
 import {MatFormField, MatLabel} from '@angular/material/form-field'
 import {MatChipSet, MatChip} from '@angular/material/chips'
+import {germanPaginator} from '../../utils/german-paginator'
 
 interface Eval {
     firstName: string
@@ -56,6 +57,7 @@ interface Summary {
     selector: 'lwm-evaluation-list',
     templateUrl: './evaluation-list.component.html',
     styleUrls: ['./evaluation-list.component.scss'],
+    providers: [germanPaginator],
     imports: [
         AbstractHeaderComponent,
         MatChipSet,

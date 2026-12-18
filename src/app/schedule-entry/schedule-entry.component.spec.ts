@@ -66,7 +66,11 @@ it('counts moved participants and sorts the roster, ignoring old route responses
         [rows[1], true],
         [rows[2], false]
     ] as const) {
-        expect(row.querySelector('input').disabled).toBe(own)
+        const bonus = row.querySelector('[data-label="Bonus"] input')
+        const testat = row.querySelector('[data-label="Testat"] mat-button-toggle-group')
+        expect(bonus.disabled).toBe(own)
+        expect(bonus.getAttribute('aria-label')).toBe('Bonus')
+        expect(testat.getAttribute('aria-label')).toBe('Testat')
         const buttons = row.querySelectorAll('mat-button-toggle button')
         expect(buttons).toHaveLength(3)
         for (const button of buttons) expect(button.disabled).toBe(own)

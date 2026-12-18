@@ -1,9 +1,17 @@
-import {Component, DestroyRef, OnInit, ViewEncapsulation, inject, signal} from '@angular/core'
-import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
+import {
+    Component,
+    ElementRef,
+    ViewEncapsulation,
+    afterRenderEffect,
+    computed,
+    inject,
+    signal,
+    viewChild
+} from '@angular/core'
+import {toSignal} from '@angular/core/rxjs-interop'
 import * as d3 from 'd3'
 import {CourseStatistics, ReportCardEntryService} from '../../services/report-card-entry.service'
-import {EMPTY} from 'rxjs'
-import {switchMap} from 'rxjs/operators'
+import {catchError, of, switchMap} from 'rxjs'
 import {ActivatedRoute} from '@angular/router'
 import {ChartSelection, jsonDrawer, LegendSelection, LinearScale} from './d3-drawer'
 import {AbstractHeaderComponent} from '../../abstract-header/abstract-header.component'
@@ -15,61 +23,72 @@ import {AbstractHeaderComponent} from '../../abstract-header/abstract-header.com
     encapsulation: ViewEncapsulation.None,
     imports: [AbstractHeaderComponent]
 })
-export class EvaluationVisualisationComponent implements OnInit {
+export class EvaluationVisualisationComponent {
     private readonly reportCardEntryService = inject(ReportCardEntryService)
     private readonly route = inject(ActivatedRoute)
-    private readonly destroyRef = inject(DestroyRef)
 
-    // d3 constants
-    private readonly width
-    private readonly height
-    private readonly margin
+    private readonly chart = viewChild.required<ElementRef<HTMLElement>>('chart')
+
+    private readonly margin = {top: 30, right: 20, bottom: 60, left: 60}
+    private width = 0
+    private height = 0
     private readonly colors = ['#A7414A', '#00743F', '#888C46', '#A3586D', '#0ABDA0']
 
-    readonly title = signal('Statistik')
+    private readonly statistics = toSignal(
+        this.route.paramMap.pipe(
+            switchMap(params => {
+                const cid = params.get('cid')
+                const sid = params.get('sid')
+                if (!cid || !sid) return of(null)
+                // HttpService reports the error. Clear any previous chart and keep listening for route changes.
+                return this.reportCardEntryService.statistics(cid, sid).pipe(catchError(() => of(null)))
+            })
+        )
+    )
+    readonly title = computed(() => {
+        const stats = this.statistics()
+        return stats ? `Statistik für ${stats.course} im ${stats.semester}` : 'Statistik'
+    })
 
     constructor() {
-        this.margin = {top: 30, right: 60, bottom: 60, left: 60}
-        this.width = window.outerWidth - this.margin.left - this.margin.right
-        this.height = window.outerHeight * 0.6 - this.margin.top - this.margin.bottom
+        // Drawing changes the observed height. Schedule it outside the ResizeObserver callback.
+        const availableWidth = signal(0)
+        afterRenderEffect(onCleanup => {
+            const observer = new ResizeObserver(([entry]) => availableWidth.set(Math.round(entry.contentRect.width)))
+            observer.observe(this.chart().nativeElement)
+            onCleanup(() => observer.disconnect())
+        })
+        afterRenderEffect(() => {
+            const stats = this.statistics()
+            const width = availableWidth()
+            if (!width) return
+            const chart = this.chart().nativeElement
+            chart.replaceChildren()
+            if (stats) this.renderSvg(chart, stats.labworks, width)
+        })
     }
 
-    ngOnInit() {
-        this.route.paramMap
-            .pipe(
-                switchMap(params => {
-                    const cid = params.get('cid')
-                    const sid = params.get('sid')
-                    return cid && sid ? this.reportCardEntryService.statistics(cid, sid) : EMPTY
-                }),
-                takeUntilDestroyed(this.destroyRef)
-            )
-            .subscribe(({course, semester, labworks}) => {
-                this.title.set(`Statistik für ${course} im ${semester}`)
-                this.renderSvg(labworks)
-            })
-    }
-
-    private renderSvg = (labworks: CourseStatistics['labworks']) => {
+    private renderSvg = (chart: HTMLElement, labworks: CourseStatistics['labworks'], available: number) => {
         const numberOfAssignments = Math.max(1, ...labworks.flatMap(l => l.assignments.map(a => a.index + 1)))
-        const draw = this.prepareSvg(numberOfAssignments)
-        labworks.forEach(({label, assignments}, i) => draw(assignments, label, this.colors[i % this.colors.length]))
-    }
+        this.width = available - this.margin.left - this.margin.right
+        this.height = Math.min(Math.max(available * 0.5, 320), 560) - this.margin.top - this.margin.bottom
 
-    private prepareSvg = (numberOfAssignments: number) => {
-        const container = d3.select('#svgContainer')
+        const container = d3.select(chart)
         const svg = this.addSvg(container)
         const [scaleX, scaleY] = this.addAxis(svg, numberOfAssignments)
         this.labelAxis(svg, 'Aufgaben', 'Teilnehmer in %')
 
-        return jsonDrawer(svg, container, scaleX, scaleY)
+        const draw = jsonDrawer(svg, container, scaleX, scaleY)
+        labworks.forEach(({label, assignments}, i) => draw(assignments, label, this.colors[i % this.colors.length]))
     }
 
     private addSvg = (container: LegendSelection): ChartSelection =>
         container
             .append('svg')
-            .attr('width', this.width + this.margin.left + this.margin.right)
-            .attr('height', this.height + this.margin.top + this.margin.bottom)
+            .attr(
+                'viewBox',
+                `0 0 ${this.width + this.margin.left + this.margin.right} ${this.height + this.margin.top + this.margin.bottom}`
+            )
             .append('g')
             .attr('transform', 'translate(' + this.margin.left + ',' + this.margin.top + ')')
 

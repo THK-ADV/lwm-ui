@@ -1,8 +1,11 @@
-<mat-horizontal-stepper labelPosition="bottom" [linear]="true">
+<mat-horizontal-stepper [labelPosition]="phone() ? 'end' : 'bottom'" [linear]="true">
     @let lw = labwork();
     @for (step of steps; track step) {
         @let completed = isStepCompleted(step);
         <mat-step [label]="step" [completed]="completed">
+            @if (phone()) {
+                <div class="step-label" aria-hidden="true">Schritt {{ $index + 1 }} von {{ $count }}: {{ step }}</div>
+            }
             <ng-template #navigation>
                 <div class="lwm-chain-actions">
                     @if (!$first) {

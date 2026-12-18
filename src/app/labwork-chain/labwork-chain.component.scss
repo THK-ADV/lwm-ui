@@ -1,5 +1,19 @@
-@use "../../lwm.vars" as *;
+@use '../../lwm.vars' as *;
 
-div.lwm-chain-actions button {
-    margin-right: $low-spacing;
+.step-label {
+    text-align: center;
+    font-weight: 500;
+}
+
+.lwm-chain-actions {
+    display: flex;
+    gap: 8px;
+    margin: 16px 0;
+}
+
+@include phone {
+    .lwm-chain-actions button {
+        flex: 1;
+        min-height: 44px;
+    }
 }
