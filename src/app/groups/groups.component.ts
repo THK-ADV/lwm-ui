@@ -11,6 +11,7 @@ import {Card, CardListComponent} from '../card-list/card-list.component'
 import {UserContext} from '../security/user-context'
 import {initiateDownloadWithDefaultFilenameSuffix} from '../xls-download/xls-download'
 import {ActionType, AbstractHeaderComponent} from '../abstract-header/abstract-header.component'
+import {LabworkHeaderComponent} from '../labwork-header/labwork-header.component'
 
 const toCards = (groups: GroupAtom[]): Card<GroupAtom, User>[] =>
     groups
@@ -24,7 +25,7 @@ const toCards = (groups: GroupAtom[]): Card<GroupAtom, User>[] =>
     selector: 'lwm-groups',
     templateUrl: './groups.component.html',
     styleUrls: ['./groups.component.scss'],
-    imports: [AbstractHeaderComponent, CardListComponent]
+    imports: [LabworkHeaderComponent, AbstractHeaderComponent, CardListComponent]
 })
 export class GroupsComponent implements OnInit {
     private readonly groupService = inject(GroupService)
@@ -43,6 +44,7 @@ export class GroupsComponent implements OnInit {
 
     readonly actionTypes = computed((): ActionType[] => (this.canEdit() ? [{type: 'download'}] : []))
 
+    readonly loaded = signal(false)
     readonly groups = signal<Card<GroupAtom, User>[]>([])
 
     ngOnInit() {
@@ -53,6 +55,7 @@ export class GroupsComponent implements OnInit {
                     const id = params.get('lid')!
                     this.labwork.set(undefined)
                     this.groups.set([])
+                    this.loaded.set(false)
 
                     // Both render independently. HTTP failures are reported by HttpService.
                     return merge(
@@ -62,7 +65,10 @@ export class GroupsComponent implements OnInit {
                         ),
                         this.groupService.getAll(course, id).pipe(
                             map(toCards),
-                            tap(cards => this.groups.set(cards)),
+                            tap(cards => {
+                                this.groups.set(cards)
+                                this.loaded.set(true)
+                            }),
                             catchError(() => EMPTY)
                         )
                     )
@@ -90,5 +96,5 @@ export class GroupsComponent implements OnInit {
 
     onEdit = (group: GroupAtom) => this.router.navigate([group.id], {relativeTo: this.route})
 
-    cardTitle = (group: GroupAtom): string => `${group.label} - ${group.members.length} Teilnehmer`
+    cardTitle = (group: GroupAtom): string => `Gruppe ${group.label}, ${group.members.length} Mitglieder`
 }

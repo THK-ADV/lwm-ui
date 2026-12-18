@@ -1,16 +1,18 @@
 @if (view(); as model) {
-    <div class="appointment">
+    <header>
         <h1>{{ model.title }}</h1>
         <dl>
             @for (detail of model.details; track detail[0]) {
-                <dt>{{ detail[0] }}:</dt>
-                <dd>{{ detail[1] }}</dd>
+                <div>
+                    <dt>{{ detail[0] }}</dt>
+                    <dd>{{ detail[1] }}</dd>
+                </div>
             }
         </dl>
-    </div>
+    </header>
 
     @if (model.rows.length) {
-        <table mat-table [dataSource]="model.rows">
+        <table mat-table class="lwm-clickable-rows" [dataSource]="model.rows">
             @for (column of model.columns; track column.attr) {
                 <ng-container [matColumnDef]="column.attr">
                     <th mat-header-cell *matHeaderCellDef>{{ column.title }}</th>
@@ -33,7 +35,7 @@
                                             [matTooltip]="
                                                 removed ? 'Aus diesem Termin verschoben' : 'In diesen Termin verschoben'
                                             "
-                                            [color]="removed ? 'warn' : 'primary'"
+                                            [class.removed]="removed"
                                         >
                                             {{ removed ? 'person_remove' : 'person_add' }}
                                         </mat-icon>
@@ -41,29 +43,34 @@
                                 </span>
                             }
                             @case ('name') {
-                                @if (removed) {
-                                    <del class="strikethroughText">{{ row.name }}</del>
-                                } @else if (row.annotations) {
-                                    <span class="text-with-icon">
-                                        {{ row.name }}
+                                <span class="text-with-icon">
+                                    <a
+                                        class="lwm-row-link"
+                                        [routerLink]="['/students', row.entry.student.id]"
+                                        (click)="$event.stopPropagation()"
+                                    >
+                                        @if (removed) {
+                                            <del>{{ row.name }}</del>
+                                        } @else {
+                                            {{ row.name }}
+                                        }
+                                    </a>
+                                    @if (row.annotations && !removed) {
                                         <mat-icon
                                             matTooltip="Annotationen für Studierende"
-                                            color="primary"
+                                            aria-hidden="false"
+                                            [attr.aria-label]="row.annotations + ' Annotationen'"
                                             [matBadge]="row.annotations"
                                             matBadgePosition="above after"
                                             matBadgeSize="medium"
-                                            matBadgeColor="primary"
-                                            fontSet="material-icons-outlined"
                                             >message</mat-icon
                                         >
-                                    </span>
-                                } @else {
-                                    {{ row.name }}
-                                }
+                                    }
+                                </span>
                             }
                             @case ('systemId') {
                                 @if (removed) {
-                                    <del class="strikethroughText">{{ row.entry.student.systemId }}</del>
+                                    <del>{{ row.entry.student.systemId }}</del>
                                 } @else {
                                     {{ row.entry.student.systemId }}
                                 }
@@ -96,10 +103,10 @@
             <tr mat-row *matRowDef="let row; columns: model.displayedColumns"></tr>
         </table>
     } @else {
-        <p>Keine Studierenden in diesem Termin</p>
+        <p class="lwm-empty">Keine Studierenden in diesem Termin</p>
     }
 } @else if (view() === null) {
-    <p>Termin konnte nicht geladen werden.</p>
+    <p class="lwm-empty" role="alert">Der Termin konnte nicht geladen werden.</p>
 } @else {
-    <p>Einträge werden geladen...</p>
+    <p class="lwm-empty" role="status">Termin wird geladen …</p>
 }

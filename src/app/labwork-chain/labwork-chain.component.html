@@ -1,4 +1,14 @@
+@if (labwork(); as lw) {
+    <lwm-labwork-header [labwork]="lw" />
+}
 <mat-horizontal-stepper [labelPosition]="phone() ? 'end' : 'bottom'" [linear]="true">
+    <ng-template matStepperIcon="edit" let-index="index">
+        @if (isStepFilled(steps[index])) {
+            <mat-icon>check</mat-icon>
+        } @else {
+            {{ index + 1 }}
+        }
+    </ng-template>
     @let lw = labwork();
     @for (step of steps; track step) {
         @let completed = isStepCompleted(step);
@@ -6,24 +16,6 @@
             @if (phone()) {
                 <div class="step-label" aria-hidden="true">Schritt {{ $index + 1 }} von {{ $count }}: {{ step }}</div>
             }
-            <ng-template #navigation>
-                <div class="lwm-chain-actions">
-                    @if (!$first) {
-                        <button mat-stroked-button matStepperPrevious color="primary">
-                            <mat-icon>keyboard_arrow_left</mat-icon>
-                            Zurück
-                        </button>
-                    }
-                    @if (!$last && completed) {
-                        <button mat-stroked-button matStepperNext color="primary">
-                            Weiter
-                            <mat-icon iconPositionEnd>keyboard_arrow_right</mat-icon>
-                        </button>
-                    }
-                </div>
-            </ng-template>
-            <ng-container [ngTemplateOutlet]="navigation" />
-
             @let tt = timetable();
             @let entries = assignmentEntries();
             @let schedule = scheduleEntries();
@@ -66,10 +58,13 @@
                     @if (lw && tt && schedule && count !== undefined) {
                         @let registered = applications();
                         @if (schedule.length) {
-                            <lwm-abstract-header headerTitle="Gruppen für {{ lw.label }}" />
+                            <lwm-abstract-header headerTitle="Gruppen" [level]="2" />
                             <lwm-abstract-group-view [entries]="schedule" />
                         } @else if (registered === 0) {
-                            <lwm-abstract-header headerTitle="Keine Anmeldungen vorhanden" />
+                            <p class="lwm-empty">
+                                Keine Anmeldungen vorhanden. Gruppen lassen sich erst bilden, wenn sich jemand
+                                angemeldet hat.
+                            </p>
                         } @else if (registered) {
                             <lwm-group-preview
                                 [labwork]="lw"
@@ -119,7 +114,20 @@
                 }
             }
 
-            <ng-container [ngTemplateOutlet]="navigation" />
+            <div class="lwm-chain-actions">
+                @if (!$first) {
+                    <button matButton matStepperPrevious>
+                        <mat-icon>keyboard_arrow_left</mat-icon>
+                        Zurück
+                    </button>
+                }
+                @if (!$last && completed) {
+                    <button matButton="filled" matStepperNext>
+                        Weiter
+                        <mat-icon iconPositionEnd>keyboard_arrow_right</mat-icon>
+                    </button>
+                }
+            </div>
         </mat-step>
     }
 </mat-horizontal-stepper>

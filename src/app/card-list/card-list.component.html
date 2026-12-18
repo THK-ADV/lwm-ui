@@ -1,15 +1,14 @@
 @for (card of cards(); track card) {
-    <section class="lwm-surface">
+    @let title = cardTitle()(card.value);
+    <section class="lwm-sheet">
         <header>
-            <h2>{{ cardTitle()(card.value) }}</h2>
+            <h3>{{ title }}</h3>
             @if (canEdit()()) {
                 <button
-                    mat-icon-button
-                    color="primary"
-                    aria-label="Bearbeiten"
-                    (click)="onEdit()(card.value)"
+                    matIconButton
                     matTooltip="Bearbeiten"
-                    matTooltipPosition="left"
+                    [attr.aria-label]="title + ' bearbeiten'"
+                    (click)="onEdit()(card.value)"
                 >
                     <mat-icon>edit</mat-icon>
                 </button>

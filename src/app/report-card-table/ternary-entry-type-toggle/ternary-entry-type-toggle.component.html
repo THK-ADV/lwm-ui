@@ -1,19 +1,19 @@
 @if (currentType(); as type) {
     <mat-button-toggle-group
-        class="toggle-group"
+        hideSingleSelectionIndicator
         [attr.aria-label]="attr()"
         [disabled]="!canApprove()"
         [value]="type.bool ?? null"
         (change)="onChange(type, $event)"
     >
         <mat-button-toggle class="failed" aria-label="Nicht bestanden" [value]="false">
-            <i class="material-icons">block</i>
+            <mat-icon>close</mat-icon>
         </mat-button-toggle>
         <mat-button-toggle class="neutral" aria-label="Offen" [value]="null">
-            <i class="material-icons">remove_circle_outline</i>
+            <mat-icon>remove</mat-icon>
         </mat-button-toggle>
         <mat-button-toggle class="passed" aria-label="Bestanden" [value]="true">
-            <i class="material-icons">check_circle_outline</i>
+            <mat-icon>check</mat-icon>
         </mat-button-toggle>
     </mat-button-toggle-group>
 }

@@ -1,15 +1,94 @@
+@use '../../../lwm.vars' as *;
+
 :host {
     display: block;
-    padding-top: 24px;
+    padding-top: 20px;
 }
 
-mat-chip-set {
-    display: block;
-    margin-bottom: 24px;
+section {
+    margin-bottom: 16px;
+    padding: 20px 24px;
+}
+
+.rate {
+    font-weight: 500;
+    margin: 0;
+    font-size: 1.5rem;
+}
+
+.bar {
+    display: flex;
+    gap: 2px;
+    height: 12px;
+    margin: 12px 0 16px;
+
+    span {
+        flex-basis: 0;
+        border-radius: 4px;
+    }
+}
+
+.bar .passed,
+i.passed {
+    background-color: $passed;
+}
+
+.bar .failed,
+i.failed {
+    background-color: $failed;
+}
+
+dl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 40px;
+    margin: 0;
+}
+
+dt {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.875rem;
+    color: $muted-text;
+}
+
+dd {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 500;
+}
+
+i {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+}
+
+.table {
+    padding-top: 16px;
+}
+
+lwm-table-filter {
+    margin: 0 20px 8px;
 }
 
 .text-with-icon {
     display: inline-flex;
     align-items: center;
     gap: 8px;
+
+    mat-icon {
+        color: $passed;
+
+        &.failed {
+            color: $failed;
+        }
+    }
+}
+
+@include compact {
+    lwm-table-filter {
+        margin: 0 0 12px;
+    }
 }

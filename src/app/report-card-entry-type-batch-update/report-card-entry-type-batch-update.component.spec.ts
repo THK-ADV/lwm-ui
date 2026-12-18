@@ -66,3 +66,16 @@ it('rejects ambiguous GMIDs regardless of participant order', () => {
     expect(open).not.toHaveBeenCalled()
     expect(updateMany).not.toHaveBeenCalled()
 })
+
+it('drops the type and value that belonged to the previous assignment', () => {
+    const {editor} = setup()
+    editor.studentsFc.setValue('bb')
+    expect(editor.isValidForm()).toBe(true)
+    editor.entryTypeFc.setValue({entryType: 'Testat'})
+    expect(editor.entryTypeValueFc.value).toBeNull()
+    editor.entryTypeValueFc.setValue('Bestanden')
+    editor.assignmentEntryFc.setValue({id: 'b'})
+    expect(editor.entryTypeFc.value).toBeNull()
+    expect(editor.entryTypeValueFc.value).toBeNull()
+    expect(editor.isValidForm()).toBe(false)
+})

@@ -1,15 +1,16 @@
 import {afterRenderEffect, Component, computed, effect, input, output, signal, viewChild} from '@angular/core'
 import {LWMDateAdapter} from '../../utils/lwmdate-adapter'
+import {germanDatepicker} from '../../utils/german-datepicker'
 import {LabworkAtom} from '../../models/labwork.model'
 import {TimetableAtom} from '../../models/timetable'
 
 import {isValidTimetableEntry, makeCalendarEvents} from '../timetable/timetable-view-model'
 import {FormControl, Validators, ReactiveFormsModule} from '@angular/forms'
-import {color} from '../../utils/colors'
+import {defaultColor, eventColors} from '../../utils/colors'
 import {calculateWorkload} from './abstract-timetable-view-model'
 import {AllowFunc, CalendarOptions, DateSelectArg, EventClickArg, EventDropArg} from '@fullcalendar/core'
 import {EventResizeDoneArg} from '@fullcalendar/interaction'
-import {calendarPlugins} from '../../utils/calendar-plugins'
+import {calendarPlugins, fitCalendar} from '../../utils/calendar-plugins'
 import {FullCalendarComponent, FullCalendarModule} from '@fullcalendar/angular'
 import {MatButtonToggle, MatButtonToggleGroup} from '@angular/material/button-toggle'
 import {injectPhone} from '../../utils/breakpoints'
@@ -17,6 +18,8 @@ import {MatDatepickerInput, MatDatepickerToggle, MatDatepicker} from '@angular/m
 import {MatInput} from '@angular/material/input'
 import {MatFormField, MatLabel, MatSuffix} from '@angular/material/form-field'
 import {AbstractHeaderComponent} from '../../abstract-header/abstract-header.component'
+
+const colors = eventColors(defaultColor)
 
 // options which never change. their references stay the same, so FullCalendar won't reset them
 const staticCalendarOptions: CalendarOptions = {
@@ -35,8 +38,9 @@ const staticCalendarOptions: CalendarOptions = {
     selectMirror: true,
     selectMinDistance: 10,
     longPressDelay: 400,
-    eventColor: color('primary'),
-    eventTextColor: '#ffffff',
+    eventBackgroundColor: colors.backgroundColor,
+    eventBorderColor: colors.borderColor,
+    eventTextColor: colors.textColor,
     unselectCancel: '.unselectable'
 }
 
@@ -51,7 +55,7 @@ type Weekday = number
     selector: 'lwm-abstract-timetable-view',
     templateUrl: './abstract-timetable-view.component.html',
     styleUrls: ['./abstract-timetable-view.component.scss'],
-    providers: LWMDateAdapter.defaultProviders(),
+    providers: [LWMDateAdapter.defaultProviders(), germanDatepicker],
     imports: [
         AbstractHeaderComponent,
         ReactiveFormsModule,
@@ -79,9 +83,6 @@ export class AbstractTimetableViewComponent {
 
     readonly timetable = input.required<Readonly<TimetableAtom>>()
 
-    readonly headerTitle = computed(
-        () => `${this.canEdit() ? 'Rahmenplanbearbeitung' : 'Rahmenplan'} für ${this.labwork().label}`
-    )
     readonly startDate = new FormControl<Date | null>(null, Validators.required)
 
     readonly workloads = computed(() =>
@@ -119,6 +120,7 @@ export class AbstractTimetableViewComponent {
     })
 
     constructor() {
+        fitCalendar(this.calendar)
         afterRenderEffect(() => {
             const shown = this.phone() ? this.shown() : 'week'
             const calendar = this.calendar().getApi()

@@ -24,6 +24,6 @@ it('shows each appointment of a plan with the label and size of its group', () =
     const [event] = makeScheduleEntryEvents(entries)
     expect(event.start).toEqual(new Date(2026, 2, 30, 9))
     expect(event.end).toEqual(new Date(2026, 2, 30, 10, 30))
-    expect(event.title).toBe('- Grp. B - Raum 1')
+    expect(event.title).toBe('Grp. B, Raum 1')
     expect(event.extendedProps?.supervisorLabel).toBe('2 Betreuer')
 })

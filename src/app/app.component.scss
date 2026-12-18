@@ -1,15 +1,12 @@
-lwm-progress-bar {
-    position: sticky;
-    top: 0;
-    z-index: 3;
-    display: block;
-    height: 0;
-}
-
 .lwm-page {
     display: block;
-    max-width: 1600px;
+    max-width: 1440px;
     margin: 0 auto;
-    padding: 24px max(clamp(16px, 2.5vw, 40px), env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom))
-        max(clamp(16px, 2.5vw, 40px), env(safe-area-inset-left));
+    padding: clamp(16px, 2.5vw, 32px) max(clamp(16px, 2.5vw, 36px), env(safe-area-inset-right))
+        calc(56px + env(safe-area-inset-bottom)) max(clamp(16px, 2.5vw, 36px), env(safe-area-inset-left));
+}
+
+.denied {
+    max-width: 480px;
+    margin: 20vh auto 0;
 }

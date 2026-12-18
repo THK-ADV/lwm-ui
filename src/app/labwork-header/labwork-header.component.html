@@ -1,0 +1,19 @@
+@let lab = labwork();
+@let course = ['/e/courses', lab.course.id];
+<a class="back" [routerLink]="course"
+    ><mat-icon aria-hidden="true">arrow_back</mat-icon>Modul {{ lab.course.abbreviation }}</a
+>
+<h1>{{ lab.label }}</h1>
+<p>{{ lab.semester.label }}</p>
+<nav aria-label="Bereiche des Praktikums">
+    @for (view of views; track view.path) {
+        <a
+            #link
+            [routerLink]="[...course, 'labworks', lab.id, view.path]"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+            (isActiveChange)="$event && link.scrollIntoView({block: 'nearest', inline: 'center'})"
+            >{{ view.label }}</a
+        >
+    }
+</nav>

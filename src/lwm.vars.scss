@@ -1,29 +1,27 @@
-// FONT
-$lwm-font-family: Roboto, 'Helvetica Neue', sans-serif;
-$lwm-font-color: rgb(32, 32, 32);
+// The look of the Praktikumstool: white sheets with fine lines, dark text and one quiet green.
+$font: Roboto, 'Helvetica Neue', Arial, sans-serif;
 
-// COLORS
-$th-orange: #ea5a00;
-$th-red: #c81e0f;
-$th-magenta: #b43092;
-// The sidebar and the neutral colors share the same violet-grey hue.
-$sidebar-color: #262429;
-$canvas: #f6f5f8;
+// SURFACES AND TEXT
+$canvas: #f7f9f8;
 $surface: #fff;
-$line: #e2dfe7;
-$muted-text: #625e69;
+$tint: #f2f5f4;
+$line: #e2e7e5;
+$ink: #1d2523;
+$muted-text: #5a6662;
+$primary: #1f5f50;
+$primary-soft: #e4efeb;
 
-$hover-color: #faf8fb;
+// STATES
+$passed: #1a7446;
+$passed-soft: #e6f4eb;
+$failed: #b3261e;
+$failed-soft: #fceeec;
+$open: #6b5200;
+$open-soft: #fbf3d9;
 
-// SPACING
-$small-spacing: 5px;
-$low-spacing: 10px;
-$med-spacing: 25px;
-$high-spacing: 40px;
-$v-spacing: 16px;
-$h-spacing: $low-spacing;
-
-$lwm-border-radius: 6px;
+// SHAPE
+$radius-sheet: 12px;
+$radius-control: 8px;
 
 // BREAKPOINTS
 // Keep in sync with utils/breakpoints.ts.
@@ -34,7 +32,7 @@ $lwm-border-radius: 6px;
 }
 
 // Use the space left for the table after sidebar and panel padding.
-$table-width: 57rem;
+$table-width: 48rem;
 
 @mixin compact {
     @container lwm-content (width < #{$table-width}) {

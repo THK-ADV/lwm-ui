@@ -1,4 +1,9 @@
-<lwm-abstract-header [headerTitle]="headerTitle()" [actionTypes]="headerActions()" (performAction)="onCreate()">
+<lwm-abstract-header
+    headerTitle="Geblockte Tage"
+    [level]="2"
+    [actionTypes]="headerActions()"
+    (performAction)="onCreate()"
+>
 </lwm-abstract-header>
 
 <table mat-table [dataSource]="rows()">

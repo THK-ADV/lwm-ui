@@ -38,7 +38,6 @@ export class SchedulePreviewComponent {
     readonly dates = computed<ScheduleEntryEvent<ScheduleEntryProps>[]>(() =>
         makeScheduleEntryEvents(previewEntries(this.plan()))
     )
-    readonly headerTitle = computed(() => `Staffelplan-Vorschau für ${this.labwork().label}`)
 
     canDeleteAndCommit = (): ActionType[] => (this.hasPermission() ? [{type: 'delete'}, {type: 'upload'}] : [])
 
@@ -73,8 +72,8 @@ export class SchedulePreviewComponent {
         if (!this.plan().entries.length) return
 
         const dialogRef = ConfirmDialogComponent.instance(this.dialog, {
-            title: 'Staffelplan erstellen',
-            body: {kind: 'text', value: 'Möchten Sie den Staffelplan erstellen?'}
+            title: 'Staffelplan erstellen?',
+            body: ['Die Vorschau wird mit ihren Gruppen und Terminen übernommen.']
         })
 
         openConfirmationDialog(dialogRef, () =>

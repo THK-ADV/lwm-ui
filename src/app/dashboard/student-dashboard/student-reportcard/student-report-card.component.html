@@ -1,12 +1,15 @@
 @if (rows()[0]; as first) {
-    <lwm-abstract-header headerTitle="Praktikumsdaten zu {{ first.entry.labwork.label }}"></lwm-abstract-header>
+    <lwm-abstract-header
+        headerTitle="Notenheft {{ first.entry.labwork.label }}"
+        [back]="{label: 'Dashboard', path: '/s'}"
+    />
 }
 
-<h2>Notenheft</h2>
-
 @if (card.error()) {
-    Das Notenheft konnte nicht geladen werden.
-    <button type="button" (click)="card.reload()">Erneut versuchen</button>
+    <div class="lwm-empty">
+        <p>Das Notenheft konnte nicht geladen werden.</p>
+        <button matButton="tonal" type="button" (click)="card.reload()">Erneut versuchen</button>
+    </div>
 } @else if (rows().length) {
     <lwm-report-card-table [tableModel]="table()" [auths]="[]" />
 
@@ -33,10 +36,10 @@
             <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
         </table>
     } @else {
-        Keine Annotationen vorhanden
+        <p class="lwm-empty">Keine Annotationen vorhanden</p>
     }
 } @else if (card.hasValue()) {
-    Kein Notenheft vorhanden
+    <p class="lwm-empty">Kein Notenheft vorhanden</p>
 } @else {
-    <p role="status">Notenheft wird geladen …</p>
+    <p class="lwm-empty" role="status">Notenheft wird geladen …</p>
 }

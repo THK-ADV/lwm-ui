@@ -1,8 +1,8 @@
 @for (type of actions(); track type) {
-    @let action = definitions[type];
+    @let action = actionOf(type);
     <button
         mat-icon-button
-        [color]="action.color"
+        [class.lwm-danger]="action.danger"
         (click)="performAction.emit(type)"
         [matTooltip]="action.tooltipName"
         matTooltipPosition="above"

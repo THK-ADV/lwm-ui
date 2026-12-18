@@ -7,7 +7,7 @@ interface LineData {
     yp: number
     ya: number
     total: number
-    label: string
+    label: EntryType
 }
 
 interface AreaData {
@@ -30,10 +30,15 @@ const toLineData = (
 const toAreaData = (data: AssignmentStatistics[]): AreaData[] =>
     data.map(a => ({x: a.index + 1, y0p: (100 / a.total) * a.certified, y1p: (100 / a.total) * a.attended}))
 
+const measures: Partial<Record<EntryType, string>> = {Anwesenheitspflichtig: 'anwesend', Testat: 'Testat bestanden'}
+
+const labelOf = ({x, ya, total, yp, label}: LineData) =>
+    `Aufgabe ${x}: ${ya} von ${total} ${measures[label]} (${yp.toFixed(0)} %)`
+
 export function jsonDrawer(svg: ChartSelection, container: LegendSelection, scaleX: LinearScale, scaleY: LinearScale) {
     const allCircles = svg.selectAll('circle')
 
-    function drawLine(data: LineData[], color: string) {
+    function drawLine(data: LineData[], color: string, dashes = 'none') {
         const line = d3
             .line<LineData>()
             .curve(d3.curveCardinal.tension(0.8))
@@ -49,7 +54,8 @@ export function jsonDrawer(svg: ChartSelection, container: LegendSelection, scal
             .datum(data)
             .attr('fill', 'none')
             .attr('stroke', color)
-            .attr('stroke-width', 1.5)
+            .attr('stroke-width', 2)
+            .attr('stroke-dasharray', dashes)
             .attr('d', line)
     }
 
@@ -66,11 +72,10 @@ export function jsonDrawer(svg: ChartSelection, container: LegendSelection, scal
             .attr('fill', color)
             .attr('stroke', 'none')
             .attr('d', area)
-            .style('opacity', '0.5')
-            .style('mix-blend-mode', 'multiply')
+            .style('opacity', '0.12')
     }
 
-    function drawCircle(dataset: LineData[], itemColor: string) {
+    function drawCircle(dataset: LineData[], name: string, itemColor: string) {
         const data = dataset.filter(d => d.yp > 0.0)
 
         allCircles
@@ -79,41 +84,16 @@ export function jsonDrawer(svg: ChartSelection, container: LegendSelection, scal
             .append('circle')
             .attr('cx', d => scaleX(d.x)!)
             .attr('cy', d => scaleY(d.yp)!)
-            .attr('r', 3)
+            .attr('r', 4)
             .attr('fill', itemColor)
-            .on('mouseover', function (d) {
-                const x = parseFloat(d3.select(this).attr('cx')) + 5 / 2
-                const y = parseFloat(d3.select(this).attr('cy')) + 14
-
-                showTooltip(x, y, d)
-            })
-            .on('mouseout', () => {
-                removeTooltip()
-            })
-    }
-
-    function showTooltip(x: number, y: number, d: LineData) {
-        const body = d.ya + ' / ' + d.total + ' (' + d.yp.toFixed(2) + '%)'
-        const head = d.label
-
-        const tt = d3
-            .select('#tooltip')
-            .style('left', x + 'px')
-            .style('top', y + 'px')
-
-        tt.select('#bodyValue').text(body)
-
-        tt.select('#headlineValue').text(head)
-
-        d3.select('#tooltip').classed('hidden', false)
-    }
-
-    function removeTooltip() {
-        d3.select('#tooltip').classed('hidden', true)
+            .append('title')
+            .text(d => `${name}, ${labelOf(d)}`)
     }
 
     function drawLegend(name: string, itemColor: string) {
-        container.append('p').text(name).style('color', itemColor)
+        const entry = container.append('p')
+        entry.append('i').style('background-color', itemColor)
+        entry.append('span').text(name)
     }
 
     function drawJson(data: AssignmentStatistics[], labworkLabel: string, itemColor: string) {
@@ -123,9 +103,9 @@ export function jsonDrawer(svg: ChartSelection, container: LegendSelection, scal
 
         drawArea(bothData, itemColor)
         drawLine(attendanceData, itemColor)
-        drawLine(certificateData, itemColor)
+        drawLine(certificateData, itemColor, '6 4')
         drawLegend(labworkLabel, itemColor)
-        drawCircle(attendanceData.concat(certificateData), itemColor)
+        drawCircle(attendanceData.concat(certificateData), labworkLabel, itemColor)
     }
 
     return Object.freeze(drawJson)

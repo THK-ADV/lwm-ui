@@ -34,6 +34,8 @@ import {Role, UserRole} from '../models/role.model'
 import {invalidChoiceKey} from '../utils/form.validator'
 import {count} from '../utils/functions'
 import {formatUser} from '../utils/component.utils'
+import {ConfirmDialogComponent} from '../shared-dialogs/confirm-dialog/confirm-dialog.component'
+import {openConfirmationDialog} from '../shared-dialogs/dialog-open-combinator'
 import {FormInputOption} from '../shared-dialogs/forms/form.input.option'
 import {isRole, isUser} from '../utils/type.check.utils'
 import {AsyncPipe} from '@angular/common'
@@ -43,7 +45,6 @@ import {MatOption} from '@angular/material/core'
 import {MatAutocompleteTrigger, MatAutocomplete} from '@angular/material/autocomplete'
 import {MatInput} from '@angular/material/input'
 import {MatFormField, MatLabel, MatError} from '@angular/material/form-field'
-import {MatCard, MatCardContent, MatCardActions} from '@angular/material/card'
 
 @Component({
     selector: 'lwm-course-authority-dialog',
@@ -52,9 +53,7 @@ import {MatCard, MatCardContent, MatCardActions} from '@angular/material/card'
     imports: [
         MatDialogTitle,
         MatDialogContent,
-        MatCard,
         ReactiveFormsModule,
-        MatCardContent,
         MatFormField,
         MatLabel,
         MatInput,
@@ -62,7 +61,6 @@ import {MatCard, MatCardContent, MatCardActions} from '@angular/material/card'
         MatAutocomplete,
         MatOption,
         MatError,
-        MatCardActions,
         MatButton,
         MatTable,
         MatColumnDef,
@@ -83,11 +81,12 @@ import {MatCard, MatCardContent, MatCardActions} from '@angular/material/card'
 export class CourseAuthorityUpdateDialogComponent {
     private readonly course = inject<CourseAtom>(MAT_DIALOG_DATA)
     private readonly context = inject(UserContext)
+    private readonly dialog = inject(MatDialog)
     private readonly authorityService = inject(AuthorityService)
     private readonly alertService = inject(AlertService)
     private readonly destroyRef = inject(DestroyRef)
 
-    readonly title = this.course.abbreviation
+    readonly title = `Kursberechtigungen für ${this.course.abbreviation}`
     readonly displayedColumns = ['user', 'role', 'action']
     readonly display = (option: User | Role) => (isUser(option) ? formatUser(option) : option.label)
     readonly authorities = signal<AuthorityAtom[]>([])
@@ -145,19 +144,25 @@ export class CourseAuthorityUpdateDialogComponent {
             .subscribe(auth => {
                 this.context.updateRole(auth)
                 this.authorities.update(auths => [...auths, auth])
-                this.alertService.reportSuccess('created: ' + JSON.stringify(auth))
+                this.alertService.reportSuccess(`${formatUser(auth.user)} ist jetzt ${auth.role.label}.`)
                 this.authGroup.reset()
             })
     }
 
     onDelete(auth: AuthorityAtom) {
-        this.authorityService
-            .delete(this.course.id, auth.id)
+        const own = auth.user.id === this.context.currentUser()?.id
+        const dialogRef = ConfirmDialogComponent.instance(this.dialog, {
+            title: `${formatUser(auth.user)} die Rolle ${auth.role.label} entziehen?`,
+            body: own ? ['Das ist deine eigene Rolle. Du verlierst damit ihre Rechte in diesem Modul.'] : undefined,
+            confirm: 'Rolle entziehen',
+            danger: true
+        })
+        openConfirmationDialog(dialogRef, () => this.authorityService.delete(this.course.id, auth.id))
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe(() => {
                 this.context.updateRole(auth, true)
                 this.authorities.update(auths => auths.filter(a => a.id !== auth.id))
-                this.alertService.reportSuccess('deleted: ' + JSON.stringify(auth))
+                this.alertService.reportSuccess(`${formatUser(auth.user)} ist nicht mehr ${auth.role.label}.`)
             })
     }
 }

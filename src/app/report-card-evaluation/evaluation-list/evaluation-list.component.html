@@ -1,56 +1,81 @@
-<lwm-abstract-header [headerTitle]="''" [actionTypes]="actions()" (performAction)="onAction($event)">
-</lwm-abstract-header>
+<lwm-abstract-header headerTitle="" [actionTypes]="actions()" (performAction)="onAction($event)" />
 
-@if (summary()) {
-    <mat-chip-set>
-        @for (summary of summary(); track summary) {
-            <mat-chip [color]="summary.color">
-                {{ summary.text }}
-            </mat-chip>
-        }
-    </mat-chip-set>
+@if (summary(); as result) {
+    <section class="lwm-sheet" aria-label="Ergebnis">
+        <p class="rate">{{ percent(result.passed, result.total) }} haben bestanden</p>
+        <div class="bar" aria-hidden="true">
+            <span class="passed" [style.flex-grow]="result.passed"></span>
+            <span class="failed" [style.flex-grow]="result.total - result.passed"></span>
+        </div>
+        <dl>
+            <div>
+                <dt>Teilnehmer</dt>
+                <dd>{{ result.total }}</dd>
+            </div>
+            <div>
+                <dt><i class="passed"></i>Bestanden</dt>
+                <dd>{{ result.passed }}</dd>
+            </div>
+            <div>
+                <dt><i class="failed"></i>Durchgefallen</dt>
+                <dd>{{ result.total - result.passed }}</dd>
+            </div>
+        </dl>
+    </section>
 }
 
-<mat-form-field>
-    <mat-label>Filter</mat-label>
-    <input matInput (keyup)="applyFilter($event.target.value)" />
-</mat-form-field>
+<div class="lwm-sheet table">
+    <lwm-table-filter (filter)="applyFilter($event)" />
 
-<table mat-table [dataSource]="dataSource" matSort>
-    @for (column of columns; track column) {
-        <ng-container [matColumnDef]="column.attr">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ column.title }}</th>
-            <td
-                mat-cell
-                *matCellDef="let element"
-                [attr.data-label]="column.title"
-                [class.lwm-card-title]="column.attr === 'lastName'"
-            >
-                @switch (column.attr) {
-                    @case ('firstName') {
-                        <span class="text-with-icon">
+    <table mat-table class="lwm-clickable-rows" [dataSource]="dataSource" matSort>
+        @for (column of columns; track column) {
+            <ng-container [matColumnDef]="column.attr">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ column.title }}</th>
+                <td
+                    mat-cell
+                    *matCellDef="let element"
+                    [attr.data-label]="column.title"
+                    [class.lwm-card-title]="column.attr === 'lastName'"
+                >
+                    @switch (column.attr) {
+                        @case ('firstName') {
+                            <span class="text-with-icon">
+                                <span>{{ tableContent(element, column.attr) }}</span>
+                                @if (isEvaluatedExplicitly(element)) {
+                                    @let fastForwarded = isFastForwarded(element);
+                                    <mat-icon
+                                        [matTooltip]="fastForwarded ? 'Vorzeitig bestanden' : 'Vorzeitig durchgefallen'"
+                                        [class.failed]="!fastForwarded"
+                                    >
+                                        {{ fastForwarded ? 'emoji_events' : 'local_fire_department' }}
+                                    </mat-icon>
+                                }
+                            </span>
+                        }
+                        @case ('lastName') {
+                            <a
+                                class="lwm-row-link"
+                                [routerLink]="['/students', element.studentId]"
+                                (click)="$event.stopPropagation()"
+                                >{{ element.lastName }}</a
+                            >
+                        }
+                        @case ('passed') {
+                            <span class="lwm-state" [class]="element.passed ? 'passed' : 'failed'">{{
+                                tableContent(element, column.attr)
+                            }}</span>
+                        }
+                        @default {
                             <span>{{ tableContent(element, column.attr) }}</span>
-                            @if (isEvaluatedExplicitly(element)) {
-                                @let fastForwarded = isFastForwarded(element);
-                                <mat-icon
-                                    [matTooltip]="fastForwarded ? 'Vorzeitig bestanden' : 'Vorzeitig durchgefallen'"
-                                    [color]="fastForwarded ? 'primary' : 'warn'"
-                                >
-                                    {{ fastForwarded ? 'emoji_events' : 'local_fire_department' }}
-                                </mat-icon>
-                            }
-                        </span>
+                        }
                     }
-                    @default {
-                        <span>{{ tableContent(element, column.attr) }}</span>
-                    }
-                }
-            </td>
-        </ng-container>
-    }
+                </td>
+            </ng-container>
+        }
 
-    <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
-    <tr mat-row *matRowDef="let row; columns: displayedColumns" (click)="onSelect(row)"></tr>
-</table>
+        <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns" (click)="onSelect(row)"></tr>
+    </table>
 
-<mat-paginator [pageSizeOptions]="pageSizeOptions" showFirstLastButtons></mat-paginator>
+    <mat-paginator [pageSizeOptions]="pageSizeOptions" showFirstLastButtons></mat-paginator>
+</div>

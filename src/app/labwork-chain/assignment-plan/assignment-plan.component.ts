@@ -58,9 +58,6 @@ export class AssignmentPlanComponent {
     readonly canEdit = input.required<boolean>()
     readonly assignmentEntriesUpdate = output<Readonly<AssignmentEntry[]>>()
 
-    readonly headerTitle = computed(
-        () => `${this.canEdit() ? 'Ablaufplanbearbeitung' : 'Ablaufplan'} für ${this.labwork().label}`
-    )
     readonly actions = computed<ActionType[]>(() => (this.canEdit() ? [{type: 'create'}] : []))
     readonly columns: TableHeaderColumn[] = [
         {title: 'Termin', attr: 'index'},

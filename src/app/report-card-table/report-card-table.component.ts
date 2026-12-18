@@ -103,7 +103,7 @@ export class ReportCardTableComponent {
                 if (!reschedule) return
                 const updated = {...row, reschedules: [...row.reschedules, reschedule].sort(byModificationDate)}
                 this.rows.update(rows => rows.map(item => (item === row ? updated : item)))
-                this.alertService.reportSuccess('updated: ' + JSON.stringify(updated))
+                this.alertService.reportSuccess(`Termin „${row.entry.label}“ verschoben.`)
             })
     }
 

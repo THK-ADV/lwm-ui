@@ -1,22 +1,35 @@
 @if (dashboard(); as dashboard) {
-    <h1>{{ dashboard.semester.label }}</h1>
+    <lwm-next-appointments [semester]="dashboard.semester" [appointments]="appointments()" />
+
     <lwm-application-list
         [labworks]="dashboard.labworks"
         [apps]="dashboard.labworkApplications"
         [applicantId]="dashboard.user.id"
     />
-    <lwm-dashboard-cal-legend
-        title="Laufende Praktika"
-        [courses]="courses()"
-        (legendClicked)="routeToReportCards($event)"
-    >
-    </lwm-dashboard-cal-legend>
+
+    @if (running().length) {
+        <h2>Laufende Praktika</h2>
+        <ul class="running lwm-sheet">
+            @for (labwork of running(); track labwork.id) {
+                <li>
+                    <a [routerLink]="labwork.path" [relativeTo]="route">
+                        <span class="name">{{ labwork.label }}</span>
+                        <span class="summary">{{ labwork.progress }}</span>
+                        <span class="open">Notenheft <mat-icon aria-hidden="true">chevron_right</mat-icon></span>
+                    </a>
+                </li>
+            }
+        </ul>
+    }
+} @else if (dashboard() === null) {
+    <p class="lwm-empty">Das Dashboard konnte nicht geladen werden. Bitte lade die Seite neu.</p>
 }
 
 <!-- The calendar is the largest part of the page. Load it next to the data instead of before the request. -->
 @defer (when dashboard(); prefetch on immediate) {
     @if (dashboard(); as dashboard) {
         @if (dashboard.reportCards.length || dashboard.schedules.length) {
+            <h2>Termine</h2>
             <lwm-dashboard-calendar
                 [reportCards]="dashboard.reportCards"
                 [schedules]="dashboard.schedules"
@@ -26,17 +39,25 @@
         }
     }
 } @error {
-    <p>Der Kalender konnte nicht geladen werden. Bitte lade die Seite neu.</p>
+    <p class="lwm-empty" role="alert">Der Kalender konnte nicht geladen werden. Bitte lade die Seite neu.</p>
 }
 
 @if (dashboard(); as dashboard) {
-    @if (!dashboard.reportCards.length && !dashboard.schedules.length) {
-        <p>Es gibt aktuell keine Termine!</p>
-    }
-    <h2>Ausgewertete Praktika</h2>
-    @for (result of dashboard.evaluationResults; track result) {
-        <p>{{ result.course }} - {{ result.semester }}: {{ result.passed ? 'bestanden' : 'nicht bestanden' }}</p>
-    } @empty {
-        <p>Es gibt noch keine ausgewertete Praktika.</p>
+    <h2>Abgeschlossene Praktika</h2>
+    @if (dashboard.evaluationResults.length) {
+        <ul class="results lwm-sheet">
+            @for (result of dashboard.evaluationResults; track $index) {
+                <li>
+                    <span class="name">{{ result.course }}</span>
+                    <span class="semester">{{ result.semester }}</span>
+                    <span class="lwm-state" [class]="result.passed ? 'passed' : 'failed'">
+                        <mat-icon aria-hidden="true">{{ result.passed ? 'check' : 'close' }}</mat-icon>
+                        {{ result.passed ? 'Bestanden' : 'Nicht bestanden' }}
+                    </span>
+                </li>
+            }
+        </ul>
+    } @else {
+        <p class="lwm-empty">Hier stehen deine Ergebnisse, sobald ein Praktikum ausgewertet ist.</p>
     }
 }

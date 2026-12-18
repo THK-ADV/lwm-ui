@@ -1,5 +1,5 @@
 import {TestBed} from '@angular/core/testing'
-import {of, Subject} from 'rxjs'
+import {of, Subject, throwError} from 'rxjs'
 import {signal} from '@angular/core'
 import {editableRows} from './editable-rows'
 import {AbstractTableComponent} from './abstract-table.component'
@@ -31,6 +31,7 @@ it('discards late responses when the list source changes and keeps local edits',
     const source = signal(first.asObservable())
     const rows = TestBed.runInInjectionContext(() => editableRows(source))
     TestBed.tick()
+    expect(rows.values()).toBeUndefined()
     first.next([{id: 'old'}])
     expect(rows.values()).toEqual([{id: 'old'}])
     source.set(of([{id: 'current'}]))
@@ -39,6 +40,9 @@ it('discards late responses when the list source changes and keeps local edits',
     rows.remove({id: 'current'})
     first.next([{id: 'late'}])
     expect(rows.values()).toEqual([{id: 'created'}])
+    source.set(throwError(() => new Error('offline')))
+    TestBed.tick()
+    expect(rows.values()).toBeNull()
 })
 
 it('names the column of each value and offers only permitted actions', async () => {
@@ -66,4 +70,18 @@ it('names the column of each value and offers only permitted actions', async () 
     ])
     buttons[0].click()
     expect(edited).toEqual([{name: 'Ada', size: 3, note: ''}])
+})
+
+it.each([
+    [undefined, 'Wird geladen'],
+    [null, 'konnten nicht geladen werden'],
+    [[], 'Noch keine Einträge']
+])('tells an empty table from one that is loading or has failed (%s)', async (rows, text) => {
+    const fixture = TestBed.createComponent(AbstractTableComponent)
+    fixture.componentRef.setInput('columns', [{attr: 'name', title: 'Name'}])
+    fixture.componentRef.setInput('sort', {active: 'name', direction: 'asc'})
+    fixture.componentRef.setInput('canEdit', false)
+    fixture.componentRef.setInput('rows', rows)
+    await fixture.whenStable()
+    expect(fixture.nativeElement.querySelector('.empty').textContent).toContain(text)
 })

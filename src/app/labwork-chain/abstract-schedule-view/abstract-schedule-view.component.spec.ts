@@ -32,5 +32,5 @@ it('keeps the schedule date and adapts titles and list ranges across breakpoints
     await fixture.whenStable()
     expect(api.view.type).toBe('listWeek')
     expect(api.getDate()).toEqual(start)
-    expect(schedule.allDates()[0].title).toBe('Grp. A - R1: A. Alpha')
+    expect(schedule.allDates()[0].title).toBe('Grp. A, R1: A. Alpha')
 })

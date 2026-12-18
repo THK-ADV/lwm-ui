@@ -64,6 +64,12 @@ it('draws every assignment and resizes the chart without duplicating or reloadin
     const heights = Array.from(element.querySelectorAll('circle'), circle => circle.getAttribute('cy'))
     expect(heights).toHaveLength(6)
     expect(new Set(heights).size).toBe(2)
+    expect(Array.from(element.querySelectorAll('tbody tr:first-child td'), cell => cell.textContent)).toEqual([
+        'AP MI',
+        '1',
+        '3 von 4',
+        '2 von 4'
+    ])
     fixture.destroy()
     expect(disconnect).toHaveBeenCalledOnce()
 })

@@ -1,5 +1,5 @@
 import {Component, input, output} from '@angular/core'
-import {actions, LWMActionType} from './lwm-actions'
+import {actionOf, LWMActionType} from './lwm-actions'
 import {MatIcon} from '@angular/material/icon'
 import {MatTooltip} from '@angular/material/tooltip'
 import {MatIconButton} from '@angular/material/button'
@@ -12,7 +12,7 @@ import {MatIconButton} from '@angular/material/button'
     host: {class: 'lwm-actions'}
 })
 export class TableActionButtonComponent {
-    readonly definitions = actions
+    readonly actionOf = actionOf
     readonly actions = input.required<readonly LWMActionType[]>()
     readonly performAction = output<LWMActionType>()
 }
