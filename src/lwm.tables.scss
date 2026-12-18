@@ -20,12 +20,14 @@ table.mat-mdc-table {
     .mat-mdc-cell {
         padding: 8px 10px;
 
-        &:first-child {
-            padding-left: 16px;
-        }
+        @include wide {
+            &:first-child {
+                padding-left: 16px;
+            }
 
-        &:last-child {
-            padding-right: 16px;
+            &:last-child {
+                padding-right: 16px;
+            }
         }
     }
 
@@ -80,9 +82,10 @@ mat-dialog-content table.mat-mdc-table {
     }
 }
 
-@include compact {
+@mixin table-cards {
     table.mat-mdc-table:not(mat-dialog-content *) {
         display: block;
+        border: 0;
         background-color: transparent;
 
         thead {
@@ -135,12 +138,10 @@ mat-dialog-content table.mat-mdc-table {
                     grid-column: 2;
                 }
 
-                &:has(mat-button-toggle-group, mat-form-field) {
+                &:has(mat-button-toggle-group, mat-form-field, mat-chip-set) {
                     align-items: center;
-                }
 
-                @container lwm-card (width < 20rem) {
-                    &:has(mat-button-toggle-group, mat-chip-set) {
+                    @container lwm-card (width < 20rem) {
                         grid-template-columns: minmax(0, 1fr);
                         row-gap: 4px;
                     }
@@ -223,5 +224,16 @@ mat-dialog-content table.mat-mdc-table {
             line-height: 1.2;
             white-space: normal;
         }
+    }
+}
+
+@include compact {
+    @include table-cards;
+}
+
+// With ten or more columns, the assessment controls and actions need more room.
+@container lwm-content (#{$table-width} <= width < 74rem) {
+    lwm-report-card-table:has(th:nth-child(10)) {
+        @include table-cards;
     }
 }

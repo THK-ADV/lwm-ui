@@ -22,3 +22,13 @@ dd {
     align-items: center;
     gap: 12px;
 }
+
+// Keep the annotation count clear of the row number and inside the card's top padding.
+.lwm-card-title {
+    overflow: visible;
+
+    .mat-badge {
+        --mat-badge-container-overlap-offset: -16px -6px;
+        margin-inline-end: 16px;
+    }
+}

@@ -1,6 +1,7 @@
 @if (currentType(); as type) {
     <mat-button-toggle-group
         class="toggle-group"
+        [attr.aria-label]="attr()"
         [disabled]="!canApprove()"
         [value]="type.bool ?? null"
         (change)="onChange(type, $event)"

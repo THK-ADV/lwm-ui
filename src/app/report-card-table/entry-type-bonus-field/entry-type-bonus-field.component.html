@@ -1,5 +1,11 @@
 @if (fc) {
     <mat-form-field class="reportcard-bonus" subscriptSizing="dynamic">
-        <input matInput type="number" [formControl]="fc" (focusout)="fc.value === null && resetValue()" />
+        <input
+            matInput
+            type="number"
+            [attr.aria-label]="attr()"
+            [formControl]="fc"
+            (focusout)="fc.value === null && resetValue()"
+        />
     </mat-form-field>
 }
