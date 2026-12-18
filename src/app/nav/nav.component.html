@@ -1,7 +1,13 @@
 @if (authorities()) {
     <div class="lwm-shell">
         <mat-toolbar class="lwm-toolbar">
-            <button mat-icon-button aria-label="Menü" (click)="snav.toggle()">
+            <button
+                mat-icon-button
+                aria-label="Menü"
+                aria-keyshortcuts="Meta+B Control+B"
+                title="Menü ein- und ausblenden (⌘B oder Strg+B)"
+                (click)="snav.toggle()"
+            >
                 <mat-icon>menu</mat-icon>
             </button>
             <a class="lwm-app-name" routerLink="/">Praktikumstool</a>

@@ -58,3 +58,18 @@ it('keeps the sidebar open after navigating where it stands next to the page', a
     await TestBed.inject(Router).navigateByUrl('/e/rooms')
     expect(drawer.opened).toBe(true)
 })
+
+it.each([{metaKey: true}, {ctrlKey: true}])('toggles the sidebar with the shortcut %o', async modifier => {
+    const drawer = await openDrawer(false)
+    const press = (init: KeyboardEventInit) => {
+        const event = new KeyboardEvent('keydown', {key: 'b', bubbles: true, cancelable: true, ...init})
+        document.body.dispatchEvent(event)
+        return event.defaultPrevented
+    }
+    expect(press({})).toBe(false)
+    expect(drawer.opened).toBe(true)
+    expect(press(modifier)).toBe(true)
+    expect(drawer.opened).toBe(false)
+    press(modifier)
+    expect(drawer.opened).toBe(true)
+})

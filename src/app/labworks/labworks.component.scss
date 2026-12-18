@@ -16,13 +16,18 @@ ul {
     list-style: none;
 }
 
+// The states line up below each other, whatever the length of the names.
 li {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 18rem) minmax(max-content, 1fr) auto auto;
     align-items: center;
-    gap: 0 24px;
+    gap: 0 16px;
     padding: 14px 0;
     border-top: 1px solid $line;
+
+    h3 {
+        line-height: 1.5rem;
+    }
 
     p {
         margin: 0;
@@ -31,33 +36,43 @@ li {
     }
 }
 
-.title {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 4px 10px;
-    min-height: 40px;
+.lwm-state {
+    justify-self: start;
 }
 
+// Most labworks have no state, which leaves its column empty.
 nav {
-    grid-row: 1 / 3;
-    grid-column: 2;
+    grid-column: 3;
     display: flex;
     flex-wrap: wrap;
+}
+
+.edit {
+    grid-column: 4;
 }
 
 .statistics {
     margin-top: 4px;
 }
 
-@include compact {
+// Names, states and links need more room than the columns of a table.
+@container lwm-content (width < 56rem) {
     li {
-        grid-template-columns: minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .edit {
+        grid-row: 1;
+        grid-column: 2;
+    }
+
+    .lwm-state {
+        grid-column: 1 / -1;
+        margin-top: 8px;
     }
 
     nav {
-        grid-row: auto;
-        grid-column: auto;
+        grid-column: 1 / -1;
         margin: 8px -12px 0;
     }
 }

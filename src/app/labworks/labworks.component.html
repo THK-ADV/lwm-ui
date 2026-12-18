@@ -24,26 +24,18 @@
                         <ul>
                             @for (labwork of group.labworks; track labwork.id) {
                                 <li>
-                                    <div class="title">
+                                    <div>
                                         <h3>{{ labwork.label }}</h3>
+                                        <p>{{ applicationsOf(labwork) }}</p>
+                                    </div>
+                                    <!-- Most labworks are published, which also ends the registration. Only the others are marked. -->
+                                    @if (!labwork.published) {
                                         @if (labwork.subscribable) {
                                             <span class="lwm-state open">Anmeldung offen</span>
+                                        } @else {
+                                            <span class="lwm-state">Nicht veröffentlicht</span>
                                         }
-                                        @if (labwork.published) {
-                                            <span class="lwm-state passed">Veröffentlicht</span>
-                                        }
-                                        @if (hasPermission()) {
-                                            <button
-                                                matIconButton
-                                                matTooltip="Praktikum bearbeiten"
-                                                [attr.aria-label]="labwork.label + ' bearbeiten'"
-                                                (click)="openUpdateDialog(labwork)"
-                                            >
-                                                <mat-icon>edit</mat-icon>
-                                            </button>
-                                        }
-                                    </div>
-                                    <p>{{ applicationsOf(labwork) }}</p>
+                                    }
                                     <nav [attr.aria-label]="labwork.label">
                                         @for (view of views; track view.path) {
                                             <a matButton [routerLink]="['labworks', labwork.id, view.path]">{{
@@ -51,6 +43,17 @@
                                             }}</a>
                                         }
                                     </nav>
+                                    @if (hasPermission()) {
+                                        <button
+                                            class="edit"
+                                            matIconButton
+                                            matTooltip="Praktikum bearbeiten"
+                                            [attr.aria-label]="labwork.label + ' bearbeiten'"
+                                            (click)="openUpdateDialog(labwork)"
+                                        >
+                                            <mat-icon>edit</mat-icon>
+                                        </button>
+                                    }
                                 </li>
                             }
                         </ul>

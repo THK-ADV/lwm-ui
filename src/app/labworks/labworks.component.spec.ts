@@ -21,8 +21,8 @@ it.each([
     const past = {id: 'past', start: new Date(2025, 9, 1), end: new Date(2026, 2, 31)}
     const labworks = [
         {id: 'a', label: 'A', course, semester: past, applications: null},
-        {id: 'c', label: 'C', course, semester: current, applications: 0},
-        {id: 'b', label: 'B', course, semester: current, applications: 2}
+        {id: 'c', label: 'C', course, semester: current, applications: 0, published: true, subscribable: true},
+        {id: 'b', label: 'B', course, semester: current, applications: 2, subscribable: true}
     ]
     TestBed.configureTestingModule({
         providers: [
@@ -46,6 +46,7 @@ it.each([
     expect(panels.map(el => el.injector.get(MatExpansionPanel).expanded)).toEqual([true, false])
     expect(active.textContent).toContain('2 Praktika mit 2 Anmeldungen')
     expect(labels).toEqual(['B', 'C'])
+    expect(Array.from(active.querySelectorAll('.lwm-state'), state => state.textContent)).toEqual(['Anmeldung offen'])
     expect(active.querySelectorAll('[aria-label$="bearbeiten"]')).toHaveLength(2)
     expect(Array.from(active.querySelectorAll('nav a'), link => link.textContent.trim()).slice(0, 5)).toEqual([
         'Planung',
@@ -59,4 +60,5 @@ it.each([
     await fixture.whenStable()
     expect(history.querySelector('mat-panel-description')?.textContent).not.toContain('Anmeldungen')
     expect(history.textContent).toContain('nicht verfügbar')
+    expect(history.querySelector('.lwm-state')?.textContent).toBe('Nicht veröffentlicht')
 })
