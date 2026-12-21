@@ -23,7 +23,7 @@ async function openDrawer(narrow: boolean) {
         ]
     })
     const fixture = TestBed.createComponent(NavComponent)
-    const user = {id: 'u', systemId: 'ada', firstname: 'Ada', lastname: 'Alpha', email: ''}
+    const user = {id: 'u', campusId: 'ada', firstname: 'Ada', lastname: 'Alpha', email: ''}
     fixture.componentRef.setInput('authorities', [{id: 'a', user, role: {id: 'r', label: 'Mitarbeiter'}}])
     await fixture.whenStable()
     fixture.nativeElement.querySelector('[aria-label="Menü"]').click()
@@ -57,4 +57,15 @@ it('keeps the sidebar open after navigating where it stands next to the page', a
     expect(drawer.mode).toBe('side')
     await TestBed.inject(Router).navigateByUrl('/e/rooms')
     expect(drawer.opened).toBe(true)
+})
+
+it('shows each course once when two permissions refer to the same module', () => {
+    TestBed.configureTestingModule({providers: [provideRouter([]), {provide: Keycloak, useValue: {}}]})
+    const fixture = TestBed.createComponent(NavComponent)
+    const course = {id: 'same', abbreviation: 'AP1'}
+    fixture.componentRef.setInput('authorities', [
+        {id: 'a', course, role: {label: 'Hilfskraft'}},
+        {id: 'b', course, role: {label: 'Modulmitarbeiter'}}
+    ])
+    expect(fixture.componentInstance.moduleAuthorities()).toHaveLength(1)
 })

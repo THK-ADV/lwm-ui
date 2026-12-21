@@ -106,7 +106,7 @@ export class TimetableEntryComponent {
     readonly headerTitle = dialogTitle(this.payload.mode, 'Eintrag')
     readonly submitTitle = dialogSubmitTitle(this.payload.mode)
     readonly canDelete = this.payload.mode === DialogMode.edit
-    readonly displayedColumns = ['name', 'systemId', 'action']
+    readonly displayedColumns = ['name', 'campusId', 'action']
 
     readonly supervisors = signal(this.payload.currentSupervisors)
     private readonly available$ = combineLatest([this.payload.allCourseMembers$, toObservable(this.supervisors)]).pipe(

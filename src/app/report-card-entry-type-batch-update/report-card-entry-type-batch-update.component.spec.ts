@@ -17,8 +17,8 @@ function setup() {
     const updateMany = vi.fn(() => of(1))
     const params = {course: 'c', labwork: 'l'}
     const students = [
-        {id: 'me', systemId: 'aa'},
-        {id: 'other', systemId: 'bb'}
+        {id: 'me', campusId: 'aa'},
+        {id: 'other', campusId: 'bb'}
     ]
     TestBed.configureTestingModule({
         providers: [
@@ -53,9 +53,20 @@ it.each(['bb,AA', 'bb, AA'])('rejects a mixed batch containing the grader (%s)',
     expect(updateMany).toHaveBeenCalledWith('c', 'l', ['other'], 'a', 'Bonus', 3)
 })
 
-it('rejects ambiguous GMIDs regardless of participant order', () => {
+it('does not grade a placeholder or award twice for repeated CampusIDs', () => {
+    const {editor, students, open, updateMany} = setup()
+    editor.studentsFc.setValue('???')
+    editor.onSubmit([...students, {id: 'unlinked', campusId: '???'}])
+    expect(open).toHaveBeenCalledOnce()
+    expect(updateMany).not.toHaveBeenCalled()
+    editor.studentsFc.setValue('BB, bb')
+    editor.onSubmit(students)
+    expect(updateMany).toHaveBeenCalledExactlyOnceWith('c', 'l', ['other'], 'a', 'Bonus', 3)
+})
+
+it('rejects ambiguous CampusIDs regardless of participant order', () => {
     const {editor, students, open, reportError, updateMany} = setup()
-    const participants = [...students, {id: 'duplicate', systemId: 'BB'}, {id: 'third', systemId: 'cc'}]
+    const participants = [...students, {id: 'duplicate', campusId: 'BB'}, {id: 'third', campusId: 'cc'}]
     editor.studentsFc.setValue('cc, bb')
     editor.onSubmit(participants)
     editor.onSubmit([...participants].reverse())

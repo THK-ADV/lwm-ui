@@ -77,7 +77,7 @@ export class ReportCardEntryService {
     create = (courseId: string, labworkId: string): Observable<number> =>
         this.http.create(makePath(this.path, courseId, labworkId), {})
 
-    students = (courseId: string, labworkId: string): Observable<Pick<User, 'id' | 'systemId'>[]> =>
+    students = (courseId: string, labworkId: string): Observable<Pick<User, 'id' | 'campusId'>[]> =>
         this.http.getAll(makePath(`${this.path}/students`, courseId, labworkId))
 
     statistics = (courseId: string, semesterId: string): Observable<CourseStatistics> =>

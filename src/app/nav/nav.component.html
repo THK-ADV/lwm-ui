@@ -1,63 +1,61 @@
-@if (authorities()) {
-    <div class="lwm-shell">
-        <mat-toolbar class="lwm-toolbar">
-            <button mat-icon-button aria-label="Menü" (click)="snav.toggle()">
-                <mat-icon>menu</mat-icon>
-            </button>
-            <a class="lwm-app-name" routerLink="/">Praktikumstool</a>
-            @if (moduleAuthorities().length) {
-                <lwm-search [authorities]="authorities()" />
-            }
-        </mat-toolbar>
-        <mat-sidenav-container>
-            <mat-sidenav #snav [mode]="narrow() ? 'over' : 'side'">
-                <a class="profile" routerLink="/" aria-label="Zum Dashboard">
-                    <span class="profile-initials" aria-hidden="true">{{ initials() }}</span>
-                    <span class="profile-name">{{ user().firstname }} {{ user().lastname }}</span>
-                    <span class="profile-id">&#64;{{ user().systemId }}</span>
-                </a>
-                <mat-nav-list>
-                    @if (hasModuleAuthorities()) {
-                        <h3 class="section">
-                            <mat-icon class="modules">account_balance</mat-icon>
-                            Module
-                        </h3>
-                        @for (auth of moduleAuthorities(); track auth) {
-                            <a
-                                mat-list-item
-                                routerLink="e/courses/{{ auth.course.id }}"
-                                routerLinkActive="list-item-active"
-                                >{{ auth.course.abbreviation }}</a
-                            >
-                        }
-                    }
-                    @if (isAdmin()) {
-                        <h3 class="section">
-                            <mat-icon class="config">build</mat-icon>
-                            Konfiguration
-                        </h3>
-                        @for (config of configs; track config) {
-                            <a mat-list-item routerLink="e/{{ config.path }}" routerLinkActive="list-item-active">{{
-                                config.label
-                            }}</a>
-                        }
-                    }
+<div class="lwm-shell">
+    <mat-toolbar class="lwm-toolbar">
+        <button mat-icon-button aria-label="Menü" (click)="snav.toggle()">
+            <mat-icon>menu</mat-icon>
+        </button>
+        <a class="lwm-app-name" routerLink="/">Praktikumstool</a>
+        @if (moduleAuthorities().length) {
+            <lwm-search [authorities]="authorities()" />
+        }
+    </mat-toolbar>
+    <mat-sidenav-container>
+        <mat-sidenav #snav [mode]="narrow() ? 'over' : 'side'">
+            <a class="profile" routerLink="/" aria-label="Zum Dashboard">
+                <span class="profile-initials" aria-hidden="true">{{ initials() }}</span>
+                <span class="profile-name">{{ user().firstname }} {{ user().lastname }}</span>
+                <span class="profile-id">&#64;{{ user().campusId }}</span>
+            </a>
+            <mat-nav-list>
+                @if (moduleAuthorities().length) {
                     <h3 class="section">
-                        <mat-icon class="config">miscellaneous_services</mat-icon>
-                        Sonstiges
+                        <mat-icon class="modules">account_balance</mat-icon>
+                        Module
                     </h3>
-                    @for (link of miscLinks; track link) {
-                        <button type="button" mat-list-item (click)="openLink(link)">{{ link.label }}</button>
+                    @for (auth of moduleAuthorities(); track auth.course.id) {
+                        <a
+                            mat-list-item
+                            [routerLink]="['/e/courses', auth.course.id]"
+                            routerLinkActive="list-item-active"
+                            >{{ auth.course.abbreviation }}</a
+                        >
                     }
-                </mat-nav-list>
-                <button type="button" class="section logout" (click)="logout()">
-                    <mat-icon>power_settings_new</mat-icon>
-                    Ausloggen
-                </button>
-            </mat-sidenav>
-            <mat-sidenav-content>
-                <ng-content></ng-content>
-            </mat-sidenav-content>
-        </mat-sidenav-container>
-    </div>
-}
+                }
+                @if (isAdmin()) {
+                    <h3 class="section">
+                        <mat-icon class="config">build</mat-icon>
+                        Konfiguration
+                    </h3>
+                    @for (config of configs; track config) {
+                        <a mat-list-item [routerLink]="['/e', config.path]" routerLinkActive="list-item-active">{{
+                            config.label
+                        }}</a>
+                    }
+                }
+                <h3 class="section">
+                    <mat-icon class="config">miscellaneous_services</mat-icon>
+                    Sonstiges
+                </h3>
+                @for (link of miscLinks; track link) {
+                    <button type="button" mat-list-item (click)="openLink(link)">{{ link.label }}</button>
+                }
+            </mat-nav-list>
+            <button type="button" class="section logout" (click)="logout()">
+                <mat-icon>power_settings_new</mat-icon>
+                Ausloggen
+            </button>
+        </mat-sidenav>
+        <mat-sidenav-content>
+            <ng-content></ng-content>
+        </mat-sidenav-content>
+    </mat-sidenav-container>
+</div>

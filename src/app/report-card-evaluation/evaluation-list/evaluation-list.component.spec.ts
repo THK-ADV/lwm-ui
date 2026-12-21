@@ -8,7 +8,7 @@ import {ReportCardEvaluationService} from '../../services/report-card-evaluation
 import {EvaluationListComponent} from './evaluation-list.component'
 
 const row: ReportCardEvaluation = {
-    student: {id: 'student', systemId: 'sid', firstname: 'F', lastname: 'L'},
+    student: {id: 'student', campusId: 'sid', firstname: 'F', lastname: 'L'},
     passed: true,
     kind: null,
     lastModified: new Date(2026, 1, 2)

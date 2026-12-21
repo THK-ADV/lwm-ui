@@ -143,6 +143,8 @@ mat-nav-list {
 }
 
 .mat-mdc-list-item.mat-mdc-list-item {
+    --mat-list-list-item-focus-label-text-color: #fff;
+    --mat-list-list-item-hover-label-text-color: #fff;
     height: 40px;
     padding-left: 52px;
     border: 0;

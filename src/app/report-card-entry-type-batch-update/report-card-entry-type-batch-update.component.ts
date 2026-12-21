@@ -9,7 +9,7 @@ import {Observable} from 'rxjs'
 import {AssignmentEntry, AssignmentEntryType} from '../models/assignment-plan.model'
 import {FormControl, FormGroup, Validators, ReactiveFormsModule, FormsModule} from '@angular/forms'
 import {partitionWith} from '../utils/functions'
-import {User} from '../models/user.model'
+import {hasCampusId, User} from '../models/user.model'
 import {ReportCardEntryService} from '../services/report-card-entry.service'
 import {groupBy} from '../utils/group-by'
 import {openConfirmationDialog} from '../shared-dialogs/dialog-open-combinator'
@@ -27,7 +27,7 @@ import {MatSelect} from '@angular/material/select'
 import {MatFormField, MatLabel, MatHint} from '@angular/material/form-field'
 import {AbstractHeaderComponent} from '../abstract-header/abstract-header.component'
 
-type Participant = Pick<User, 'id' | 'systemId'>
+type Participant = Pick<User, 'id' | 'campusId'>
 
 @Component({
     selector: 'lwm-report-card-entry-type-batch-update',
@@ -145,23 +145,24 @@ export class ReportCardEntryTypeBatchUpdateComponent {
     sortAssignmentEntries = (a: AssignmentEntry, b: AssignmentEntry): number => a.index - b.index
 
     onSubmit = (students: Participant[]) => {
-        this.validateStudents(students)
-    }
-
-    private validateStudents = (students: Participant[]) => {
         const normalize = (id: string) => id.trim().toLowerCase()
-        const gmids = (this.studentsFc.value as string).split(',').map(normalize)
-        const bySystemId = groupBy(students, student => normalize(student.systemId))
-        const ambiguous = gmids.find(gmid => (bySystemId.get(gmid)?.length ?? 0) > 1)
+        const campusIds = [...new Set((this.studentsFc.value as string).split(',').map(normalize))]
+        const byCampusId = groupBy(
+            students.filter(student => hasCampusId(student.campusId)),
+            student => normalize(student.campusId)
+        )
+        const ambiguous = campusIds.find(campusId => (byCampusId.get(campusId)?.length ?? 0) > 1)
         if (ambiguous !== undefined) {
-            this.alertService.reportError(new Error(`GMID ${ambiguous} ist nicht eindeutig. Keine Abnahmen vergeben.`))
+            this.alertService.reportError(
+                new Error(`CampusID ${ambiguous} ist nicht eindeutig. Keine Abnahmen vergeben.`)
+            )
             return
         }
-        const [valid, invalid] = partitionWith(gmids, gmid => bySystemId.get(gmid)?.[0])
+        const [valid, invalid] = partitionWith(campusIds, campusId => byCampusId.get(campusId)?.[0])
         const grader = this.currentUser()?.id
         if (valid.some(student => student.id === grader)) {
             this.alertService.reportError(
-                new Error('Selbstbewertung ist nicht erlaubt. Bitte die eigene GMID entfernen.')
+                new Error('Selbstbewertung ist nicht erlaubt. Bitte die eigene CampusID entfernen.')
             )
             return
         }
@@ -206,8 +207,6 @@ export class ReportCardEntryTypeBatchUpdateComponent {
             (this.entryTypeFc.value as AssignmentEntryType).entryType,
             this.valueOfEntryType()
         )
-
-    isValidForm = () => this.formGroup.valid
 
     headerTitle = (labwork: LabworkAtom): string =>
         `Abnahmen vergeben in ${labwork.label} (${labwork.semester.abbreviation})`

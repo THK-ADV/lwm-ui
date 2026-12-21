@@ -26,7 +26,7 @@ import {isUser} from '../utils/type.check.utils'
 
 interface Partner {
     id: string
-    systemId?: string
+    campusId?: string
 }
 
 interface ExistingApplication {
@@ -86,8 +86,8 @@ export class ApplicationDialogComponent {
     )
     readonly fields = [
         ...(this.self ? [] : [this.field('applicant', 'Student')]),
-        this.field('friends1', 'Partnerwunsch 1 (Optional)'),
-        this.field('friends2', 'Partnerwunsch 2 (Optional)')
+        this.field('friends1', 'Partnerwunsch 1 – CampusID (optional)'),
+        this.field('friends2', 'Partnerwunsch 2 – CampusID (optional)')
     ]
 
     static open(dialog: MatDialog, data: ApplicationDialogData) {
@@ -99,7 +99,12 @@ export class ApplicationDialogComponent {
 
     private loadOptions() {
         const degree = this.data.labwork.degree.id
-        if (this.data.mode === 'self') return this.users.getBuddies(degree)
+        if (this.data.mode === 'self') {
+            const {applicantId} = this.data
+            return this.users
+                .getBuddies(degree)
+                .pipe(map(users => users.filter(u => u.id !== applicantId && isBuddy(u))))
+        }
         return this.users.getAllRestricted(this.data.labwork.course.id, {
             status: ['student'],
             ...(this.data.admin ? {} : {degree})
@@ -112,7 +117,12 @@ export class ApplicationDialogComponent {
             name,
             invalidChoiceKey,
             name === 'applicant',
-            user => (!this.self && isUser(user) ? formatUser(user) : (user.systemId ?? 'Gespeicherter Partnerwunsch')),
+            user =>
+                !this.self && isUser(user)
+                    ? formatUser(user)
+                    : isBuddy(user)
+                      ? user.campusId
+                      : 'Gespeicherter Partnerwunsch',
             this.options,
             name === 'applicant' ? 200 : 0,
             rows => {
@@ -128,7 +138,7 @@ export class ApplicationDialogComponent {
         const hint = control.valueChanges.pipe(
             switchMap(user => {
                 if (data.mode !== 'self' || !control.dirty || !isBuddy(user)) return of(null)
-                return this.users.buddy(data.labwork.id, data.applicantId, user.systemId).pipe(
+                return this.users.buddy(data.labwork.id, data.applicantId, user.campusId).pipe(
                     map(result => result.message),
                     startWith(null),
                     catchError(() => of(null))
@@ -141,7 +151,10 @@ export class ApplicationDialogComponent {
     onSubmit() {
         if (!this.form.valid) return
         const {applicant, friends1, friends2} = this.form.getRawValue()
-        const id = this.data.mode === 'self' ? this.data.applicantId : isBuddy(applicant) && applicant.id
+        const id =
+            this.data.mode === 'self'
+                ? this.data.applicantId
+                : applicant && typeof applicant !== 'string' && applicant.id
         if (id)
             this.ref.close({
                 applicant: id,

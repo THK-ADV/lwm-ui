@@ -8,7 +8,7 @@ export interface LabworkApplicationProtocol {
 
 export interface LabworkApplicationJSON {
     applicant: User
-    friends: Pick<User, 'id' | 'systemId'>[]
+    friends: Pick<User, 'id' | 'campusId'>[]
     lastModified: string
     id: string
 }

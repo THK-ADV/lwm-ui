@@ -6,6 +6,17 @@
             <router-outlet />
         </main>
     </app-nav>
-} @else if (user.accessDenied()) {
-    <p role="alert">Kein Zugriff. Bitte melde dich erneut an oder wende dich an die Administration.</p>
+} @else if (user.accessDenied() || user.unavailable()) {
+    <main class="lwm-page">
+        <p role="alert">
+            {{
+                user.accessDenied()
+                    ? 'Kein Zugriff. Bitte melde dich erneut an oder wende dich an die Administration.'
+                    : 'Die Anmeldung ist momentan nicht möglich. Bitte versuche es erneut.'
+            }}
+        </p>
+        <button mat-stroked-button type="button" (click)="retry()">Erneut versuchen</button>
+    </main>
+} @else {
+    <p role="status">Anmeldung läuft …</p>
 }

@@ -61,11 +61,11 @@
                                     {{ row.name }}
                                 }
                             }
-                            @case ('systemId') {
+                            @case ('campusId') {
                                 @if (removed) {
-                                    <del class="strikethroughText">{{ row.entry.student.systemId }}</del>
+                                    <del class="strikethroughText">{{ row.entry.student.campusId }}</del>
                                 } @else {
-                                    {{ row.entry.student.systemId }}
+                                    {{ row.entry.student.campusId }}
                                 }
                             }
                             @case ('Bonus') {

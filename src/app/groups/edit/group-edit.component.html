@@ -12,9 +12,9 @@
             <th mat-header-cell *matHeaderCellDef>Name, Vorname</th>
             <td mat-cell *matCellDef="let user" class="lwm-card-title">{{ user.lastname }}, {{ user.firstname }}</td>
         </ng-container>
-        <ng-container matColumnDef="systemId">
-            <th mat-header-cell *matHeaderCellDef>GMID</th>
-            <td mat-cell *matCellDef="let user" data-label="GMID">{{ user.systemId }}</td>
+        <ng-container matColumnDef="campusId">
+            <th mat-header-cell *matHeaderCellDef>CampusID</th>
+            <td mat-cell *matCellDef="let user" data-label="CampusID">{{ user.campusId }}</td>
         </ng-container>
 
         <ng-container matColumnDef="action">

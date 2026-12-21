@@ -5,10 +5,45 @@ import {vi} from 'vitest'
 import {UserService} from '../services/user.service'
 import {ApplicationDialogComponent} from './application-dialog.component'
 
+it('shows the CampusID, checks reciprocity by CampusID and submits only the chosen UUID', async () => {
+    const partner = {id: 'partner', campusId: 'amuster', systemId: 'legacy'}
+    const buddy = vi.fn(() => of({message: 'Gegenseitig'}))
+    const close = vi.fn()
+    TestBed.configureTestingModule({
+        providers: [
+            {
+                provide: UserService,
+                useValue: {
+                    getBuddies: () => of([partner, {id: 'me', campusId: 'self'}, {id: 'old', campusId: '???'}]),
+                    buddy
+                }
+            },
+            {provide: MatDialogRef, useValue: {close}},
+            {
+                provide: MAT_DIALOG_DATA,
+                useValue: {mode: 'self', applicantId: 'me', labwork: {id: 'lab', degree: {id: 'd'}}}
+            }
+        ]
+    })
+    const fixture = TestBed.createComponent(ApplicationDialogComponent)
+    await fixture.whenStable()
+    const dialog = fixture.componentInstance
+    const field = dialog.fields[0]
+    expect(field.title).toContain('CampusID')
+    expect(field.option.displayFn(partner)).toBe('amuster')
+    const control = dialog.form.controls.friends1
+    control.markAsDirty()
+    control.setValue(partner)
+    await fixture.whenStable()
+    expect(buddy).toHaveBeenCalledExactlyOnceWith('lab', 'me', 'amuster')
+    dialog.onSubmit()
+    expect(close).toHaveBeenCalledWith({labwork: 'lab', applicant: 'me', friends: ['partner']})
+})
+
 it('shares the buddy request and preserves both partner choices when editing', async () => {
     const friends = [
-        {id: '1', systemId: 'alice'},
-        {id: '2', systemId: 'bob'}
+        {id: '1', campusId: 'alice'},
+        {id: '2', campusId: 'bob'}
     ]
     const load = vi.fn(() => of(friends))
     const close = vi.fn()
@@ -35,7 +70,7 @@ it('shares the buddy request and preserves both partner choices when editing', a
 })
 
 it.each([true, false])('restricts student choices by degree unless admin=%s', async admin => {
-    const student = {id: '1', systemId: 'alice', firstname: 'Alice', lastname: 'A'}
+    const student = {id: '1', campusId: 'alice', firstname: 'Alice', lastname: 'A'}
     const getAllRestricted = vi.fn(() => of([student]))
     const close = vi.fn()
     TestBed.configureTestingModule({
@@ -62,7 +97,7 @@ it.each([true, false])('restricts student choices by degree unless admin=%s', as
 it.each(['pending', 'failed', 'missing', 'changed'])(
     'preserves untouched partner IDs when options are %s',
     async state => {
-        const options = new Subject<{id: string; systemId: string}[]>()
+        const options = new Subject<{id: string; campusId: string}[]>()
         const close = vi.fn()
         TestBed.configureTestingModule({
             providers: [
@@ -88,8 +123,8 @@ it.each(['pending', 'failed', 'missing', 'changed'])(
             input.dispatchEvent(new Event('input'))
         }
         if (state === 'failed') options.error(new Error('offline'))
-        if (state === 'missing' || state === 'changed') options.next([{id: '1', systemId: 'one'}])
-        if (state === 'changed') dialog.form.controls.friends2.setValue({id: '3', systemId: 'three'})
+        if (state === 'missing' || state === 'changed') options.next([{id: '1', campusId: 'one'}])
+        if (state === 'changed') dialog.form.controls.friends2.setValue({id: '3', campusId: 'three'})
         dialog.onSubmit()
         expect(close).toHaveBeenCalledWith({
             labwork: 'lab',

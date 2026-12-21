@@ -86,7 +86,7 @@ export class GroupsComponent implements OnInit {
 
     displayUser = (user: User): string => `${user.lastname}, ${user.firstname}`
 
-    displaySystemId = (user: User): string => user.systemId
+    displayCampusId = (user: User): string => user.campusId
 
     onEdit = (group: GroupAtom) => this.router.navigate([group.id], {relativeTo: this.route})
 
