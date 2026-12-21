@@ -2,28 +2,28 @@
 
 :host {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
-    gap: 12px;
-}
-
-section {
-    padding: 8px 20px 14px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+    align-items: start;
+    gap: 16px;
 }
 
 header {
     display: flex;
     align-items: center;
-    gap: 10px;
-    min-height: 48px;
+    justify-content: space-between;
+    min-height: 56px;
+    padding: 0 4px 0 16px;
+    border-bottom: 1px solid $line;
+}
 
-    button {
-        margin: 0 -12px 0 auto;
-    }
+h2 {
+    margin: 0;
+    font-size: 1rem;
 }
 
 ul {
     margin: 0;
-    padding: 0;
+    padding: 4px 16px;
     list-style: none;
 }
 
@@ -31,17 +31,14 @@ li {
     display: flex;
     justify-content: space-between;
     gap: 16px;
-    padding: 5px 0;
-    font-size: 0.9375rem;
+    padding: 8px 0;
 
     :first-child {
         min-width: 0;
         overflow-wrap: anywhere;
     }
 
-    :last-child {
-        font-variant-numeric: tabular-nums;
-        flex: none;
-        color: $muted-text;
+    + li {
+        border-top: 1px solid $line;
     }
 }

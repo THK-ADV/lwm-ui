@@ -1,26 +1,18 @@
-<lwm-abstract-header headerTitle="Notenhefte" [level]="2" />
-<div class="lwm-sheet">
-    @if (reportCards()) {
-        <p class="count">
-            <strong>{{ reportCards() }}</strong> Notenhefte erstellt
-        </p>
-        @if (labwork().published) {
-            <p>
-                <span class="lwm-state passed"><mat-icon aria-hidden="true">check</mat-icon>Veröffentlicht</span>
-            </p>
-            <p>Die Studierenden sehen ihre Gruppen, Termine und Notenhefte.</p>
-        } @else if (hasPermission()) {
-            <p>
-                Noch sieht sie niemand. Mit der Veröffentlichung erscheinen Termine und Notenhefte bei den Studierenden.
-            </p>
-            <button matButton="filled" (click)="publish()">Notenhefte veröffentlichen</button>
-        } @else {
-            <p>Die Notenhefte sind noch nicht veröffentlicht.</p>
-        }
+@if (reportCards()) {
+    <lwm-abstract-header headerTitle="Planungsabschluss für {{labwork().label}}" />
+    <p>Anzahl der Notenhefte: {{reportCards()}}</p>
+    @if (labwork().published) {
+        <p>Notenhefte veröffentlicht</p>
     } @else if (hasPermission()) {
-        <p>Aus Ablaufplan und Staffelplan entsteht für jede Person ein Notenheft.</p>
-        <button matButton="filled" (click)="create()">Notenhefte erstellen</button>
+        <button mat-flat-button color="primary" (click)="publish()">Notenhefte veröffentlichen</button>
     } @else {
-        <p>Die Notenhefte sind noch nicht erstellt.</p>
+        <p>Notenhefte noch nicht veröffentlicht</p>
     }
-</div>
+} @else {
+    <lwm-abstract-header headerTitle="Notenhefterstellung für {{labwork().label}}" />
+    @if (hasPermission()) {
+        <button mat-flat-button color="primary" (click)="create()">Notenhefte erstellen</button>
+    } @else {
+        <p>Notenhefte noch nicht erstellt</p>
+    }
+}

@@ -33,10 +33,7 @@ function setup(role: UserRole, timetable?: TimetableAtom) {
         providers: [
             {provide: UserContext, useValue: {canManageCourse: () => role === UserRole.admin}},
             {provide: ActivatedRoute, useValue: route},
-            {
-                provide: LabworkService,
-                useValue: {get: (cid: string, id: string) => of({course: {id: cid}, id, semester: {label: 'WS'}})}
-            },
+            {provide: LabworkService, useValue: {get: (cid: string, id: string) => of({course: {id: cid}, id})}},
             {provide: AssignmentEntriesService, useValue: {getAll: () => of([])}},
             {provide: TimetableService, useValue: {get: () => of(timetable ?? {id: 'tt'}), update, removeBlacklist}},
             {provide: MatDialog, useValue: {open}},
@@ -93,16 +90,10 @@ it('locks the plan for a preview and ignores late responses for the previous lab
     counts.next(0)
     expect(chain.planLocked()).toBe(false)
     expect(chain.isStepCompleted(chain.Step.groups)).toBe(false)
-    // An empty step lets the user pass, but is not done.
-    expect(chain.isStepCompleted(chain.Step.assignments)).toBe(true)
-    expect(chain.isStepFilled(chain.Step.assignments)).toBe(false)
-    expect(chain.isStepFilled(chain.Step.blacklists)).toBe(false)
     chain.schedulePreview.set({plan: {labwork: 'first', groups: [], entries: []}, conflicts: [], fitness: 0})
     expect(chain.planLocked()).toBe(true)
     expect(chain.isStepCompleted(chain.Step.groups)).toBe(true)
     expect(chain.isStepCompleted(chain.Step.schedule)).toBe(false)
-    chain.assignmentEntries.set([{id: 'a', index: 0, label: 'A', duration: 1, types: []}])
-    expect(chain.isStepFilled(chain.Step.assignments)).toBe(true)
     navigate('second')
     counts.next(5)
     expect(chain.reportCards()).toBe(0)

@@ -1,10 +1,5 @@
 @use '../../../lwm.vars' as *;
 
-// The week stands for every week of the semester, so no day of it is today.
-full-calendar {
-    --fc-today-bg-color: transparent;
-}
-
 .start {
     max-width: 320px;
 }

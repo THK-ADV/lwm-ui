@@ -26,12 +26,12 @@ export function scheduleView(schedule: Appointment, participants: AppointmentPar
         ...distinctEntryTypeColumns(rows.flatMap(row => row.entry.entryTypes))
     ]
     return {
-        title: `${schedule.labwork.label}, Gruppe ${schedule.group.label}`,
+        title: `${schedule.labwork.label} - Gruppe ${schedule.group.label}`,
         details: [
-            ['Termin', first ? `${first.assignmentIndex + 1}. ${first.label}` : ''],
+            ['Termin', first ? `${first.assignmentIndex + 1} - ${first.label}` : ''],
             ['Raum', schedule.room.label],
             ['Datum', format(schedule.date, 'dd.MM.yyyy')],
-            ['Zeitraum', `${formatTime(schedule.start, 'HH:mm')} bis ${formatTime(schedule.end, 'HH:mm')} Uhr`],
+            ['Zeitraum', `${formatTime(schedule.start, 'HH:mm')} Uhr - ${formatTime(schedule.end, 'HH:mm')} Uhr`],
             ['Betreuer', schedule.supervisor.map(shortUserName).join(', ')],
             ['Teilnehmer', attendance]
         ],

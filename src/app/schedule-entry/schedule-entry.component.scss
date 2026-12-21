@@ -1,47 +1,26 @@
-@use '../../lwm.vars' as *;
-
-header {
-    margin-bottom: 20px;
+.appointment {
+    margin-bottom: 24px;
 }
 
 dl {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
-    gap: 16px 32px;
+    grid-template-columns: max-content 1fr;
+    gap: 4px 24px;
     margin: 16px 0 0;
 }
 
 dt {
-    font-size: 0.875rem;
-    color: $muted-text;
+    font-weight: 500;
 }
 
 dd {
     margin: 0;
-    font-size: 1.0625rem;
-    font-weight: 500;
-    font-variant-numeric: tabular-nums;
 }
 
 .text-with-icon {
     display: inline-flex;
     align-items: center;
     gap: 12px;
-}
-
-mat-icon {
-    color: $primary;
-
-    &.removed {
-        color: $failed;
-    }
-}
-
-@include phone {
-    dl {
-        grid-template-columns: 1fr 1fr;
-        gap: 12px 20px;
-    }
 }
 
 // Keep the annotation count clear of the row number and inside the card's top padding.

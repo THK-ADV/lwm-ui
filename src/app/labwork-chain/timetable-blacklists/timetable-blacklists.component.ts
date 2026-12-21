@@ -60,6 +60,9 @@ export class TimetableBlacklistsComponent {
     readonly canEdit = input.required<boolean>()
     readonly timetableChange = output<() => Observable<TimetableAtom>>()
 
+    readonly headerTitle = computed(
+        () => `${this.canEdit() ? 'Bearbeitung geblockter' : 'Geblockte'} Tage für ${this.labwork().label}`
+    )
     readonly headerActions = computed<ActionType[]>(() => (this.canEdit() ? [{type: 'create'}] : []))
     readonly actions = computed<LWMActionType[]>(() => (this.canEdit() ? ['edit', 'delete'] : []))
     readonly columns = localBlacklistsColumns()

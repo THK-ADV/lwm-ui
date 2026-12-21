@@ -1,14 +1,15 @@
 @if (labwork$ | async; as labwork) {
-    <lwm-labwork-header [labwork]="labwork" />
+    <h1>{{ labwork.label }}</h1>
     <mat-tab-group mat-stretch-tabs="false" animationDuration="0ms">
-        <mat-tab label="Ergebnisse">
+        <mat-tab label="Absolventen">
             <ng-template matTabContent>
-                <lwm-evaluation-list [hasPermission]="hasPermission()" [labwork]="labwork" />
+                <lwm-evaluation-list [hasPermission]="hasPermission()" [labwork]="labwork"> </lwm-evaluation-list>
             </ng-template>
         </mat-tab>
         <mat-tab label="Evaluationskriterien">
             <ng-template matTabContent>
-                <lwm-evaluation-pattern [labworkId]="labwork.id" [courseId]="labwork.course.id" />
+                <lwm-evaluation-pattern [labworkId]="labwork.id" [courseId]="labwork.course.id">
+                </lwm-evaluation-pattern>
             </ng-template>
         </mat-tab>
     </mat-tab-group>

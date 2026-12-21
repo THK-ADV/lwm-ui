@@ -60,7 +60,7 @@ it('shows moves and annotations of the current labwork only', async () => {
     await fixture.whenStable()
     expect(pending.observed).toBe(false)
     expect(own.mock.calls).toEqual([['first'], ['second']])
-    expect(text()).toContain('Notenheft second')
+    expect(text()).toContain('Praktikumsdaten zu second')
     expect(text()).toContain('R2')
     expect(fixture.componentInstance.annotations()).toHaveLength(1)
     expect(text()).toContain('Gut (Test, T)')

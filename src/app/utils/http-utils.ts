@@ -5,7 +5,7 @@ import {LabworkAtom, LabworkAtomJSON} from '../models/labwork.model'
 import {ReportCardRescheduledAtom, ReportCardRescheduledAtomJSON} from '../models/report-card-rescheduled.model'
 
 // Date-only ISO strings describe a local calendar day. Date.parse would interpret them as UTC.
-export const calendarDay = (value: string) => new Date(/^\d{4}-\d{2}-\d{2}$/.test(value) ? value + 'T00:00:00' : value)
+const calendarDay = (value: string) => new Date(/^\d{4}-\d{2}-\d{2}$/.test(value) ? value + 'T00:00:00' : value)
 
 export function mapTimeRange<T extends TimeRangeJSON>(entry: T): Omit<T, keyof TimeRangeJSON> & TimeRange {
     return {
@@ -16,9 +16,7 @@ export function mapTimeRange<T extends TimeRangeJSON>(entry: T): Omit<T, keyof T
     }
 }
 
-export function mapLastModified<T extends {lastModified: string}>(
-    entry: T
-): Omit<T, 'lastModified'> & {lastModified: Date} {
+export function mapLastModified<T extends {lastModified: string}>(entry: T): Omit<T, 'lastModified'> & {lastModified: Date} {
     return {...entry, lastModified: new Date(entry.lastModified)}
 }
 

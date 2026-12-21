@@ -2,6 +2,7 @@ import {Component, DestroyRef, inject, input, output} from '@angular/core'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {CourseAtom} from '../models/course.model'
 import {MatDialog} from '@angular/material/dialog'
+import {getInitials} from '../utils/component.utils'
 import {UserService} from '../services/user.service'
 import {CourseService} from '../services/course.service'
 import {CourseAuthorityUpdateDialogComponent} from '../course-authority-dialog/course-authority-dialog.component'
@@ -24,6 +25,10 @@ export class CourseDetailComponent {
     readonly hasPermission = input.required<Readonly<boolean>>()
 
     readonly courseUpdateEmitter = output<Readonly<CourseAtom>>()
+
+    getInitials_(): string {
+        return getInitials(this.course().lecturer)
+    }
 
     editAuthorities() {
         CourseAuthorityUpdateDialogComponent.instance(this.dialog, this.course())

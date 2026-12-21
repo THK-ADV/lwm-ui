@@ -1,5 +1,11 @@
-<lwm-abstract-header headerTitle="Staffelplan" [level]="2" [actionTypes]="canDelete()" (performAction)="onDelete()">
+<lwm-abstract-header
+        [headerTitle]="headerTitle()"
+        [actionTypes]="canDelete()"
+        (performAction)="onDelete()">
 </lwm-abstract-header>
 
-<lwm-abstract-schedule-view [labwork]="labwork()" [timetable]="timetable()" [dates]="dates()">
+<lwm-abstract-schedule-view
+        [labwork]="labwork()"
+        [timetable]="timetable()"
+        [dates]="dates()">
 </lwm-abstract-schedule-view>

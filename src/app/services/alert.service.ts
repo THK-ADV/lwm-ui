@@ -1,46 +1,49 @@
-import {LiveAnnouncer} from '@angular/cdk/a11y'
-import {inject, Injectable, signal} from '@angular/core'
+import {Injectable} from '@angular/core'
 import {LWMError} from './http.service'
+import {Html} from '../html-builder/html-builder'
+import {Subject} from 'rxjs'
 
-export interface Alert {
-    type: 'success' | 'error'
-    message: string
+type AlertType =
+    'success' |
+    'info' |
+    'warning' |
+    'danger' |
+    'primary' |
+    'secondary' |
+    'light' |
+    'dark'
+
+interface Message {
+    kind: 'message'
+    value: string
 }
 
-const successDuration = 5000
+type AlertBody = Message | Html
 
-/** Messages about what has been done stay for a moment. Problems stay until they are dismissed. */
+export interface Alert {
+    type: AlertType
+    body: AlertBody
+}
+
 @Injectable({
     providedIn: 'root'
 })
 export class AlertService {
-    // An open dialog hides the rest of the page from screen readers, but not the announcer.
-    private readonly announcer = inject(LiveAnnouncer)
-    private readonly current = signal<readonly Alert[]>([])
-    readonly alerts = this.current.asReadonly()
 
-    reportSuccess = (message: string) => {
-        const alert: Alert = {type: 'success', message}
-        this.current.update(alerts => [...alerts, alert])
-        void this.announcer.announce(message)
-        setTimeout(() => this.close(alert), successDuration)
-    }
+    private _alerts = new Subject<Alert>()
 
-    // One outage fails several requests of a page, but it only has to be told once.
-    reportProblem = (message: string) => {
-        if (this.current().some(alert => alert.type === 'error' && alert.message === message)) return
-        this.current.update(alerts => [...alerts, {type: 'error', message}])
-        void this.announcer.announce(message, 'assertive')
-    }
+    alerts = () =>
+        this._alerts.asObservable()
 
-    reportLWMError = ({message, status}: LWMError) =>
-        this.reportProblem(
-            status === 0
-                ? 'Der Server ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.'
-                : `${message} (Status ${status})`
-        )
+    reportAlert = (alert: Alert) =>
+        this._alerts.next(alert)
 
-    reportError = (error: Error) => this.reportProblem(error.message)
+    reportSuccess = (message: string) =>
+        this.reportAlert({type: 'success', body: {kind: 'message', value: message}})
 
-    close = (alert: Alert) => this.current.update(alerts => alerts.filter(other => other !== alert))
+    reportLWMError = (error: LWMError) =>
+        this.reportAlert({type: 'danger', body: {kind: 'message', value: `${error.message} (status: ${error.status})`}})
+
+    reportError = (error: Error) =>
+        this.reportAlert({type: 'danger', body: {kind: 'message', value: error.message}})
 }

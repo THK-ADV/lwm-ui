@@ -6,35 +6,11 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px 24px;
-    margin-bottom: 20px;
+    margin-bottom: 24px;
 }
 
-h2 {
+h1 {
     margin: 0;
-}
-
-.back {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    width: 100%;
-    min-height: 32px;
-    font-size: 0.9375rem;
-    text-decoration: none;
-
-    @include touch {
-        min-height: 44px;
-    }
-
-    &:hover {
-        text-decoration: underline;
-    }
-
-    mat-icon {
-        width: 18px;
-        height: 18px;
-        font-size: 18px;
-    }
 }
 
 .actions {
@@ -42,10 +18,26 @@ h2 {
     flex-wrap: wrap;
     gap: 8px;
     margin-left: auto;
+}
 
-    @include touch {
-        button {
-            min-height: 48px;
+@include phone {
+    .actions {
+        width: 100%;
+
+        &:has(> :nth-child(3)) {
+            flex-direction: column;
+
+            button {
+                justify-content: flex-start;
+                text-align: start;
+            }
         }
+    }
+
+    button {
+        flex: 1 1 auto;
+        height: auto;
+        min-height: 44px;
+        padding-block: 8px;
     }
 }

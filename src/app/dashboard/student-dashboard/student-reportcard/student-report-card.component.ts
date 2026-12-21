@@ -1,4 +1,3 @@
-import {MatButton} from '@angular/material/button'
 import {Component, computed, inject} from '@angular/core'
 import {rxResource, toSignal} from '@angular/core/rxjs-interop'
 import {ActivatedRoute} from '@angular/router'
@@ -28,7 +27,6 @@ import {AbstractHeaderComponent} from '../../../abstract-header/abstract-header.
     imports: [
         AbstractHeaderComponent,
         ReportCardTableComponent,
-        MatButton,
         MatTable,
         MatColumnDef,
         MatHeaderCellDef,

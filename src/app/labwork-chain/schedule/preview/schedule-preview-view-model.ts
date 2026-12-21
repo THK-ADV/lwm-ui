@@ -1,6 +1,6 @@
 import {GroupSummary, SchedulePlan} from '../../../services/schedule-entry.service'
 import {scheduleEntryEventTitleShort, ScheduleEntryEvent, ScheduleEntryProps} from '../view/schedule-view-model'
-import {defaultColor, eventColors} from '../../../utils/colors'
+import {color, whiteColor} from '../../../utils/colors'
 import {calendarRange, TimeRange} from '../../../models/time.model'
 import {mapTimeRange} from '../../../utils/http-utils'
 
@@ -23,7 +23,7 @@ export const makeScheduleEntryEvents = (
     for (const entry of entries) roomNumbers[entry.room] = 0
     Object.keys(roomNumbers).forEach((room, i) => (roomNumbers[room] = i + 1))
 
-    const colors = eventColors(defaultColor)
+    const backgroundColor = color('primary')
     return entries.map(e => {
         const props = {
             supervisorLabel: `${e.supervisor.length} Betreuer`,
@@ -34,7 +34,9 @@ export const makeScheduleEntryEvents = (
             allDay: false,
             ...calendarRange(e),
             title: scheduleEntryEventTitleShort('month', props),
-            ...colors,
+            borderColor: backgroundColor,
+            backgroundColor,
+            textColor: whiteColor(),
             extendedProps: props
         }
     })

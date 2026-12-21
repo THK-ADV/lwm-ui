@@ -1,5 +1,3 @@
-@use '../../lwm.vars' as *;
-
 .lwmDatepicker {
     display: flex;
     flex-direction: row;
@@ -12,15 +10,17 @@
     }
 }
 
-.reschedule-available .mat-calendar-body-cell-content:not(.mat-calendar-body-selected) {
-    border-color: $primary;
-    font-weight: 500;
-    color: $primary;
-    background-color: $primary-soft;
+.reschedule-available {
+    background: orange;
+    border-radius: 100%;
 }
 
 .reschedule-modes {
     display: flex;
     flex-direction: column;
-    margin: 0 0 16px -10px;
+    margin: 15px 0;
+
+    mat-radio-button {
+        margin: 5px;
+    }
 }

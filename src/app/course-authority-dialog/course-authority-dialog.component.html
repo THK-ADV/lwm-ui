@@ -2,25 +2,31 @@
 
 <div class="modalContainer">
     <mat-dialog-content>
-        <div class="new" [formGroup]="authGroup">
-            @for (d of inputs; track d) {
-                <mat-form-field>
-                    <mat-label>{{ d.label }}</mat-label>
-                    <input type="text" matInput [formControlName]="d.data.controlName" [matAutocomplete]="auto" />
-                    <mat-autocomplete #auto="matAutocomplete" [displayWith]="d.data.displayFn">
-                        @for (option of d.data.filteredOptions | async; track option.id) {
-                            <mat-option [value]="option">
-                                {{ d.data.displayFn(option) }}
-                            </mat-option>
+        <mat-card [formGroup]="authGroup">
+            <mat-card-content>
+                @for (d of inputs; track d) {
+                    <mat-form-field color="primary">
+                        <mat-label>{{ d.label }}</mat-label>
+                        <input type="text" matInput [formControlName]="d.data.controlName" [matAutocomplete]="auto" />
+                        <mat-autocomplete #auto="matAutocomplete" [displayWith]="d.data.displayFn">
+                            @for (option of d.data.filteredOptions | async; track option.id) {
+                                <mat-option [value]="option">
+                                    {{ d.data.displayFn(option) }}
+                                </mat-option>
+                            }
+                        </mat-autocomplete>
+                        @if (d.data.hasError()) {
+                            <mat-error>{{ d.data.getErrorMessage() }} </mat-error>
                         }
-                    </mat-autocomplete>
-                    @if (d.data.hasError()) {
-                        <mat-error>{{ d.data.getErrorMessage() }} </mat-error>
-                    }
-                </mat-form-field>
-            }
-            <button matButton="tonal" [disabled]="!authGroup.valid" (click)="addAuthority()">Rolle zuweisen</button>
-        </div>
+                    </mat-form-field>
+                }
+            </mat-card-content>
+            <mat-card-actions>
+                <button mat-flat-button color="primary" [disabled]="!authGroup.valid" (click)="addAuthority()">
+                    Rolle zuweisen
+                </button>
+            </mat-card-actions>
+        </mat-card>
     </mat-dialog-content>
 
     @if (authorities().length) {
@@ -48,6 +54,6 @@
     }
 
     <mat-dialog-actions>
-        <button matButton mat-dialog-close cdkFocusInitial>Schließen</button>
+        <button mat-flat-button mat-dialog-close cdkFocusInitial>Schließen</button>
     </mat-dialog-actions>
 </div>

@@ -18,14 +18,13 @@ import {DeleteDialogComponent} from '../shared-dialogs/delete/delete-dialog.comp
 import {AlertService} from '../services/alert.service'
 import {initiateDownloadWithDefaultFilenameSuffix} from '../xls-download/xls-download'
 import {ActionType, AbstractHeaderComponent} from '../abstract-header/abstract-header.component'
-import {LabworkHeaderComponent} from '../labwork-header/labwork-header.component'
 import {AbstractTableComponent} from '../abstract-table/abstract-table.component'
 
 @Component({
     selector: 'lwm-labwork-application',
     templateUrl: './labwork-application.component.html',
     styleUrls: ['./labwork-application.component.scss'],
-    imports: [LabworkHeaderComponent, AbstractHeaderComponent, AbstractTableComponent]
+    imports: [AbstractHeaderComponent, AbstractTableComponent]
 })
 export class LabworkApplicationComponent {
     private readonly labworkApplicationService = inject(LabworkApplicationService)

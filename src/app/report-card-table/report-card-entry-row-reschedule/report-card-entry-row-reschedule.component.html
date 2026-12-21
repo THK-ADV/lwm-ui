@@ -11,19 +11,19 @@
         @case ('assignmentIndex') {
             <p>{{ content() }}</p>
             @for (move of reschedules(); track move) {
-                <p><mat-icon>repeat</mat-icon></p>
+                <p><mat-icon color="primary">repeat</mat-icon></p>
             }
         }
         @default {
             <p>
-                <del>{{ content() }}</del>
+                <del class="strikethroughText">{{ content() }}</del>
             </p>
             @for (move of reschedules(); track move) {
                 @if ($last) {
                     <p>{{ slotContent(move) }}</p>
                 } @else {
                     <p>
-                        <del>{{ slotContent(move) }}</del>
+                        <del class="strikethroughText">{{ slotContent(move) }}</del>
                     </p>
                 }
             }

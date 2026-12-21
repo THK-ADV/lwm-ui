@@ -4,9 +4,6 @@ import {CalendarOptions, CustomButtonInput} from '@fullcalendar/core'
 import {injectPhone} from '../../utils/breakpoints'
 import {
     calendarPlugins,
-    eventDisplay,
-    buttonHints,
-    headerToolbar,
     noEventsText,
     phoneCalendar,
     syncCalendarView,
@@ -29,9 +26,11 @@ const staticCalendarOptions: CalendarOptions = {
     nowIndicator: true,
     weekends: false,
     firstDay: 1,
-    eventDisplay,
-    buttonHints,
-    headerToolbar: {...headerToolbar, end: 'labworkStart prev,next month,list'},
+    headerToolbar: {
+        left: 'month list labworkStart',
+        center: 'title',
+        right: 'prev,next'
+    },
     buttonText: {month: 'Monat', list: 'Liste'},
     eventTimeFormat: {
         hour: '2-digit',

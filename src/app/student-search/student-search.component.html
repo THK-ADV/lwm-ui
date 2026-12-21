@@ -1,17 +1,17 @@
 @let dashboard = dashboard$ | async;
 @if (dashboard === 'error') {
-    <p class="lwm-empty" role="alert">Notenhefte konnten nicht geladen werden.</p>
+    <p role="alert">Notenhefte konnten nicht geladen werden.</p>
 } @else if (dashboard) {
     <lwm-student-metadata [student]="dashboard.user"></lwm-student-metadata>
+    <h1>Notenhefte</h1>
     @if (dashboard.courses.length > 0) {
         @for (course of dashboard.courses; track course) {
-            <h2>Notenhefte in {{ course.abbreviation }}</h2>
+            <h2>{{ course.abbreviation }}</h2>
             <mat-accordion [multi]="true">
                 @for (item of course.labworks; track item) {
                     <mat-expansion-panel [expanded]="item.semester.id === dashboard.semester">
                         <mat-expansion-panel-header>
-                            <mat-panel-title>{{ item.label }}</mat-panel-title>
-                            <mat-panel-description>{{ item.semester.abbreviation }}</mat-panel-description>
+                            <mat-panel-title> {{ item.label }} - {{ item.semester.abbreviation }} </mat-panel-title>
                         </mat-expansion-panel-header>
                         <ng-template matExpansionPanelContent>
                             <lwm-report-card-table
@@ -30,8 +30,8 @@
             </mat-accordion>
         }
     } @else {
-        <p class="lwm-empty">Keine Notenhefte vorhanden</p>
+        Keine Notenhefte vorhanden
     }
 } @else {
-    <p class="lwm-empty" role="status">Notenhefte werden geladen …</p>
+    Notenhefte werden geladen ...
 }

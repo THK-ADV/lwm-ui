@@ -29,6 +29,7 @@ import {formatUser} from '../../../utils/component.utils'
 import {Room} from '../../../models/room.model'
 import {DialogMode, dialogSubmitTitle, dialogTitle} from '../../../shared-dialogs/dialog.mode'
 import {isRoom, isUser} from '../../../utils/type.check.utils'
+import {actions} from '../../../table-action-button/lwm-actions'
 import {resetControl} from '../../../utils/form-control-utils'
 import {AsyncPipe} from '@angular/common'
 import {TableActionButtonComponent} from '../../../table-action-button/table-action-button.component'
@@ -98,6 +99,7 @@ interface TimetableEntryDialogData {
     ]
 })
 export class TimetableEntryComponent {
+    readonly actions = actions
     private readonly dialogRef = inject<MatDialogRef<TimetableEntryComponent, TimetableEntryDialogResult>>(MatDialogRef)
     private readonly payload = inject<TimetableEntryDialogData>(MAT_DIALOG_DATA)
 

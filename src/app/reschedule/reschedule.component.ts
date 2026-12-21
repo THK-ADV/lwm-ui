@@ -20,7 +20,6 @@ import {ReportCardEntryService, RescheduleCandidate} from '../services/report-ca
 import {DIALOG_WIDTH} from '../shared-dialogs/dialog-constants'
 import {FormControl, FormGroup, Validators, ReactiveFormsModule} from '@angular/forms'
 import {format, formatTime, LWMDateAdapter} from '../utils/lwmdate-adapter'
-import {germanDatepicker} from '../utils/german-datepicker'
 import {ReportCardRescheduledAtom, RescheduleReason} from '../models/report-card-rescheduled.model'
 import {RescheduleService} from '../services/reschedule.service'
 import {Time} from '../models/time.model'
@@ -30,7 +29,7 @@ import {MatRadioGroup, MatRadioButton} from '@angular/material/radio'
 import {MatOption} from '@angular/material/core'
 import {MatSelect} from '@angular/material/select'
 import {MatInput} from '@angular/material/input'
-import {MatError, MatFormField, MatHint, MatLabel, MatSuffix} from '@angular/material/form-field'
+import {MatError, MatFormField, MatLabel, MatSuffix} from '@angular/material/form-field'
 import {AsyncPipe} from '@angular/common'
 import {catchError, of} from 'rxjs'
 import {RoomService} from '../services/room.service'
@@ -49,7 +48,7 @@ function sameDay(a: Date, b: Date) {
     selector: 'lwm-reschedule',
     templateUrl: './reschedule.component.html',
     styleUrls: ['./reschedule.component.scss'],
-    providers: [LWMDateAdapter.defaultProviders(), germanDatepicker],
+    providers: LWMDateAdapter.defaultProviders(),
     encapsulation: ViewEncapsulation.None,
     imports: [
         MatDialogTitle,
@@ -57,7 +56,6 @@ function sameDay(a: Date, b: Date) {
         AsyncPipe,
         MatDialogContent,
         MatFormField,
-        MatHint,
         MatLabel,
         MatInput,
         MatDatepickerInput,
@@ -112,7 +110,7 @@ export class RescheduleComponent {
         const date = this.date()
         return date ? this.available().filter(slot => sameDay(slot.date, date)) : []
     })
-    protected readonly available = computed(() => {
+    private readonly available = computed(() => {
         const now = new Date()
         return this.candidates().filter(slot => slot.end.at(slot.date) > now)
     })

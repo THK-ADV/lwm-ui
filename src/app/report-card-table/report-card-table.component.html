@@ -43,6 +43,7 @@
                 @if (canReschedule()) {
                     <button
                         mat-icon-button
+                        color="primary"
                         (click)="openRescheduleDialog(element)"
                         matTooltip="Termin verschieben"
                         matTooltipPosition="above"
@@ -55,18 +56,19 @@
                 @if (canAnnotate()) {
                     <button
                         mat-icon-button
+                        color="accent"
                         (click)="openAnnotationDialog(element)"
                         attr.aria-label="Annotationen öffnen ({{ element.annotationCount }})"
                         matTooltip="Annotieren"
                         matTooltipPosition="above"
                     >
                         <mat-icon
-                            aria-hidden="false"
-                            [attr.aria-label]="element.annotationCount + ' Annotationen'"
                             [matBadgeHidden]="element.annotationCount === 0"
                             [matBadge]="element.annotationCount"
                             matBadgePosition="above after"
                             matBadgeSize="medium"
+                            matBadgeColor="accent"
+                            fontSet="material-icons-outlined"
                         >
                             message
                         </mat-icon>

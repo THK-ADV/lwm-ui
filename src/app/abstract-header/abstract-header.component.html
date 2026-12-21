@@ -1,24 +1,12 @@
-@if (back(); as link) {
-    <a class="back" [routerLink]="link.path"><mat-icon aria-hidden="true">arrow_back</mat-icon>{{ link.label }}</a>
-}
 @if (headerTitle(); as title) {
-    @if (level() === 1) {
-        <h1>{{ title }}</h1>
-    } @else {
-        <h2>{{ title }}</h2>
-    }
+    <h1>{{ title }}</h1>
 }
 @if (actionTypes().length) {
     <div class="actions">
-        @for (item of actionTypes(); track $index) {
-            @let action = actionOf(item.type);
-            <button
-                [matButton]="action.primary ? 'filled' : action.danger ? 'outlined' : 'tonal'"
-                [class.lwm-danger]="action.danger"
-                (click)="performAction.emit(item)"
-            >
-                <mat-icon>{{ action.iconName }}</mat-icon>
-                {{ item.label ?? action.tooltipName }}
+        @for (action of actionTypes(); track $index) {
+            <button mat-flat-button [color]="actions[action.type].color" (click)="performAction.emit(action)">
+                <mat-icon>{{ actions[action.type].iconName }}</mat-icon>
+                {{ action.label ?? actions[action.type].tooltipName }}
             </button>
         }
     </div>

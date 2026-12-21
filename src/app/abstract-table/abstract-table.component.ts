@@ -20,7 +20,8 @@ import {propertyOf} from '../utils/functions'
 import {TableActionButtonComponent} from '../table-action-button/table-action-button.component'
 import {LWMActionType} from '../table-action-button/lwm-actions'
 import {germanPaginator} from '../utils/german-paginator'
-import {TableFilterComponent} from '../table-filter/table-filter.component'
+import {MatInput} from '@angular/material/input'
+import {MatFormField, MatLabel} from '@angular/material/form-field'
 
 // renders the model's attribute as is
 export const defaultTableContent = <Model>(model: Readonly<Model>, attr: string): string =>
@@ -31,9 +32,10 @@ export const defaultTableContent = <Model>(model: Readonly<Model>, attr: string)
     templateUrl: './abstract-table.component.html',
     styleUrls: ['./abstract-table.component.scss'],
     providers: [germanPaginator],
-    host: {class: 'lwm-sheet'},
     imports: [
-        TableFilterComponent,
+        MatFormField,
+        MatLabel,
+        MatInput,
         MatTable,
         MatSort,
         MatColumnDef,
@@ -57,8 +59,7 @@ export class AbstractTableComponent<Model> {
     readonly canEdit = input.required<boolean>()
     readonly canDelete = input<boolean>()
     readonly filterPredicate = input<(data: Model, filter: string) => boolean>()
-    /** Undefined while loading, null if they could not be loaded */
-    readonly rows = input.required<Model[] | null | undefined>()
+    readonly rows = input.required<Model[]>()
 
     readonly pageSizeOptions = [25, 50, 100]
 
@@ -76,20 +77,13 @@ export class AbstractTableComponent<Model> {
         return actions
     })
 
-    protected readonly emptyText = computed(() => {
-        const rows = this.rows()
-        if (rows === undefined) return 'Wird geladen …'
-        if (rows === null) return 'Die Einträge konnten nicht geladen werden. Bitte lade die Seite neu.'
-        return rows.length ? 'Keine Treffer. Ändere den Suchbegriff.' : 'Noch keine Einträge.'
-    })
-
     readonly displayedColumns = computed(() => {
         const columns = this.columns().map(_ => _.attr)
         return this.actions().length ? [...columns, 'action'] : columns
     })
 
     constructor() {
-        effect(() => (this.dataSource.data = this.rows() ?? []))
+        effect(() => (this.dataSource.data = this.rows()))
         effect(() => {
             this.dataSource.paginator = this.paginator()
             this.dataSource.sort = this.matSort()

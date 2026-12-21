@@ -1,36 +1,36 @@
-<h1 mat-dialog-title>{{ title }}</h1>
+<h1 mat-dialog-title>{{title}}</h1>
 
 <div class="modalContainer">
     <mat-dialog-content>
         @if (annotations.hasValue()) {
             @for (a of others(); track a.id) {
-                <figure>
-                    <blockquote class="annotationData">{{ a.message }}</blockquote>
-                    <figcaption>{{ metadata(a) }}</figcaption>
-                </figure>
+                <div class="annotations">
+                    <span class="annotationData">{{a.message}}</span>
+                    <span class="annotationMetadata">{{metadata(a)}}</span>
+                </div>
             }
         } @else if (annotations.error()) {
-            <p role="alert">Die Annotationen konnten nicht geladen werden.</p>
-            <button matButton (click)="annotations.reload()">Erneut versuchen</button>
+            Die Annotationen konnten nicht geladen werden.
+            <button mat-button (click)="annotations.reload()">Erneut versuchen</button>
         } @else {
             <p role="status">Annotationen werden geladen …</p>
         }
-        <mat-form-field class="mat-form-field-modal">
+        <mat-form-field class="mat-form-field-modal" color="primary">
             <mat-label>Eigene Annotation</mat-label>
             <textarea matInput cdkFocusInitial [formField]="field"></textarea>
         </mat-form-field>
     </mat-dialog-content>
 
     <mat-dialog-actions>
-        <button matButton mat-dialog-close [disabled]="saving()">Abbrechen</button>
+        <button mat-flat-button mat-dialog-close [disabled]="saving()">Abbrechen</button>
         @if (annotations.hasValue()) {
             @if (own(); as annotation) {
-                <button matButton class="lwm-danger" (click)="delete(annotation)" [disabled]="saving()">
+                <button mat-flat-button (click)="delete(annotation)" [disabled]="saving()" color="warn">
                     Annotation löschen
                 </button>
             }
-            <button matButton="filled" (click)="save()" [disabled]="field().invalid() || saving()">
-                {{ own() ? 'Annotation aktualisieren' : 'Annotation erstellen' }}
+            <button mat-flat-button (click)="save()" [disabled]="field().invalid() || saving()" color="primary">
+                {{own() ? 'Annotation aktualisieren' : 'Annotation erstellen'}}
             </button>
         }
     </mat-dialog-actions>

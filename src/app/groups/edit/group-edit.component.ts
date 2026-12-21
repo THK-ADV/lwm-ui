@@ -19,6 +19,7 @@ import {GroupAtom} from '../../models/group.model'
 import {combineLatest, distinctUntilChanged, EMPTY, map, switchMap} from 'rxjs'
 import {User} from '../../models/user.model'
 import {FormInputOption} from '../../shared-dialogs/forms/form.input.option'
+import {actions} from '../../table-action-button/lwm-actions'
 import {ActivatedRoute} from '@angular/router'
 import {GroupService} from '../../services/group.service'
 import {UserService} from '../../services/user.service'
@@ -35,13 +36,15 @@ import {MatOption} from '@angular/material/core'
 import {MatAutocompleteTrigger, MatAutocomplete} from '@angular/material/autocomplete'
 import {MatInput} from '@angular/material/input'
 import {MatFormField, MatLabel, MatError} from '@angular/material/form-field'
+import {MatCard, MatCardContent, MatCardActions} from '@angular/material/card'
 import {MatIcon} from '@angular/material/icon'
 import {MatMenuTrigger, MatMenu, MatMenuContent, MatMenuItem} from '@angular/material/menu'
+import {MatTooltip} from '@angular/material/tooltip'
 import {MatButton} from '@angular/material/button'
 import {AbstractHeaderComponent} from '../../abstract-header/abstract-header.component'
 
 const cardsMessage = (change: string, entries: number): string =>
-    entries ? ` ${entries} Einträge im Notenheft ${change}.` : ''
+    entries ? ` and ${change} ${entries} report card entries` : ''
 
 @Component({
     selector: 'lwm-group-edit',
@@ -56,6 +59,7 @@ const cardsMessage = (change: string, entries: number): string =>
         MatCellDef,
         MatCell,
         MatButton,
+        MatTooltip,
         MatMenuTrigger,
         MatIcon,
         MatMenu,
@@ -65,6 +69,8 @@ const cardsMessage = (change: string, entries: number): string =>
         MatHeaderRow,
         MatRowDef,
         MatRow,
+        MatCard,
+        MatCardContent,
         ReactiveFormsModule,
         MatFormField,
         MatLabel,
@@ -73,6 +79,7 @@ const cardsMessage = (change: string, entries: number): string =>
         MatAutocomplete,
         MatOption,
         MatError,
+        MatCardActions,
         AsyncPipe
     ]
 })
@@ -80,6 +87,7 @@ export class GroupEditComponent {
     private readonly user = inject(UserContext)
     readonly currentUser = this.user.currentUser
     readonly canManage = computed(() => this.user.canManageCourse(this.course()))
+    readonly actions = actions
     private readonly route = inject(ActivatedRoute)
     private readonly groupService = inject(GroupService)
     private readonly userService = inject(UserService)
@@ -159,7 +167,7 @@ export class GroupEditComponent {
             this.removeMember(member)
             this.otherGroups.update(gs => gs.map(g => (g.id === dest.id ? {...g, members: [...g.members, member]} : g)))
             this.alertService.reportSuccess(
-                `${formatUser(member)} in Gruppe ${dest.label} verschoben.${cardsMessage('aktualisiert', result.reportCardEntries)}`
+                `moved into group ${dest.label}${cardsMessage('updated', result.reportCardEntries)}`
             )
         })
     }
@@ -174,12 +182,7 @@ export class GroupEditComponent {
 
         const result$ = openDialog(
             ConfirmDialogComponent.instance(this.dialog, {
-                title: `${formatUser(member)} aus der Gruppe entfernen?`,
-                body: [
-                    'Die Person wird damit auch vom Praktikum abgemeldet. Vorhandene Einträge im Notenheft werden gelöscht.'
-                ],
-                confirm: 'Entfernen und abmelden',
-                danger: true
+                title: `${formatUser(member)} aus der Gruppe dauerhaft entfernen?`
             }),
             res => (res === ConfirmationResult.ok ? delete$() : EMPTY)
         )
@@ -193,7 +196,7 @@ export class GroupEditComponent {
                 return updated
             })
             this.alertService.reportSuccess(
-                `${formatUser(member)} aus der Gruppe entfernt und abgemeldet.${cardsMessage('gelöscht', result.reportCardEntries)}`
+                `removed group membership and application${cardsMessage('deleted', result.reportCardEntries)}`
             )
         })
     }
@@ -214,7 +217,7 @@ export class GroupEditComponent {
             this.assigned.update(ids => new Set(ids).add(member.id))
             resetControl(this.addStudentFormGroup.controls.member)
             this.alertService.reportSuccess(
-                `${formatUser(member)} zur Gruppe hinzugefügt.${cardsMessage('angelegt', result.reportCardEntries)}`
+                `created group membership${cardsMessage('created', result.reportCardEntries)}`
             )
         })
     }
@@ -229,20 +232,12 @@ export class GroupEditComponent {
             })
 
         const name = formatUser(member)
-        const body = ['Die Person steht danach nicht mehr in der Gruppe.']
-        const result$ = openDialog(
-            ConfirmDialogComponent.instance(
-                this.dialog,
-                kind === 'fastForward'
-                    ? {title: `${name} das Praktikum vorzeitig anerkennen?`, body, confirm: 'Anerkennen'}
-                    : {
-                          title: `${name} endgültig als durchgefallen bewerten?`,
-                          body,
-                          confirm: 'Als durchgefallen bewerten',
-                          danger: true
-                      }
-            ),
-            res => (res === ConfirmationResult.ok ? go() : EMPTY)
+        const title =
+            kind === 'fastForward'
+                ? `${name} das Praktikum vorzeitig anerkennen?`
+                : `${name} endgültig aus dem Praktikum werfen?`
+        const result$ = openDialog(ConfirmDialogComponent.instance(this.dialog, {title}), res =>
+            res === ConfirmationResult.ok ? go() : EMPTY
         )
 
         result$.subscribe(() => {
@@ -251,7 +246,7 @@ export class GroupEditComponent {
             this.alertService.reportSuccess(
                 kind === 'fastForward'
                     ? `Praktikum von ${name} vorzeitig anerkannt.`
-                    : `${name} als durchgefallen bewertet.`
+                    : `${name} aus dem Praktikum geworfen`
             )
         })
     }
