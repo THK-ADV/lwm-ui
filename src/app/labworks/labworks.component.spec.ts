@@ -3,7 +3,7 @@ import {signal} from '@angular/core'
 import {TestBed} from '@angular/core/testing'
 import {MatExpansionPanel} from '@angular/material/expansion'
 import {By} from '@angular/platform-browser'
-import {ActivatedRoute, convertToParamMap} from '@angular/router'
+import {ActivatedRoute, convertToParamMap, Router} from '@angular/router'
 import {of} from 'rxjs'
 import {afterEach, expect, it, vi} from 'vitest'
 import {CourseService} from '../services/course.service'
@@ -56,6 +56,14 @@ it.each([
     expect(history.total()).toBeUndefined()
     expect(panels[1].nativeElement.textContent).toContain('Nicht verfügbar')
     expect(history.table.sort).not.toBe(active.table.sort)
+
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true)
+    const row = panels[0].nativeElement.querySelector('tr.mat-mdc-row')
+    row.click()
+    expect(navigate).toHaveBeenCalledExactlyOnceWith(['labworks', 'b', 'chain'], expect.anything())
     manager.set(false)
-    expect(fixture.componentInstance.labworkActions()).toEqual(['chart'])
+    await fixture.whenStable()
+    expect(row.querySelector('button')).toBeNull()
+    row.click()
+    expect(navigate).toHaveBeenCalledOnce()
 })

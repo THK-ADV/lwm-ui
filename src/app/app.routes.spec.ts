@@ -111,8 +111,6 @@ it('only exposes permitted pages in an assistant’s own module', async () => {
         await router.navigateByUrl('/e/courses/ap1/labworks/1/' + page)
         expect(router.url).toBe('/s')
     }
-    await router.navigateByUrl('/e/courses/ap1/semesters/s1/statistics')
-    expect(router.url).toBe('/e/courses/ap1/semesters/s1/statistics')
 })
 
 it('allows module staff to read applications but reserves editing groups for managers', async () => {

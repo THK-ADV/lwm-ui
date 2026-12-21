@@ -16,8 +16,7 @@ export const actions = {
     evaluate: {color: 'primary', iconName: 'school', tooltipName: 'Notenhefte evaluieren'},
     reportCardEntryType: {color: 'accent', iconName: 'assignment_turned_in', tooltipName: 'Abnahmen vergeben'},
     fire: {color: 'warn', iconName: 'local_fire_department', tooltipName: 'Sofort durchgefallen'},
-    honor: {color: 'accent', iconName: 'emoji_events', tooltipName: 'Sofort bestanden'},
-    chart: {color: 'accent', iconName: 'show_chart', tooltipName: 'Statistik'}
+    honor: {color: 'accent', iconName: 'emoji_events', tooltipName: 'Sofort bestanden'}
 } as const satisfies Record<string, {color: LWMColor; iconName: string; tooltipName: string}>
 
 export type LWMActionType = keyof typeof actions
