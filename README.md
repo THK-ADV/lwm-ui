@@ -38,6 +38,13 @@ Use the same Keycloak URL as the backend. Development uses `lwm-frontend-dev` an
 `lwm-frontend-prod`, both with PKCE S256. Omit `clientSecret`. Angular bundles these values into
 JavaScript visible to every browser. Rebuild the image after changing this file.
 
+Deploy the matching CampusID backend and UI together. Login reads the user and `authorities` from
+`POST /users`. Later permission refreshes use `GET /authorities` and retry registration once on a 409.
+Changing CampusID clears the previous session's permissions. Course assistants can open their assigned
+courses, appointments and statistics. Both calendars use the same guarded route under `/e/courses`.
+Old student appointment links redirect there. If a saved partner is missing from a successfully loaded
+list, the student must clear or replace that choice before saving.
+
 Run these commands in the directory containing the existing stack's `docker-compose.yaml`.
 Keep `build.context: lwm-ui` and the read-only mounts `./certs:/etc/cert:ro` and
 `./conf.d:/etc/nginx/conf.d:ro`. The example nginx configuration expects `lwm-backend`

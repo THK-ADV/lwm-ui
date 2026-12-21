@@ -95,7 +95,7 @@ it.each([true, false])('restricts student choices by degree unless admin=%s', as
 })
 
 it.each(['pending', 'failed', 'missing', 'changed'])(
-    'preserves untouched partner IDs when options are %s',
+    'protects saved partners and requires an explicit change after a confirmed missing option (%s)',
     async state => {
         const options = new Subject<{id: string; campusId: string}[]>()
         const close = vi.fn()
@@ -124,12 +124,20 @@ it.each(['pending', 'failed', 'missing', 'changed'])(
         }
         if (state === 'failed') options.error(new Error('offline'))
         if (state === 'missing' || state === 'changed') options.next([{id: '1', campusId: 'one'}])
+        if (state === 'missing') {
+            dialog.onSubmit()
+            expect(close).not.toHaveBeenCalled()
+            expect(dialog.form.controls.friends2.invalid).toBe(true)
+            await fixture.whenStable()
+            expect(fixture.nativeElement.textContent).toContain('nicht mehr verfügbar')
+            dialog.form.controls.friends2.setValue('')
+        }
         if (state === 'changed') dialog.form.controls.friends2.setValue({id: '3', campusId: 'three'})
         dialog.onSubmit()
         expect(close).toHaveBeenCalledWith({
             labwork: 'lab',
             applicant: 'student',
-            friends: state === 'changed' ? ['3'] : ['1', '2']
+            friends: state === 'changed' ? ['3'] : state === 'missing' ? ['1'] : ['1', '2']
         })
     }
 )

@@ -14,7 +14,7 @@ import {
 } from '@angular/material/dialog'
 import {MatError, MatFormField, MatHint, MatLabel} from '@angular/material/form-field'
 import {MatInput} from '@angular/material/input'
-import {catchError, map, of, shareReplay, startWith, switchMap} from 'rxjs'
+import {catchError, map, of, shareReplay, startWith, switchMap, tap} from 'rxjs'
 import {LabworkApplicationProtocol} from '../models/labwork.application.model'
 import {LabworkAtom} from '../models/labwork.model'
 import {Buddy, isBuddy, UserService} from '../services/user.service'
@@ -81,6 +81,24 @@ export class ApplicationDialogComponent {
     })
 
     private readonly options = this.loadOptions().pipe(
+        tap(rows => {
+            if (!this.self || !this.existing) return
+            // A missing value is conclusive only after a successful response.
+            for (const control of [this.form.controls.friends1, this.form.controls.friends2]) {
+                const saved = control.value
+                if (!saved || typeof saved === 'string' || rows.some(row => row.id === saved.id)) continue
+                control.addValidators(field =>
+                    field.value?.id === saved.id
+                        ? {
+                              [invalidChoiceKey]:
+                                  'Dieser Partner ist nicht mehr verfügbar. Bitte entfernen oder neu auswählen.'
+                          }
+                        : null
+                )
+                control.markAsTouched()
+                control.updateValueAndValidity({emitEvent: false})
+            }
+        }),
         catchError(() => of([])),
         shareReplay({bufferSize: 1, refCount: true})
     )
