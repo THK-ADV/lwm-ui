@@ -18,7 +18,7 @@ export function courseForm(courses: CourseService, users: UserService): CrudForm
                     label: textField('Bezeichnung', course?.label, !!course),
                     description: textArea('Beschreibung', course?.description),
                     abbreviation: textField('Abkürzung', course?.abbreviation),
-                    lecturer: autocomplete<User>('Dozent', fullUserName, teachingStaff, course?.lecturer),
+                    lecturer: autocomplete<User>('Dozent', fullUserName, teachingStaff, course?.lecturer, true),
                     semesterIndex: numberField('Fachsemester', course?.semesterIndex)
                 },
                 ({lecturer, ...values}) => ({
