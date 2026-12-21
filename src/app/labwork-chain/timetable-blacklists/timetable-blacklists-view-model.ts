@@ -4,9 +4,6 @@ import {isFullDay} from '../../models/time.model'
 import {Observable} from 'rxjs'
 import {TimetableService} from '../../services/timetable.service'
 import {TimetableAtom} from '../../models/timetable'
-import {updateTimetable$} from '../timetable/timetable-view-model'
-import {BlacklistService} from '../../services/blacklist.service'
-import {map, switchMap} from 'rxjs/operators'
 
 export const fullBlacklistLabel = (blacklist: Blacklist): string => {
     let str = `${blacklist.label} am ${format(blacklist.date, 'dd.MM.yyyy')}`
@@ -18,29 +15,24 @@ export const fullBlacklistLabel = (blacklist: Blacklist): string => {
     return str
 }
 
-export const removeBlacklistFromTimetable$ = (
-    service: TimetableService,
-    timetable: Readonly<TimetableAtom>
-): (id: string) => Observable<TimetableAtom> => blacklistId => service
-    .removeBlacklist(timetable.labwork.course, timetable.id, blacklistId)
+export const removeBlacklistFromTimetable$ =
+    (service: TimetableService, timetable: Readonly<TimetableAtom>): ((id: string) => Observable<TimetableAtom>) =>
+    blacklistId =>
+        service.removeBlacklist(timetable.labwork.course, timetable.id, blacklistId)
 
-export const addBlacklistToTimetable$ = (
-    timetableService: TimetableService,
-    blacklistService: BlacklistService,
-    timetable: Readonly<TimetableAtom>
-): (b: BlacklistProtocol) => Observable<TimetableAtom> => b => blacklistService.create(b).pipe(
-    switchMap(blacklist => updateTimetable$(timetableService, timetable, t => ({
-        ...t, localBlacklist: [...t.localBlacklist, blacklist]
-    })))
-)
+export const addBlacklistToTimetable$ =
+    (
+        service: TimetableService,
+        timetable: Readonly<TimetableAtom>
+    ): ((b: BlacklistProtocol) => Observable<TimetableAtom>) =>
+    b =>
+        service.addBlacklist(timetable.labwork.course, timetable.id, b)
 
-export const updateBlacklistInTimetable$ = (
-    blacklistService: BlacklistService,
-    timetable: Readonly<TimetableAtom>,
-    id: string
-): (blacklist: BlacklistProtocol) => Observable<TimetableAtom> => blacklist => blacklistService.update(blacklist, id).pipe(
-    map(updated => ({
-        ...timetable,
-        localBlacklist: timetable.localBlacklist.map(b => b.id === updated.id ? updated : b)
-    }))
-)
+export const updateBlacklistInTimetable$ =
+    (
+        service: TimetableService,
+        timetable: Readonly<TimetableAtom>,
+        id: string
+    ): ((b: BlacklistProtocol) => Observable<TimetableAtom>) =>
+    b =>
+        service.updateBlacklist(timetable.labwork.course, timetable.id, id, b)
