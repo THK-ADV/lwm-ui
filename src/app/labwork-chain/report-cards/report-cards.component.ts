@@ -1,6 +1,5 @@
 import {Component, DestroyRef, inject, input, output} from '@angular/core'
 import {MatButton} from '@angular/material/button'
-import {MatIcon} from '@angular/material/icon'
 import {AbstractHeaderComponent} from '../../abstract-header/abstract-header.component'
 import {updateLabwork$} from '../../labworks/labwork-view-model'
 import {LabworkAtom} from '../../models/labwork.model'
@@ -11,8 +10,7 @@ import {ReportCardEntryService} from '../../services/report-card-entry.service'
 @Component({
     selector: 'lwm-report-cards',
     templateUrl: './report-cards.component.html',
-    styleUrls: ['./report-cards.component.scss'],
-    imports: [AbstractHeaderComponent, MatButton, MatIcon]
+    imports: [AbstractHeaderComponent, MatButton]
 })
 export class ReportCardsComponent {
     private readonly reportCardService = inject(ReportCardEntryService)

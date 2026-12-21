@@ -1,11 +1,13 @@
 import {Component, input} from '@angular/core'
 import {SearchedStudent} from '../students-view-model'
 import {formatUser} from '../../utils/component.utils'
+import {MatIcon} from '@angular/material/icon'
 
 @Component({
     selector: 'lwm-student-metadata',
     templateUrl: './student-metadata.component.html',
-    styleUrls: ['./student-metadata.component.scss']
+    styleUrls: ['./student-metadata.component.scss'],
+    imports: [MatIcon]
 })
 export class StudentMetadataComponent {
     readonly student = input.required<SearchedStudent>()

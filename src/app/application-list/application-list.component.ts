@@ -10,13 +10,12 @@ import {LabworkApplicationService} from '../services/labwork-application.service
 import {MatDialog} from '@angular/material/dialog'
 import {ApplicationDialogComponent} from '../application-dialog/application-dialog.component'
 import {MatButton} from '@angular/material/button'
-import {MatIcon} from '@angular/material/icon'
 
 @Component({
     selector: 'lwm-application-list',
     templateUrl: './application-list.component.html',
     styleUrls: ['./application-list.component.scss'],
-    imports: [MatButton, MatIcon]
+    imports: [MatButton]
 })
 export class ApplicationListComponent {
     private readonly labworkApplicationService = inject(LabworkApplicationService)
@@ -28,6 +27,7 @@ export class ApplicationListComponent {
     readonly applicantId = input.required<string>()
 
     private readonly applications = linkedSignal(() => this.apps())
+    readonly hasSubscribableLabworks = computed(() => this.labworks().some(l => l.subscribable))
     readonly cards = computed(() => {
         const applications = firstByKey(this.applications(), app => app.labwork.id)
         return this.labworks()

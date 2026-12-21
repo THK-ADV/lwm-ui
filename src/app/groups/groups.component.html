@@ -1,14 +1,10 @@
 @if (labwork(); as lab) {
-    <lwm-labwork-header [labwork]="lab" />
     <lwm-abstract-header
-        headerTitle="Gruppen"
-        [level]="2"
-        [actionTypes]="groups().length ? actionTypes() : []"
+        headerTitle="Gruppen für {{ lab.label }}"
+        [actionTypes]="actionTypes()"
         (performAction)="download()"
-    />
-    @if (loaded() && !groups().length) {
-        <p class="lwm-empty">Es gibt noch keine Gruppen. Sie entstehen mit dem Staffelplan in der Planung.</p>
-    }
+    >
+    </lwm-abstract-header>
     <lwm-card-list
         [cards]="groups()"
         [cardTitle]="cardTitle"
@@ -16,5 +12,6 @@
         [onEdit]="onEdit"
         [leftEntryLabel]="displayUser"
         [rightEntryLabel]="displaySystemId"
-    />
+    >
+    </lwm-card-list>
 }

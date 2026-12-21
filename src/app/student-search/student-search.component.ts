@@ -6,7 +6,6 @@ import {
     MatExpansionPanel,
     MatExpansionPanelHeader,
     MatExpansionPanelTitle,
-    MatExpansionPanelDescription,
     MatExpansionPanelContent
 } from '@angular/material/expansion'
 import {catchError, of, startWith, switchMap} from 'rxjs'
@@ -46,7 +45,6 @@ class ReportCardTablePipe {
         MatExpansionPanel,
         MatExpansionPanelHeader,
         MatExpansionPanelTitle,
-        MatExpansionPanelDescription,
         MatExpansionPanelContent,
         ReportCardTableComponent,
         ReportCardTablePipe,

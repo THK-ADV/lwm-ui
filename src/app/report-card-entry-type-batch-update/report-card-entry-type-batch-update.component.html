@@ -1,11 +1,9 @@
 @if (labwork | async; as labwork) {
-    <lwm-labwork-header [labwork]="labwork" />
-    <lwm-abstract-header headerTitle="Abnahmen vergeben" [level]="2" />
-    <p>Vergib eine Abnahme an mehrere Studierende auf einmal.</p>
+    <lwm-abstract-header [headerTitle]="headerTitle(labwork)"></lwm-abstract-header>
     @if (assignmentEntries | async; as assignmentEntries) {
         @if (students | async; as students) {
-            <form class="lwm-sheet" (submit)="onSubmit(students)" [formGroup]="formGroup">
-                <mat-form-field>
+            <form (submit)="onSubmit(students)" [formGroup]="formGroup">
+                <mat-form-field color="primary">
                     <mat-label>Aufgabe</mat-label>
                     <mat-select [formControl]="assignmentEntryFc">
                         @for (entry of assignmentEntries | sort: sortAssignmentEntries; track entry) {
@@ -16,7 +14,7 @@
                     </mat-select>
                 </mat-form-field>
                 @if (assignmentEntryFc.valid) {
-                    <mat-form-field>
+                    <mat-form-field color="primary">
                         <mat-label>Abnahmeart</mat-label>
                         <mat-select [formControl]="entryTypeFc">
                             @for (entry of entryTypes(); track entry) {
@@ -28,7 +26,7 @@
                     </mat-form-field>
                 }
                 @if (entryTypeFc.valid && entryTypeIsBool()) {
-                    <mat-form-field>
+                    <mat-form-field color="primary">
                         <mat-label>Wert</mat-label>
                         <mat-select [formControl]="entryTypeValueFc">
                             @for (entry of entryTypeValues(); track entry) {
@@ -41,17 +39,17 @@
                 }
                 <!-- this has to be split up, because there is a weird bug with ngAfterInitView -->
                 @if (entryTypeFc.valid && !entryTypeIsBool()) {
-                    <mat-form-field>
+                    <mat-form-field color="primary">
                         <mat-label>Punkte</mat-label>
                         <input matInput [type]="'number'" [formControl]="entryTypeValueFc" />
                     </mat-form-field>
                 }
-                <mat-form-field>
+                <mat-form-field color="primary">
                     <mat-label>Studierende</mat-label>
                     <textarea matInput [formControl]="studentsFc" [placeholder]="'inf123, inf456'"></textarea>
                     <mat-hint>GMIDs. Durch Komma getrennt</mat-hint>
                 </mat-form-field>
-                <button matButton="filled" [disabled]="!isValidForm()">Abnahmen vergeben</button>
+                <button mat-flat-button color="primary" [disabled]="!isValidForm()">Abnahmen vergeben</button>
             </form>
         }
     }

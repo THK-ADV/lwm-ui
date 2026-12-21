@@ -1,17 +1,20 @@
 <header>
+    <span class="abbreviation" aria-hidden="true">{{ course().abbreviation }}</span>
     <div>
         <h1>{{ course().label }}</h1>
-        <p class="lecturer">
-            Fachsemester {{ course().semesterIndex }}, {{ course().lecturer.firstname }} {{ course().lecturer.lastname
-            }}<br />
-            <a href="mailto:{{ course().lecturer.email }}">{{ course().lecturer.email }}</a>
+        <p>
+            Fachsemester {{ course().semesterIndex }}, {{ course().lecturer.firstname }}
+            {{ course().lecturer.lastname }}
         </p>
-        <p class="description">{{ course().description }}</p>
+        <a href="mailto:{{ course().lecturer.email }}">{{ course().lecturer.email }}</a>
     </div>
-    @if (hasPermission()) {
-        <div class="actions">
-            <button matButton (click)="onEdit()">Bearbeiten</button>
-            <button matButton (click)="editAuthorities()">Kursberechtigungen</button>
-        </div>
-    }
 </header>
+
+<p class="description">{{ course().description }}</p>
+
+@if (hasPermission()) {
+    <div class="actions">
+        <button mat-stroked-button color="primary" (click)="onEdit()">Bearbeiten</button>
+        <button mat-stroked-button color="accent" (click)="editAuthorities()">Kursberechtigungen</button>
+    </div>
+}

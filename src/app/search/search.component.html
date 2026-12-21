@@ -1,9 +1,9 @@
-<mat-icon aria-hidden="true">search</mat-icon>
 <input
-    type="search"
+    type="text"
+    matInput
     enterkeyhint="search"
-    placeholder="Studierende suchen"
-    aria-label="Studierende suchen"
+    placeholder="Suche nach Studierenden"
+    aria-label="Suche nach Studierenden"
     [formControl]="userControl"
     [matAutocomplete]="auto"
     (focus)="used.set(true)"

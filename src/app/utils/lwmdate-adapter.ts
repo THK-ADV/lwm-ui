@@ -1,4 +1,4 @@
-import {DateAdapter, MAT_DATE_FORMATS, MAT_DATE_LOCALE, NativeDateAdapter} from '@angular/material/core'
+import {DateAdapter, MAT_DATE_FORMATS, NativeDateAdapter} from '@angular/material/core'
 import localDE from '@angular/common/locales/de'
 import {formatDate, registerLocaleData} from '@angular/common'
 import {Time} from '../models/time.model'
@@ -29,7 +29,6 @@ export function formatTime(time: Time, pattern: TimePattern = 'HH:mm:ss'): strin
 @Injectable()
 export class LWMDateAdapter extends NativeDateAdapter {
     static defaultProviders = () => [
-        {provide: MAT_DATE_LOCALE, useValue: 'de-DE'},
         {provide: DateAdapter, useClass: LWMDateAdapter},
         {provide: MAT_DATE_FORMATS, useValue: LWM_DATE_FORMATS}
     ]

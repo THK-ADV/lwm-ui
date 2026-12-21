@@ -1,36 +1,27 @@
 @use '../../lwm.vars' as *;
 
 :host {
-    position: relative;
     display: block;
-}
-
-mat-icon {
-    position: absolute;
-    top: 10px;
-    left: 14px;
-    color: $muted-text;
-    pointer-events: none;
 }
 
 input {
     width: 100%;
-    height: 44px;
-    padding: 0 16px 0 46px;
-    border: 0;
-    border-radius: 22px;
-    font-size: 1rem; // Below 16px iOS zooms in on focus.
-    color: $ink;
-    background-color: $tint;
-    appearance: none;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid transparent;
+    border-radius: $lwm-border-radius;
+    font-size: 16px; // Below 16px iOS zooms in on focus.
+    color: #fff;
+    caret-color: #fff;
+    background-color: rgba(#fff, 0.12);
 
     &::placeholder {
-        color: $muted-text;
+        color: #c6c3cb;
         opacity: 1;
     }
 
     &:focus {
-        outline: 2px solid $primary;
-        outline-offset: 0;
+        outline: none;
+        border-color: #fff;
     }
 }

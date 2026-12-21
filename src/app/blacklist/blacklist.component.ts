@@ -1,6 +1,6 @@
 import {Component, DestroyRef, inject} from '@angular/core'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
-import {Observable} from 'rxjs'
+import {identity, Observable} from 'rxjs'
 import {Blacklist} from '../models/blacklist.model'
 import {BlacklistService} from '../services/blacklist.service'
 import {
@@ -25,6 +25,7 @@ import {format} from '../utils/lwmdate-adapter'
 import {ConfirmDialogComponent} from '../shared-dialogs/confirm-dialog/confirm-dialog.component'
 import {map, switchMap} from 'rxjs/operators'
 import {PartialResult} from '../services/http.service'
+import {makeHtmlParagraphs} from '../html-builder/html-builder'
 import {ActionType, AbstractHeaderComponent} from '../abstract-header/abstract-header.component'
 import {AbstractTableComponent} from '../abstract-table/abstract-table.component'
 
@@ -66,7 +67,7 @@ export class BlacklistComponent {
             switchMap(xs => {
                 const dialogRef = ConfirmDialogComponent.instance(this.dialog, {
                     title: `Globale Feiertage für ${year} übernehmen?`,
-                    body: xs.map(x => `${format(x.date, 'dd.MM.yyyy')}: ${x.label}`)
+                    body: makeHtmlParagraphs(xs, x => `${format(x.date, 'dd.MM.yyyy')} - ${x.label}`)
                 })
 
                 return openConfirmationDialog(dialogRef, () => this.service.download(year))
@@ -75,7 +76,7 @@ export class BlacklistComponent {
 
         const updateUI = (r: PartialResult<Blacklist>) => {
             if (r.failed.length) {
-                this.alert.reportProblem(r.failed.join('\n'))
+                this.alert.reportAlert({type: 'danger', body: makeHtmlParagraphs(r.failed, identity)})
             }
 
             if (r.created.length) {

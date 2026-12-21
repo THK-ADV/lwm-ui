@@ -1,36 +1,19 @@
-<lwm-abstract-header headerTitle="Gruppen" [level]="2" [actionTypes]="actions()" (performAction)="onPreview()" />
+<lwm-abstract-header [headerTitle]="headerTitle()" [actionTypes]="actions()" (performAction)="onPreview()">
+</lwm-abstract-header>
 
 @if (preview(); as previewResult) {
-    @let conflicts = previewResult.conflicts;
-    <div class="result lwm-sheet">
-        <p>
-            <span class="lwm-state" [class]="conflicts.length ? 'failed' : 'passed'">
-                {{
-                    conflicts.length
-                        ? conflicts.length + (conflicts.length === 1 ? ' Konflikt' : ' Konflikte')
-                        : 'Keine Konflikte'
-                }}
-            </span>
-            Gefunden nach {{ previewResult.fitness + 1 }} Durchläufen.
-            @if (dateRange(); as range) {
-                Termine vom {{ range.first }} bis {{ range.last }}.
-            }
-        </p>
-        @if (conflicts.length) {
-            <ul>
-                @for (conflict of conflicts; track $index) {
-                    <li>{{ describe(conflict) }}</li>
-                }
-            </ul>
-        }
-    </div>
-} @else {
-    <p class="lwm-empty">
-        {{ applications() }} Anmeldungen warten auf ihre Gruppen.
-        @if (hasPermission()) {
-            Die Vorschau verteilt sie und plant die Termine. Gespeichert wird erst im nächsten Schritt.
-        }
+    <p>
+        Staffelplan wurde in {{ previewResult.fitness + 1 }} Durchläufen mit
+        {{ previewResult.conflicts.length }} Konflikten generiert.
     </p>
+    @for (conflict of previewResult.conflicts; track conflict) {
+        <p>{{ conflict | json }}</p>
+    }
+}
+
+@if (dateRange(); as range) {
+    <p>Erster Termin: {{ range.first }}</p>
+    <p>Letzter Termin: {{ range.last }}</p>
 }
 
 <lwm-abstract-group-view [entries]="scheduleEntries()" />

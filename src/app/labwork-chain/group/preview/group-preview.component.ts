@@ -10,12 +10,13 @@ import {previewEntries} from '../../schedule/preview/schedule-preview-view-model
 import {format} from '../../../utils/lwmdate-adapter'
 import {LoadingService} from '../../../services/loading.service'
 import {ActionType, AbstractHeaderComponent} from '../../../abstract-header/abstract-header.component'
+import {JsonPipe} from '@angular/common'
 
 @Component({
     selector: 'lwm-group-preview',
     templateUrl: './group-preview.component.html',
     styleUrls: ['./group-preview.component.scss'],
-    imports: [AbstractHeaderComponent, AbstractGroupViewComponent]
+    imports: [AbstractHeaderComponent, AbstractGroupViewComponent, JsonPipe]
 })
 export class GroupPreviewComponent {
     private readonly dialog = inject(MatDialog)
@@ -31,6 +32,7 @@ export class GroupPreviewComponent {
 
     readonly schedulePreviewEmitter = output<SchedulePreview>()
 
+    readonly headerTitle = computed(() => `Gruppen-Vorschau für ${this.labwork().label}`)
     readonly actions = computed<ActionType[]>(() =>
         this.hasPermission() ? [{type: 'preview', label: 'Vorschau'}] : []
     )
@@ -38,12 +40,6 @@ export class GroupPreviewComponent {
         const preview = this.preview()
         return preview ? previewEntries(preview.plan) : []
     })
-    protected describe({date, start, end, group, members}: SchedulePreview['conflicts'][number]) {
-        const label = this.preview()?.plan.groups.find(({id}) => id === group)?.label ?? group
-        const when = `${format(new Date(`${date}T00:00`), 'dd.MM.yyyy')}, ${start.slice(0, 5)} bis ${end.slice(0, 5)} Uhr`
-        return `Gruppe ${label}, ${when}: ${members.length} Personen haben zur selben Zeit einen anderen Termin.`
-    }
-
     readonly dateRange = computed(() => {
         const entries = this.scheduleEntries()
         if (!entries.length) return undefined

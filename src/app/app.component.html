@@ -2,12 +2,10 @@
     <app-nav [authorities]="user.authorities()">
         <lwm-progress-bar />
         <main class="lwm-page">
+            <app-alert />
             <router-outlet />
         </main>
     </app-nav>
 } @else if (user.accessDenied()) {
-    <p class="denied lwm-empty" role="alert">
-        Kein Zugriff. Bitte melde dich erneut an oder wende dich an die Administration.
-    </p>
+    <p role="alert">Kein Zugriff. Bitte melde dich erneut an oder wende dich an die Administration.</p>
 }
-<app-alert />

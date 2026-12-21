@@ -17,6 +17,7 @@ import {MatButton} from '@angular/material/button'
 import {MatOption} from '@angular/material/core'
 import {MatSelect} from '@angular/material/select'
 import {MatFormField, MatLabel} from '@angular/material/form-field'
+import {MatCard, MatCardContent} from '@angular/material/card'
 
 @Component({
     selector: 'lwm-assignment-entry-takeover-dialog',
@@ -25,6 +26,8 @@ import {MatFormField, MatLabel} from '@angular/material/form-field'
     imports: [
         MatDialogTitle,
         MatDialogContent,
+        MatCard,
+        MatCardContent,
         MatFormField,
         MatLabel,
         MatSelect,

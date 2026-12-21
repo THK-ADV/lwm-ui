@@ -1,6 +1,5 @@
 <lwm-abstract-header
-    headerTitle="Vorschau des Staffelplans"
-    [level]="2"
+    [headerTitle]="headerTitle()"
     [actionTypes]="canDeleteAndCommit()"
     (performAction)="performAction($event.type)"
 >

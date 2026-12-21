@@ -34,10 +34,6 @@ const isModuleAuthority = (a: AuthorityAtom): a is ModuleAuthority => a.course !
     selector: 'app-nav',
     templateUrl: './nav.component.html',
     styleUrls: ['./nav.component.scss'],
-    host: {
-        '(document:keydown.meta.b)': 'onShortcut($event)',
-        '(document:keydown.control.b)': 'onShortcut($event)'
-    },
     imports: [
         MatToolbar,
         MatIconButton,
@@ -89,12 +85,6 @@ export class NavComponent {
             // The router only resets the scroll position of the window.
             if (!samePage) this.content()?.scrollTo({top: 0})
         })
-    }
-
-    protected onShortcut(event: Event) {
-        // Some browsers open their bookmarks with it.
-        event.preventDefault()
-        void this.sidenav()?.toggle()
     }
 
     logout = (): void => {

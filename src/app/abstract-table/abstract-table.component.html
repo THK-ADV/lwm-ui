@@ -1,8 +1,10 @@
-<lwm-table-filter (filter)="applyFilter($event)" />
+<mat-form-field>
+    <mat-label>Filter</mat-label>
+    <input matInput #filter (input)="applyFilter(filter.value)" />
+</mat-form-field>
 
 <table
     mat-table
-    [class.lwm-clickable-rows]="canEdit()"
     [dataSource]="dataSource"
     matSort
     [matSortActive]="sort().active"
@@ -36,12 +38,4 @@
     <tr mat-row *matRowDef="let row; columns: displayedColumns()" (click)="onSelect(row)"></tr>
 </table>
 
-@if (!dataSource.filteredData.length) {
-    <p class="empty">{{ emptyText() }}</p>
-}
-
-<mat-paginator
-    [pageSizeOptions]="pageSizeOptions"
-    [class.single-page]="(rows()?.length ?? 0) <= 25"
-    showFirstLastButtons
-/>
+<mat-paginator [pageSizeOptions]="pageSizeOptions" showFirstLastButtons></mat-paginator>

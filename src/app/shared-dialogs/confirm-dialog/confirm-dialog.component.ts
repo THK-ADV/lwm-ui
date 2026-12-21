@@ -7,15 +7,20 @@ import {
     MatDialogContent,
     MatDialogActions
 } from '@angular/material/dialog'
+import {Html} from '../../html-builder/html-builder'
+import {SafeHtmlPipe} from '../../pipe/safe-html.pipe'
 import {MatButton} from '@angular/material/button'
+
+interface Text {
+    kind: 'text'
+    value: string
+}
+
+type ConfirmationBody = Html | Text
 
 interface ConfirmationPayload {
     title: string
-    /** One paragraph per line */
-    body?: string[]
-    /** Names the action on the button */
-    confirm?: string
-    danger?: boolean
+    body?: ConfirmationBody
 }
 
 export enum ConfirmationResult {
@@ -27,7 +32,7 @@ export enum ConfirmationResult {
     selector: 'lwm-confirm-dialog',
     templateUrl: './confirm-dialog.component.html',
     styleUrls: ['./confirm-dialog.component.scss'],
-    imports: [MatDialogTitle, MatDialogContent, MatDialogActions, MatButton]
+    imports: [MatDialogTitle, MatDialogContent, MatDialogActions, MatButton, SafeHtmlPipe]
 })
 export class ConfirmDialogComponent {
     private dialogRef = inject<MatDialogRef<ConfirmDialogComponent, ConfirmationResult>>(MatDialogRef)

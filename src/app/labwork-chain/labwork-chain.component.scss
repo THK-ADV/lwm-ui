@@ -1,19 +1,19 @@
 @use '../../lwm.vars' as *;
 
 .step-label {
-    margin-bottom: 8px;
+    text-align: center;
     font-weight: 500;
 }
 
 .lwm-chain-actions {
     display: flex;
-    justify-content: center;
     gap: 8px;
-    margin-top: 24px;
+    margin: 16px 0;
 }
 
 @include phone {
     .lwm-chain-actions button {
         flex: 1;
+        min-height: 44px;
     }
 }

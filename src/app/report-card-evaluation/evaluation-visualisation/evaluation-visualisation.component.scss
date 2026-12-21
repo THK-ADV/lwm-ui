@@ -1,74 +1,14 @@
-@use '../../../lwm.vars' as *;
-
 #svgContainer {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 24px;
-    padding-bottom: 20px;
+    padding-bottom: 12px;
 
     svg {
         display: block;
         width: 100%;
         height: auto;
-        color: $muted-text;
-    }
-
-    text {
-        font-family: $font;
-        font-size: 13px;
-        fill: $muted-text;
-    }
-
-    .grid line {
-        stroke: $line;
-    }
-
-    .grid .domain {
-        display: none;
     }
 
     p {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        margin: 0 0 0 24px;
+        margin: 0 24px 4px;
         font-weight: 500;
-
-        i {
-            width: 12px;
-            height: 12px;
-            border-radius: 4px;
-        }
-    }
-}
-
-.values {
-    margin-top: 16px;
-
-    summary {
-        width: fit-content;
-        padding: 10px 0;
-        font-weight: 500;
-        color: $primary;
-        cursor: pointer;
-    }
-
-    table {
-        width: min(100%, 600px);
-        border-collapse: collapse;
-        font-size: 0.9375rem;
-        font-variant-numeric: tabular-nums;
-    }
-
-    th {
-        font-weight: 500;
-        color: $muted-text;
-    }
-
-    th,
-    td {
-        padding: 8px 12px 8px 0;
-        border-bottom: 1px solid $line;
-        text-align: left;
     }
 }

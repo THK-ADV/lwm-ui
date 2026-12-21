@@ -70,9 +70,7 @@ it('keeps moved students assigned and makes removed students available without r
     expect(options()).toEqual([bob])
     editor.move(editor.group()!, alice, editor.otherGroups()[0])
     expect(move).toHaveBeenCalledWith('course', {labwork: 'lab', student: 'a', srcGroup: 'one', destGroup: 'two'})
-    expect(reportSuccess).toHaveBeenCalledWith(
-        expect.stringMatching(/in Gruppe B verschoben\. 3 Einträge im Notenheft aktualisiert\.$/)
-    )
+    expect(reportSuccess).toHaveBeenCalledWith('moved into group B and updated 3 report card entries')
     editor.addStudentFormGroup.controls.member.setValue(bob)
     editor.add(editor.group()!)
     await fixture.whenStable()

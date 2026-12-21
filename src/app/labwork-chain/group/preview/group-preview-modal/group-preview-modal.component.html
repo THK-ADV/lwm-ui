@@ -1,4 +1,4 @@
-<h1 mat-dialog-title>{{ applications }} Anmeldungen auf Gruppen verteilen</h1>
+<h1 mat-dialog-title>{{ applications }} Anmeldungen aufteilen nach</h1>
 
 <div class="modalContainer">
     <mat-dialog-content [formGroup]="formGroup">
@@ -34,7 +34,7 @@
         }
         @if (controls.strategy.value) {
             <div class="lwm-toggle-field">
-                <mat-slide-toggle formControlName="considerSemesterIndex">
+                <mat-slide-toggle color="primary" formControlName="considerSemesterIndex">
                     Praktika des gleichen Fachsemesters berücksichtigen
                 </mat-slide-toggle>
             </div>
@@ -42,8 +42,8 @@
     </mat-dialog-content>
 
     <mat-dialog-actions>
-        <button type="button" matButton (click)="cancel()">Abbrechen</button>
-        <button matButton="filled" [disabled]="!formGroup.controls.strategy.value" (click)="submit()">
+        <button type="button" mat-flat-button (click)="cancel()">Abbrechen</button>
+        <button mat-flat-button [disabled]="!formGroup.controls.strategy.value" color="primary" (click)="submit()">
             Vorschau erzeugen
         </button>
     </mat-dialog-actions>

@@ -1,39 +1,48 @@
-<h1 mat-dialog-title>Ablaufplan übernehmen</h1>
+<h1 mat-dialog-title>Ablaufplan zum Kopieren auswählen</h1>
 
 <div class="modalContainer">
     <mat-dialog-content>
-        <mat-form-field>
-            <mat-label>Ablaufplan</mat-label>
-            <mat-select [(value)]="selected">
-                @for (labwork of labworks$ | async; track labwork) {
-                    <mat-option [value]="labwork">
-                        {{ labwork.label }}
-                    </mat-option>
-                }
-            </mat-select>
-        </mat-form-field>
-
-        @if (selected()) {
-            <div>
-                @if (entries.isLoading()) {
-                    <p>Einträge werden geladen …</p>
-                } @else if (entries.value().length) {
-                    <p>Einträge</p>
-                    <ol>
-                        @for (e of entries.value(); track e) {
-                            <li>{{ e.label }}</li>
+        <mat-card>
+            <mat-card-content>
+                <mat-form-field>
+                    <mat-label>Ablaufplan</mat-label>
+                    <mat-select [(value)]="selected">
+                        @for (labwork of labworks$ | async; track labwork) {
+                            <mat-option [value]="labwork">
+                                {{ labwork.label }}
+                            </mat-option>
                         }
-                    </ol>
-                } @else {
-                    <p>Keine Einträge vorhanden</p>
-                }
-            </div>
-        }
+                    </mat-select>
+                </mat-form-field>
+            </mat-card-content>
+
+            @if (selected()) {
+                <div>
+                    @if (entries.isLoading()) {
+                        <p>Einträge werden geladen...</p>
+                    } @else if (entries.value().length) {
+                        <p>Einträge</p>
+                        <ol>
+                            @for (e of entries.value(); track e) {
+                                <li>{{ e.label }}</li>
+                            }
+                        </ol>
+                    } @else {
+                        <p>Keine Einträge vorhanden</p>
+                    }
+                </div>
+            }
+        </mat-card>
     </mat-dialog-content>
 
     <mat-dialog-actions>
-        <button matButton (click)="cancel()" cdkFocusInitial>Abbrechen</button>
-        <button matButton="filled" [disabled]="!selected() || !entries.value().length" (click)="takeOver()">
+        <button mat-flat-button (click)="cancel()" cdkFocusInitial>Schließen</button>
+        <button
+            mat-flat-button
+            color="primary"
+            [disabled]="!selected() || !entries.value().length"
+            (click)="takeOver()"
+        >
             Übernehmen
         </button>
     </mat-dialog-actions>

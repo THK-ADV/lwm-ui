@@ -1,35 +1,22 @@
 @use '../../../lwm.vars' as *;
 
-ul {
+.legend {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px 20px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
+    gap: 8px;
+    margin-bottom: 24px;
 }
 
-a {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 32px;
-    font-size: 0.9375rem;
+button {
+    min-width: 56px;
+    min-height: 40px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: $lwm-border-radius;
+    color: #fff;
     font-weight: 500;
-    color: $ink;
-    text-decoration: none;
-
-    &:hover {
-        text-decoration: underline;
-    }
 
     @include touch {
         min-height: 44px;
     }
-}
-
-span {
-    width: 12px;
-    height: 12px;
-    border-radius: 4px;
 }

@@ -14,42 +14,30 @@
 table.mat-mdc-table {
     width: 100%;
     border-collapse: separate;
-    border-spacing: 0;
+    background-color: $surface;
 
     .mat-mdc-header-cell,
     .mat-mdc-cell {
-        padding: 8px 12px;
+        padding: 8px 10px;
 
         @include wide {
             &:first-child {
-                padding-left: 20px;
+                padding-left: 16px;
             }
 
             &:last-child {
-                padding-right: 20px;
+                padding-right: 16px;
             }
         }
     }
 
-    .mat-mdc-header-cell {
-        background-color: $surface;
-    }
-
     .mat-mdc-cell {
         vertical-align: middle;
-        font-variant-numeric: tabular-nums;
     }
 
-    .mat-mdc-row:last-child > .mat-mdc-cell {
-        border-bottom: 0;
-    }
-
-    .mat-mdc-row:hover > .mat-mdc-cell {
-        background-color: $tint;
-    }
-
-    .lwm-card-title {
-        font-weight: 500;
+    .mat-mdc-row:hover {
+        background-color: $hover-color;
+        cursor: pointer;
     }
 
     p {
@@ -57,23 +45,15 @@ table.mat-mdc-table {
     }
 }
 
-.lwm-clickable-rows .mat-mdc-row {
-    cursor: pointer;
-}
-
-// Opens the same page as the row, but also with the keyboard.
-.lwm-row-link {
-    color: inherit;
-    text-decoration-color: $muted-text;
-}
-
-// A table that is not part of a sheet or panel is a sheet itself.
+// Tables outside of a dialog stand on the canvas of the page.
 @include wide {
-    table.mat-mdc-table:not(.mat-expansion-panel *, mat-dialog-content *, .lwm-sheet *) {
-        overflow: clip;
+    table.mat-mdc-table:not(.mat-expansion-panel *, mat-dialog-content *) {
         border: 1px solid $line;
-        border-radius: $radius-sheet;
-        background-color: $surface;
+        border-radius: $lwm-border-radius;
+
+        .mat-mdc-row:last-child > .mat-mdc-cell {
+            border-bottom: 0;
+        }
     }
 }
 
@@ -99,16 +79,13 @@ mat-dialog-content table.mat-mdc-table {
         padding: 4px 8px;
         overflow-wrap: break-word;
         hyphens: auto;
-
-        &:first-child {
-            padding-left: 0;
-        }
     }
 }
 
 @mixin table-cards {
     table.mat-mdc-table:not(mat-dialog-content *) {
         display: block;
+        border: 0;
         background-color: transparent;
 
         thead {
@@ -118,7 +95,7 @@ mat-dialog-content table.mat-mdc-table {
         tbody {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
-            gap: 10px;
+            gap: 12px;
         }
 
         .mat-mdc-row:has(> .lwm-card-corner) > .lwm-card-title {
@@ -131,25 +108,16 @@ mat-dialog-content table.mat-mdc-table {
             flex-direction: column;
             position: relative;
             height: auto;
-            padding: 14px 16px;
+            padding: 12px 16px;
             border: 1px solid $line;
-            border-radius: $radius-sheet;
+            border-radius: $lwm-border-radius;
             background-color: $surface;
-
-            &:hover > .mat-mdc-cell {
-                background-color: transparent;
-            }
-        }
-
-        // On a white panel the cards need a ground of their own.
-        &:where(.mat-expansion-panel *) .mat-mdc-row {
-            background-color: $tint;
         }
 
         .mat-mdc-cell {
             display: block;
             min-height: 32px;
-            padding: 5px 0;
+            padding: 6px 0;
             border: 0;
             overflow-wrap: anywhere;
 
@@ -162,7 +130,6 @@ mat-dialog-content table.mat-mdc-table {
                 &::before {
                     content: attr(data-label);
                     font-size: 0.8125rem;
-                    line-height: 1.4rem;
                     color: $muted-text;
                     hyphens: auto;
                 }
@@ -189,12 +156,13 @@ mat-dialog-content table.mat-mdc-table {
             &.lwm-card-title {
                 order: -1;
                 padding: 0 0 8px;
-                font-size: 1.0625rem;
+                font-size: 1rem;
+                font-weight: 500;
             }
 
             &.lwm-card-corner {
                 position: absolute;
-                top: 14px;
+                top: 12px;
                 right: 16px;
                 min-height: 0;
                 padding: 0;
@@ -212,13 +180,6 @@ mat-dialog-content table.mat-mdc-table {
         }
     }
 
-    // Cards stand on the desk, so their toolbar and paginator do not need a sheet.
-    .lwm-sheet:has(table.mat-mdc-table) {
-        padding: 0;
-        border: 0;
-        background-color: transparent;
-    }
-
     // Touch has no tooltips, so the cards spell out what each icon does.
     .mat-mdc-cell:not(mat-dialog-content *) .lwm-actions {
         display: grid;
@@ -229,17 +190,26 @@ mat-dialog-content table.mat-mdc-table {
 
         .mat-mdc-icon-button.mat-mdc-button-base {
             display: flex;
+            flex-direction: column;
             align-items: center;
-            justify-content: center;
-            gap: 10px;
+            gap: 2px;
             width: auto;
             height: auto;
-            min-height: 48px;
+            min-height: 56px;
             padding: 6px 2px;
-            border-radius: $radius-control;
+            border-radius: $lwm-border-radius;
+        }
 
-            mat-icon {
-                flex: none;
+        @container lwm-card (width >= 21rem) {
+            &:not(:has(> :nth-child(3))) .mat-mdc-icon-button.mat-mdc-button-base {
+                flex-direction: row;
+                justify-content: center;
+                gap: 16px;
+                min-height: 48px;
+
+                mat-icon {
+                    flex: none;
+                }
             }
         }
 
@@ -249,8 +219,8 @@ mat-dialog-content table.mat-mdc-table {
             height: auto;
             overflow: visible;
             clip-path: none;
-            color: $ink;
-            font-size: 0.875rem;
+            color: $lwm-font-color;
+            font-size: 0.8125rem;
             line-height: 1.2;
             white-space: normal;
         }
@@ -262,7 +232,7 @@ mat-dialog-content table.mat-mdc-table {
 }
 
 // With ten or more columns, the assessment controls and actions need more room.
-@container lwm-content (#{$table-width} <= width < 70rem) {
+@container lwm-content (#{$table-width} <= width < 74rem) {
     lwm-report-card-table:has(th:nth-child(10)) {
         @include table-cards;
     }

@@ -10,7 +10,6 @@ import {
 import {ReactiveFormsModule} from '@angular/forms'
 import {DIALOG_WIDTH} from '../dialog-constants'
 import {LWMDateAdapter} from '../../utils/lwmdate-adapter'
-import {germanDatepicker} from '../../utils/german-datepicker'
 import {FormPayload} from '../forms/form.input'
 import {AsyncPipe} from '@angular/common'
 import {MatButton} from '@angular/material/button'
@@ -26,7 +25,7 @@ import {MatSlideToggle} from '@angular/material/slide-toggle'
     selector: 'app-create-update-dialog',
     templateUrl: './create-update-dialog.component.html',
     styleUrls: ['./create-update-dialog.component.scss'],
-    providers: [LWMDateAdapter.defaultProviders(), germanDatepicker],
+    providers: LWMDateAdapter.defaultProviders(),
     imports: [
         MatDialogTitle,
         ReactiveFormsModule,

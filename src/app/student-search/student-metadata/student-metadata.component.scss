@@ -1,10 +1,15 @@
-@use '../../../lwm.vars' as *;
-
-p {
-    margin: 4px 0 0;
-    color: $muted-text;
+div {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
 }
 
-a {
+mat-icon {
+    flex: none;
+}
+
+a,
+span {
     overflow-wrap: anywhere;
 }

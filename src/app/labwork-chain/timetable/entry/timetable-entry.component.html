@@ -2,7 +2,7 @@
 
 <div class="modalContainer">
     <mat-dialog-content [formGroup]="formGroup" class="unselectable">
-        <mat-form-field class="mat-form-field-modal unselectable">
+        <mat-form-field class="mat-form-field-modal unselectable" color="primary">
             <mat-label>Mitarbeiter</mat-label>
             <input
                 aria-label=""
@@ -23,9 +23,10 @@
                 <button
                     matSuffix
                     mat-icon-button
-                    type="button"
-                    aria-label="Hinzufügen"
+                    aria-label="add"
+                    style="margin-left: 8px; margin-right: 8px"
                     (click)="add()"
+                    [color]="actions.create.color"
                     class="unselectable"
                 >
                     <mat-icon>add</mat-icon>
@@ -35,7 +36,7 @@
                 <mat-error class="unselectable">{{ supervisor.getErrorMessage() }}</mat-error>
             }
         </mat-form-field>
-        <mat-form-field class="mat-form-field-modal unselectable">
+        <mat-form-field class="mat-form-field-modal unselectable" color="primary">
             <mat-label>Raum</mat-label>
             <input
                 aria-label=""
@@ -81,12 +82,12 @@
     </mat-dialog-content>
 
     <mat-dialog-actions>
-        <button type="button" matButton (click)="cancel()">Abbrechen</button>
-        <button matButton="filled" cdkFocusInitial class="unselectable" (click)="submit()">
+        <button type="button" mat-flat-button (click)="cancel()">Abbrechen</button>
+        <button mat-flat-button cdkFocusInitial color="primary" class="unselectable" (click)="submit()">
             {{ submitTitle }}
         </button>
         @if (canDelete) {
-            <button matButton="filled" class="lwm-danger unselectable" (click)="delete()">Entfernen</button>
+            <button mat-flat-button color="warn" class="unselectable" (click)="delete()">Entfernen</button>
         }
     </mat-dialog-actions>
 </div>

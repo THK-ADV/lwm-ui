@@ -3,7 +3,7 @@
 <div class="modalContainer">
     <form [formGroup]="form" (ngSubmit)="onSubmit()">
         <mat-dialog-content>
-            <mat-form-field class="mat-form-field-modal">
+            <mat-form-field class="mat-form-field-modal" color="primary">
                 <mat-label>Datum</mat-label>
                 <div class="lwmDatepicker">
                     <input
@@ -16,13 +16,10 @@
                     />
                     <mat-datepicker-toggle matSuffix [for]="dp"></mat-datepicker-toggle>
                 </div>
-                <mat-datepicker [dateClass]="dateCSSClass" #dp></mat-datepicker>
-                @if (available().length) {
-                    <mat-hint>Grün markiert: Tage mit Terminen</mat-hint>
-                }
+                <mat-datepicker [dateClass]="dateCSSClass" #dp color="primary"></mat-datepicker>
             </mat-form-field>
 
-            <mat-form-field class="mat-form-field-modal">
+            <mat-form-field class="mat-form-field-modal" color="primary">
                 <mat-label>Grund</mat-label>
                 <mat-select formControlName="reason">
                     @for (reason of reasons; track reason) {
@@ -79,8 +76,13 @@
         </mat-dialog-content>
 
         <mat-dialog-actions>
-            <button matButton type="button" (click)="onCancel()">Abbrechen</button>
-            <button matButton="filled" type="submit" [disabled]="form.invalid || (slots().length && !mode())">
+            <button mat-flat-button type="button" (click)="onCancel()">Abbrechen</button>
+            <button
+                mat-flat-button
+                color="primary"
+                type="submit"
+                [disabled]="form.invalid || (slots().length && !mode())"
+            >
                 Termin verschieben
             </button>
         </mat-dialog-actions>

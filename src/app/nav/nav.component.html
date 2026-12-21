@@ -1,13 +1,7 @@
 @if (authorities()) {
     <div class="lwm-shell">
         <mat-toolbar class="lwm-toolbar">
-            <button
-                mat-icon-button
-                aria-label="Menü"
-                aria-keyshortcuts="Meta+B Control+B"
-                title="Menü ein- und ausblenden (⌘B oder Strg+B)"
-                (click)="snav.toggle()"
-            >
+            <button mat-icon-button aria-label="Menü" (click)="snav.toggle()">
                 <mat-icon>menu</mat-icon>
             </button>
             <a class="lwm-app-name" routerLink="/">Praktikumstool</a>
@@ -25,10 +19,10 @@
                 <mat-nav-list>
                     @if (hasModuleAuthorities()) {
                         <h3 class="section">
-                            <mat-icon>account_balance</mat-icon>
+                            <mat-icon class="modules">account_balance</mat-icon>
                             Module
                         </h3>
-                        @for (auth of moduleAuthorities(); track auth.id) {
+                        @for (auth of moduleAuthorities(); track auth) {
                             <a
                                 mat-list-item
                                 routerLink="e/courses/{{ auth.course.id }}"
@@ -39,7 +33,7 @@
                     }
                     @if (isAdmin()) {
                         <h3 class="section">
-                            <mat-icon>build</mat-icon>
+                            <mat-icon class="config">build</mat-icon>
                             Konfiguration
                         </h3>
                         @for (config of configs; track config) {
@@ -49,7 +43,7 @@
                         }
                     }
                     <h3 class="section">
-                        <mat-icon>miscellaneous_services</mat-icon>
+                        <mat-icon class="config">miscellaneous_services</mat-icon>
                         Sonstiges
                     </h3>
                     @for (link of miscLinks; track link) {

@@ -20,7 +20,7 @@ export class AbstractGroupViewComponent {
 
     readonly groups = computed(() => this.toCardGroups(this.entries()))
 
-    cardTitle = (group: GroupSummary) => `Gruppe ${group.label}, ${group.size} Mitglieder`
+    cardTitle = (group: GroupSummary) => `${group.label} - ${group.size} Teilnehmer`
 
     displayDate = (e: ScheduleEntryLike) => format(e.date, 'dd.MM.yyyy')
 

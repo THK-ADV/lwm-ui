@@ -32,9 +32,8 @@ export class EvaluationVisualisationComponent {
     private readonly margin = {top: 30, right: 20, bottom: 60, left: 60}
     private width = 0
     private height = 0
-    private readonly colors = ['#1E8A6A', '#C4541A', '#2F6FB5', '#A23B78', '#8A7A12']
+    private readonly colors = ['#A7414A', '#00743F', '#888C46', '#A3586D', '#0ABDA0']
 
-    private readonly params = toSignal(this.route.paramMap, {requireSync: true})
     private readonly statistics = toSignal(
         this.route.paramMap.pipe(
             switchMap(params => {
@@ -46,8 +45,6 @@ export class EvaluationVisualisationComponent {
             })
         )
     )
-    readonly labworks = computed(() => this.statistics()?.labworks ?? [])
-    readonly back = computed(() => ({label: 'Zum Modul', path: ['/e/courses', this.params().get('cid')!]}))
     readonly title = computed(() => {
         const stats = this.statistics()
         return stats ? `Statistik für ${stats.course} im ${stats.semester}` : 'Statistik'
@@ -111,7 +108,7 @@ export class EvaluationVisualisationComponent {
 
         const scaleY = d3.scaleLinear().domain([0, 100]).range([this.height, 0])
 
-        svg.append('g').attr('class', 'grid').call(d3.axisLeft(scaleY).ticks(5).tickSize(-this.width))
+        svg.append('g').call(d3.axisLeft(scaleY))
 
         return [scaleX, scaleY]
     }
