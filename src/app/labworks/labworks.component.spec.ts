@@ -1,4 +1,5 @@
 import {UserContext} from '../security/user-context'
+import {signal} from '@angular/core'
 import {TestBed} from '@angular/core/testing'
 import {MatExpansionPanel} from '@angular/material/expansion'
 import {By} from '@angular/platform-browser'
@@ -25,9 +26,10 @@ it.each([
         {id: 'c', label: 'C', course, semester: current, applications: 0},
         {id: 'b', label: 'B', course, semester: current, applications: 2}
     ]
+    const manager = signal(true)
     TestBed.configureTestingModule({
         providers: [
-            {provide: UserContext, useValue: {canManageCourse: () => true, isAdmin: () => true}},
+            {provide: UserContext, useValue: {canManageCourse: manager, canViewLabwork: manager, isAdmin: manager}},
             {
                 provide: ActivatedRoute,
                 useValue: {
@@ -54,4 +56,6 @@ it.each([
     expect(history.total()).toBeUndefined()
     expect(panels[1].nativeElement.textContent).toContain('Nicht verfügbar')
     expect(history.table.sort).not.toBe(active.table.sort)
+    manager.set(false)
+    expect(fixture.componentInstance.labworkActions()).toEqual(['chart'])
 })

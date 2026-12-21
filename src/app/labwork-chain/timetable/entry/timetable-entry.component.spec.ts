@@ -8,8 +8,8 @@ import {DialogMode} from '../../../shared-dialogs/dialog.mode'
 import {TimetableEntryComponent} from './timetable-entry.component'
 
 describe('Timetable supervisors', () => {
-    const alice: User = {id: 'a', firstname: 'Alice', lastname: 'A', systemId: 'aa'}
-    const bob: User = {id: 'b', firstname: 'Bob', lastname: 'B', systemId: 'bb'}
+    const alice: User = {id: 'a', firstname: 'Alice', lastname: 'A', campusId: 'aa'}
+    const bob: User = {id: 'b', firstname: 'Bob', lastname: 'B', campusId: 'bb'}
 
     function setup(currentSupervisors: User[]) {
         const members = new Subject<User[]>()

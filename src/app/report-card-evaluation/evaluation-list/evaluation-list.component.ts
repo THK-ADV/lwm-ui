@@ -41,7 +41,7 @@ import {germanPaginator} from '../../utils/german-paginator'
 interface Eval {
     firstName: string
     lastName: string
-    systemId: string
+    campusId: string
     studentId: string
     passed: boolean
     lastModified: Date
@@ -114,7 +114,7 @@ export class EvaluationListComponent implements OnInit {
 
     constructor() {
         this.columns = [
-            {title: 'GMID', attr: 'systemId'},
+            {title: 'CampusID', attr: 'campusId'},
             {title: 'Nachname', attr: 'lastName'},
             {title: 'Vorname', attr: 'firstName'},
             {title: 'Bestanden', attr: 'passed'},
@@ -161,7 +161,7 @@ export class EvaluationListComponent implements OnInit {
         this.dataSource.paginator = this.paginator()
         this.dataSource.sort = this.matSort()
         this.dataSource.filterPredicate = (e, filter) =>
-            e.systemId.toLowerCase().includes(filter) ||
+            e.campusId.toLowerCase().includes(filter) ||
             e.firstName.toLowerCase().includes(filter) ||
             e.lastName.toLowerCase().includes(filter) ||
             (e.passed ? 'Ja' : 'Nein').toLowerCase().includes(filter) ||
@@ -259,7 +259,7 @@ export class EvaluationListComponent implements OnInit {
                 evals.map(({student, passed, kind, lastModified}) => ({
                     firstName: student.firstname,
                     lastName: student.lastname,
-                    systemId: student.systemId,
+                    campusId: student.campusId,
                     studentId: student.id,
                     passed,
                     lastModified,

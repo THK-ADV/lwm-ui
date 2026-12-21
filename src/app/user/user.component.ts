@@ -34,7 +34,7 @@ export class UserComponent {
         this.columns = [
             {attr: 'lastname', title: 'Nachname'},
             {attr: 'firstname', title: 'Vorname'},
-            {attr: 'systemId', title: 'GMID'},
+            {attr: 'campusId', title: 'CampusID'},
             {attr: 'email', title: 'Email'},
             {attr: 'enrollment', title: 'Studiengang'}
         ]

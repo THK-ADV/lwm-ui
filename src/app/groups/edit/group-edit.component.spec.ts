@@ -15,7 +15,7 @@ import {ConfirmationResult} from '../../shared-dialogs/confirm-dialog/confirm-di
 import {GroupEditComponent} from './group-edit.component'
 
 it('keeps moved students assigned and makes removed students available without reloading', async () => {
-    const alice = {id: 'a', firstname: 'Alice', lastname: 'A', systemId: 'aa', email: ''}
+    const alice = {id: 'a', firstname: 'Alice', lastname: 'A', campusId: 'aa', email: ''}
     const bob = {...alice, id: 'b', firstname: 'Bob'}
     const groups = [
         {id: 'one', label: 'A', members: [alice]},

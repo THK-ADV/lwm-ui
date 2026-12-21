@@ -67,7 +67,7 @@
                             <tr
                                 mat-row
                                 *matRowDef="let row; columns: semester.columns"
-                                (click)="onAction('chain', row)"
+                                (click)="onAction(canViewLabwork() ? 'chain' : 'chart', row)"
                             ></tr>
                         </table>
                     </ng-template>

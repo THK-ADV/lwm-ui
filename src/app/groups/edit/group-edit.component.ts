@@ -101,7 +101,7 @@ export class GroupEditComponent {
 
     readonly group = signal<GroupAtom | undefined>(undefined)
     readonly otherGroups = signal<GroupAtom[]>([])
-    readonly displayedColumns = ['index', 'name', 'systemId', 'action']
+    readonly displayedColumns = ['index', 'name', 'campusId', 'action']
 
     // Moving or grading a student does not make them eligible for a new membership.
     private readonly assigned = signal(new Set<string>())

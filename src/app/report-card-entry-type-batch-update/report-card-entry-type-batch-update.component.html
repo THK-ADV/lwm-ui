@@ -46,10 +46,10 @@
                 }
                 <mat-form-field color="primary">
                     <mat-label>Studierende</mat-label>
-                    <textarea matInput [formControl]="studentsFc" [placeholder]="'inf123, inf456'"></textarea>
-                    <mat-hint>GMIDs. Durch Komma getrennt</mat-hint>
+                    <textarea matInput [formControl]="studentsFc" placeholder="amuster, bbeispie"></textarea>
+                    <mat-hint>CampusIDs durch Komma trennen</mat-hint>
                 </mat-form-field>
-                <button mat-flat-button color="primary" [disabled]="!isValidForm()">Abnahmen vergeben</button>
+                <button mat-flat-button color="primary" [disabled]="!formGroup.valid">Abnahmen vergeben</button>
             </form>
         }
     }

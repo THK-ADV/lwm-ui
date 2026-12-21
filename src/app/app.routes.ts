@@ -1,15 +1,15 @@
 import {Routes} from '@angular/router'
 import {dashboardGuard} from './guards/dashboard.guard'
-import {employeeStatusGuard} from './guards/employee-status.guard'
+import {courseGuard, employeeStatusGuard, labworkGuard, manageCourseGuard} from './guards/employee-status.guard'
 import {studentStatusGuard} from './guards/student-status.guard'
-import {resolveUser} from './security/user-context'
+import {loadUser, resolveUser} from './security/user-context'
 import {courseLabworkParamResolver} from './resolver/course-labwork-param-resolver'
-import {EntryPageComponent} from './entry-page/entry-page.component'
 
 const pages: Routes = [
     {
         path: 's',
         canActivate: [studentStatusGuard],
+        runGuardsAndResolvers: 'always',
         children: [
             {
                 path: 'reportCards/labworks/:lid/students/:sid',
@@ -20,10 +20,8 @@ const pages: Routes = [
             },
             {
                 path: 'courses/:cid/scheduleEntries/:sid',
-                resolve: {user: resolveUser},
-                runGuardsAndResolvers: 'always',
-                loadComponent: () =>
-                    import('./schedule-entry/schedule-entry.component').then(m => m.ScheduleEntryComponent)
+                redirectTo: '/e/courses/:cid/scheduleEntries/:sid',
+                pathMatch: 'full'
             },
             {
                 path: '',
@@ -36,42 +34,48 @@ const pages: Routes = [
     },
     {
         path: 'e',
-        canActivate: [employeeStatusGuard],
         children: [
             {
-                path: 'users',
-                loadComponent: () => import('./user/user.component').then(m => m.UserComponent)
-            },
-            {
-                path: 'modules',
-                loadComponent: () => import('./course/course.component').then(m => m.CourseComponent)
-            },
-            {
-                path: 'rooms',
-                loadComponent: () => import('./room/room.component').then(m => m.RoomComponent)
-            },
-            {
-                path: 'degrees',
-                loadComponent: () => import('./degree/degree.component').then(m => m.DegreeComponent)
-            },
-            {
-                path: 'semesters',
-                loadComponent: () => import('./semester/semester.component').then(m => m.SemesterComponent)
-            },
-            {
-                path: 'blacklists',
-                loadComponent: () => import('./blacklist/blacklist.component').then(m => m.BlacklistComponent)
-            },
-            {
                 path: '',
-                loadComponent: () =>
-                    import('./dashboard/employee-dashboard/employee-dashboard.component').then(
-                        m => m.EmployeeDashboardComponent
-                    )
+                canActivate: [employeeStatusGuard],
+                runGuardsAndResolvers: 'always',
+                children: [
+                    {
+                        path: 'users',
+                        loadComponent: () => import('./user/user.component').then(m => m.UserComponent)
+                    },
+                    {
+                        path: 'modules',
+                        loadComponent: () => import('./course/course.component').then(m => m.CourseComponent)
+                    },
+                    {
+                        path: 'rooms',
+                        loadComponent: () => import('./room/room.component').then(m => m.RoomComponent)
+                    },
+                    {
+                        path: 'degrees',
+                        loadComponent: () => import('./degree/degree.component').then(m => m.DegreeComponent)
+                    },
+                    {
+                        path: 'semesters',
+                        loadComponent: () => import('./semester/semester.component').then(m => m.SemesterComponent)
+                    },
+                    {
+                        path: 'blacklists',
+                        loadComponent: () => import('./blacklist/blacklist.component').then(m => m.BlacklistComponent)
+                    },
+                    {
+                        path: '',
+                        loadComponent: () =>
+                            import('./dashboard/employee-dashboard/employee-dashboard.component').then(
+                                m => m.EmployeeDashboardComponent
+                            )
+                    }
+                ]
             },
             {
                 path: 'courses/:cid',
-                resolve: {user: resolveUser},
+                canActivate: [courseGuard],
                 runGuardsAndResolvers: 'always',
                 children: [
                     {
@@ -87,41 +91,50 @@ const pages: Routes = [
                             )
                     },
                     {
-                        path: 'labworks/:lid/applications',
-                        loadComponent: () =>
-                            import('./labwork-application/labwork-application.component').then(
-                                m => m.LabworkApplicationComponent
-                            )
-                    },
-                    {
-                        path: 'labworks/:lid/groups',
-                        loadComponent: () => import('./groups/groups.component').then(m => m.GroupsComponent)
-                    },
-                    {
-                        path: 'labworks/:lid/groups/:gid',
-                        loadComponent: () =>
-                            import('./groups/edit/group-edit.component').then(m => m.GroupEditComponent)
-                    },
-                    {
-                        path: 'labworks/:lid/graduates',
-                        resolve: {params: courseLabworkParamResolver},
-                        loadComponent: () =>
-                            import('./report-card-evaluation/report-card-evaluation.component').then(
-                                m => m.ReportCardEvaluationComponent
-                            )
-                    },
-                    {
-                        path: 'labworks/:lid/reportCardEntryType',
-                        resolve: {params: courseLabworkParamResolver},
-                        loadComponent: () =>
-                            import('./report-card-entry-type-batch-update/report-card-entry-type-batch-update.component').then(
-                                m => m.ReportCardEntryTypeBatchUpdateComponent
-                            )
-                    },
-                    {
-                        path: 'labworks/:lid/chain',
-                        loadComponent: () =>
-                            import('./labwork-chain/labwork-chain.component').then(m => m.LabworkChainComponent)
+                        path: 'labworks/:lid',
+                        canActivate: [labworkGuard],
+                        runGuardsAndResolvers: 'always',
+                        children: [
+                            {
+                                path: 'applications',
+                                loadComponent: () =>
+                                    import('./labwork-application/labwork-application.component').then(
+                                        m => m.LabworkApplicationComponent
+                                    )
+                            },
+                            {
+                                path: 'groups',
+                                loadComponent: () => import('./groups/groups.component').then(m => m.GroupsComponent)
+                            },
+                            {
+                                path: 'groups/:gid',
+                                canActivate: [manageCourseGuard],
+                                runGuardsAndResolvers: 'always',
+                                loadComponent: () =>
+                                    import('./groups/edit/group-edit.component').then(m => m.GroupEditComponent)
+                            },
+                            {
+                                path: 'graduates',
+                                resolve: {params: courseLabworkParamResolver},
+                                loadComponent: () =>
+                                    import('./report-card-evaluation/report-card-evaluation.component').then(
+                                        m => m.ReportCardEvaluationComponent
+                                    )
+                            },
+                            {
+                                path: 'reportCardEntryType',
+                                resolve: {params: courseLabworkParamResolver},
+                                loadComponent: () =>
+                                    import('./report-card-entry-type-batch-update/report-card-entry-type-batch-update.component').then(
+                                        m => m.ReportCardEntryTypeBatchUpdateComponent
+                                    )
+                            },
+                            {
+                                path: 'chain',
+                                loadComponent: () =>
+                                    import('./labwork-chain/labwork-chain.component').then(m => m.LabworkChainComponent)
+                            }
+                        ]
                     },
                     {
                         path: '',
@@ -143,7 +156,8 @@ const pages: Routes = [
     },
     {
         path: '',
-        component: EntryPageComponent,
+        pathMatch: 'full',
+        children: [],
         canActivate: [dashboardGuard]
     },
     {
@@ -153,4 +167,4 @@ const pages: Routes = [
     }
 ]
 
-export const routes: Routes = [{path: '', resolve: {user: resolveUser}, children: pages}]
+export const routes: Routes = [{path: '', canActivate: [loadUser], runGuardsAndResolvers: 'always', children: pages}]

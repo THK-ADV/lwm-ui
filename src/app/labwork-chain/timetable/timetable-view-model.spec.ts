@@ -42,7 +42,7 @@ describe('Timetable entry changes', () => {
 
     it('adds minutes by supervisor ID and keeps the first profile for each person', () => {
         const [slot] = makeTimetable().entries
-        const first = {firstname: 'A', lastname: 'Z', id: 'a', email: '', systemId: 'az'}
+        const first = {firstname: 'A', lastname: 'Z', id: 'a', email: '', campusId: 'az'}
         const second = {...first, id: 'b'}
         const totals = calculateWorkload([
             slot,
@@ -57,7 +57,7 @@ describe('Timetable entry changes', () => {
 
     it('sorts the calendar without changing the timetable or the indices used for edits', () => {
         const timetable = makeTimetable()
-        const user = {firstname: 'A', lastname: 'Z', id: '1', email: '', systemId: 'az'}
+        const user = {firstname: 'A', lastname: 'Z', id: '1', email: '', campusId: 'az'}
         timetable.entries[0].supervisor = [user, {...user, id: '2', lastname: 'A'}]
         timetable.entries.unshift({...timetable.entries[0], room: {...room, label: 'B'}})
 

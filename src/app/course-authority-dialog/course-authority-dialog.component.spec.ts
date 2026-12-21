@@ -11,7 +11,7 @@ import {UserService} from '../services/user.service'
 import {CourseAuthorityUpdateDialogComponent} from './course-authority-dialog.component'
 
 it('assigns the selected role, resets both fields and updates the counts after deletion', async () => {
-    const user = {id: 'student', firstname: 'A', lastname: 'B', systemId: 'ab'}
+    const user = {id: 'student', firstname: 'A', lastname: 'B', campusId: 'ab'}
     const role = {id: 'assistant', label: UserRole.courseAssistant}
     const authority = {id: 'auth', user, role}
     const service = {

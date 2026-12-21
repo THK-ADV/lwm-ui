@@ -1,6 +1,7 @@
 import {Injectable, inject} from '@angular/core'
-import {Observable} from 'rxjs'
-import {User} from '../models/user.model'
+import {map, Observable} from 'rxjs'
+import {AuthorityAtom} from '../models/authority.model'
+import {hasCampusId, User} from '../models/user.model'
 import {HttpParams} from '@angular/common/http'
 import {HttpService} from './http.service'
 import {makePath} from '../utils/component.utils'
@@ -17,19 +18,13 @@ export interface UserOverview extends User {
 }
 
 export interface BuddyResult {
-    type: string
-    buddy: Buddy | null
     message: string
 }
 
-export interface Buddy {
-    systemId: string
-    id: string
-}
+export type Buddy = Pick<User, 'id' | 'campusId'>
 
-export const isBuddy = (any: any): any is Buddy => {
-    return (any as Buddy)?.id !== undefined && (any as Buddy)?.systemId !== undefined
-}
+export const isBuddy = (value: Partial<Buddy> | string | null): value is Buddy =>
+    !!value && typeof value !== 'string' && !!value.id && hasCampusId(value.campusId)
 
 @Injectable({
     providedIn: 'root'
@@ -52,8 +47,11 @@ export class UserService {
 
     getOverview = (): Observable<UserOverview[]> => this.http.getAll(this.path)
 
-    buddy = (labworkId: string, applicantId: string, buddySystemId: string) =>
-        this.http.get<BuddyResult>(`labworks/${labworkId}/${this.path}/${applicantId}/buddies/${buddySystemId}`)
+    buddy = (labworkId: string, applicantId: string, buddyCampusId: string) =>
+        this.http.get<BuddyResult>(
+            `labworks/${labworkId}/${this.path}/${applicantId}/buddies/${encodeURIComponent(buddyCampusId)}`
+        )
 
-    createFromToken = (): Observable<User> => this.http.create(this.path, {})
+    login = (): Observable<AuthorityAtom[]> =>
+        this.http.create<object, {authorities: AuthorityAtom[]}>(this.path, {}).pipe(map(result => result.authorities))
 }

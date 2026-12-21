@@ -94,7 +94,7 @@ it('lazily renders report cards and keeps local changes when a panel reopens', a
         semester: {id, abbreviation: id},
         reportCardEntries: rows
     }))
-    const user = {id: 'student', systemId: 'sid', lastname: 'L', firstname: 'F', email: 'mail', enrollment: 'Degree'}
+    const user = {id: 'student', campusId: 'sid', lastname: 'L', firstname: 'F', email: 'mail', enrollment: 'Degree'}
     const dashboard = {semester: 'current', user, courses: [{id: 'course', abbreviation: 'C', labworks}]}
     const open = vi.fn((..._: unknown[]) => ({afterClosed: () => of(1)}))
     const route = {
@@ -154,7 +154,7 @@ it('removes the previous report cards while loading and recovers on the next stu
         sid === 'b'
             ? pending
             : of({
-                  user: {systemId: sid, enrollment: 'Degree ' + sid},
+                  user: {campusId: sid, enrollment: 'Degree ' + sid},
                   semester: 'current',
                   courses: [{id: 'course', labworks: [{semester: {id: 'current'}, reportCardEntries: []}]}]
               })

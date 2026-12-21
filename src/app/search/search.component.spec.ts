@@ -9,7 +9,8 @@ const grant = (course: string, id = 'me') => ({course: {id: course}, user: {id},
 it('loads students on first use, limits rendered suggestions but searches the full student list without another request', async () => {
     const users = Array.from({length: 100}, (_, i) => ({
         id: String(i),
-        systemId: 'id' + i,
+        campusId: 'id' + i,
+        systemId: 'legacy' + i,
         lastname: 'Student',
         firstname: String(i),
         email: ''
@@ -28,13 +29,16 @@ it('loads students on first use, limits rendered suggestions but searches the fu
     expect(search.suggestions()).toHaveLength(search.limit)
     search.userControl.setValue('ID99')
     expect(search.suggestions().map(item => item.user)).toEqual([users[99]])
+    expect(search.suggestions()[0].label).toBe('Student, 99 (id99)')
+    search.userControl.setValue('legacy99')
+    expect(search.matches()).toEqual([])
     search.userControl.reset()
     expect(search.query()).toBe('')
     expect(allStudentsRestricted).toHaveBeenCalledExactlyOnceWith('course')
 })
 
 it('discards suggestions when a different course is revoked or the user changes', async () => {
-    const student = {id: 'student', systemId: 's', lastname: 'Student', firstname: 'A'}
+    const student = {id: 'student', campusId: 's', lastname: 'Student', firstname: 'A'}
     const pending = new Subject<(typeof student)[]>()
     const allStudentsRestricted = vi
         .fn()

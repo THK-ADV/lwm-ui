@@ -64,7 +64,7 @@ export class LabworkApplicationComponent {
                 case 'applicant.lastname':
                     return formatUser(app.applicant)
                 case 'friends':
-                    return app.friends.map(f => f.systemId).join(', ')
+                    return app.friends.map(f => f.campusId).join(', ')
                 case 'lastModified':
                     return format(app.lastModified, 'dd.MM.yyyy - HH:mm') + ' Uhr'
                 default:
@@ -72,10 +72,10 @@ export class LabworkApplicationComponent {
             }
         }
         this.filterPredicate = (app, filter) =>
-            app.applicant.systemId.toLowerCase().includes(filter) ||
+            app.applicant.campusId.toLowerCase().includes(filter) ||
             app.applicant.lastname.toLowerCase().includes(filter) ||
             app.applicant.firstname.toLowerCase().includes(filter) ||
-            app.friends.some(f => f.systemId.toLowerCase().includes(filter)) ||
+            app.friends.some(f => f.campusId.toLowerCase().includes(filter)) ||
             format(app.lastModified, 'dd.MM.yyyy - HH:mm').includes(filter)
     }
 

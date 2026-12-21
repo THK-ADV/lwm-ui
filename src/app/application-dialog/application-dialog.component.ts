@@ -14,7 +14,7 @@ import {
 } from '@angular/material/dialog'
 import {MatError, MatFormField, MatHint, MatLabel} from '@angular/material/form-field'
 import {MatInput} from '@angular/material/input'
-import {catchError, map, of, shareReplay, startWith, switchMap} from 'rxjs'
+import {catchError, map, of, shareReplay, startWith, switchMap, tap} from 'rxjs'
 import {LabworkApplicationProtocol} from '../models/labwork.application.model'
 import {LabworkAtom} from '../models/labwork.model'
 import {Buddy, isBuddy, UserService} from '../services/user.service'
@@ -26,7 +26,7 @@ import {isUser} from '../utils/type.check.utils'
 
 interface Partner {
     id: string
-    systemId?: string
+    campusId?: string
 }
 
 interface ExistingApplication {
@@ -81,13 +81,31 @@ export class ApplicationDialogComponent {
     })
 
     private readonly options = this.loadOptions().pipe(
+        tap(rows => {
+            if (!this.self || !this.existing) return
+            // A missing value is conclusive only after a successful response.
+            for (const control of [this.form.controls.friends1, this.form.controls.friends2]) {
+                const saved = control.value
+                if (!saved || typeof saved === 'string' || rows.some(row => row.id === saved.id)) continue
+                control.addValidators(field =>
+                    field.value?.id === saved.id
+                        ? {
+                              [invalidChoiceKey]:
+                                  'Dieser Partner ist nicht mehr verfügbar. Bitte entfernen oder neu auswählen.'
+                          }
+                        : null
+                )
+                control.markAsTouched()
+                control.updateValueAndValidity({emitEvent: false})
+            }
+        }),
         catchError(() => of([])),
         shareReplay({bufferSize: 1, refCount: true})
     )
     readonly fields = [
         ...(this.self ? [] : [this.field('applicant', 'Student')]),
-        this.field('friends1', 'Partnerwunsch 1 (Optional)'),
-        this.field('friends2', 'Partnerwunsch 2 (Optional)')
+        this.field('friends1', 'Partnerwunsch 1 – CampusID (optional)'),
+        this.field('friends2', 'Partnerwunsch 2 – CampusID (optional)')
     ]
 
     static open(dialog: MatDialog, data: ApplicationDialogData) {
@@ -99,7 +117,12 @@ export class ApplicationDialogComponent {
 
     private loadOptions() {
         const degree = this.data.labwork.degree.id
-        if (this.data.mode === 'self') return this.users.getBuddies(degree)
+        if (this.data.mode === 'self') {
+            const {applicantId} = this.data
+            return this.users
+                .getBuddies(degree)
+                .pipe(map(users => users.filter(u => u.id !== applicantId && isBuddy(u))))
+        }
         return this.users.getAllRestricted(this.data.labwork.course.id, {
             status: ['student'],
             ...(this.data.admin ? {} : {degree})
@@ -112,7 +135,12 @@ export class ApplicationDialogComponent {
             name,
             invalidChoiceKey,
             name === 'applicant',
-            user => (!this.self && isUser(user) ? formatUser(user) : (user.systemId ?? 'Gespeicherter Partnerwunsch')),
+            user =>
+                !this.self && isUser(user)
+                    ? formatUser(user)
+                    : isBuddy(user)
+                      ? user.campusId
+                      : 'Gespeicherter Partnerwunsch',
             this.options,
             name === 'applicant' ? 200 : 0,
             rows => {
@@ -128,7 +156,7 @@ export class ApplicationDialogComponent {
         const hint = control.valueChanges.pipe(
             switchMap(user => {
                 if (data.mode !== 'self' || !control.dirty || !isBuddy(user)) return of(null)
-                return this.users.buddy(data.labwork.id, data.applicantId, user.systemId).pipe(
+                return this.users.buddy(data.labwork.id, data.applicantId, user.campusId).pipe(
                     map(result => result.message),
                     startWith(null),
                     catchError(() => of(null))
@@ -141,7 +169,10 @@ export class ApplicationDialogComponent {
     onSubmit() {
         if (!this.form.valid) return
         const {applicant, friends1, friends2} = this.form.getRawValue()
-        const id = this.data.mode === 'self' ? this.data.applicantId : isBuddy(applicant) && applicant.id
+        const id =
+            this.data.mode === 'self'
+                ? this.data.applicantId
+                : applicant && typeof applicant !== 'string' && applicant.id
         if (id)
             this.ref.close({
                 applicant: id,

@@ -6,6 +6,7 @@ import {Config} from '../models/config.model'
 import {User} from '../models/user.model'
 import Keycloak from 'keycloak-js'
 import {getInitials} from '../utils/component.utils'
+import {firstByKey} from '../utils/group-by'
 import {isAdmin} from '../utils/role-checker'
 import {
     NavigationEnd,
@@ -15,7 +16,6 @@ import {
     RouterLink,
     RouterLinkActive
 } from '@angular/router'
-import {partition} from '../utils/functions'
 import {switchMap} from 'rxjs/operators'
 import {MiscLink, standardMiscLinks} from './misc-links'
 import {MatNavList, MatListItem} from '@angular/material/list'
@@ -58,18 +58,12 @@ export class NavComponent {
     readonly configs: Config[] = Config.All()
     readonly miscLinks: MiscLink[] = standardMiscLinks()
 
-    private readonly partitionedAuthorities = computed(() => partition(this.authorities(), a => a.course === undefined))
-
     readonly user = computed<User>(() => this.authorities()[0].user)
-
-    readonly moduleAuthorities = computed<ModuleAuthority[]>(() =>
-        this.partitionedAuthorities()[1]
-            .filter(isModuleAuthority)
-            .sort((a, b) => a.course.abbreviation.localeCompare(b.course.abbreviation))
-    )
-
-    readonly hasModuleAuthorities = computed(() => this.moduleAuthorities().length > 0)
-    readonly isAdmin = computed(() => isAdmin(this.partitionedAuthorities()[0]))
+    readonly moduleAuthorities = computed(() => {
+        const courses = firstByKey(this.authorities().filter(isModuleAuthority), grant => grant.course.id)
+        return [...courses.values()].sort((a, b) => a.course.abbreviation.localeCompare(b.course.abbreviation))
+    })
+    readonly isAdmin = computed(() => isAdmin(this.authorities()))
     readonly initials = computed(() => getInitials(this.user()))
 
     protected readonly narrow = injectNarrow()

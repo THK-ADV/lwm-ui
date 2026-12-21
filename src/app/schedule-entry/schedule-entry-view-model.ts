@@ -21,7 +21,7 @@ export function scheduleView(schedule: Appointment, participants: AppointmentPar
     const first = participants[0]?.entry
     const columns = [
         {attr: 'index', title: '#'},
-        {attr: 'systemId', title: 'GMID'},
+        {attr: 'campusId', title: 'CampusID'},
         {attr: 'name', title: 'Name'},
         ...distinctEntryTypeColumns(rows.flatMap(row => row.entry.entryTypes))
     ]
