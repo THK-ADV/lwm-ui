@@ -21,7 +21,6 @@ import {TableActionButtonComponent} from '../../table-action-button/table-action
 import {ActionType, AbstractHeaderComponent} from '../../abstract-header/abstract-header.component'
 import {Observable} from 'rxjs'
 import {MatDialog} from '@angular/material/dialog'
-import {BlacklistService} from '../../services/blacklist.service'
 import {DeleteDialogComponent} from '../../shared-dialogs/delete/delete-dialog.component'
 import {
     addBlacklistToTimetable$,
@@ -52,7 +51,6 @@ import {openDialog, openDialogFromPayload} from '../../shared-dialogs/dialog-ope
 })
 export class TimetableBlacklistsComponent {
     private readonly dialog = inject(MatDialog)
-    private readonly blacklistService = inject(BlacklistService)
     private readonly timetableService = inject(TimetableService)
 
     readonly labwork = input.required<Readonly<LabworkAtom>>()
@@ -75,7 +73,7 @@ export class TimetableBlacklistsComponent {
             openDialogFromPayload(
                 this.dialog,
                 blacklistForm(false, undefined, `${this.labwork().label}, ${this.labwork().semester.abbreviation}`),
-                addBlacklistToTimetable$(this.timetableService, this.blacklistService, this.timetable())
+                addBlacklistToTimetable$(this.timetableService, this.timetable())
             )
         )
     }
@@ -85,7 +83,7 @@ export class TimetableBlacklistsComponent {
             openDialogFromPayload(
                 this.dialog,
                 blacklistForm(false, blacklist),
-                updateBlacklistInTimetable$(this.blacklistService, this.timetable(), blacklist.id)
+                updateBlacklistInTimetable$(this.timetableService, this.timetable(), blacklist.id)
             )
         )
     }

@@ -4,7 +4,6 @@ import {vi} from 'vitest'
 import {calculateWorkload} from '../abstract-timetable-view/abstract-timetable-view-model'
 import {Time} from '../../models/time.model'
 import {TimetableAtom} from '../../models/timetable'
-import {BlacklistService} from '../../services/blacklist.service'
 import {addBlacklistToTimetable$} from '../timetable-blacklists/timetable-blacklists-view-model'
 import {TimetableService} from '../../services/timetable.service'
 import {
@@ -68,27 +67,14 @@ describe('Timetable entry changes', () => {
         expect(timetable.entries[1].supervisor[0]).toBe(user)
     })
 
-    it('keeps unsaved blacklists out of the timetable after an update failure', async () => {
+    it('adds a blacklist in one request and keeps the timetable unchanged after a failure', async () => {
         const timetable = makeTimetable()
-        const update = vi.fn(() => throwError(() => new Error('timeout')))
-        TestBed.configureTestingModule({
-            providers: [
-                {provide: TimetableService, useValue: {update}},
-                {provide: BlacklistService, useValue: {create: () => of({id: 'blocked'})}}
-            ]
-        })
-        const add = addBlacklistToTimetable$(
-            TestBed.inject(TimetableService),
-            TestBed.inject(BlacklistService),
-            timetable
-        )
-        const request = add({label: 'Test', date: '2026-02-02', start: '11:00:00', end: '12:00:00', global: false})
-        await expect(firstValueFrom(request)).rejects.toThrow('timeout')
-        expect(update).toHaveBeenCalledWith(
-            'course',
-            'timetable',
-            expect.objectContaining({localBlacklist: ['blocked']})
-        )
+        const addBlacklist = vi.fn(() => throwError(() => new Error('timeout')))
+        TestBed.configureTestingModule({providers: [{provide: TimetableService, useValue: {addBlacklist}}]})
+        const add = addBlacklistToTimetable$(TestBed.inject(TimetableService), timetable)
+        const protocol = {label: 'Test', date: '2026-02-02', start: '11:00:00', end: '12:00:00', global: false}
+        await expect(firstValueFrom(add(protocol))).rejects.toThrow('timeout')
+        expect(addBlacklist).toHaveBeenCalledExactlyOnceWith('course', 'timetable', protocol)
         expect(timetable.localBlacklist).toEqual([])
     })
 
