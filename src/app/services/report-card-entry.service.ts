@@ -45,20 +45,6 @@ export interface OwnReportCardEntry {
     annotations: AnnotationAtom[]
 }
 
-/** How many of the students with an assignment attended it and passed it. */
-export interface AssignmentStatistics {
-    index: number
-    total: number
-    attended: number
-    certified: number
-}
-
-export interface CourseStatistics {
-    course: string
-    semester: string
-    labworks: {label: string; assignments: AssignmentStatistics[]}[]
-}
-
 @Injectable({
     providedIn: 'root'
 })
@@ -79,9 +65,6 @@ export class ReportCardEntryService {
 
     students = (courseId: string, labworkId: string): Observable<Pick<User, 'id' | 'campusId'>[]> =>
         this.http.getAll(makePath(`${this.path}/students`, courseId, labworkId))
-
-    statistics = (courseId: string, semesterId: string): Observable<CourseStatistics> =>
-        this.http.get(`courses/${courseId}/semesters/${semesterId}/${this.path}/statistics`)
 
     fromScheduleEntry = (courseId: string, scheduleEntryId: string): Observable<AppointmentParticipant[]> =>
         this.http.getAll(`${makePath(this.path, courseId)}/scheduleEntry/${scheduleEntryId}`)

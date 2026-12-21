@@ -84,13 +84,6 @@ const pages: Routes = [
                             import('./schedule-entry/schedule-entry.component').then(m => m.ScheduleEntryComponent)
                     },
                     {
-                        path: 'semesters/:sid/statistics',
-                        loadComponent: () =>
-                            import('./report-card-evaluation/evaluation-visualisation/evaluation-visualisation.component').then(
-                                m => m.EvaluationVisualisationComponent
-                            )
-                    },
-                    {
                         path: 'labworks/:lid',
                         canActivate: [labworkGuard],
                         runGuardsAndResolvers: 'always',

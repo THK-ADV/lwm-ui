@@ -84,15 +84,8 @@ export class LabworksComponent {
     readonly hasPermission = computed(() => this.user.canManageCourse(this.courseId()))
     readonly canViewLabwork = computed(() => this.user.canViewLabwork(this.courseId()))
     readonly labworkActions = computed<LWMActionType[]>(() => {
-        if (!this.canViewLabwork()) return ['chart']
-        const actions: LWMActionType[] = [
-            'chain',
-            'applications',
-            'groups',
-            'graduates',
-            'chart',
-            'reportCardEntryType'
-        ]
+        if (!this.canViewLabwork()) return []
+        const actions: LWMActionType[] = ['chain', 'applications', 'groups', 'graduates', 'reportCardEntryType']
         if (this.hasPermission()) actions.push('edit')
         return actions
     })
@@ -108,9 +101,6 @@ export class LabworksComponent {
             case 'applications':
             case 'reportCardEntryType':
                 void this.router.navigate(['labworks', labwork.id, action], {relativeTo: this.route})
-                break
-            case 'chart':
-                void this.router.navigate(['semesters', labwork.semester.id, 'statistics'], {relativeTo: this.route})
                 break
             default:
                 break

@@ -41,7 +41,7 @@ JavaScript visible to every browser. Rebuild the image after changing this file.
 Deploy the matching CampusID backend and UI together. Login reads the user and `authorities` from
 `POST /users`. Later permission refreshes use `GET /authorities` and retry registration once on a 409.
 Changing CampusID clears the previous session's permissions. Course assistants can open their assigned
-courses, appointments and statistics. Both calendars use the same guarded route under `/e/courses`.
+courses and appointments. Both calendars use the same guarded route under `/e/courses`.
 Old student appointment links redirect there. If a saved partner is missing from a successfully loaded
 list, the student must clear or replace that choice before saving.
 
