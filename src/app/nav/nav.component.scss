@@ -166,3 +166,21 @@ mat-nav-list {
         box-shadow: inset 4px 0 $th-magenta;
     }
 }
+
+// The lecturer only tells modules with the same abbreviation apart, so it stays a step behind the abbreviation.
+.module {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+
+    &-lecturer {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-size: 0.8125rem;
+        color: #9a96a1;
+    }
+
+    .mat-mdc-list-item:is(:hover, :focus-visible, .list-item-active) &-lecturer {
+        color: $item-color;
+    }
+}

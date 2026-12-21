@@ -26,8 +26,14 @@
                             mat-list-item
                             [routerLink]="['/e/courses', auth.course.id]"
                             routerLinkActive="list-item-active"
-                            >{{ auth.course.abbreviation }}</a
                         >
+                            <span class="module">
+                                {{ auth.course.abbreviation }}
+                                @if (auth.course.lecturer?.lastname; as lecturer) {
+                                    <span class="module-lecturer">{{ lecturer }}</span>
+                                }
+                            </span>
+                        </a>
                     }
                 }
                 @if (isAdmin()) {
