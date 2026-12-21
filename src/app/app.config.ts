@@ -26,11 +26,9 @@ export const appConfig: ApplicationConfig = {
         // Initializes Keycloak (login required) before the app starts
         provideLwmKeycloak(),
         // uses the fetch backend (default since Angular 22); the app doesn't need XHR-only upload progress events
-        provideHttpClient(
-            withInterceptors([routeInterceptor, includeBearerTokenInterceptor])
-        ),
+        provideHttpClient(withInterceptors([routeInterceptor, includeBearerTokenInterceptor])),
         provideNativeDateAdapter(),
         {provide: MAT_FORM_FIELD_DEFAULT_OPTIONS, useValue: formFieldDefaults},
-        {provide: MAT_BUTTON_TOGGLE_DEFAULT_OPTIONS, useValue: buttonToggleDefaults},
+        {provide: MAT_BUTTON_TOGGLE_DEFAULT_OPTIONS, useValue: buttonToggleDefaults}
     ]
 }

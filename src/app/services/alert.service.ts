@@ -3,15 +3,7 @@ import {LWMError} from './http.service'
 import {Html} from '../html-builder/html-builder'
 import {Subject} from 'rxjs'
 
-type AlertType =
-    'success' |
-    'info' |
-    'warning' |
-    'danger' |
-    'primary' |
-    'secondary' |
-    'light' |
-    'dark'
+type AlertType = 'success' | 'info' | 'warning' | 'danger' | 'primary' | 'secondary' | 'light' | 'dark'
 
 interface Message {
     kind: 'message'
@@ -29,21 +21,16 @@ export interface Alert {
     providedIn: 'root'
 })
 export class AlertService {
-
     private _alerts = new Subject<Alert>()
 
-    alerts = () =>
-        this._alerts.asObservable()
+    alerts = () => this._alerts.asObservable()
 
-    reportAlert = (alert: Alert) =>
-        this._alerts.next(alert)
+    reportAlert = (alert: Alert) => this._alerts.next(alert)
 
-    reportSuccess = (message: string) =>
-        this.reportAlert({type: 'success', body: {kind: 'message', value: message}})
+    reportSuccess = (message: string) => this.reportAlert({type: 'success', body: {kind: 'message', value: message}})
 
     reportLWMError = (error: LWMError) =>
         this.reportAlert({type: 'danger', body: {kind: 'message', value: `${error.message} (status: ${error.status})`}})
 
-    reportError = (error: Error) =>
-        this.reportAlert({type: 'danger', body: {kind: 'message', value: error.message}})
+    reportError = (error: Error) => this.reportAlert({type: 'danger', body: {kind: 'message', value: error.message}})
 }

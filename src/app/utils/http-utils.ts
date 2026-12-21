@@ -16,7 +16,9 @@ export function mapTimeRange<T extends TimeRangeJSON>(entry: T): Omit<T, keyof T
     }
 }
 
-export function mapLastModified<T extends {lastModified: string}>(entry: T): Omit<T, 'lastModified'> & {lastModified: Date} {
+export function mapLastModified<T extends {lastModified: string}>(
+    entry: T
+): Omit<T, 'lastModified'> & {lastModified: Date} {
     return {...entry, lastModified: new Date(entry.lastModified)}
 }
 

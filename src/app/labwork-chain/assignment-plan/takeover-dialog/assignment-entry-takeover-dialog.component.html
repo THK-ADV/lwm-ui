@@ -8,9 +8,8 @@
                     <mat-label>Ablaufplan</mat-label>
                     <mat-select [(value)]="selected">
                         @for (labwork of labworks$ | async; track labwork) {
-                            <mat-option
-                                [value]="labwork">
-                                {{labwork.label}}
+                            <mat-option [value]="labwork">
+                                {{ labwork.label }}
                             </mat-option>
                         }
                     </mat-select>
@@ -25,7 +24,7 @@
                         <p>Einträge</p>
                         <ol>
                             @for (e of entries.value(); track e) {
-                                <li>{{e.label}}</li>
+                                <li>{{ e.label }}</li>
                             }
                         </ol>
                     } @else {
@@ -38,6 +37,13 @@
 
     <mat-dialog-actions>
         <button mat-flat-button (click)="cancel()" cdkFocusInitial>Schließen</button>
-        <button mat-flat-button color="primary" [disabled]="!selected() || !entries.value().length" (click)="takeOver()">Übernehmen</button>
+        <button
+            mat-flat-button
+            color="primary"
+            [disabled]="!selected() || !entries.value().length"
+            (click)="takeOver()"
+        >
+            Übernehmen
+        </button>
     </mat-dialog-actions>
 </div>

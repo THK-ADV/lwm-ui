@@ -11,5 +11,4 @@ export class SafeHtmlPipe implements PipeTransform {
         // NOTE: Consider using DomSanitizer#sanitize instead of DomSanitizer#bypassSecurityTrustHtml, which executes code in `<script>` tags
         return this.dom.sanitize(SecurityContext.HTML, value)
     }
-
 }

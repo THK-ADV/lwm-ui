@@ -10,5 +10,4 @@ const colors: Record<string, string> = {
     '6593a769-f8bc-417a-ade5-a69cdb884693': '#0ABDA0'
 }
 
-export const colorForCourse = (id: string): string =>
-    colors[id] || '#8D2F23'
+export const colorForCourse = (id: string): string => colors[id] || '#8D2F23'

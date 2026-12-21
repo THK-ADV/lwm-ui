@@ -1,6 +1,13 @@
 import {Component, inject, signal} from '@angular/core'
 import {rxResource} from '@angular/core/rxjs-interop'
-import {MAT_DIALOG_DATA, MatDialog, MatDialogRef, MatDialogTitle, MatDialogContent, MatDialogActions} from '@angular/material/dialog'
+import {
+    MAT_DIALOG_DATA,
+    MatDialog,
+    MatDialogRef,
+    MatDialogTitle,
+    MatDialogContent,
+    MatDialogActions
+} from '@angular/material/dialog'
 import {AssignmentEntriesService} from '../../../services/assignment-entries.service'
 import {LabworkService} from '../../../services/labwork.service'
 import {LabworkAtom} from '../../../models/labwork.model'
@@ -16,7 +23,19 @@ import {MatCard, MatCardContent} from '@angular/material/card'
     selector: 'lwm-assignment-entry-takeover-dialog',
     templateUrl: './assignment-entry-takeover-dialog.component.html',
     styleUrls: ['./assignment-entry-takeover-dialog.component.scss'],
-    imports: [MatDialogTitle, MatDialogContent, MatCard, MatCardContent, MatFormField, MatLabel, MatSelect, MatOption, MatDialogActions, MatButton, AsyncPipe]
+    imports: [
+        MatDialogTitle,
+        MatDialogContent,
+        MatCard,
+        MatCardContent,
+        MatFormField,
+        MatLabel,
+        MatSelect,
+        MatOption,
+        MatDialogActions,
+        MatButton,
+        AsyncPipe
+    ]
 })
 export class AssignmentEntryTakeoverDialogComponent {
     private dialogRef = inject<MatDialogRef<AssignmentEntryTakeoverDialogComponent, string>>(MatDialogRef)
@@ -24,17 +43,18 @@ export class AssignmentEntryTakeoverDialogComponent {
     private readonly assignmentEntryService = inject(AssignmentEntriesService)
     private readonly labworkService = inject(LabworkService)
 
-    readonly labworks$ = this.labworkService.getAll(this.current.course.id, this.current.semester.id).pipe(
-        map(xs => xs.filter(x => x.id !== this.current.id).sort((a, b) => a.label.localeCompare(b.label)))
-    )
+    readonly labworks$ = this.labworkService
+        .getAll(this.current.course.id, this.current.semester.id)
+        .pipe(map(xs => xs.filter(x => x.id !== this.current.id).sort((a, b) => a.label.localeCompare(b.label))))
     readonly selected = signal<LabworkAtom | undefined>(undefined)
     readonly entries = rxResource({
         params: this.selected,
         defaultValue: [],
-        stream: ({params}) => this.assignmentEntryService.getAll(params.course.id, params.id).pipe(
-            map(entries => entries.sort((a, b) => a.index - b.index)),
-            catchError(() => of([]))
-        )
+        stream: ({params}) =>
+            this.assignmentEntryService.getAll(params.course.id, params.id).pipe(
+                map(entries => entries.sort((a, b) => a.index - b.index)),
+                catchError(() => of([]))
+            )
     })
 
     static instance(
@@ -45,7 +65,8 @@ export class AssignmentEntryTakeoverDialogComponent {
             AssignmentEntryTakeoverDialogComponent,
             {
                 data: labwork
-            })
+            }
+        )
     }
 
     cancel = () => this.dialogRef.close()

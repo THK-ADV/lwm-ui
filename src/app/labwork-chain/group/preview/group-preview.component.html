@@ -1,22 +1,19 @@
-<lwm-abstract-header
-    [headerTitle]="headerTitle()"
-    [actionTypes]="actions()"
-    (performAction)="onPreview()">
+<lwm-abstract-header [headerTitle]="headerTitle()" [actionTypes]="actions()" (performAction)="onPreview()">
 </lwm-abstract-header>
 
 @if (preview(); as previewResult) {
     <p>
-        Staffelplan wurde in {{previewResult.fitness + 1}} Durchläufen mit {{previewResult.conflicts.length}} Konflikten
-        generiert.
+        Staffelplan wurde in {{ previewResult.fitness + 1 }} Durchläufen mit
+        {{ previewResult.conflicts.length }} Konflikten generiert.
     </p>
     @for (conflict of previewResult.conflicts; track conflict) {
-        <p>{{conflict | json}}</p>
+        <p>{{ conflict | json }}</p>
     }
 }
 
 @if (dateRange(); as range) {
-    <p>Erster Termin: {{range.first}}</p>
-    <p>Letzter Termin: {{range.last}}</p>
+    <p>Erster Termin: {{ range.first }}</p>
+    <p>Letzter Termin: {{ range.last }}</p>
 }
 
 <lwm-abstract-group-view [entries]="scheduleEntries()" />

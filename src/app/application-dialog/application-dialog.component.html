@@ -6,7 +6,7 @@
                 @let option = field.option;
                 <mat-form-field class="mat-form-field-modal" color="primary">
                     <mat-label>{{ field.title }}</mat-label>
-                    <input type="text" matInput [formControlName]="field.name" [matAutocomplete]="auto">
+                    <input type="text" matInput [formControlName]="field.name" [matAutocomplete]="auto" />
                     <mat-autocomplete #auto="matAutocomplete" [displayWith]="option.displayFn">
                         @for (user of option.filteredOptions | async; track user.id) {
                             <mat-option [value]="user">{{ option.displayFn(user) }}</mat-option>

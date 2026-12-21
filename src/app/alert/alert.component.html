@@ -1,10 +1,8 @@
 @for (alert of alerts(); track alert) {
-    <ngb-alert
-        [type]="alert.type"
-        (closed)="close(alert)">
+    <ngb-alert [type]="alert.type" (closed)="close(alert)">
         @switch (alert.body.kind) {
             @case ('message') {
-                <p>{{alert.body.value}}</p>
+                <p>{{ alert.body.value }}</p>
             }
             @case ('html') {
                 <div [innerHTML]="alert.body.value | safeHtml"></div>

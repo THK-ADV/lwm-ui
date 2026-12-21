@@ -1,5 +1,12 @@
 import {Component, inject} from '@angular/core'
-import {MAT_DIALOG_DATA, MatDialog, MatDialogRef, MatDialogTitle, MatDialogContent, MatDialogActions} from '@angular/material/dialog'
+import {
+    MAT_DIALOG_DATA,
+    MatDialog,
+    MatDialogRef,
+    MatDialogTitle,
+    MatDialogContent,
+    MatDialogActions
+} from '@angular/material/dialog'
 import {Html} from '../../html-builder/html-builder'
 import {SafeHtmlPipe} from '../../pipe/safe-html.pipe'
 import {MatButton} from '@angular/material/button'
@@ -17,7 +24,8 @@ interface ConfirmationPayload {
 }
 
 export enum ConfirmationResult {
-    ok, ko
+    ok,
+    ko
 }
 
 @Component({
@@ -34,15 +42,11 @@ export class ConfirmDialogComponent {
         dialog: MatDialog,
         payload: ConfirmationPayload
     ): MatDialogRef<ConfirmDialogComponent, ConfirmationResult> =>
-        dialog.open<ConfirmDialogComponent, ConfirmationPayload, ConfirmationResult>(
-            ConfirmDialogComponent, {
-                data: payload
-            }
-        )
+        dialog.open<ConfirmDialogComponent, ConfirmationPayload, ConfirmationResult>(ConfirmDialogComponent, {
+            data: payload
+        })
 
-    cancel = () =>
-        this.dialogRef.close(ConfirmationResult.ko)
+    cancel = () => this.dialogRef.close(ConfirmationResult.ko)
 
-    submit = () =>
-        this.dialogRef.close(ConfirmationResult.ok)
+    submit = () => this.dialogRef.close(ConfirmationResult.ok)
 }

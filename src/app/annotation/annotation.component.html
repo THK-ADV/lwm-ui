@@ -1,12 +1,12 @@
-<h1 mat-dialog-title>{{title}}</h1>
+<h1 mat-dialog-title>{{ title }}</h1>
 
 <div class="modalContainer">
     <mat-dialog-content>
         @if (annotations.hasValue()) {
             @for (a of others(); track a.id) {
                 <div class="annotations">
-                    <span class="annotationData">{{a.message}}</span>
-                    <span class="annotationMetadata">{{metadata(a)}}</span>
+                    <span class="annotationData">{{ a.message }}</span>
+                    <span class="annotationMetadata">{{ metadata(a) }}</span>
                 </div>
             }
         } @else if (annotations.error()) {
@@ -30,7 +30,7 @@
                 </button>
             }
             <button mat-flat-button (click)="save()" [disabled]="field().invalid() || saving()" color="primary">
-                {{own() ? 'Annotation aktualisieren' : 'Annotation erstellen'}}
+                {{ own() ? 'Annotation aktualisieren' : 'Annotation erstellen' }}
             </button>
         }
     </mat-dialog-actions>

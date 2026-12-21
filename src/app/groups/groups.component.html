@@ -1,8 +1,9 @@
 @if (labwork(); as lab) {
     <lwm-abstract-header
-        headerTitle="Gruppen für {{lab.label}}"
+        headerTitle="Gruppen für {{ lab.label }}"
         [actionTypes]="actionTypes()"
-        (performAction)="download()">
+        (performAction)="download()"
+    >
     </lwm-abstract-header>
     <lwm-card-list
         [cards]="groups()"
@@ -10,6 +11,7 @@
         [canEdit]="canEdit"
         [onEdit]="onEdit"
         [leftEntryLabel]="displayUser"
-        [rightEntryLabel]="displaySystemId">
+        [rightEntryLabel]="displaySystemId"
+    >
     </lwm-card-list>
 }

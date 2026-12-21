@@ -1,9 +1,12 @@
 @if (labwork.hasValue()) {
-    <lwm-abstract-header headerTitle="Anmeldungen für {{labwork.value().label}}"
+    <lwm-abstract-header
+        headerTitle="Anmeldungen für {{ labwork.value().label }}"
         [actionTypes]="actions()"
-        (performAction)="onAction($event.type)">
+        (performAction)="onAction($event.type)"
+    >
     </lwm-abstract-header>
-    <lwm-abstract-table [sort]="{active: 'lastModified', direction: 'asc'}"
+    <lwm-abstract-table
+        [sort]="{active: 'lastModified', direction: 'asc'}"
         [rows]="rows.values()"
         [tableContent]="tableContent"
         [columns]="columns"
@@ -11,6 +14,7 @@
         [canEdit]="canCreateOrUpdate()"
         [canDelete]="canCreateOrUpdate()"
         (editEmitter)="onEdit($event)"
-        (deleteEmitter)="onDelete($event)">
+        (deleteEmitter)="onDelete($event)"
+    >
     </lwm-abstract-table>
 }

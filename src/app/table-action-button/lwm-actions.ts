@@ -18,6 +18,6 @@ export const actions = {
     fire: {color: 'warn', iconName: 'local_fire_department', tooltipName: 'Sofort durchgefallen'},
     honor: {color: 'accent', iconName: 'emoji_events', tooltipName: 'Sofort bestanden'},
     chart: {color: 'accent', iconName: 'show_chart', tooltipName: 'Statistik'}
-} as const satisfies Record<string, {color: LWMColor, iconName: string, tooltipName: string}>
+} as const satisfies Record<string, {color: LWMColor; iconName: string; tooltipName: string}>
 
 export type LWMActionType = keyof typeof actions

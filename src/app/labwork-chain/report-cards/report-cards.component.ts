@@ -26,14 +26,19 @@ export class ReportCardsComponent {
 
     create() {
         const {course, id} = this.labwork()
-        this.reportCardService.create(course.id, id).pipe(this.loadingService.withSpinning()).subscribe(count => {
-            if (!this.destroyRef.destroyed) this.created.emit(count)
-        })
+        this.reportCardService
+            .create(course.id, id)
+            .pipe(this.loadingService.withSpinning())
+            .subscribe(count => {
+                if (!this.destroyRef.destroyed) this.created.emit(count)
+            })
     }
 
     publish() {
-        updateLabwork$(this.labworkService, this.labwork(), labwork => ({...labwork, published: true})).subscribe(labwork => {
-            if (!this.destroyRef.destroyed) this.labworkUpdate.emit(labwork)
-        })
+        updateLabwork$(this.labworkService, this.labwork(), labwork => ({...labwork, published: true})).subscribe(
+            labwork => {
+                if (!this.destroyRef.destroyed) this.labworkUpdate.emit(labwork)
+            }
+        )
     }
 }

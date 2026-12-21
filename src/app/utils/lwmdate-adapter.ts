@@ -7,7 +7,7 @@ import {Injectable} from '@angular/core'
 export const LWM_DATE_FORMATS = {
     display: {
         dateInput: 'localDate',
-        monthYearLabel: 'monthYearLabel',
+        monthYearLabel: 'monthYearLabel'
     }
 }
 
@@ -17,8 +17,7 @@ export type TimePattern = 'HH:mm:ss' | 'HH:mm'
 
 registerLocaleData(localDE, 'de')
 
-export const format = (date: Date, pattern: DateTimePattern | TimePattern): string =>
-    formatDate(date, pattern, 'de')
+export const format = (date: Date, pattern: DateTimePattern | TimePattern): string => formatDate(date, pattern, 'de')
 
 const twoDigits = (n: number) => String(n).padStart(2, '0')
 
@@ -29,10 +28,9 @@ export function formatTime(time: Time, pattern: TimePattern = 'HH:mm:ss'): strin
 
 @Injectable()
 export class LWMDateAdapter extends NativeDateAdapter {
-
     static defaultProviders = () => [
         {provide: DateAdapter, useClass: LWMDateAdapter},
-        {provide: MAT_DATE_FORMATS, useValue: LWM_DATE_FORMATS},
+        {provide: MAT_DATE_FORMATS, useValue: LWM_DATE_FORMATS}
     ]
 
     getFirstDayOfWeek = (): number => 1

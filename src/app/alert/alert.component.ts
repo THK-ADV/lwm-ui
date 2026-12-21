@@ -24,6 +24,5 @@ export class AlertComponent {
         alerts.pipe(debounceTime(3000), takeUntilDestroyed()).subscribe(a => this.close(a))
     }
 
-    close = (alert: Alert) =>
-        this.alerts.update(xs => xs.filter(x => x !== alert))
+    close = (alert: Alert) => this.alerts.update(xs => xs.filter(x => x !== alert))
 }
