@@ -20,10 +20,11 @@ export const provideLwmKeycloak = (): EnvironmentProviders =>
         config: {
             url: environment.keycloak.authUrl,
             realm: environment.keycloak.realm,
-            clientId: environment.keycloak.clientID
+            clientId: environment.production ? 'lwm-frontend-prod' : 'lwm-frontend-dev'
         },
         initOptions: {
             onLoad: 'login-required',
+            pkceMethod: 'S256',
             checkLoginIframe: false
         },
         providers: [{provide: INCLUDE_BEARER_TOKEN_INTERCEPTOR_CONFIG, useValue: [backendCondition]}]

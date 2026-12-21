@@ -26,14 +26,16 @@ The check build goes to `dist/check` and is unsuitable for deployment.
 ## Environment for development and deployment
 
 For `pnpm dev`, copy `src/environments/default.ts` to `src/environments/environment.ts`, set `production: false`
-and supply the backend URL and public Keycloak configuration. For `pnpm prod`, supply
+and supply the backend URL (e.g. `http://localhost:9000`) and public Keycloak configuration. For `pnpm prod`, supply
 `src/environments/environment.prod.ts` as described below. Both local files are ignored by Git.
 
 ## Production with Docker Compose
 
 The Docker build only needs `lwm-ui/src/environments/environment.prod.ts`. Set `production: true`,
 use `backend_url_prefix: '/api'` for the supplied HTTPS proxy and provide the public Keycloak
-settings `authUrl`, `realm` and `clientID`. Omit `clientSecret`. Angular bundles these values into
+settings `authUrl` and `realm`. Set `realm` to `LWM`, which brokers the CampusID login.
+Use the same Keycloak URL as the backend. Development uses `lwm-frontend-dev` and production uses
+`lwm-frontend-prod`, both with PKCE S256. Omit `clientSecret`. Angular bundles these values into
 JavaScript visible to every browser. Rebuild the image after changing this file.
 
 Run these commands in the directory containing the existing stack's `docker-compose.yaml`.
