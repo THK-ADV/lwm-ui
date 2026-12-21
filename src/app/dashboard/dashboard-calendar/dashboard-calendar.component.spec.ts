@@ -55,7 +55,7 @@ it('shows report cards and appointments with titles for the selected view', asyn
     expect(events().map(event => [event.title, event.extendedProps?.path])).toEqual([
         ['#2 AP in R1 (Grp. G)', 'reportCards/labworks/lab/students/student'],
         ['#2 AP in R1', 'reportCards/labworks/lab/students/student'],
-        ['BS in R2 (Grp. C)', 'courses/b/scheduleEntries/entry']
+        ['BS in R2 (Grp. C)', '/e/courses/b/scheduleEntries/entry']
     ])
     expect(events()[0]).toMatchObject({start: new Date(2026, 9, 1, 8), end: new Date(2026, 9, 1, 9, 30)})
 

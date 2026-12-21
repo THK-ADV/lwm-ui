@@ -88,7 +88,7 @@ export class DashboardCalendarComponent {
                         entry,
                         schedule.course.id,
                         short ? schedule.course.abbreviation : scheduleTitle(view, schedule, entry),
-                        `courses/${schedule.course.id}/scheduleEntries/${entry.id}`
+                        `/e/courses/${schedule.course.id}/scheduleEntries/${entry.id}`
                     )
                 )
             )

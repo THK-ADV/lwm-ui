@@ -82,7 +82,9 @@ export class LabworksComponent {
     })
 
     readonly hasPermission = computed(() => this.user.canManageCourse(this.courseId()))
-    readonly labworkActions = computed(() => {
+    readonly canViewLabwork = computed(() => this.user.canViewLabwork(this.courseId()))
+    readonly labworkActions = computed<LWMActionType[]>(() => {
+        if (!this.canViewLabwork()) return ['chart']
         const actions: LWMActionType[] = [
             'chain',
             'applications',

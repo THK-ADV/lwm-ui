@@ -1,6 +1,6 @@
 import {inject} from '@angular/core'
 import {CanActivateFn, Router} from '@angular/router'
-import {KeycloakTokenService} from '../services/keycloak-token.service'
+import {UserContext} from '../security/user-context'
 
 export const studentStatusGuard: CanActivateFn = () =>
-    inject(KeycloakTokenService).hasUserStatus('student') || inject(Router).createUrlTree(['/'])
+    !inject(UserContext).employeeDashboard() || inject(Router).createUrlTree(['/e'])
