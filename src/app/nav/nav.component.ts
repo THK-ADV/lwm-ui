@@ -64,7 +64,7 @@ export class NavComponent {
         return [...courses.values()].sort(
             (a, b) =>
                 a.course.abbreviation.localeCompare(b.course.abbreviation) ||
-                (a.course.lecturer?.lastname ?? '').localeCompare(b.course.lecturer?.lastname ?? '')
+                (a.course.lecturerLastname ?? '').localeCompare(b.course.lecturerLastname ?? '')
         )
     })
     readonly isAdmin = computed(() => isAdmin(this.authorities()))

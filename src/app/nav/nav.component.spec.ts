@@ -74,11 +74,11 @@ it('tells modules with the same abbreviation apart by their lecturer', () => {
     TestBed.configureTestingModule({providers: [provideRouter([]), {provide: Keycloak, useValue: {}}]})
     const fixture = TestBed.createComponent(NavComponent)
     const user = {id: 'u', campusId: 'cid', firstname: 'Grace', lastname: 'Hopper'}
-    const module = (id: string, lastname: string) => ({
+    const module = (id: string, lecturerLastname: string) => ({
         id,
         user,
         role: {label: 'Modulmitarbeiter'},
-        course: {id, abbreviation: 'MA1', lecturer: {lastname}}
+        course: {id, abbreviation: 'MA1', lecturerLastname}
     })
     fixture.componentRef.setInput('authorities', [module('b', 'Turing'), module('a', 'Lovelace')])
     fixture.detectChanges()
