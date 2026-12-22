@@ -61,7 +61,11 @@ export class NavComponent {
     readonly user = computed<User>(() => this.authorities()[0].user)
     readonly moduleAuthorities = computed(() => {
         const courses = firstByKey(this.authorities().filter(isModuleAuthority), grant => grant.course.id)
-        return [...courses.values()].sort((a, b) => a.course.abbreviation.localeCompare(b.course.abbreviation))
+        return [...courses.values()].sort(
+            (a, b) =>
+                a.course.abbreviation.localeCompare(b.course.abbreviation) ||
+                (a.course.lecturerLastname ?? '').localeCompare(b.course.lecturerLastname ?? '')
+        )
     })
     readonly isAdmin = computed(() => isAdmin(this.authorities()))
     readonly initials = computed(() => getInitials(this.user()))
