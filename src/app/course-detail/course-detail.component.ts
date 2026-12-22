@@ -9,6 +9,7 @@ import {CourseAuthorityUpdateDialogComponent} from '../course-authority-dialog/c
 import {courseForm} from '../course/course-form'
 import {openCrudDialog} from '../abstract-crud/crud-form'
 import {MatButton} from '@angular/material/button'
+import {UserContext} from '../security/user-context'
 
 @Component({
     selector: 'lwm-course-detail',
@@ -18,7 +19,7 @@ import {MatButton} from '@angular/material/button'
 })
 export class CourseDetailComponent {
     private readonly dialog = inject(MatDialog)
-    private readonly form = courseForm(inject(CourseService), inject(UserService))
+    private readonly form = courseForm(inject(CourseService), inject(UserService), inject(UserContext))
     private readonly destroyRef = inject(DestroyRef)
 
     readonly course = input.required<Readonly<CourseAtom>>()

@@ -2,6 +2,7 @@ import {computed, inject, Injectable, signal} from '@angular/core'
 import {CanActivateFn, ResolveFn, Router} from '@angular/router'
 import {catchError, defaultIfEmpty, EMPTY, filter, map, of, tap, throwError} from 'rxjs'
 import {AuthorityAtom} from '../models/authority.model'
+import {CourseAtom} from '../models/course.model'
 import {AuthorityService} from '../services/authority.service'
 import Keycloak from 'keycloak-js'
 import {campusIdFromToken} from '../models/user.model'
@@ -82,6 +83,14 @@ export class UserContext {
                 if (!roles.length && !this.failure()) this.failure.set('denied')
             }),
             filter(roles => roles.length > 0)
+        )
+    }
+
+    // Mirrors the backend: a new lecturer takes over only the previous lecturer's CourseManager grant.
+    lecturerChanged(previousLecturer: string, course: CourseAtom) {
+        if (previousLecturer === course.lecturer.id || previousLecturer !== this.currentUser()?.id) return
+        this.roles.update(roles =>
+            roles.filter(a => a.course?.id !== course.id || a.role.label !== UserRole.courseManager)
         )
     }
 
