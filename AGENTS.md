@@ -19,7 +19,7 @@
 
 ## Verification
 
-- Use the pinned pnpm version and `pnpm install --frozen-lockfile`. Run `pnpm check` before handoff. See [README](README.md) for local and deployment configuration.
+- Use the pinned pnpm version and `pnpm install --frozen-lockfile`. Run `pnpm check` before handoff. See [README](README.md) for local configuration.
 - Iterate with `pnpm test --watch=false --include 'src/app/models/time.model.spec.ts'` or another relevant spec. Run `pnpm format` for changed files or `pnpm exec prettier --write <paths>` for selected files.
 - Demonstrate every behavior change. Extend a focused Vitest test for realistic regressions, especially permissions, forms, dates and request counts. For visible changes, exercise the affected flow in a real browser and inspect the rendered result.
 - Check request counts, repeated work and the initial bundle size when changing data loading or dependencies.
