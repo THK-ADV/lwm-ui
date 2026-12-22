@@ -23,6 +23,7 @@ it('keeps moved students assigned and makes removed students available without r
     ]
     const move = vi.fn(() => of({reportCardEntries: 3}))
     const reportSuccess = vi.fn()
+    const open = vi.fn(() => ({afterClosed: () => of(ConfirmationResult.ok)}))
     const canManage = signal(false)
     const load = vi.fn(() => of([alice, bob]))
     const paramMap = of(convertToParamMap({cid: 'course', lid: 'lab', gid: 'one'}))
@@ -39,7 +40,7 @@ it('keeps moved students assigned and makes removed students available without r
             {provide: GroupService, useValue: {getAll: () => of(groups)}},
             {provide: UserService, useValue: {getAllRestricted: () => defer(load)}},
             {provide: AlertService, useValue: {reportSuccess}},
-            {provide: MatDialog, useValue: {open: () => ({afterClosed: () => of(ConfirmationResult.ok)})}},
+            {provide: MatDialog, useValue: {open}},
             {
                 provide: LwmService,
                 useValue: {
@@ -79,6 +80,9 @@ it('keeps moved students assigned and makes removed students available without r
     expect(editor.otherGroups()[0].members).toEqual([alice])
     expect(editor.group()?.members).toEqual([bob])
     editor.delete(editor.group()!, bob)
+    expect(open).toHaveBeenLastCalledWith(expect.anything(), {
+        data: expect.objectContaining({body: {kind: 'text', value: expect.stringContaining('Notenheft')}})
+    })
     await fixture.whenStable()
     expect(options()).toEqual([bob])
     expect(load).toHaveBeenCalledOnce()

@@ -56,9 +56,6 @@ export class ReportCardEntryService {
     count = (courseId: string, labworkId: string): Observable<number> =>
         this.http.get(makePath(`${this.path}/count`, courseId, labworkId))
 
-    delete = (courseId: string, labworkId: string): Observable<unknown> =>
-        this.http.delete(makePath(this.path, courseId, labworkId))
-
     /** Returns the number of students who got a report card. */
     create = (courseId: string, labworkId: string): Observable<number> =>
         this.http.create(makePath(this.path, courseId, labworkId), {})

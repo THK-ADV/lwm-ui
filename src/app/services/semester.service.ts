@@ -16,8 +16,6 @@ export class SemesterService {
     create = (protocol: SemesterProtocol): Observable<Semester> =>
         this.http.create<SemesterProtocol, SemesterJSON>(this.path, protocol).pipe(map(mapSemesterJSON))
 
-    delete = (id: string): Observable<Semester> => this.http.deleteById(this.path, id)
-
     getAll = (): Observable<Semester[]> =>
         this.http.getAll<SemesterJSON>(this.path).pipe(map(rows => rows.map(mapSemesterJSON)))
 

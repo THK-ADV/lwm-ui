@@ -99,8 +99,8 @@ export class ScheduleEntryService {
             .create<SchedulePlan, LabworkScheduleEntryJSON[]>(this.path(courseId), plan)
             .pipe(map(rows => rows.map(mapTimeRange)))
 
-    delete = (courseId: string, labworkId: string): Observable<unknown> =>
-        this.http.delete(this.path(courseId, labworkId))
+    delete = (courseId: string, labworkId: string, includeReportCards: boolean): Observable<{deleted: number}> =>
+        this.http.delete(`${this.path(courseId, labworkId)}?includeReportCards=${includeReportCards}`)
 
     private groupStrategy = (strategy: GroupStrategy): ParamFilter[] => {
         switch (strategy.kind) {
