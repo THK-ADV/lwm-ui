@@ -1,6 +1,6 @@
 import {dialogForm, numberField, textField} from '../shared-dialogs/forms/form.input'
 import {Component, inject} from '@angular/core'
-import {AbstractCrudComponent, Deletable} from '../abstract-crud/abstract-crud.component'
+import {AbstractCrudComponent} from '../abstract-crud/abstract-crud.component'
 import {CrudForm} from '../abstract-crud/crud-form'
 import {Room, RoomProtocol} from '../models/room.model'
 import {RoomService} from '../services/room.service'
@@ -16,13 +16,18 @@ export class RoomComponent {
 
     readonly rooms$ = this.service.getAll()
     readonly form: CrudForm<RoomProtocol, Room> = {
-        dialog: (mode, room) => dialogForm(mode, 'Raum', {
-            label: textField('Bezeichnung', room?.label, !!room),
-            description: textField('Beschreibung', room?.description),
-            capacity: numberField('Kapazität', room?.capacity)
-        }, values => values),
+        dialog: (mode, room) =>
+            dialogForm(
+                mode,
+                'Raum',
+                {
+                    label: textField('Bezeichnung', room?.label, !!room),
+                    description: textField('Beschreibung', room?.description),
+                    capacity: numberField('Kapazität', room?.capacity)
+                },
+                values => values
+            ),
         create: this.service.create,
         update: this.service.update
     }
-    readonly deletable: Deletable<Room> = {titleForDialog: room => room.label, delete: this.service.delete}
 }

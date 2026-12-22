@@ -177,10 +177,8 @@ export class LabworkChainComponent implements OnInit {
 
     deleteScheduleEntries = () => {
         this.scheduleEntries.set([])
-        if (this.hasReportCardEntries()) {
-            this.reportCards.set(0)
-            this.labwork.update(labwork => labwork && {...labwork, published: false})
-        }
+        this.reportCards.set(0)
+        this.labwork.update(labwork => labwork && {...labwork, published: false})
         this.jumpToGroups()
     }
 

@@ -182,7 +182,11 @@ export class GroupEditComponent {
 
         const result$ = openDialog(
             ConfirmDialogComponent.instance(this.dialog, {
-                title: `${formatUser(member)} aus der Gruppe dauerhaft entfernen?`
+                title: `${formatUser(member)} aus der Gruppe entfernen?`,
+                body: {
+                    kind: 'text',
+                    value: 'Die Anmeldung und das Notenheft für dieses Praktikum werden mit allen Bewertungen, Kommentaren und Verschiebungen dauerhaft gelöscht.'
+                }
             }),
             res => (res === ConfirmationResult.ok ? delete$() : EMPTY)
         )

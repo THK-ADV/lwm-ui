@@ -13,8 +13,6 @@ export class RoomService {
 
     getAll = (): Observable<Room[]> => this.http.getAll(this.path)
 
-    delete = (id: string): Observable<Room> => this.http.deleteById(this.path, id)
-
     create = (room: RoomProtocol): Observable<Room> => this.http.create(this.path, room)
 
     update = (room: RoomProtocol, id: string): Observable<Room> => this.http.putById(this.path, id, room)
