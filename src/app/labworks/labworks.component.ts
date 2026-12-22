@@ -5,6 +5,7 @@ import {rxResource, takeUntilDestroyed, toSignal} from '@angular/core/rxjs-inter
 import {ActivatedRoute, Router} from '@angular/router'
 import {groupBy} from '../utils/group-by'
 import {CourseService} from '../services/course.service'
+import {CourseAtom} from '../models/course.model'
 import {SemesterService} from '../services/semester.service'
 import {Semester} from '../models/semester.model'
 import {MatDialog} from '@angular/material/dialog'
@@ -89,6 +90,14 @@ export class LabworksComponent {
         if (this.hasPermission()) actions.push('edit')
         return actions
     })
+
+    onCourseUpdate(course: CourseAtom) {
+        this.course.set(course)
+        // A previous lecturer may have lost the last grant for this course. The guards redirect the same way.
+        if (this.user.canAccessCourse(course.id)) return
+        this.alertService.reportSuccess(`Modul „${course.label}“ gespeichert. Sie haben keinen Zugriff mehr darauf.`)
+        void this.router.navigate(['/'])
+    }
 
     onAction = (action: LWMActionType, labwork: LabworkWithApplications) => {
         switch (action) {

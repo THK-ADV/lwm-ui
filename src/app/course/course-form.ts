@@ -5,8 +5,14 @@ import {User} from '../models/user.model'
 import {CourseProtocol, CourseService} from '../services/course.service'
 import {UserService} from '../services/user.service'
 import {fullUserName} from '../utils/component.utils'
+import {UserContext} from '../security/user-context'
+import {tap} from 'rxjs'
 
-export function courseForm(courses: CourseService, users: UserService): CrudForm<CourseProtocol, CourseAtom> {
+export function courseForm(
+    courses: CourseService,
+    users: UserService,
+    user: UserContext
+): CrudForm<CourseProtocol, CourseAtom> {
     const teachingStaff = () => users.getAllWithFilter({status: ['employee', 'lecturer']})
 
     return {
@@ -27,6 +33,7 @@ export function courseForm(courses: CourseService, users: UserService): CrudForm
                 })
             ),
         create: courses.create,
-        update: courses.update
+        update: (protocol, id, previous) =>
+            courses.update(protocol, id).pipe(tap(course => user.lecturerChanged(previous.lecturer.id, course)))
     }
 }

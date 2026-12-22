@@ -2,7 +2,7 @@
     <lwm-course-detail
         [course]="course.value()"
         [hasPermission]="hasPermission()"
-        (courseUpdateEmitter)="course.set($event)"
+        (courseUpdateEmitter)="onCourseUpdate($event)"
     >
     </lwm-course-detail>
 

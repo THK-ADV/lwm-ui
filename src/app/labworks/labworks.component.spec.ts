@@ -4,10 +4,12 @@ import {TestBed} from '@angular/core/testing'
 import {MatExpansionPanel} from '@angular/material/expansion'
 import {By} from '@angular/platform-browser'
 import {ActivatedRoute, convertToParamMap, Router} from '@angular/router'
-import {of} from 'rxjs'
+import {NEVER, of} from 'rxjs'
 import {afterEach, expect, it, vi} from 'vitest'
 import {CourseService} from '../services/course.service'
 import {LabworkService} from '../services/labwork.service'
+import {AlertService} from '../services/alert.service'
+import {CourseAtom} from '../models/course.model'
 import {LabworkSemesterDirective} from './labwork-semester.directive'
 import {LabworksComponent} from './labworks.component'
 
@@ -66,4 +68,31 @@ it.each([
     expect(row.querySelector('button')).toBeNull()
     row.click()
     expect(navigate).toHaveBeenCalledOnce()
+})
+
+it('leaves the course after an update removed the last grant for it', async () => {
+    const access = signal(true)
+    TestBed.configureTestingModule({
+        providers: [
+            {
+                provide: UserContext,
+                useValue: {canManageCourse: () => false, canViewLabwork: () => false, canAccessCourse: access}
+            },
+            {provide: ActivatedRoute, useValue: {paramMap: of(convertToParamMap({cid: 'course'}))}},
+            {provide: CourseService, useValue: {get: () => NEVER}},
+            {provide: LabworkService, useValue: {getAll: () => NEVER}},
+            {provide: AlertService, useValue: {reportSuccess: vi.fn()}}
+        ]
+    })
+    const labworks = TestBed.createComponent(LabworksComponent).componentInstance
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true)
+    const course = {id: 'course', label: 'AD'} as CourseAtom
+
+    labworks.onCourseUpdate(course)
+    expect(labworks.course.value()).toBe(course)
+    expect(navigate).not.toHaveBeenCalled()
+    access.set(false)
+    labworks.onCourseUpdate(course)
+    expect(navigate).toHaveBeenCalledExactlyOnceWith(['/'])
+    expect(TestBed.inject(AlertService).reportSuccess).toHaveBeenCalledOnce()
 })

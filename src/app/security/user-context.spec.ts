@@ -137,3 +137,30 @@ it.each([0, 400, 500])('offers a new attempt after a technical login failure (%s
     expect(context.currentUser()?.id).toBe('1')
     expect(login).toHaveBeenCalledTimes(2)
 })
+
+it("drops only the previous lecturer's own CourseManager grant of the updated course", async () => {
+    const {context} = setup()
+    const [role] = await firstValueFrom(context.load(1))
+    const mine = {id: 'mine', abbreviation: 'M'}
+    const grant = (id: string, label: UserRole, course = mine) => ({...role, id, course, role: {label}})
+    const manager = grant('manager', UserRole.courseManager)
+    const employee = grant('employee-mine', UserRole.courseEmployee)
+    const other = grant('other', UserRole.courseManager, {id: 'other', abbreviation: 'O'})
+    ;[manager, employee, other].forEach(a => context.updateRole(a))
+    const course = (lecturer: string) =>
+        ({id: 'mine', lecturer: {id: lecturer}}) as Parameters<UserContext['lecturerChanged']>[1]
+
+    context.lecturerChanged('1', course('1'))
+    context.lecturerChanged('someone', course('2'))
+    expect(context.canManageCourse('mine')).toBe(true)
+
+    context.lecturerChanged('1', course('2'))
+    expect(context.authorities()).toEqual([role, employee, other])
+    expect(context.canManageCourse('mine')).toBe(false)
+    expect(context.canAccessCourse('mine')).toBe(true)
+
+    context.updateRole(manager)
+    context.updateRole({...role, id: 'admin', role: {label: UserRole.admin}})
+    context.lecturerChanged('1', course('2'))
+    expect(context.canManageCourse('mine')).toBe(true)
+})

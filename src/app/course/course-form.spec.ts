@@ -1,10 +1,11 @@
 import {FormGroup} from '@angular/forms'
-import {of} from 'rxjs'
+import {firstValueFrom, of} from 'rxjs'
 import {vi} from 'vitest'
 import {CourseAtom} from '../models/course.model'
 import {User} from '../models/user.model'
 import {CourseService} from '../services/course.service'
 import {UserService} from '../services/user.service'
+import {UserContext} from '../security/user-context'
 import {DialogMode} from '../shared-dialogs/dialog.mode'
 import {autocomplete} from '../shared-dialogs/forms/form.input'
 import {courseForm} from './course-form'
@@ -22,7 +23,7 @@ const course: CourseAtom = {
 
 it('keeps the label fixed but lets an update change the lecturer', () => {
     const getAllWithFilter = vi.fn(() => of([lecturer, successor]))
-    const form = courseForm({} as CourseService, {getAllWithFilter} as unknown as UserService)
+    const form = courseForm({} as CourseService, {getAllWithFilter} as unknown as UserService, {} as UserContext)
     const payload = form.dialog(DialogMode.edit, course)
     const controls = payload.formGroup.controls
     const field = payload.fields.find(f => f.attr === 'lecturer')!
@@ -52,6 +53,22 @@ it('keeps the label fixed but lets an update change the lecturer', () => {
         lecturer: 'new',
         semesterIndex: 3
     })
+})
+
+it('tells the user context which lecturer the update replaced', async () => {
+    const updated = {...course, lecturer: {...successor, email: 'bea@example.org'}}
+    const update = vi.fn(() => of(updated))
+    const lecturerChanged = vi.fn()
+    const form = courseForm(
+        {update} as unknown as CourseService,
+        {} as UserService,
+        {lecturerChanged} as unknown as UserContext
+    )
+    const protocol = {label: 'Algorithmen', description: 'AD', abbreviation: 'AD', lecturer: 'new', semesterIndex: 3}
+
+    expect(await firstValueFrom(form.update(protocol, course.id, course))).toBe(updated)
+    expect(update).toHaveBeenCalledExactlyOnceWith(protocol, 'course')
+    expect(lecturerChanged).toHaveBeenCalledExactlyOnceWith('old', updated)
 })
 
 it('still fixes other existing autocomplete values without loading options', () => {
