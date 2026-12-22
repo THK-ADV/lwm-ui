@@ -13,7 +13,7 @@ import {
 import {rxResource} from '@angular/core/rxjs-interop'
 import {applyEach, form, FormField, validateTree} from '@angular/forms/signals'
 import {MatButton} from '@angular/material/button'
-import {ErrorStateMatcher, MatOption} from '@angular/material/core'
+import {ErrorStateMatcher, MatOptgroup, MatOption} from '@angular/material/core'
 import {MatDialog} from '@angular/material/dialog'
 import {MatFormField} from '@angular/material/form-field'
 import {MatIcon} from '@angular/material/icon'
@@ -28,8 +28,12 @@ import {TableActionButtonComponent} from '../../table-action-button/table-action
 import {LabworkOption, LabworkSelectionComponent} from '../labwork-selection/labwork-selection.component'
 import {
     allEntries,
+    attendanceAt,
+    attendanceOptions,
+    attendanceText,
     availableTypes,
     changeEntries,
+    entriesFor,
     entriesText,
     entryOptions,
     inTotal,
@@ -62,6 +66,7 @@ interface DraftPreview {
         MatFormField,
         MatIcon,
         MatInput,
+        MatOptgroup,
         MatOption,
         MatSelect,
         MatSelectTrigger,
@@ -125,6 +130,9 @@ export class EvaluationRulesComponent {
         return new Map(this.labworks().map(({id, entries}) => [id, labworkProblem(rules, entries)] as const))
     })
 
+    /** Whether all selected labworks can have the rules. */
+    readonly suitable = computed(() => [...this.selected()].every(id => !this.problems().get(id)))
+
     // The draft does not contain what a number field cannot read.
     readonly unsaved = computed(
         () =>
@@ -134,13 +142,7 @@ export class EvaluationRulesComponent {
                 .some(({kind}) => kind === 'parse')
     )
     readonly saving = signal(false)
-    readonly canSave = computed(
-        () =>
-            this.unsaved() &&
-            this.rules().valid() &&
-            [...this.selected()].every(id => !this.problems().get(id)) &&
-            !this.saving()
-    )
+    readonly canSave = computed(() => this.unsaved() && this.rules().valid() && this.suitable() && !this.saving())
 
     // It includes labworks that are not selected, so that selecting them needs no other request.
     readonly preview = rxResource({
@@ -161,8 +163,9 @@ export class EvaluationRulesComponent {
         source: () => (this.preview.hasValue() ? this.preview.value() : undefined),
         computation: (current, previous) => current ?? previous?.value
     })
-    /** The latest numbers of the selected labworks together. */
+    /** The latest numbers of the selected labworks together, unless one of them is missing. */
     readonly total = computed(() => {
+        if (!this.suitable()) return undefined
         const previews = this.latestPreview()?.labworks.filter(({labwork}) => this.selected().has(labwork))
         return previews?.length ? inTotal(previews) : undefined
     })
@@ -182,7 +185,11 @@ export class EvaluationRulesComponent {
 
     readonly allEntries = allEntries
     readonly numberProblem = numberProblem
+    readonly attendanceAt = attendanceAt
+    readonly attendanceOptions = attendanceOptions
+    readonly attendanceText = attendanceText
     readonly changeEntries = changeEntries
+    readonly entriesFor = entriesFor
     readonly entriesText = entriesText
     readonly entryOptions = entryOptions
     readonly unitText = unitText
@@ -250,8 +257,10 @@ export class EvaluationRulesComponent {
                 catchError(() => EMPTY),
                 finalize(() => this.saving.set(false))
             )
-            .subscribe(() =>
+            .subscribe(() => {
                 this.saved.update(saved => new Map([...saved, ...labworks.map(id => [id, rules] as const)]))
-            )
+                // Labworks that were left out stay out, even if they already have the same rules.
+                this.selected.set(new Set(labworks))
+            })
     }
 }

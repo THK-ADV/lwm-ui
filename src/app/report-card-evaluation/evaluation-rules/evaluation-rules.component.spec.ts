@@ -68,12 +68,18 @@ async function setup(...semester: [LabworkRules, ...LabworkRules[]]) {
             field.dispatchEvent(new Event('input'))
             await pause()
         },
-        toggle: async (appointment: string) => {
-            if (!document.querySelector('mat-option')) host.querySelector<HTMLElement>('[aria-label=Termine]')!.click()
+        toggle: async (option: string, field = 'Termine') => {
+            const options = () => [...document.querySelectorAll<HTMLElement>('mat-option')]
+            if (!options().length) host.querySelector<HTMLElement>(`[aria-label=${field}]`)!.click()
             await pause()
-            const options = [...document.querySelectorAll<HTMLElement>('mat-option')]
-            options.find(option => option.textContent.includes(appointment))!.click()
+            options()
+                .find(({textContent}) => textContent.includes(option))!
+                .click()
             await pause()
+        },
+        closeOptions: async () => {
+            document.querySelector<HTMLElement>('.cdk-overlay-backdrop')!.click()
+            await pause(300)
         },
         selected: () =>
             checkboxes()
@@ -155,6 +161,36 @@ it('replaces all appointments with single ones and the other way round', async (
     await toggle('Alle Termine')
     await pause(300)
     expect(await preview()).toEqual({labworks, rules: [{entryType: 'Testat', min: 1}]})
+})
+
+it('counts the attendance at an appointment without a certificate as one', async () => {
+    const {http, pause, text, enter, toggle, closeOptions, click, preview} = await setup(
+        labwork('l', [{entryType: 'Testat', min: 1}])
+    )
+    await enter(0, '3')
+    expect(text()).toContain('Aus allen Terminen gibt es höchstens 2 Testate.')
+    expect(text()).toContain('lassen sich auch Anwesenheiten auswählen')
+    await toggle('Termin 1')
+    expect(text()).toContain('Dabei zählt die Anwesenheit an Termin 1 (Einführung) als Testat.')
+    await pause(300)
+    const rules = [{entryType: 'Testat', min: 3, attendanceEntries: [0]}]
+    expect(await preview({met: [7]})).toEqual({labworks, rules})
+    expect(text()).toContain('7 von 10 erfüllen das')
+    await toggle('Termin 2')
+    await toggle('Termin 3')
+    await click('Speichern')
+    const saved = http.expectOne({method: 'PUT', url})
+    expect(saved.request.body).toEqual({labworks, rules: [{...rules[0], entries: [1, 2]}]})
+    saved.flush({labworks: 1})
+    await closeOptions()
+    await preview()
+
+    await enter(0, '2')
+    await toggle('Anwesenheiten', 'Abnahmeart')
+    expect(text()).not.toContain('Anwesenheiten auswählen')
+    expect(text()).not.toContain('Dabei zählt')
+    await pause(300)
+    expect(await preview()).toEqual({labworks, rules: [{entryType: 'Anwesenheitspflichtig', min: 2, entries: [1, 2]}]})
 })
 
 it('keeps changes made while saving and after a failure', async () => {
@@ -298,6 +334,26 @@ it('replaces other rules only in labworks that are selected', async () => {
     expect(text()).not.toContain('Eigene Regeln')
 })
 
+it('leaves out deselected labworks after saving, even if they have the same rules', async () => {
+    const rules: EvaluationRule[] = [{entryType: 'Testat', min: 1}]
+    const semester = [labwork('m', rules), labwork('n', [{entryType: 'Testat', min: 2}])]
+    const {http, pause, click, enter, selected, select} = await setup(labwork('l', rules), ...semester)
+    await select('m')
+    await select('n')
+    await click('Für 2 Praktika speichern')
+    const saved = http.expectOne({method: 'PUT', url})
+    expect(saved.request.body).toEqual({labworks: ['l', 'n'], rules})
+    saved.flush({labworks: 2})
+    await pause()
+    expect(selected()).toEqual(['l', 'n'])
+    await enter(0, '2')
+    await click('Für 2 Praktika speichern')
+    expect(http.expectOne({method: 'PUT', url}).request.body).toEqual({
+        labworks: ['l', 'n'],
+        rules: [{entryType: 'Testat', min: 2}]
+    })
+})
+
 it('does not save rules that nobody can meet in one of the selected labworks', async () => {
     const shorter = labwork('m', [], appointments.slice(0, 2))
     const {http, pause, text, click, enter, select, saveable, preview} = await setup(labwork('l'), shorter)
@@ -307,8 +363,12 @@ it('does not save rules that nobody can meet in one of the selected labworks', a
     expect(saveable()).toBe(false)
     await pause(300)
     const rules = [{entryType: 'Testat', min: 2}]
-    expect(await preview()).toEqual({labworks, rules})
+    expect(await preview({passed: 6, met: [6]})).toEqual({labworks, rules})
+    // A sum without one of the selected labworks would look complete.
+    expect(text()).toContain('Die Vorschau erscheint, sobald die Regeln zu allen ausgewählten Praktika passen.')
+    expect(text()).not.toMatch(/6 von 10 (erfüllen|Studierenden)/)
     await select('m')
+    expect(text()).toContain('6 von 10 Studierenden mit Notenheft bestehen.')
     expect(saveable()).toBe(true)
     await click('Speichern')
     expect(http.expectOne({method: 'PUT', url}).request.body).toEqual({labworks, rules})

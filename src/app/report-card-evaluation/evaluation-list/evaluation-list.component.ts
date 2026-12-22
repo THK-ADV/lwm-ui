@@ -202,7 +202,15 @@ export class EvaluationListComponent {
                                     `${evaluated} ausgewertet: ${passed} von ${passed + failed} bestanden.`
                                 )
                             ),
-                            switchMap(() => this.service.getAll(course.id, id))
+                            switchMap(() =>
+                                this.service.getAll(course.id, id).pipe(
+                                    // Without the new results, the resource must not go on showing the old ones.
+                                    catchError(() => {
+                                        this.results.reload()
+                                        return EMPTY
+                                    })
+                                )
+                            )
                         )
                     )
                 }

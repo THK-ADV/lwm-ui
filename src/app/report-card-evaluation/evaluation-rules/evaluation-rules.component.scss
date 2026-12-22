@@ -39,10 +39,15 @@
     color: $muted-text;
 }
 
+.attendance {
+    color: $muted-text;
+}
+
 .problem {
     color: $th-red;
 }
 
+.rule > .attendance,
 .rule > .problem {
     flex-basis: 100%;
     margin: 0;

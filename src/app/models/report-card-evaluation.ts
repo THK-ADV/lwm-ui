@@ -7,6 +7,8 @@ export interface EvaluationRule {
     min: number
     /** The appointments that count by their `index`. Without it, all of them count. */
     entries?: number[]
+    /** Appointments without a `Testat` whose attendance counts as one. Only for the type `Testat`. */
+    attendanceEntries?: number[]
 }
 
 /** An appointment of the report cards. */

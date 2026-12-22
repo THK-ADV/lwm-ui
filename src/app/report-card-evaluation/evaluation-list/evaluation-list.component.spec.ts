@@ -135,6 +135,27 @@ it.each([
     expect(counts()).toEqual(['Bestanden: 1', 'Nicht bestanden: 0', 'Noch kein Ergebnis: 0'])
 })
 
+it('does not go on showing the former results if the new ones are not available', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const rules: EvaluationRule[] = [{entryType: 'Testat', min: 1}]
+    const {initial, http, stable, click, counts, text} = await setup({
+        decision: {labworks: ['l'], rules, overwrite: false}
+    })
+    initial.flush([result('anna', null)])
+    await stable()
+    await click('Auswerten')
+    http.expectOne({method: 'POST'}).flush({passed: 1, failed: 0})
+    for (let attempt = 0; attempt < 2; attempt++) {
+        http.expectOne({method: 'GET', url}).flush({}, {status: 503, statusText: 'Service Unavailable'})
+        await stable()
+    }
+    expect(text()).not.toContain('Noch kein Ergebnis')
+    await click('Ergebnisse erneut laden')
+    http.expectOne({method: 'GET', url}).flush([result('anna', true)])
+    await stable()
+    expect(counts()).toEqual(['Bestanden: 1', 'Nicht bestanden: 0', 'Noch kein Ergebnis: 0'])
+})
+
 it('leads to the rules instead of evaluating without any', async () => {
     const {list, http, click, initial} = await setup({decision: 'editRules'})
     initial.flush(results)

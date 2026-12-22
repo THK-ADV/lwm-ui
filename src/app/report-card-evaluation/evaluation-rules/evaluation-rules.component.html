@@ -11,6 +11,8 @@
             @for (rule of rules; track rule) {
                 @let draft = rule().value();
                 @let problemId = 'rule-problem-' + $index;
+                @let attendances = attendanceOptions(draft, appointments());
+                @let attendanceId = 'rule-attendance-' + $index;
                 <div class="rule" role="group" [attr.aria-label]="'Regel ' + ($index + 1)">
                     <span class="start">{{ $first ? 'Mindestens' : 'und mindestens' }}</span>
                     <mat-form-field class="number" subscriptSizing="dynamic">
@@ -24,7 +26,12 @@
                         />
                     </mat-form-field>
                     <mat-form-field class="type" subscriptSizing="dynamic">
-                        <mat-select aria-label="Abnahmeart" [aria-describedby]="problemId" [formField]="rule.entryType">
+                        <mat-select
+                            aria-label="Abnahmeart"
+                            [aria-describedby]="problemId"
+                            [formField]="rule.entryType"
+                            (selectionChange)="rule.entries().value.set(entriesFor($event.value, draft.entries))"
+                        >
                             @for (type of types(); track type) {
                                 <mat-option [value]="type">{{ unitText(type, draft.min) }}</mat-option>
                             }
@@ -40,7 +47,7 @@
                         <mat-select
                             multiple
                             aria-label="Termine"
-                            [aria-describedby]="problemId"
+                            [aria-describedby]="attendanceId + ' ' + problemId"
                             [formField]="rule.entries"
                             (selectionChange)="rule.entries().value.set(changeEntries(draft.entries, $event.value))"
                         >
@@ -49,10 +56,22 @@
                             @for (option of entryOptions(draft, appointments()); track option.index) {
                                 <mat-option [value]="option.index">
                                     {{ option.text }}
-                                    @if (option.missing) {
+                                    @if (option.unsuitable) {
                                         <span class="problem">nicht vorgesehen</span>
                                     }
                                 </mat-option>
+                            }
+                            @if (attendances.length) {
+                                <mat-optgroup label="Anwesenheit zählt als Testat">
+                                    @for (option of attendances; track option.index) {
+                                        <mat-option [value]="attendanceAt(option.index)">
+                                            {{ option.text }}
+                                            @if (option.unsuitable) {
+                                                <span class="problem">nicht möglich</span>
+                                            }
+                                        </mat-option>
+                                    }
+                                </mat-optgroup>
                             }
                         </mat-select>
                     </mat-form-field>
@@ -66,6 +85,13 @@
                         [actions]="['delete']"
                         (performAction)="remove($index); addButton.focus()"
                     />
+                    <p class="attendance" [id]="attendanceId">
+                        @if (attendanceText(draft.entries, appointments()); as attendance) {
+                            Dabei zählt {{ attendance }} als Testat.
+                        } @else if (attendances.length) {
+                            Bei den Terminen lassen sich auch Anwesenheiten auswählen, die als Testat zählen.
+                        }
+                    </p>
                     <p class="problem" role="alert" [id]="problemId">
                         @if (rule().invalid()) {
                             {{ rule().errorSummary()[0].message ?? numberProblem }}
@@ -98,6 +124,8 @@
                 <p class="total" role="status">
                     @if (rules().invalid()) {
                         Die Vorschau erscheint, sobald alle Regeln erfüllbar sind.
+                    } @else if (!suitable()) {
+                        Die Vorschau erscheint, sobald die Regeln zu allen ausgewählten Praktika passen.
                     } @else if (preview.error()) {
                         Die Vorschau konnte nicht berechnet werden.
                         <button mat-button (click)="preview.reload()">Erneut versuchen</button>

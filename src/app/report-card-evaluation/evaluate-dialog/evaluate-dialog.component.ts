@@ -18,7 +18,13 @@ import {EvaluationPreview, EvaluationRule, LabworkRules} from '../../models/repo
 import {EvaluationRulesService} from '../../services/evaluation-rules.service'
 import {formatUser} from '../../utils/component.utils'
 import {sum} from '../../utils/functions'
-import {labworkProblem, ruleText, sameRules, toDraft} from '../evaluation-rules/evaluation-rules-view-model'
+import {
+    labworkProblem,
+    renamedEntries,
+    ruleText,
+    sameRules,
+    toDraft
+} from '../evaluation-rules/evaluation-rules-view-model'
 import {LabworkSelectionComponent} from '../labwork-selection/labwork-selection.component'
 
 /** The rules are those that were shown, in case someone changes them in the meantime. */
@@ -104,7 +110,12 @@ export class EvaluateDialogComponent {
 
         const labworks = semester
             .filter(labwork => labwork.entries.length && sameRules(labwork.rules, rules))
-            .map(({id, label, entries}) => ({id, label, problem: labworkProblem(drafts, entries)}))
+            .map(({id, label, entries: there}) => ({
+                id,
+                label,
+                problem: labworkProblem(drafts, there),
+                hints: renamedEntries(drafts, there, entries)
+            }))
         const fitting = labworks.filter(({problem}) => !problem).map(({id}) => id)
         return this.service.preview(this.labwork.course.id, fitting, rules).pipe(
             map(previews => ({

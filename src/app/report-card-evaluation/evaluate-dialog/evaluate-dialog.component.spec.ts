@@ -145,6 +145,23 @@ it('evaluates labworks with the same rules together unless they are deselected',
     http.verify()
 })
 
+it('points out appointments with another name', async () => {
+    const attended: EvaluationRule[] = [{entryType: 'Testat', min: 1, attendanceEntries: [1]}]
+    const entries = (label: string): EvaluationEntry[] => [
+        ...appointments,
+        {index: 1, label, types: ['Anwesenheitspflichtig']}
+    ]
+    const {http, stable, text} = setup()
+    http.expectOne(rulesUrl).flush([
+        labwork('l', attended, entries('Pre-Test')),
+        labwork('m', attended, entries('Post-Test'))
+    ])
+    http.expectOne(previewUrl).flush([preview('l'), preview('m')])
+    await stable()
+    expect(text()).toContain('wobei die Anwesenheit an Termin 2 (Pre-Test) als Testat zählt')
+    expect(text()).toContain('Termin 2 heißt dort „Post-Test“ und hier „Pre-Test“.')
+})
+
 it.each<[string, LabworkRules]>([
     ['noch keine Bestehensregeln', labwork('l', [])],
     [

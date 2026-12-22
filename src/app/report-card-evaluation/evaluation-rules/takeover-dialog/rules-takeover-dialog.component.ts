@@ -77,7 +77,7 @@ export class RulesTakeoverDialogComponent {
                 text: ruleText(rule, entries),
                 problem: ruleProblem(toDraft(rule), appointments)?.message
             })),
-            renamed: renamedEntries(rules, entries, appointments)
+            renamed: renamedEntries(rules.map(toDraft), entries, appointments)
         }
     })
 
