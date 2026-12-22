@@ -23,39 +23,21 @@ The check build goes to `dist/check` and is unsuitable for deployment.
   Without that remote ref, the local comparison starts at `HEAD`. Set `FORMAT_BASE` to an explicit Git revision to override it.
 - See [AGENTS.md](AGENTS.md) for change, verification and review expectations.
 
-## Environment for development and deployment
+## Local environment
 
 For `pnpm dev`, copy `src/environments/default.ts` to `src/environments/environment.ts`, set `production: false`
-and supply the backend URL (e.g. `http://localhost:9000`) and public Keycloak configuration. For `pnpm prod`, supply
-`src/environments/environment.prod.ts` as described below. Both local files are ignored by Git.
+and supply the backend URL (e.g. `http://localhost:9000`) and the public Keycloak settings: the same `authUrl` as the
+backend and `LWM` as `realm`, which brokers the CampusID login. Development uses the Keycloak client `lwm-frontend-dev`
+with PKCE S256. `pnpm prod` reads `src/environments/environment.prod.ts` instead. Git ignores both files.
+Angular bundles their values into JavaScript visible to every browser, so omit `clientSecret`.
 
-## Production with Docker Compose
+## Login and permissions
 
-The Docker build only needs `lwm-ui/src/environments/environment.prod.ts`. Set `production: true`,
-use `backend_url_prefix: '/api'` for the supplied HTTPS proxy and provide the public Keycloak
-settings `authUrl` and `realm`. Set `realm` to `LWM`, which brokers the CampusID login.
-Use the same Keycloak URL as the backend. Development uses `lwm-frontend-dev` and production uses
-`lwm-frontend-prod`, both with PKCE S256. Omit `clientSecret`. Angular bundles these values into
-JavaScript visible to every browser. Rebuild the image after changing this file.
-
-Deploy the matching CampusID backend and UI together. Login reads the user and `authorities` from
-`POST /users`. Later permission refreshes use `GET /authorities` and retry registration once on a 409.
-Changing CampusID clears the previous session's permissions. Course assistants can open their assigned
-courses and appointments. Both calendars use the same guarded route under `/e/courses`.
+Login reads the user and `authorities` from `POST /users`. Later permission refreshes use `GET /authorities` and
+retry registration once on a 409. Changing CampusID clears the previous session's permissions. Course assistants can
+open their assigned courses and appointments. Both calendars use the same guarded route under `/e/courses`.
 Old student appointment links redirect there. If a saved partner is missing from a successfully loaded
 list, the student must clear or replace that choice before saving.
-
-Run these commands in the directory containing the existing stack's `docker-compose.yaml`.
-Keep `build.context: lwm-ui` and the read-only mounts `./certs:/etc/cert:ro` and
-`./conf.d:/etc/nginx/conf.d:ro`. The example nginx configuration expects `lwm-backend`
-to be resolvable on the Compose network when nginx starts.
-It compresses text responses, lets browsers cache hashed bundles and keeps backend connections open.
-Copy `nginx_conf/nginx_prod.conf` to `conf.d` again after it changes.
-
-```sh
-docker compose build frontend
-docker compose up -d frontend
-```
 
 ## Package manager
 

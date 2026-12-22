@@ -1,56 +1,139 @@
-<lwm-abstract-header [headerTitle]="''" [actionTypes]="actions()" (performAction)="onAction($event)">
-</lwm-abstract-header>
+<div class="toolbar">
+    @if (results.hasValue()) {
+        <span>{{ results.value().length }} Studierende</span>
+        <mat-chip-listbox
+            aria-label="Nach Ergebnis filtern"
+            [value]="status()"
+            (change)="filter($event.value, search())"
+        >
+            @for (option of allStatuses; track option) {
+                <mat-chip-option [value]="option">{{ statuses[option].label }}: {{ counts()[option] }}</mat-chip-option>
+            }
+        </mat-chip-listbox>
+    }
+    @if (hasPermission()) {
+        <div class="actions">
+            <button mat-stroked-button [matMenuTriggerFor]="downloads">
+                <mat-icon>cloud_download</mat-icon>
+                Herunterladen
+            </button>
+            <button mat-flat-button color="primary" (click)="evaluate()">
+                <mat-icon>school</mat-icon>
+                Auswerten
+            </button>
+        </div>
+    }
+</div>
 
-@if (summary()) {
-    <mat-chip-set>
-        @for (summary of summary(); track summary) {
-            <mat-chip [color]="summary.color">
-                {{ summary.text }}
-            </mat-chip>
-        }
-    </mat-chip-set>
-}
+@if (results.hasValue()) {
+    <mat-form-field>
+        <mat-label>Filter</mat-label>
+        <input #text matInput (input)="filter(status(), text.value)" />
+    </mat-form-field>
 
-<mat-form-field>
-    <mat-label>Filter</mat-label>
-    <input matInput (keyup)="applyFilter($event.target.value)" />
-</mat-form-field>
-
-<table mat-table [dataSource]="dataSource" matSort>
-    @for (column of columns; track column) {
-        <ng-container [matColumnDef]="column.attr">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ column.title }}</th>
-            <td
-                mat-cell
-                *matCellDef="let element"
-                [attr.data-label]="column.title"
-                [class.lwm-card-title]="column.attr === 'lastName'"
-            >
-                @switch (column.attr) {
-                    @case ('firstName') {
-                        <span class="text-with-icon">
-                            <span>{{ tableContent(element, column.attr) }}</span>
-                            @if (isEvaluatedExplicitly(element)) {
-                                @let fastForwarded = isFastForwarded(element);
-                                <mat-icon
-                                    [matTooltip]="fastForwarded ? 'Vorzeitig bestanden' : 'Vorzeitig durchgefallen'"
-                                    [color]="fastForwarded ? 'primary' : 'warn'"
-                                >
-                                    {{ fastForwarded ? 'emoji_events' : 'local_fire_department' }}
-                                </mat-icon>
-                            }
-                        </span>
-                    }
-                    @default {
-                        <span>{{ tableContent(element, column.attr) }}</span>
-                    }
+    <table
+        mat-table
+        matSort
+        matSortActive="student.lastname"
+        matSortDirection="asc"
+        [dataSource]="dataSource"
+        [trackBy]="trackByStudent"
+    >
+        <ng-container matColumnDef="student.campusId">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>CampusID</th>
+            <td mat-cell *matCellDef="let result" data-label="CampusID">{{ result.student.campusId }}</td>
+        </ng-container>
+        <ng-container matColumnDef="student.lastname">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Nachname</th>
+            <td mat-cell *matCellDef="let result" class="lwm-card-title">{{ result.student.lastname }}</td>
+        </ng-container>
+        <ng-container matColumnDef="student.firstname">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Vorname</th>
+            <td mat-cell *matCellDef="let result" data-label="Vorname">{{ result.student.firstname }}</td>
+        </ng-container>
+        <ng-container matColumnDef="passed">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Ergebnis</th>
+            <td mat-cell *matCellDef="let result" data-label="Ergebnis">
+                @let status = statusOf(result);
+                <div class="status" [class]="status">
+                    <mat-icon>{{ statuses[status].icon }}</mat-icon>
+                    <div>
+                        {{ statuses[status].label }}
+                        @if (result.explicit) {
+                            <span class="hint">manuell entschieden</span>
+                        }
+                    </div>
+                </div>
+            </td>
+        </ng-container>
+        <ng-container matColumnDef="lastModified">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Datum</th>
+            <td mat-cell *matCellDef="let result" data-label="Datum" [textContent]="dateOf(result)"></td>
+        </ng-container>
+        <ng-container matColumnDef="action">
+            <th mat-header-cell *matHeaderCellDef></th>
+            <td mat-cell *matCellDef="let result" (click)="$event.stopPropagation()">
+                @if (!isOwn(result)) {
+                    <div class="lwm-actions">
+                        <button
+                            mat-icon-button
+                            matTooltip="Ergebnis ändern"
+                            matTooltipPosition="above"
+                            [matMenuTriggerFor]="decisions"
+                            [matMenuTriggerData]="{result: result}"
+                        >
+                            <mat-icon>more_vert</mat-icon>
+                            <span class="lwm-action-label">Ergebnis ändern</span>
+                        </button>
+                    </div>
                 }
             </td>
         </ng-container>
-    }
 
-    <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
-    <tr mat-row *matRowDef="let row; columns: displayedColumns" (click)="onSelect(row)"></tr>
-</table>
+        <tr mat-header-row *matHeaderRowDef="displayedColumns(); sticky: true"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns()" (click)="openReportCard(row)"></tr>
+        <tr *matNoDataRow>
+            <td [colSpan]="displayedColumns().length">Keine Studierenden gefunden</td>
+        </tr>
+    </table>
 
-<mat-paginator [pageSizeOptions]="pageSizeOptions" showFirstLastButtons></mat-paginator>
+    <mat-paginator [pageSizeOptions]="pageSizeOptions" showFirstLastButtons></mat-paginator>
+} @else if (results.error()) {
+    <button mat-stroked-button (click)="results.reload()">Ergebnisse erneut laden</button>
+} @else {
+    <p role="status">Ergebnisse werden geladen …</p>
+}
+
+<mat-menu #downloads="matMenu">
+    <button mat-menu-item [disabled]="nothingToReport()" (click)="downloadGraduates()">
+        Prüfungsleistungen (PSSO) als XLS
+        @if (nothingToReport()) {
+            <span class="hint">Noch hat niemand bestanden</span>
+        }
+    </button>
+    <button mat-menu-item (click)="downloadSums()">Summen je Student als XLS</button>
+    <button mat-menu-item (click)="downloadReportCards()">Notenhefte als CSV</button>
+</mat-menu>
+
+<mat-menu #decisions="matMenu">
+    <ng-template matMenuContent let-result="result">
+        @if (!result.explicit || !result.passed) {
+            <button mat-menu-item (click)="decide(result, true)">
+                <mat-icon>{{ statuses.passed.icon }}</mat-icon>
+                Als bestanden werten
+            </button>
+        }
+        @if (!result.explicit || result.passed) {
+            <button mat-menu-item (click)="decide(result, false)">
+                <mat-icon>{{ statuses.failed.icon }}</mat-icon>
+                Als nicht bestanden werten
+            </button>
+        }
+        @if (result.explicit) {
+            <button mat-menu-item (click)="withdraw(result)">
+                <mat-icon>undo</mat-icon>
+                Manuelle Entscheidung zurücknehmen
+            </button>
+        }
+    </ng-template>
+</mat-menu>

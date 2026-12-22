@@ -1,15 +1,60 @@
+@use '../../../lwm.vars' as *;
+
 :host {
     display: block;
     padding-top: 24px;
 }
 
-mat-chip-set {
-    display: block;
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 16px;
     margin-bottom: 24px;
 }
 
-.text-with-icon {
-    display: inline-flex;
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-left: auto;
+}
+
+.status {
+    display: flex;
     align-items: center;
     gap: 8px;
+
+    mat-icon {
+        flex: none;
+    }
+
+    &.passed mat-icon {
+        color: #2e7d32;
+    }
+
+    &.failed mat-icon {
+        color: $th-red;
+    }
+
+    &.open {
+        color: $muted-text;
+    }
+}
+
+.hint {
+    display: block;
+    font-size: 0.8125rem;
+    color: $muted-text;
+}
+
+@include phone {
+    .actions {
+        width: 100%;
+
+        button {
+            flex: 1 1 auto;
+            min-height: 44px;
+        }
+    }
 }

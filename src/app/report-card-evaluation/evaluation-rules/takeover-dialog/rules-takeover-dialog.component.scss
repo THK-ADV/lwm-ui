@@ -1,0 +1,16 @@
+@use '../../../../lwm.vars' as *;
+
+ul {
+    margin: 16px 0;
+    padding-left: 20px;
+}
+
+.problem {
+    margin: 0;
+    color: $th-red;
+}
+
+.hint {
+    margin: 4px 0 0;
+    color: $muted-text;
+}

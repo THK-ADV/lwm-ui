@@ -1,0 +1,112 @@
+@use '../../../lwm.vars' as *;
+
+:host {
+    display: block;
+    padding-top: 24px;
+}
+
+.rule {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    padding: 12px 16px;
+    border-bottom: 1px solid $line;
+
+    --mat-form-field-container-height: 44px;
+    --mat-form-field-container-vertical-padding: 10px;
+}
+
+.start {
+    min-width: 7.5rem;
+}
+
+.number {
+    width: 6rem;
+}
+
+.type {
+    width: 12rem;
+}
+
+.entries {
+    flex: 1 1 14rem;
+}
+
+.met {
+    min-width: 11rem;
+    text-align: end;
+    color: $muted-text;
+}
+
+.attendance {
+    color: $muted-text;
+}
+
+.problem {
+    color: $th-red;
+}
+
+.rule > .attendance,
+.rule > .problem {
+    flex-basis: 100%;
+    margin: 0;
+    font-size: 0.875rem;
+
+    &:empty {
+        display: none;
+    }
+}
+
+.empty {
+    margin: 0;
+    padding: 16px 16px 0;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px 16px;
+}
+
+.total {
+    margin: 0;
+}
+
+lwm-labwork-selection,
+.total {
+    padding: 12px 16px;
+    border-top: 1px solid $line;
+}
+
+.outdated {
+    opacity: 0.5;
+}
+
+.footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 16px;
+
+    p {
+        flex: 1 1 16rem;
+        margin: 0;
+        color: $muted-text;
+    }
+}
+
+@include phone {
+    .met {
+        flex: 1;
+        text-align: start;
+    }
+
+    .actions button,
+    .footer button {
+        flex: 1 1 auto;
+        min-height: 44px;
+    }
+}
