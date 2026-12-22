@@ -1,57 +1,68 @@
-import {Component, DestroyRef, OnInit, inject, input, signal, viewChild} from '@angular/core'
-import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
-import {TableHeaderColumn} from '../../abstract-crud/abstract-crud.component'
-import {catchError, EMPTY, exhaustMap, merge, Observable, Subject, takeUntil} from 'rxjs'
-import {ReportCardEvaluation} from '../../models/report-card-evaluation'
-import {ReportCardEvaluationService} from '../../services/report-card-evaluation.service'
-import {format} from '../../utils/lwmdate-adapter'
-import {map, tap} from 'rxjs/operators'
-import {LoadingService} from '../../services/loading.service'
-import {count, propertyOf} from '../../utils/functions'
-import {LWMColor} from '../../utils/colors'
-import {initiateDownloadWithDefaultFilenameSuffix} from '../../xls-download/xls-download'
-import {ActionType, AbstractHeaderComponent} from '../../abstract-header/abstract-header.component'
-import {ReportCardEntryService} from '../../services/report-card-entry.service'
-import {LabworkAtom} from '../../models/labwork.model'
-import {MatPaginator} from '@angular/material/paginator'
-import {MatSort, MatSortHeader} from '@angular/material/sort'
-import {Sort} from '@angular/material/sort'
-import {
-    MatTableDataSource,
-    MatTable,
-    MatColumnDef,
-    MatHeaderCellDef,
-    MatHeaderCell,
-    MatCellDef,
-    MatCell,
-    MatHeaderRowDef,
-    MatHeaderRow,
-    MatRowDef,
-    MatRow
-} from '@angular/material/table'
-import {ExplicitEvaluationKind} from '../../services/lwm.service'
-import {Router} from '@angular/router'
-import {MatTooltip} from '@angular/material/tooltip'
+import {Component, computed, DestroyRef, effect, inject, input, output, signal, viewChild} from '@angular/core'
+import {rxResource, takeUntilDestroyed} from '@angular/core/rxjs-interop'
+import {MatButton, MatIconButton} from '@angular/material/button'
+import {MatChipListbox, MatChipOption} from '@angular/material/chips'
+import {MatDialog} from '@angular/material/dialog'
+import {MatFormField, MatLabel} from '@angular/material/form-field'
 import {MatIcon} from '@angular/material/icon'
 import {MatInput} from '@angular/material/input'
-import {MatFormField, MatLabel} from '@angular/material/form-field'
-import {MatChipSet, MatChip} from '@angular/material/chips'
+import {MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger} from '@angular/material/menu'
+import {MatPaginator} from '@angular/material/paginator'
+import {MatSort, MatSortHeader} from '@angular/material/sort'
+import {
+    MatCell,
+    MatCellDef,
+    MatColumnDef,
+    MatHeaderCell,
+    MatHeaderCellDef,
+    MatHeaderRow,
+    MatHeaderRowDef,
+    MatNoDataRow,
+    MatRow,
+    MatRowDef,
+    MatTable,
+    MatTableDataSource
+} from '@angular/material/table'
+import {MatTooltip} from '@angular/material/tooltip'
+import {Router} from '@angular/router'
+import {catchError, concatMap, EMPTY, Observable, Subject, switchMap, tap} from 'rxjs'
+import {LabworkAtom} from '../../models/labwork.model'
+import {EvaluationResult} from '../../models/report-card-evaluation'
+import {UserContext} from '../../security/user-context'
+import {AlertService} from '../../services/alert.service'
+import {LoadingService} from '../../services/loading.service'
+import {ReportCardEntryService} from '../../services/report-card-entry.service'
+import {ReportCardEvaluationService} from '../../services/report-card-evaluation.service'
+import {fullUserName} from '../../utils/component.utils'
 import {germanPaginator} from '../../utils/german-paginator'
+import {format} from '../../utils/lwmdate-adapter'
+import {nestedObjectSortingDataAccessor} from '../../utils/sort'
+import {initiateDownloadWithDefaultFilenameSuffix} from '../../xls-download/xls-download'
+import {EvaluateDialogComponent} from '../evaluate-dialog/evaluate-dialog.component'
 
-interface Eval {
-    firstName: string
-    lastName: string
-    campusId: string
-    studentId: string
-    passed: boolean
-    lastModified: Date
-    evalKind: ExplicitEvaluationKind | null
+type Status = 'passed' | 'failed' | 'open'
+
+const statuses: Record<Status, {label: string; icon: string}> = {
+    passed: {label: 'Bestanden', icon: 'check_circle'},
+    failed: {label: 'Nicht bestanden', icon: 'cancel'},
+    open: {label: 'Noch kein Ergebnis', icon: 'radio_button_unchecked'}
 }
 
-interface Summary {
-    text: string
-    color: LWMColor
-}
+const statusOf = ({passed}: EvaluationResult): Status => (passed === null ? 'open' : passed ? 'passed' : 'failed')
+
+const dateOf = ({lastModified}: EvaluationResult) => (lastModified ? format(lastModified, 'dd.MM.yyyy - HH:mm') : '')
+
+// Covers everything a row shows.
+const searchText = (result: EvaluationResult) =>
+    [
+        result.student.campusId,
+        fullUserName(result.student),
+        statuses[statusOf(result)].label,
+        result.explicit ? 'manuell entschieden' : '',
+        dateOf(result)
+    ]
+        .join(' ')
+        .toLowerCase()
 
 @Component({
     selector: 'lwm-evaluation-list',
@@ -59,218 +70,173 @@ interface Summary {
     styleUrls: ['./evaluation-list.component.scss'],
     providers: [germanPaginator],
     imports: [
-        AbstractHeaderComponent,
-        MatChipSet,
-        MatChip,
-        MatFormField,
-        MatLabel,
-        MatInput,
-        MatTable,
-        MatSort,
-        MatColumnDef,
-        MatHeaderCellDef,
-        MatHeaderCell,
-        MatSortHeader,
-        MatCellDef,
+        MatButton,
         MatCell,
-        MatIcon,
-        MatTooltip,
-        MatHeaderRowDef,
+        MatCellDef,
+        MatChipListbox,
+        MatChipOption,
+        MatColumnDef,
+        MatFormField,
+        MatHeaderCell,
+        MatHeaderCellDef,
         MatHeaderRow,
-        MatRowDef,
+        MatHeaderRowDef,
+        MatIcon,
+        MatIconButton,
+        MatInput,
+        MatLabel,
+        MatMenu,
+        MatMenuContent,
+        MatMenuItem,
+        MatMenuTrigger,
+        MatNoDataRow,
+        MatPaginator,
         MatRow,
-        MatPaginator
+        MatRowDef,
+        MatSort,
+        MatSortHeader,
+        MatTable,
+        MatTooltip
     ]
 })
-export class EvaluationListComponent implements OnInit {
-    private readonly evalService = inject(ReportCardEvaluationService)
+export class EvaluationListComponent {
+    private readonly service = inject(ReportCardEvaluationService)
     private readonly reportCardService = inject(ReportCardEntryService)
-    private readonly loadingService = inject(LoadingService)
+    private readonly loading = inject(LoadingService)
+    private readonly alertService = inject(AlertService)
+    private readonly user = inject(UserContext)
     private readonly router = inject(Router)
+    private readonly dialog = inject(MatDialog)
     private readonly destroyRef = inject(DestroyRef)
-
-    private readonly evaluate = new Subject<void>()
-
-    private static readonly evalLabel = 'Evaluieren'
-
-    private static readonly pssoLabel = 'Prüfungsleistungen (PSSO) herunterladen'
-
-    private static readonly detailReportCardsLabel = 'Detailierte Praktikumsleistungen herunterladen'
 
     readonly labwork = input.required<LabworkAtom>()
     readonly hasPermission = input.required<boolean>()
+    readonly editRules = output<void>()
 
-    readonly matSort = viewChild.required(MatSort)
-    readonly paginator = viewChild.required(MatPaginator)
+    readonly results = rxResource({
+        params: this.labwork,
+        stream: ({params: {course, id}}) => this.service.getAll(course.id, id)
+    })
+    readonly counts = computed(() => {
+        const counts: Record<Status, number> = {passed: 0, failed: 0, open: 0}
+        if (this.results.hasValue()) this.results.value().forEach(result => counts[statusOf(result)]++)
+        return counts
+    })
+    /** Only those who passed are reported to the examination office. */
+    readonly nothingToReport = computed(() => this.results.hasValue() && !this.counts().passed)
 
-    readonly columns: TableHeaderColumn[]
-    readonly displayedColumns: string[]
-    readonly dataSource = new MatTableDataSource<Eval>()
-    readonly pageSizeOptions: number[]
-    readonly tableContent: (model: Readonly<Eval>, attr: string) => string
-    readonly sort: Sort = {active: 'lastModified', direction: 'desc'}
+    readonly status = signal<Status | undefined>(undefined)
+    readonly search = signal('')
+    readonly rows = computed(() => {
+        if (!this.results.hasValue()) return []
+        const status = this.status()
+        const search = this.search().trim().toLowerCase()
+        return this.results
+            .value()
+            .filter(result => (!status || status === statusOf(result)) && searchText(result).includes(search))
+    })
 
-    readonly summary = signal<Summary[]>([])
+    private readonly sort = viewChild(MatSort)
+    private readonly paginator = viewChild(MatPaginator)
+    readonly dataSource = new MatTableDataSource<EvaluationResult>()
+    readonly displayedColumns = computed(() => {
+        const columns = ['student.campusId', 'student.lastname', 'student.firstname', 'passed', 'lastModified']
+        return this.hasPermission() ? [...columns, 'action'] : columns
+    })
+    readonly pageSizeOptions = [25, 50, 100]
+
+    readonly statuses = statuses
+    readonly allStatuses: Status[] = ['passed', 'failed', 'open']
+    readonly statusOf = statusOf
+    readonly dateOf = dateOf
+
+    // Every response contains all results, so the last one has to belong to the last write.
+    private readonly writes = new Subject<Observable<EvaluationResult[]>>()
 
     constructor() {
-        this.columns = [
-            {title: 'CampusID', attr: 'campusId'},
-            {title: 'Nachname', attr: 'lastName'},
-            {title: 'Vorname', attr: 'firstName'},
-            {title: 'Bestanden', attr: 'passed'},
-            {title: 'Datum', attr: 'lastModified'}
-        ]
-        this.displayedColumns = this.columns.map(_ => _.attr)
-        this.tableContent = (e, attr) => {
-            switch (attr) {
-                case 'passed':
-                    return e.passed ? 'Ja' : 'Nein'
-                case 'lastModified':
-                    return format(e.lastModified, 'dd.MM.yyyy - HH:mm')
-                default:
-                    return propertyOf(e, attr)
-            }
-        }
-        this.pageSizeOptions = [25, 50, 100]
-    }
+        this.dataSource.sortingDataAccessor = nestedObjectSortingDataAccessor
+        effect(() => {
+            this.dataSource.sort = this.sort() ?? null
+            this.dataSource.paginator = this.paginator() ?? null
+        })
+        effect(() => (this.dataSource.data = this.rows()))
 
-    ngOnInit(): void {
-        this.setupDataSource()
-
-        const initial = this.evalService.getAll(this.courseId(), this.labworkId()).pipe(
-            takeUntil(this.evaluate),
-            catchError(() => EMPTY)
-        )
-        const evaluations = this.evaluate.pipe(
-            exhaustMap(() =>
-                this.evalService.create(this.courseId(), this.labworkId()).pipe(
-                    this.loadingService.withSpinning(),
-                    catchError(() => EMPTY)
+        // Leaving the page does not cancel writes.
+        this.writes
+            .pipe(
+                concatMap(write =>
+                    write.pipe(
+                        this.loading.withSpinning(),
+                        catchError(() => EMPTY)
+                    )
                 )
             )
-        )
-        this.toEval(merge(initial, evaluations))
-            .pipe(takeUntilDestroyed(this.destroyRef))
-            .subscribe(xs => {
-                this.dataSource.data = xs
-                this.sortDataSource()
-            })
+            .subscribe(results => this.results.set(results))
     }
 
-    private setupDataSource = () => {
-        this.dataSource.paginator = this.paginator()
-        this.dataSource.sort = this.matSort()
-        this.dataSource.filterPredicate = (e, filter) =>
-            e.campusId.toLowerCase().includes(filter) ||
-            e.firstName.toLowerCase().includes(filter) ||
-            e.lastName.toLowerCase().includes(filter) ||
-            (e.passed ? 'Ja' : 'Nein').toLowerCase().includes(filter) ||
-            format(e.lastModified, 'dd.MM.yyyy - HH:mm').includes(filter)
+    trackByStudent = (_: number, {student}: EvaluationResult) => student.id
+
+    isOwn = ({student}: EvaluationResult) => student.id === this.user.currentUser()?.id
+
+    filter(status: Status | undefined, search: string) {
+        this.status.set(status)
+        this.search.set(search)
+        this.paginator()?.firstPage()
     }
 
-    private sortDataSource = () => {
-        const matSort = this.matSort()
-        matSort.active = this.sort.active
-        matSort.direction = this.sort.direction
-        matSort.sortChange.emit(this.sort)
-    }
+    openReportCard = ({student}: EvaluationResult) => this.router.navigate(['students', student.id])
 
-    private labworkId = () => this.labwork().id
-
-    private courseId = () => this.labwork().course.id
-
-    applyFilter = (filterValue: string) => (this.dataSource.filter = filterValue.trim().toLowerCase())
-
-    actions = (): ActionType[] =>
-        this.hasPermission()
-            ? [
-                  {type: 'evaluate', label: EvaluationListComponent.evalLabel},
-                  {type: 'download', label: EvaluationListComponent.pssoLabel},
-                  {type: 'download', label: EvaluationListComponent.detailReportCardsLabel}
-              ]
-            : []
-
-    onAction = (action: ActionType) => {
-        switch (action.type) {
-            case 'evaluate':
-                this.evaluate.next()
-                break
-            case 'download':
-                switch (action.label) {
-                    case EvaluationListComponent.pssoLabel:
-                        this.downloadGraduates()
-                        break
-                    case EvaluationListComponent.detailReportCardsLabel:
-                        this.downloadReportCardStats()
-                        break
-                    default:
-                        break
+    evaluate() {
+        const {course, id} = this.labwork()
+        EvaluateDialogComponent.instance(this.dialog, this.labwork())
+            .afterClosed()
+            .subscribe(decision => {
+                if (decision === 'editRules') this.editRules.emit()
+                else if (decision) {
+                    const {labworks, rules, overwrite} = decision
+                    const evaluated = labworks.length === 1 ? '1 Praktikum' : `${labworks.length} Praktika`
+                    this.writes.next(
+                        this.service.evaluate(course.id, labworks, rules, overwrite).pipe(
+                            tap(({passed, failed}) =>
+                                this.alertService.reportSuccess(
+                                    `${evaluated} ausgewertet: ${passed} von ${passed + failed} bestanden.`
+                                )
+                            ),
+                            switchMap(() => this.service.getAll(course.id, id))
+                        )
+                    )
                 }
-                break
-            default:
-                break
-        }
-    }
-
-    onSelect = (e: Readonly<Eval>) => this.router.navigate(['students', e.studentId])
-
-    private downloadGraduates = () => {
-        this.evalService
-            .download(this.courseId(), this.labworkId())
-            .pipe(takeUntilDestroyed(this.destroyRef))
-            .subscribe(blob => {
-                initiateDownloadWithDefaultFilenameSuffix('Absolventen', this.labwork(), blob)
             })
     }
 
-    private downloadReportCardStats = () => {
-        this.reportCardService
-            .download(this.courseId(), this.labworkId())
-            .pipe(takeUntilDestroyed(this.destroyRef))
-            .subscribe(blob => {
-                initiateDownloadWithDefaultFilenameSuffix('Notenhefte', this.labwork(), blob)
-            })
+    decide({student}: EvaluationResult, passed: boolean) {
+        const {course, id} = this.labwork()
+        this.writes.next(this.service.decide(course.id, id, student.id, passed))
     }
 
-    private toEval = (evals$: Observable<ReportCardEvaluation[]>): Observable<Eval[]> => {
-        const updateStats = (evals: Eval[]) => {
-            if (!evals.length) {
-                this.summary.set([])
-                return
-            }
-
-            const formatPercent = (n: number) => (n * 100).toFixed(2)
-
-            const attendees = evals.length
-            const passed = count(evals, _ => _.passed)
-            const failed = attendees - passed
-            const passedPercent = passed / attendees
-            const failedPercent = 1.0 - passedPercent
-
-            this.summary.set([
-                {color: 'primary', text: `Teilnehmer ${attendees}`},
-                {color: 'primary', text: `Bestanden ${passed} (${formatPercent(passedPercent)} %)`},
-                {color: 'primary', text: `Durchgefallen ${failed} (${formatPercent(failedPercent)} %)`}
-            ])
-        }
-
-        return evals$.pipe(
-            map(evals =>
-                evals.map(({student, passed, kind, lastModified}) => ({
-                    firstName: student.firstname,
-                    lastName: student.lastname,
-                    campusId: student.campusId,
-                    studentId: student.id,
-                    passed,
-                    lastModified,
-                    evalKind: kind
-                }))
-            ),
-            tap(updateStats)
-        )
+    withdraw({student}: EvaluationResult) {
+        const {course, id} = this.labwork()
+        this.writes.next(this.service.withdraw(course.id, id, student.id))
     }
 
-    isEvaluatedExplicitly = (e: Eval) => e.evalKind !== null
+    downloadGraduates = () => this.download('Absolventen', this.service.download)
 
-    isFastForwarded = (e: Eval) => e.evalKind === 'fastForward'
+    downloadSums = () => this.download('Notenhefte', this.reportCardService.download)
+
+    downloadReportCards = () => this.download('Notenhefte', this.reportCardService.downloadCsv, 'csv')
+
+    private download(
+        prefix: string,
+        request: (course: string, labwork: string) => Observable<Blob>,
+        extension?: 'csv'
+    ) {
+        const labwork = this.labwork()
+        request(labwork.course.id, labwork.id)
+            .pipe(
+                this.loading.withSpinning(),
+                takeUntilDestroyed(this.destroyRef),
+                catchError(() => EMPTY)
+            )
+            .subscribe(blob => initiateDownloadWithDefaultFilenameSuffix(prefix, labwork, blob, extension))
+    }
 }

@@ -1,0 +1,37 @@
+<p [id]="id">{{ heading() }}</p>
+@for (labwork of labworks(); track labwork.id) {
+    @let here = labwork.id === current();
+    @let chosen = selected().has(labwork.id);
+    @let detailsId = id + '-' + $index;
+    <mat-checkbox
+        color="primary"
+        [aria-describedby]="detailsId"
+        [checked]="chosen"
+        [disabled]="here || labwork.fixed"
+        (change)="select(labwork.id, $event.checked)"
+    >
+        {{ labwork.label }}
+        @if (here) {
+            (dieses Praktikum)
+        }
+    </mat-checkbox>
+    <div class="details" [id]="detailsId">
+        @if (labwork.preview; as preview) {
+            @let one = preview.passed === 1;
+            <p [class.outdated]="outdated()">
+                {{ preview.passed }} von {{ preview.students }}
+                @if (chosen) {
+                    {{ one ? 'besteht' : 'bestehen' }}
+                } @else {
+                    {{ one ? 'würde' : 'würden' }} bestehen
+                }
+            </p>
+        }
+        @if (labwork.problem) {
+            <p [class.problem]="chosen">{{ labwork.problem }}</p>
+        }
+        @for (hint of labwork.hints; track $index) {
+            <p>{{ hint }}</p>
+        }
+    </div>
+}

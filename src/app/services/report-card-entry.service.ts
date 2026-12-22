@@ -82,6 +82,11 @@ export class ReportCardEntryService {
             .getAll<RescheduleCandidateJSON>(`courses/${courseId}/rescheduleCandidates/semesters/${semesterId}`)
             .pipe(map(xs => xs.map(mapTimeRange)))
 
+    /** The sums of each student. */
     download = (courseId: string, labworkId: string): Observable<Blob> =>
         this.http.downloadXlsSheet(makePath(this.path, courseId, labworkId) + '/sheet')
+
+    /** One row for each student and appointment. */
+    downloadCsv = (courseId: string, labworkId: string): Observable<Blob> =>
+        this.http.download(makePath(this.path, courseId, labworkId) + '/csv')
 }

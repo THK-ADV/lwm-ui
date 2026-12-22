@@ -1,0 +1,134 @@
+@if (evaluationRules.hasValue()) {
+    @if (!appointments().length) {
+        <p>
+            Für dieses Praktikum gibt es noch keine Notenhefte. Sobald sie erstellt sind, lassen sich hier die
+            Bestehensregeln festlegen.
+        </p>
+    } @else {
+        <p>Bestanden hat, wer alle Regeln erfüllt.</p>
+
+        <div class="lwm-surface">
+            @for (rule of rules; track rule) {
+                @let draft = rule().value();
+                @let problemId = 'rule-problem-' + $index;
+                <div class="rule" role="group" [attr.aria-label]="'Regel ' + ($index + 1)">
+                    <span class="start">{{ $first ? 'Mindestens' : 'und mindestens' }}</span>
+                    <mat-form-field class="number" subscriptSizing="dynamic">
+                        <input
+                            #number
+                            matInput
+                            type="number"
+                            aria-label="Anzahl"
+                            [aria-describedby]="problemId"
+                            [formField]="rule.min"
+                        />
+                    </mat-form-field>
+                    <mat-form-field class="type" subscriptSizing="dynamic">
+                        <mat-select aria-label="Abnahmeart" [aria-describedby]="problemId" [formField]="rule.entryType">
+                            @for (type of types(); track type) {
+                                <mat-option [value]="type">{{ unitText(type, draft.min) }}</mat-option>
+                            }
+                            @if (!types().includes(draft.entryType)) {
+                                <mat-option [value]="draft.entryType" disabled>
+                                    {{ unitText(draft.entryType, draft.min) }}
+                                </mat-option>
+                            }
+                        </mat-select>
+                    </mat-form-field>
+                    <span>aus</span>
+                    <mat-form-field class="entries" subscriptSizing="dynamic">
+                        <mat-select
+                            multiple
+                            aria-label="Termine"
+                            [aria-describedby]="problemId"
+                            [formField]="rule.entries"
+                            (selectionChange)="rule.entries().value.set(changeEntries(draft.entries, $event.value))"
+                        >
+                            <mat-select-trigger>{{ entriesText(draft.entries, appointments()) }}</mat-select-trigger>
+                            <mat-option [value]="allEntries">Alle Termine</mat-option>
+                            @for (option of entryOptions(draft, appointments()); track option.index) {
+                                <mat-option [value]="option.index">
+                                    {{ option.text }}
+                                    @if (option.missing) {
+                                        <span class="problem">nicht vorgesehen</span>
+                                    }
+                                </mat-option>
+                            }
+                        </mat-select>
+                    </mat-form-field>
+                    @let students = rule().invalid() ? undefined : met(draft);
+                    <span class="met">
+                        @if (students !== undefined) {
+                            {{ students }} von {{ total()?.students }} {{ students === 1 ? 'erfüllt' : 'erfüllen' }} das
+                        }
+                    </span>
+                    <lwm-table-action-button
+                        [actions]="['delete']"
+                        (performAction)="remove($index); addButton.focus()"
+                    />
+                    <p class="problem" role="alert" [id]="problemId">
+                        @if (rule().invalid()) {
+                            {{ rule().errorSummary()[0].message ?? numberProblem }}
+                        }
+                    </p>
+                </div>
+            } @empty {
+                <p class="empty">Es sind noch keine Regeln festgelegt. Ohne Regeln kann nicht ausgewertet werden.</p>
+            }
+
+            <div class="actions">
+                <button #addButton mat-stroked-button color="primary" (click)="add()">
+                    <mat-icon>add</mat-icon>
+                    Regel hinzufügen
+                </button>
+                <button mat-stroked-button (click)="takeOver()">Aus anderem Praktikum übernehmen</button>
+            </div>
+
+            @if (labworks().length > 1) {
+                <lwm-labwork-selection
+                    heading="Die Regeln gelten für"
+                    [labworks]="options()"
+                    [current]="labwork().id"
+                    [(selected)]="selected"
+                    [outdated]="preview.isLoading()"
+                />
+            }
+
+            @if (draft().length) {
+                <p class="total" role="status">
+                    @if (rules().invalid()) {
+                        Die Vorschau erscheint, sobald alle Regeln erfüllbar sind.
+                    } @else if (preview.error()) {
+                        Die Vorschau konnte nicht berechnet werden.
+                        <button mat-button (click)="preview.reload()">Erneut versuchen</button>
+                    } @else if (total(); as total) {
+                        <span [class.outdated]="preview.isLoading()">
+                            <strong>{{ total.passed }} von {{ total.students }}</strong> Studierenden mit Notenheft
+                            {{ total.passed === 1 ? 'besteht' : 'bestehen' }}.
+                        </span>
+                    } @else {
+                        Vorschau wird berechnet …
+                    }
+                </p>
+            }
+        </div>
+
+        <div class="footer">
+            <p role="status">
+                @if (unsaved()) {
+                    Ungespeicherte Änderungen
+                } @else if (draft().length) {
+                    Gespeichert. Bestehende Ergebnisse ändern sich erst mit der nächsten Auswertung.
+                }
+            </p>
+            <button mat-flat-button disabledInteractive [disabled]="!unsaved()" (click)="discard()">Verwerfen</button>
+            <button mat-flat-button color="primary" disabledInteractive [disabled]="!canSave()" (click)="save()">
+                {{ selected().size > 1 ? 'Für ' + selected().size + ' Praktika speichern' : 'Speichern' }}
+            </button>
+        </div>
+    }
+} @else if (evaluationRules.error()) {
+    <button mat-stroked-button (click)="evaluationRules.reload()">Bestehensregeln erneut laden</button>
+} @else {
+    <p role="status">Bestehensregeln werden geladen …</p>
+}

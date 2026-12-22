@@ -1,0 +1,53 @@
+<h1 mat-dialog-title>Bestehensregeln übernehmen</h1>
+
+@let chosen = takeover();
+
+<mat-dialog-content>
+    <p>Die übernommenen Regeln ersetzen die bisherigen. Vor dem Speichern lassen sie sich noch anpassen.</p>
+
+    @if (labworks.hasValue()) {
+        <mat-form-field subscriptSizing="dynamic">
+            <mat-label>Praktikum</mat-label>
+            <mat-select [(value)]="selected">
+                @for (labwork of labworks.value(); track labwork.id) {
+                    <mat-option [value]="labwork">
+                        {{ labwork.label }} ({{ labwork.semester.abbreviation }})
+                    </mat-option>
+                }
+            </mat-select>
+        </mat-form-field>
+    } @else if (labworks.error()) {
+        <button mat-stroked-button (click)="labworks.reload()">Praktika erneut laden</button>
+    } @else {
+        <p role="status">Praktika werden geladen …</p>
+    }
+
+    @if (chosen) {
+        <ul>
+            @for (sentence of chosen.sentences; track $index) {
+                <li>
+                    {{ sentence.text }}
+                    @if (sentence.problem) {
+                        <p class="problem">{{ sentence.problem }}</p>
+                    }
+                </li>
+            } @empty {
+                <li>Für dieses Praktikum sind keine Bestehensregeln festgelegt.</li>
+            }
+        </ul>
+        @for (hint of chosen.renamed; track hint) {
+            <p class="hint">{{ hint }}</p>
+        }
+    } @else if (source.error()) {
+        <button mat-stroked-button (click)="source.reload()">Bestehensregeln erneut laden</button>
+    } @else if (source.isLoading()) {
+        <p role="status">Bestehensregeln werden geladen …</p>
+    }
+</mat-dialog-content>
+
+<mat-dialog-actions>
+    <button mat-flat-button mat-dialog-close cdkFocusInitial>Abbrechen</button>
+    <button mat-flat-button color="primary" [disabled]="!chosen?.rules?.length" [mat-dialog-close]="chosen?.rules">
+        Übernehmen
+    </button>
+</mat-dialog-actions>

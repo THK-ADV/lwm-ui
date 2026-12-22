@@ -8,5 +8,9 @@ export const initiateDownload = (fileName: string, blob: Blob) => {
     link.click()
 }
 
-export const initiateDownloadWithDefaultFilenameSuffix = (filenamePrefix: string, labwork: LabworkAtom, blob: Blob) =>
-    initiateDownload(`${filenamePrefix}_${labwork.label}_${labwork.semester.abbreviation}.xls`, blob)
+export const initiateDownloadWithDefaultFilenameSuffix = (
+    filenamePrefix: string,
+    labwork: LabworkAtom,
+    blob: Blob,
+    extension: 'xls' | 'csv' = 'xls'
+) => initiateDownload(`${filenamePrefix}_${labwork.label}_${labwork.semester.abbreviation}.${extension}`, blob)

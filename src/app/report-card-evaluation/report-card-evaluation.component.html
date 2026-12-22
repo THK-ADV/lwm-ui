@@ -1,16 +1,22 @@
 @if (labwork$ | async; as labwork) {
     <h1>{{ labwork.label }}</h1>
-    <mat-tab-group mat-stretch-tabs="false" animationDuration="0ms">
-        <mat-tab label="Absolventen">
+    <!-- Keeping the content of the tabs preserves rules that are not saved yet. -->
+    <mat-tab-group #tabs mat-stretch-tabs="false" animationDuration="0ms" preserveContent [(selectedIndex)]="tab">
+        <mat-tab label="Ergebnisse">
             <ng-template matTabContent>
-                <lwm-evaluation-list [hasPermission]="hasPermission()" [labwork]="labwork"> </lwm-evaluation-list>
+                <lwm-evaluation-list
+                    [hasPermission]="hasPermission()"
+                    [labwork]="labwork"
+                    (editRules)="tab.set(1); tabs.focusTab(1)"
+                />
             </ng-template>
         </mat-tab>
-        <mat-tab label="Evaluationskriterien">
-            <ng-template matTabContent>
-                <lwm-evaluation-pattern [labworkId]="labwork.id" [courseId]="labwork.course.id">
-                </lwm-evaluation-pattern>
-            </ng-template>
-        </mat-tab>
+        @if (hasPermission()) {
+            <mat-tab label="Bestehensregeln">
+                <ng-template matTabContent>
+                    <lwm-evaluation-rules [labwork]="labwork" />
+                </ng-template>
+            </mat-tab>
+        }
     </mat-tab-group>
 }

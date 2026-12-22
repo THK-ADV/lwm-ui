@@ -1,0 +1,52 @@
+@use '../../../lwm.vars' as *;
+
+:host {
+    display: grid;
+    grid-template-columns: fit-content(70%) minmax(0, 1fr);
+    align-items: center;
+    column-gap: 24px;
+
+    // The current labwork always counts, so its fixed box must not look as if it did not.
+    --mat-checkbox-disabled-label-color: currentColor;
+    --mat-checkbox-label-text-size: 1rem;
+    --mat-checkbox-label-text-line-height: 1.5;
+    --mat-checkbox-label-text-tracking: normal;
+}
+
+:host > p {
+    grid-column: 1 / -1;
+}
+
+p {
+    margin: 0;
+}
+
+// Aligns the box with the text above it.
+mat-checkbox {
+    margin-left: -11px;
+}
+
+.details {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 16px;
+    color: $muted-text;
+}
+
+.problem {
+    color: $th-red;
+}
+
+.outdated {
+    opacity: 0.5;
+}
+
+@include phone {
+    :host {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .details {
+        padding: 0 0 8px 33px;
+    }
+}

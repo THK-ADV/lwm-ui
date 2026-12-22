@@ -1,0 +1,144 @@
+<h1 mat-dialog-title>Notenhefte auswerten</h1>
+
+@let evaluated = evaluation.hasValue() ? evaluation.value() : undefined;
+@let count = previews().length;
+
+<mat-dialog-content>
+    @if (count) {
+        <p>Bestanden hat, wer alle gespeicherten Regeln erfüllt:</p>
+        <ul>
+            @for (sentence of evaluated?.sentences; track $index) {
+                <li>{{ sentence }}</li>
+            }
+        </ul>
+        <p>Das trifft auf {{ total().passed }} von {{ total().students }} Studierenden mit Notenheft zu.</p>
+
+        @if (labworks().length > 1) {
+            <lwm-labwork-selection
+                heading="Diese Praktika haben dieselben Regeln. Ausgewertet werden:"
+                [labworks]="labworks()"
+                [current]="labwork.id"
+                [(selected)]="selected"
+            />
+        }
+
+        <mat-radio-group
+            color="primary"
+            aria-label="Umgang mit vorhandenen Ergebnissen"
+            [value]="overwrite()"
+            (change)="overwrite.set($event.value)"
+        >
+            <mat-radio-button [value]="false">
+                Ergänzen
+                <span class="hint">Bestandene Ergebnisse bleiben, alle anderen werden neu bestimmt.</span>
+            </mat-radio-button>
+            <mat-radio-button [value]="true">
+                Überschreiben
+                <span class="hint">Auch bestandene Ergebnisse werden neu bestimmt.</span>
+            </mat-radio-button>
+        </mat-radio-group>
+
+        <p role="status">
+            Bestanden: bisher {{ total().alreadyPassed }}, nach der Auswertung
+            <strong>{{ passedAfterwards() }}</strong>
+        </p>
+
+        <dl>
+            @if (total().revoked && overwrite()) {
+                <div class="revoked">
+                    <dt>Bisher bestanden</dt>
+                    <dd>
+                        <span role="alert">
+                            <mat-icon>warning</mat-icon>
+                            {{ total().revoked }} nicht mehr bestanden
+                        </span>
+                    </dd>
+                    <ng-container [ngTemplateOutlet]="names" [ngTemplateOutletContext]="{$implicit: 'revoked'}" />
+                </div>
+            } @else {
+                <div>
+                    <dt>Bisher bestanden</dt>
+                    <dd>
+                        keine Änderung
+                        @if (total().revoked) {
+                            <span class="hint">
+                                {{ total().revoked }}
+                                {{ total().revoked === 1 ? 'erfüllt' : 'erfüllen' }} die Regeln nicht, das Ergebnis
+                                bleibt aber bestanden.
+                            </span>
+                        }
+                    </dd>
+                </div>
+            }
+            <div>
+                <dt>Bisher nicht bestanden</dt>
+                @if (total().improved) {
+                    <dd>{{ total().improved }} jetzt bestanden</dd>
+                    <ng-container [ngTemplateOutlet]="names" [ngTemplateOutletContext]="{$implicit: 'improved'}" />
+                } @else {
+                    <dd>keine Änderung</dd>
+                }
+            </div>
+            <div>
+                <dt>Bisher ohne Ergebnis</dt>
+                <dd>{{ total().added.passed }} bestanden, {{ total().added.failed }} nicht bestanden</dd>
+            </div>
+            <div>
+                <dt>Manuell entschieden</dt>
+                <dd>{{ total().explicit }}, keine Änderung</dd>
+            </div>
+        </dl>
+    } @else if (evaluated) {
+        @if (!evaluated.reportCards) {
+            <p>Für dieses Praktikum gibt es noch keine Notenhefte, die ausgewertet werden können.</p>
+        } @else if (evaluated.problem) {
+            <p>Die gespeicherten Regeln passen nicht zu den Notenheften. {{ evaluated.problem }}</p>
+        } @else {
+            <p>
+                Für dieses Praktikum sind noch keine Bestehensregeln gespeichert. Ohne sie kann nicht ausgewertet
+                werden.
+            </p>
+        }
+    } @else if (evaluation.error()) {
+        <p>Die Vorschau konnte nicht geladen werden.</p>
+    } @else {
+        <p role="status">Vorschau wird geladen …</p>
+    }
+</mat-dialog-content>
+
+<mat-dialog-actions>
+    <button mat-flat-button mat-dialog-close cdkFocusInitial>Abbrechen</button>
+    @if (count) {
+        <button
+            mat-flat-button
+            [color]="overwrite() && total().revoked ? 'warn' : 'primary'"
+            [mat-dialog-close]="decision()"
+        >
+            @if (overwrite()) {
+                Ergebnisse {{ count > 1 ? 'von ' + count + ' Praktika' : '' }} überschreiben
+            } @else {
+                {{ count > 1 ? count + ' Praktika auswerten' : 'Auswerten' }}
+            }
+        </button>
+    } @else if (evaluated?.reportCards) {
+        <button mat-flat-button color="primary" mat-dialog-close="editRules">Zu den Bestehensregeln</button>
+    } @else if (evaluation.error()) {
+        <button mat-flat-button color="primary" (click)="evaluation.reload()">Erneut versuchen</button>
+    }
+</mat-dialog-actions>
+
+<ng-template #names let-change>
+    @for (preview of previews(); track preview.labwork) {
+        @let students = change === 'revoked' ? preview.revoked : preview.improved;
+        @if (students.length) {
+            <dd class="names">
+                @if (count > 1) {
+                    <div class="labwork">{{ preview.label }}</div>
+                }
+                @for (student of students; track student.id) {
+                    <div>{{ formatUser(student) }}</div>
+                }
+            </dd>
+        }
+    }
+</ng-template>

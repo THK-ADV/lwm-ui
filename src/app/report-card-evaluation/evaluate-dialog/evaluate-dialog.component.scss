@@ -1,0 +1,77 @@
+@use '../../../lwm.vars' as *;
+
+p,
+ul {
+    margin: 0 0 8px;
+}
+
+ul {
+    padding-left: 20px;
+}
+
+lwm-labwork-selection {
+    margin: 16px 0;
+}
+
+mat-radio-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    // Aligns the circles with the text above them.
+    margin: 16px 0 16px -10px;
+}
+
+.hint {
+    display: block;
+    color: $muted-text;
+}
+
+dl {
+    margin: 0;
+}
+
+dl > div {
+    display: grid;
+    grid-template-columns: 12rem minmax(0, 1fr);
+    padding-block: 10px;
+    border-top: 1px solid $line;
+}
+
+dt {
+    font-weight: 500;
+}
+
+dd {
+    margin: 0;
+}
+
+.names {
+    grid-column: 1 / -1;
+    columns: 14rem;
+    margin-top: 4px;
+}
+
+.labwork {
+    column-span: all;
+    color: $muted-text;
+}
+
+.revoked {
+    // The tint reaches beyond the text, which stays aligned with the other rows.
+    margin-inline: -12px;
+    padding-inline: 12px;
+    background-color: rgba($th-red, 0.06);
+
+    [role='alert'] {
+        display: flex;
+        gap: 8px;
+        font-weight: 500;
+        color: $th-red;
+    }
+}
+
+@include phone {
+    dl > div {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
