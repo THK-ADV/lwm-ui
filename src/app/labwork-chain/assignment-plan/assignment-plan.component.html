@@ -1,42 +1,28 @@
 <lwm-abstract-header [headerTitle]="headerTitle()" [actionTypes]="actions()" (performAction)="onCreate()" />
 
 <table mat-table [dataSource]="rows()">
-    @for (column of columns; track column) {
-        <ng-container [matColumnDef]="column.attr">
-            <th mat-header-cell *matHeaderCellDef>{{ column.title }}</th>
-            <td
-                mat-cell
-                *matCellDef="let element"
-                [attr.data-label]="column.title"
-                [class.lwm-card-title]="column.attr === 'label'"
-            >
-                @switch (column.attr) {
-                    @case ('entryTypes') {
-                        <span>
-                            <mat-chip-set>
-                                @for (type of element.types; track type) {
-                                    <mat-chip>
-                                        {{ type.entryType }}
-                                    </mat-chip>
-                                }
-                            </mat-chip-set>
-                        </span>
-                    }
-                    @case ('index') {
-                        <span>
-                            {{ element[column.attr] + 1 }}
-                        </span>
-                    }
-                    @default {
-                        <span>
-                            {{ element[column.attr] }}
-                        </span>
-                    }
+    <ng-container matColumnDef="index">
+        <th mat-header-cell *matHeaderCellDef>Termin</th>
+        <td mat-cell *matCellDef="let entry" data-label="Termin">{{ entry.index + 1 }}</td>
+    </ng-container>
+    <ng-container matColumnDef="label">
+        <th mat-header-cell *matHeaderCellDef>Bezeichnung</th>
+        <td mat-cell *matCellDef="let entry" class="lwm-card-title">{{ entry.label }}</td>
+    </ng-container>
+    <ng-container matColumnDef="entryTypes">
+        <th mat-header-cell *matHeaderCellDef>Abnahmearten</th>
+        <td mat-cell *matCellDef="let entry" data-label="Abnahmearten">
+            <mat-chip-set>
+                @for (type of entry.types; track type) {
+                    <mat-chip>{{ type.entryType }}</mat-chip>
                 }
-            </td>
-        </ng-container>
-    }
-
+            </mat-chip-set>
+        </td>
+    </ng-container>
+    <ng-container matColumnDef="duration">
+        <th mat-header-cell *matHeaderCellDef>Folgetermin</th>
+        <td mat-cell *matCellDef="let entry" data-label="Folgetermin">{{ entry.duration }}</td>
+    </ng-container>
     <ng-container matColumnDef="action">
         <th mat-header-cell *matHeaderCellDef></th>
         <td mat-cell *matCellDef="let element" (click)="$event.stopPropagation()">

@@ -1,6 +1,6 @@
 import {MatDialog} from '@angular/material/dialog'
 import {TestBed} from '@angular/core/testing'
-import {ActivatedRoute} from '@angular/router'
+import {ActivatedRoute, convertToParamMap} from '@angular/router'
 import {of} from 'rxjs'
 import {vi} from 'vitest'
 import {UserContext} from '../security/user-context'
@@ -11,11 +11,12 @@ import {ReportCardEntryService} from '../services/report-card-entry.service'
 import {ReportCardEntryTypeService} from '../services/report-card-entry-type.service'
 import {ReportCardEntryTypeBatchUpdateComponent} from './report-card-entry-type-batch-update.component'
 
+const paramMap = convertToParamMap({cid: 'c', lid: 'l'})
+
 function setup() {
     const open = vi.fn()
     const reportError = vi.fn()
     const updateMany = vi.fn(() => of(1))
-    const params = {course: 'c', labwork: 'l'}
     const students = [
         {id: 'me', campusId: 'aa'},
         {id: 'other', campusId: 'bb'}
@@ -24,7 +25,7 @@ function setup() {
         providers: [
             {provide: MatDialog, useValue: {open}},
             {provide: UserContext, useValue: {currentUser: () => students[0]}},
-            {provide: ActivatedRoute, useValue: {snapshot: {data: {params}}}},
+            {provide: ActivatedRoute, useValue: {snapshot: {paramMap}}},
             {provide: LabworkService, useValue: {get: () => of(null)}},
             {provide: AssignmentEntriesService, useValue: {getAll: () => of([])}},
             {provide: ReportCardEntryService, useValue: {students: () => of(students)}},
@@ -33,7 +34,7 @@ function setup() {
         ]
     })
     const editor = TestBed.createComponent(ReportCardEntryTypeBatchUpdateComponent).componentInstance
-    editor.assignmentEntryFc.setValue({id: 'a'})
+    editor.assignmentEntryFc.setValue({id: 'a', index: 0, label: 'A', types: [], duration: 1})
     editor.entryTypeFc.setValue({entryType: 'Bonus'})
     editor.entryTypeValueFc.setValue(3)
     return {editor, students, open, reportError, updateMany}
@@ -76,4 +77,55 @@ it('rejects ambiguous CampusIDs regardless of participant order', () => {
     )
     expect(open).not.toHaveBeenCalled()
     expect(updateMany).not.toHaveBeenCalled()
+})
+
+it('requires the type and the value again after the assignment or the type changed', async () => {
+    const entries = [
+        {id: 'a', index: 0, label: 'A', duration: 1, types: [{entryType: 'Testat'}, {entryType: 'Bonus'}]},
+        {id: 'b', index: 1, label: 'B', duration: 1, types: [{entryType: 'Bonus'}]}
+    ]
+    const updateMany = vi.fn(() => of(1))
+    TestBed.configureTestingModule({
+        providers: [
+            {provide: UserContext, useValue: {currentUser: () => ({id: 'me'})}},
+            {provide: ActivatedRoute, useValue: {snapshot: {paramMap}}},
+            {provide: LabworkService, useValue: {get: () => of({label: 'L', semester: {abbreviation: 'WS'}})}},
+            {provide: AssignmentEntriesService, useValue: {getAll: () => of(entries)}},
+            {provide: ReportCardEntryService, useValue: {students: () => of([{id: 'other', campusId: 'bb'}])}},
+            {provide: ReportCardEntryTypeService, useValue: {updateMany}}
+        ]
+    })
+    const fixture = TestBed.createComponent(ReportCardEntryTypeBatchUpdateComponent)
+    await fixture.whenStable()
+    const root: HTMLElement = fixture.nativeElement
+    const pick = async (select: number, text: string) => {
+        root.querySelectorAll<HTMLElement>('.mat-mdc-select-trigger')[select].click()
+        await fixture.whenStable()
+        const options = [...document.querySelectorAll<HTMLElement>('mat-option')]
+        options.find(option => option.textContent.trim() === text)!.click()
+        await fixture.whenStable()
+    }
+    const enter = async (field: HTMLInputElement | HTMLTextAreaElement, value: string) => {
+        field.value = value
+        field.dispatchEvent(new Event('input'))
+        await fixture.whenStable()
+    }
+    const button = root.querySelector<HTMLButtonElement>('form > button')!
+    await enter(root.querySelector('textarea')!, 'bb')
+
+    await pick(0, 'A')
+    await pick(1, 'Testat')
+    await pick(2, 'nicht bestanden')
+    expect(button.disabled).toBe(false)
+    await pick(1, 'Bonus')
+    expect(button.disabled).toBe(true)
+    await pick(1, 'Testat')
+    await pick(2, 'Bestanden')
+    await pick(0, 'B')
+    expect(button.disabled).toBe(true)
+    await pick(1, 'Bonus')
+    expect(button.disabled).toBe(true)
+    await enter(root.querySelector('input')!, '3')
+    button.click()
+    expect(updateMany).toHaveBeenCalledExactlyOnceWith('c', 'l', ['other'], 'b', 'Bonus', 3)
 })

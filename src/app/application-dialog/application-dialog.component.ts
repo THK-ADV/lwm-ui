@@ -8,6 +8,7 @@ import {
     MAT_DIALOG_DATA,
     MatDialog,
     MatDialogActions,
+    MatDialogClose,
     MatDialogContent,
     MatDialogRef,
     MatDialogTitle
@@ -55,6 +56,7 @@ type ApplicationDialogData = {existing?: ExistingApplication} & (
         MatError,
         MatHint,
         MatDialogActions,
+        MatDialogClose,
         MatButton,
         AsyncPipe
     ]
@@ -132,8 +134,7 @@ export class ApplicationDialogComponent {
     private field(name: keyof typeof this.form.controls, title: string) {
         const control = this.form.controls[name]
         const option = new FormInputOption<Partner>(
-            name,
-            invalidChoiceKey,
+            control,
             name === 'applicant',
             user =>
                 !this.self && isUser(user)
@@ -149,9 +150,6 @@ export class ApplicationDialogComponent {
                 return rows.find(user => user.id === value.id)
             }
         )
-        control.setValidators(option.validator)
-        control.updateValueAndValidity()
-        option.onInit(this.form)
         const data = this.data
         const hint = control.valueChanges.pipe(
             switchMap(user => {
@@ -179,9 +177,5 @@ export class ApplicationDialogComponent {
                 labwork: this.data.labwork.id,
                 friends: [friends1, friends2].flatMap(user => (user && typeof user !== 'string' ? [user.id] : []))
             })
-    }
-
-    cancel() {
-        this.ref.close()
     }
 }

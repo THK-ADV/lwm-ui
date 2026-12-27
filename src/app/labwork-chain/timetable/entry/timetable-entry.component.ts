@@ -24,13 +24,11 @@ import {toObservable} from '@angular/core/rxjs-interop'
 import {FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms'
 import {User} from '../../../models/user.model'
 import {FormInputOption} from '../../../shared-dialogs/forms/form.input.option'
-import {invalidChoiceKey} from '../../../utils/form.validator'
 import {formatUser} from '../../../utils/component.utils'
 import {Room} from '../../../models/room.model'
 import {DialogMode, dialogSubmitTitle, dialogTitle} from '../../../shared-dialogs/dialog.mode'
 import {isRoom, isUser} from '../../../utils/type.check.utils'
 import {actions} from '../../../table-action-button/lwm-actions'
-import {resetControl} from '../../../utils/form-control-utils'
 import {AsyncPipe} from '@angular/common'
 import {TableActionButtonComponent} from '../../../table-action-button/table-action-button.component'
 import {MatIcon} from '@angular/material/icon'
@@ -40,21 +38,7 @@ import {MatAutocompleteTrigger, MatAutocomplete} from '@angular/material/autocom
 import {MatInput} from '@angular/material/input'
 import {MatFormField, MatLabel, MatSuffix, MatError} from '@angular/material/form-field'
 
-export interface Delete {
-    readonly kind: 'delete'
-}
-
-export interface Cancel {
-    readonly kind: 'cancel'
-}
-
-export interface Update {
-    readonly kind: 'update'
-    readonly supervisors: User[]
-    readonly room: Room
-}
-
-export type TimetableEntryDialogResult = Delete | Cancel | Update
+export type TimetableEntryDialogResult = {kind: 'delete'} | {kind: 'update'; supervisors: User[]; room: Room}
 
 interface TimetableEntryDialogData {
     currentRoom?: {id: string}
@@ -67,7 +51,6 @@ interface TimetableEntryDialogData {
 @Component({
     selector: 'lwm-timetable-entry',
     templateUrl: './timetable-entry.component.html',
-    styleUrls: ['./timetable-entry.component.scss'],
     imports: [
         MatDialogTitle,
         MatDialogContent,
@@ -113,25 +96,24 @@ export class TimetableEntryComponent {
         map(([members, assigned]) => members.filter(m => !assigned.some(a => a.id === m.id)))
     )
 
-    readonly supervisor = new FormInputOption<User>('supervisor', invalidChoiceKey, false, formatUser, this.available$)
+    readonly formGroup = new FormGroup({
+        supervisor: new FormControl<User | string>(''),
+        room: new FormControl<Room | string>('')
+    })
+    readonly supervisor = new FormInputOption<User>(
+        this.formGroup.controls.supervisor,
+        false,
+        formatUser,
+        this.available$
+    )
     readonly room = new FormInputOption<Room>(
-        'room',
-        invalidChoiceKey,
+        this.formGroup.controls.room,
         true,
         r => r.label,
         this.payload.allRooms$,
         undefined,
         rooms => rooms.find(r => r.id === this.payload.currentRoom?.id)
     )
-    readonly formGroup = new FormGroup({
-        supervisor: new FormControl<User | string>('', this.supervisor.validator),
-        room: new FormControl<Room | string>('', this.room.validator)
-    })
-
-    constructor() {
-        this.supervisor.onInit(this.formGroup)
-        this.room.onInit(this.formGroup)
-    }
 
     static instance(
         dialog: MatDialog,
@@ -156,12 +138,12 @@ export class TimetableEntryComponent {
         if (!this.canAdd(user)) return
 
         this.supervisors.update(users => [...users, user])
-        resetControl(control)
+        control.reset('')
     }
 
     remove(user: User) {
         this.supervisors.update(users => users.filter(u => u.id !== user.id))
-        resetControl(this.formGroup.controls.supervisor)
+        this.formGroup.controls.supervisor.reset('')
     }
 
     submit() {
@@ -171,6 +153,6 @@ export class TimetableEntryComponent {
         }
     }
 
-    cancel = () => this.dialogRef.close({kind: 'cancel'})
+    cancel = () => this.dialogRef.close()
     delete = () => this.dialogRef.close({kind: 'delete'})
 }

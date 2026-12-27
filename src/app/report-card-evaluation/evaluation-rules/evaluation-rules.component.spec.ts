@@ -268,14 +268,6 @@ it('does not save rules from another labwork before missing appointments are res
     expect(http.expectOne({method: 'PUT', url}).request.body).toEqual({labworks, rules})
 })
 
-it('adds a rule that can be met and leads to its number', async () => {
-    const {pause, click, preview} = await setup(labwork('l'))
-    await click('Regel hinzufügen')
-    expect(document.activeElement?.getAttribute('aria-label')).toBe('Anzahl')
-    await pause(300)
-    expect(await preview()).toEqual({labworks, rules: [{entryType: 'Testat', min: 1}]})
-})
-
 it('offers no rules without report cards', async () => {
     const {text} = await setup(labwork('l', [], []), labwork('m'))
     expect(text()).toContain('Für dieses Praktikum gibt es noch keine Notenhefte.')
@@ -289,6 +281,7 @@ it('applies new rules to all labworks of the semester that are not deselected', 
     expect(fixed()).toEqual(['l', 'o'])
     expect(text()).toContain('Noch keine Notenhefte')
     await click('Regel hinzufügen')
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Anzahl')
     await pause(300)
     const rules = [{entryType: 'Testat', min: 1}]
     const requested = await preview({passed: 4, met: [5]}, {passed: 6, met: [7]}, {passed: 9, met: [9]})

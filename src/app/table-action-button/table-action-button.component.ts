@@ -7,7 +7,6 @@ import {MatIconButton} from '@angular/material/button'
 @Component({
     selector: 'lwm-table-action-button',
     templateUrl: './table-action-button.component.html',
-    styleUrls: ['./table-action-button.component.scss'],
     imports: [MatIconButton, MatTooltip, MatIcon],
     host: {class: 'lwm-actions'}
 })

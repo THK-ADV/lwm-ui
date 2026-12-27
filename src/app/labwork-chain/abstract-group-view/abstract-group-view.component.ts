@@ -12,7 +12,6 @@ export interface ScheduleEntryLike extends TimeRange {
 @Component({
     selector: 'lwm-abstract-group-view',
     templateUrl: './abstract-group-view.component.html',
-    styleUrls: ['./abstract-group-view.component.scss'],
     imports: [CardListComponent]
 })
 export class AbstractGroupViewComponent {

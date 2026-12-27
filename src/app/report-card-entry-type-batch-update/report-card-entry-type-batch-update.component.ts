@@ -1,25 +1,20 @@
 import {UserContext} from '../security/user-context'
 import {Component, DestroyRef, inject} from '@angular/core'
-import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
+import {rxResource, takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {ReportCardEntryTypeService} from '../services/report-card-entry-type.service'
 import {ActivatedRoute} from '@angular/router'
-import {params} from '../resolver/course-labwork-param-resolver'
 import {AssignmentEntriesService} from '../services/assignment-entries.service'
-import {Observable} from 'rxjs'
-import {AssignmentEntry, AssignmentEntryType} from '../models/assignment-plan.model'
-import {FormControl, FormGroup, Validators, ReactiveFormsModule, FormsModule} from '@angular/forms'
-import {partitionWith} from '../utils/functions'
+import {forkJoin, Observable} from 'rxjs'
+import {AssignmentEntry, AssignmentEntryType, EntryType} from '../models/assignment-plan.model'
+import {FormControl, FormGroup, Validators, ReactiveFormsModule} from '@angular/forms'
 import {hasCampusId, User} from '../models/user.model'
 import {ReportCardEntryService} from '../services/report-card-entry.service'
 import {groupBy} from '../utils/group-by'
-import {openConfirmationDialog} from '../shared-dialogs/dialog-open-combinator'
+import {openDialog} from '../shared-dialogs/dialog-open-combinator'
 import {MatDialog} from '@angular/material/dialog'
 import {ConfirmDialogComponent} from '../shared-dialogs/confirm-dialog/confirm-dialog.component'
 import {AlertService} from '../services/alert.service'
 import {LabworkService} from '../services/labwork.service'
-import {LabworkAtom} from '../models/labwork.model'
-import {SortPipe} from '../pipe/sort.pipe'
-import {AsyncPipe} from '@angular/common'
 import {MatButton} from '@angular/material/button'
 import {MatInput} from '@angular/material/input'
 import {MatOption} from '@angular/material/core'
@@ -29,6 +24,13 @@ import {AbstractHeaderComponent} from '../abstract-header/abstract-header.compon
 
 type Participant = Pick<User, 'id' | 'campusId'>
 
+// The other types have points.
+const passLabels: Partial<Record<EntryType, [passed: string, failed: string]>> = {
+    Anwesenheitspflichtig: ['Anwesend', 'nicht anwesend'],
+    Testat: ['Bestanden', 'nicht bestanden'],
+    Zusatzleistung: ['Erhalten', 'nicht erhalten']
+}
+
 @Component({
     selector: 'lwm-report-card-entry-type-batch-update',
     templateUrl: './report-card-entry-type-batch-update.component.html',
@@ -36,16 +38,13 @@ type Participant = Pick<User, 'id' | 'campusId'>
     imports: [
         AbstractHeaderComponent,
         ReactiveFormsModule,
-        FormsModule,
         MatFormField,
         MatLabel,
         MatSelect,
         MatOption,
         MatInput,
         MatHint,
-        MatButton,
-        AsyncPipe,
-        SortPipe
+        MatButton
     ]
 })
 export class ReportCardEntryTypeBatchUpdateComponent {
@@ -54,99 +53,37 @@ export class ReportCardEntryTypeBatchUpdateComponent {
     private readonly labworkService = inject(LabworkService)
     private readonly assignmentEntryService = inject(AssignmentEntriesService)
     private readonly reportCardEntryService = inject(ReportCardEntryService)
-    private readonly route = inject(ActivatedRoute)
+    private readonly params = inject(ActivatedRoute).snapshot.paramMap
+    private readonly courseId = this.params.get('cid')!
+    private readonly labworkId = this.params.get('lid')!
     private readonly dialog = inject(MatDialog)
     private readonly alertService = inject(AlertService)
     private readonly destroyRef = inject(DestroyRef)
 
-    private readonly attTrue = 'Anwesend'
-    private readonly certTrue = 'Bestanden'
-    private readonly suppTrue = 'Erhalten'
-    private readonly attFalse = 'nicht anwesend'
-    private readonly certFalse = 'nicht bestanden'
-    private readonly suppFalse = 'nicht erhalten'
+    readonly data = rxResource({
+        stream: () =>
+            forkJoin({
+                labwork: this.labworkService.get(this.courseId, this.labworkId),
+                assignmentEntries: this.assignmentEntryService.getAll(this.courseId, this.labworkId),
+                students: this.reportCardEntryService.students(this.courseId, this.labworkId)
+            })
+    })
 
-    private readonly labworkId: string
-    private readonly courseId: string
-    readonly assignmentEntries: Observable<AssignmentEntry[]>
-    readonly students: Observable<Participant[]>
-    readonly labwork: Observable<LabworkAtom>
-
-    readonly formGroup: FormGroup
-    readonly assignmentEntryFc: FormControl
-    readonly entryTypeFc: FormControl
-    readonly entryTypeValueFc: FormControl
-    readonly studentsFc: FormControl
-
-    constructor() {
-        const p = params(this.route)
-        this.labworkId = p.labwork
-        this.courseId = p.course
-
-        this.labwork = this.labworkService.get(p.course, p.labwork)
-        this.assignmentEntries = this.assignmentEntryService.getAll(p.course, p.labwork)
-        this.students = this.reportCardEntryService.students(p.course, p.labwork)
-
-        this.assignmentEntryFc = new FormControl(undefined, Validators.required)
-        this.entryTypeFc = new FormControl(undefined, Validators.required)
-        this.studentsFc = new FormControl(undefined, Validators.required)
-        this.entryTypeValueFc = new FormControl(undefined, Validators.required)
-        this.formGroup = new FormGroup({
-            assignment: this.assignmentEntryFc,
-            entryType: this.entryTypeFc,
-            entryTypeValue: this.entryTypeValueFc,
-            students: this.studentsFc
-        })
-    }
-
-    entryTypes = () => (this.assignmentEntryFc.value as AssignmentEntry).types
-
-    entryTypeIsBool = (): boolean => {
-        switch ((this.entryTypeFc.value as AssignmentEntryType).entryType) {
-            case 'Anwesenheitspflichtig':
-            case 'Testat':
-            case 'Zusatzleistung':
-                return true
-        }
-
-        return false
-    }
-
-    entryTypeValues = () => {
-        switch ((this.entryTypeFc.value as AssignmentEntryType).entryType) {
-            case 'Anwesenheitspflichtig':
-                return [this.attTrue, this.attFalse]
-            case 'Testat':
-                return [this.certTrue, this.certFalse]
-            case 'Zusatzleistung':
-                return [this.suppTrue, this.suppFalse]
-        }
-
-        return undefined
-    }
-
-    valueOfEntryType = (): boolean | number => {
-        const value = this.entryTypeValueFc.value
-
-        switch (value) {
-            case this.attTrue:
-            case this.certTrue:
-            case this.suppTrue:
-                return true
-            case this.attFalse:
-            case this.certFalse:
-            case this.suppFalse:
-                return false
-        }
-
-        return +value
-    }
-
-    sortAssignmentEntries = (a: AssignmentEntry, b: AssignmentEntry): number => a.index - b.index
+    readonly assignmentEntryFc = new FormControl<AssignmentEntry | null>(null, Validators.required)
+    readonly entryTypeFc = new FormControl<AssignmentEntryType | null>(null, Validators.required)
+    readonly entryTypeValueFc = new FormControl<boolean | number | null>(null, Validators.required)
+    readonly studentsFc = new FormControl('', {nonNullable: true, validators: Validators.required})
+    readonly formGroup = new FormGroup({
+        assignment: this.assignmentEntryFc,
+        entryType: this.entryTypeFc,
+        entryTypeValue: this.entryTypeValueFc,
+        students: this.studentsFc
+    })
+    readonly passLabels = passLabels
 
     onSubmit = (students: Participant[]) => {
         const normalize = (id: string) => id.trim().toLowerCase()
-        const campusIds = [...new Set((this.studentsFc.value as string).split(',').map(normalize))]
+        const campusIds = [...new Set(this.studentsFc.value.split(',').map(normalize))]
         const byCampusId = groupBy(
             students.filter(student => hasCampusId(student.campusId)),
             student => normalize(student.campusId)
@@ -158,7 +95,8 @@ export class ReportCardEntryTypeBatchUpdateComponent {
             )
             return
         }
-        const [valid, invalid] = partitionWith(campusIds, campusId => byCampusId.get(campusId)?.[0])
+        const valid = campusIds.flatMap(campusId => byCampusId.get(campusId) ?? [])
+        const invalid = campusIds.filter(campusId => !byCampusId.has(campusId))
         const grader = this.currentUser()?.id
         if (valid.some(student => student.id === grader)) {
             this.alertService.reportError(
@@ -170,10 +108,9 @@ export class ReportCardEntryTypeBatchUpdateComponent {
         if (valid.length === 0) {
             ConfirmDialogComponent.instance(this.dialog, {
                 title: 'Keine validen Studierende gefunden',
-                body: {
-                    kind: 'text',
-                    value: `Folgende Studierenden wurden nicht gefunden: ${invalid.join(',')}. Bitte darauf achten, dass es sich um das richtige Praktikum handelt`
-                }
+                body: [
+                    `Folgende Studierenden wurden nicht gefunden: ${invalid.join(',')}. Bitte darauf achten, dass es sich um das richtige Praktikum handelt`
+                ]
             })
             return
         }
@@ -181,13 +118,12 @@ export class ReportCardEntryTypeBatchUpdateComponent {
         if (invalid.length > 0) {
             const dialogRef = ConfirmDialogComponent.instance(this.dialog, {
                 title: 'Fehlerhafte Studierende',
-                body: {
-                    kind: 'text',
-                    value: `Folgende Studierenden wurden nicht gefunden: ${invalid.join(',')}. Bitte darauf achten, dass es sich um das richtige Praktikum handelt. Trotzdem mit den anderen ${valid.length} fortfahren?`
-                }
+                body: [
+                    `Folgende Studierenden wurden nicht gefunden: ${invalid.join(',')}. Bitte darauf achten, dass es sich um das richtige Praktikum handelt. Trotzdem mit den anderen ${valid.length} fortfahren?`
+                ]
             })
 
-            this.go(openConfirmationDialog(dialogRef, () => this.update(valid)))
+            this.go(openDialog(dialogRef, () => this.update(valid)))
         } else {
             this.go(this.update(valid))
         }
@@ -203,11 +139,8 @@ export class ReportCardEntryTypeBatchUpdateComponent {
             this.courseId,
             this.labworkId,
             students.map(_ => _.id),
-            (this.assignmentEntryFc.value as AssignmentEntry).id,
-            (this.entryTypeFc.value as AssignmentEntryType).entryType,
-            this.valueOfEntryType()
+            this.assignmentEntryFc.value!.id,
+            this.entryTypeFc.value!.entryType,
+            this.entryTypeValueFc.value!
         )
-
-    headerTitle = (labwork: LabworkAtom): string =>
-        `Abnahmen vergeben in ${labwork.label} (${labwork.semester.abbreviation})`
 }

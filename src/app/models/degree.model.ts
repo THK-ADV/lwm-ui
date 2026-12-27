@@ -4,7 +4,4 @@ export interface Degree {
     id: string
 }
 
-export interface DegreeProtocol {
-    label: string
-    abbreviation: string
-}
+export type DegreeProtocol = Omit<Degree, 'id'>

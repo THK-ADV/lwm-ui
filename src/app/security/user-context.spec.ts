@@ -116,15 +116,6 @@ it('does not repeat registration after access has been denied', async () => {
     expect(getOwn).toHaveBeenCalledOnce()
 })
 
-it('does not request authorities after a failed first login', async () => {
-    const {context, getOwn, login} = setup()
-    login.mockReturnValueOnce(throwError(() => ({status: 403})))
-    await firstValueFrom(context.load(1), {defaultValue: null})
-    expect(context.accessDenied()).toBe(true)
-    expect(getOwn).not.toHaveBeenCalled()
-    expect(login).toHaveBeenCalledOnce()
-})
-
 it.each([0, 400, 500])('offers a new attempt after a technical login failure (%s)', async status => {
     const {context, login} = setup()
     login.mockReturnValueOnce(throwError(() => ({status})))

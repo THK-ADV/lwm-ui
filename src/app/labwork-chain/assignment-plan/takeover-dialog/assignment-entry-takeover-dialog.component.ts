@@ -22,7 +22,6 @@ import {MatCard, MatCardContent} from '@angular/material/card'
 @Component({
     selector: 'lwm-assignment-entry-takeover-dialog',
     templateUrl: './assignment-entry-takeover-dialog.component.html',
-    styleUrls: ['./assignment-entry-takeover-dialog.component.scss'],
     imports: [
         MatDialogTitle,
         MatDialogContent,

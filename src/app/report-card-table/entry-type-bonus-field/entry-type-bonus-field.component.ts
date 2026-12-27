@@ -1,5 +1,4 @@
-import {Component, DestroyRef, OnChanges, OnInit, inject, input} from '@angular/core'
-import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
+import {Component, OnChanges, OnInit, input} from '@angular/core'
 import {GradableEntry} from '../../models/report-card-entry.model'
 import {FormControl, ReactiveFormsModule} from '@angular/forms'
 import {createAssessmentWriter} from '../assessment-writer'
@@ -14,8 +13,6 @@ import {MatFormField} from '@angular/material/form-field'
     imports: [MatFormField, MatInput, ReactiveFormsModule]
 })
 export class EntryTypeBonusFieldComponent implements OnInit, OnChanges {
-    private readonly destroyRef = inject(DestroyRef)
-
     fc?: FormControl<number | null>
 
     readonly entry = input.required<GradableEntry>()
@@ -29,10 +26,7 @@ export class EntryTypeBonusFieldComponent implements OnInit, OnChanges {
 
         this.fc = new FormControl({value: bonus.int, disabled: !this.canApprove()})
         this.fc.valueChanges
-            .pipe(
-                filter((value): value is number => this.canApprove() && Number.isFinite(value)),
-                takeUntilDestroyed(this.destroyRef)
-            )
+            .pipe(filter((value): value is number => this.canApprove() && Number.isFinite(value)))
             .subscribe(int => {
                 this.save({...bonus, int}, () => {
                     if (this.fc?.value !== null && this.fc?.value !== this.bonus()?.int) this.resetValue()

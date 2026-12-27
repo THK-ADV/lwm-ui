@@ -1,23 +1,22 @@
 import {Component, DestroyRef, computed, inject, input, output} from '@angular/core'
 import {LabworkAtom} from '../../../models/labwork.model'
 import {TimetableAtom} from '../../../models/timetable'
-import {ScheduleEntryEvent, ScheduleEntryProps} from '../view/schedule-view-model'
+import {ScheduleEntryEvent} from '../view/schedule-view-model'
 import {LabworkScheduleEntry, SchedulePlan, ScheduleEntryService} from '../../../services/schedule-entry.service'
 import {LWMActionType} from '../../../table-action-button/lwm-actions'
 import {ConfirmDialogComponent} from '../../../shared-dialogs/confirm-dialog/confirm-dialog.component'
 import {MatDialog} from '@angular/material/dialog'
-import {openConfirmationDialog} from '../../../shared-dialogs/dialog-open-combinator'
+import {openDialog} from '../../../shared-dialogs/dialog-open-combinator'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {makeScheduleEntryEvents, previewEntries} from './schedule-preview-view-model'
 import {DeleteDialogComponent} from '../../../shared-dialogs/delete/delete-dialog.component'
 import {LoadingService} from '../../../services/loading.service'
-import {ActionType, AbstractHeaderComponent} from '../../../abstract-header/abstract-header.component'
+import {AbstractHeaderComponent} from '../../../abstract-header/abstract-header.component'
 import {AbstractScheduleViewComponent} from '../../abstract-schedule-view/abstract-schedule-view.component'
 
 @Component({
     selector: 'lwm-schedule-preview',
     templateUrl: './schedule-preview.component.html',
-    styleUrls: ['./schedule-preview.component.scss'],
     imports: [AbstractHeaderComponent, AbstractScheduleViewComponent]
 })
 export class SchedulePreviewComponent {
@@ -28,31 +27,21 @@ export class SchedulePreviewComponent {
 
     readonly labwork = input.required<Readonly<LabworkAtom>>()
     readonly timetable = input.required<Readonly<TimetableAtom>>()
-    readonly hasPermission = input.required<Readonly<boolean>>()
+    readonly hasPermission = input.required<boolean>()
 
     readonly plan = input.required<Readonly<SchedulePlan>>()
 
     readonly createScheduleEmitter = output<LabworkScheduleEntry[]>()
     readonly deleteSchedulePreviewEmitter = output<void>()
 
-    readonly dates = computed<ScheduleEntryEvent<ScheduleEntryProps>[]>(() =>
-        makeScheduleEntryEvents(previewEntries(this.plan()))
-    )
+    readonly dates = computed<ScheduleEntryEvent[]>(() => makeScheduleEntryEvents(previewEntries(this.plan())))
     readonly headerTitle = computed(() => `Staffelplan-Vorschau für ${this.labwork().label}`)
 
-    canDeleteAndCommit = (): ActionType[] => (this.hasPermission() ? [{type: 'delete'}, {type: 'upload'}] : [])
+    readonly actions = computed<LWMActionType[]>(() => (this.hasPermission() ? ['delete', 'upload'] : []))
 
-    performAction = (action: LWMActionType) => {
-        switch (action) {
-            case 'delete':
-                this.delete()
-                break
-            case 'upload':
-                this.commit()
-                break
-            default:
-                break
-        }
+    performAction(action: LWMActionType) {
+        if (action === 'delete') this.delete()
+        if (action === 'upload') this.commit()
     }
 
     private delete = () => {
@@ -74,10 +63,10 @@ export class SchedulePreviewComponent {
 
         const dialogRef = ConfirmDialogComponent.instance(this.dialog, {
             title: 'Staffelplan erstellen',
-            body: {kind: 'text', value: 'Möchten Sie den Staffelplan erstellen?'}
+            body: ['Möchten Sie den Staffelplan erstellen?']
         })
 
-        openConfirmationDialog(dialogRef, () =>
+        openDialog(dialogRef, () =>
             this.service.create(this.labwork().course.id, this.plan()).pipe(this.loadingService.withSpinning())
         )
             .pipe(takeUntilDestroyed(this.destroyRef))

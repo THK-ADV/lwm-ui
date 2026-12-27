@@ -2,14 +2,12 @@ import {Component, inject, signal} from '@angular/core'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {Alert, AlertService} from '../services/alert.service'
 import {debounceTime} from 'rxjs/operators'
-import {SafeHtmlPipe} from '../pipe/safe-html.pipe'
 import {NgbAlert} from '@ng-bootstrap/ng-bootstrap/alert'
 
 @Component({
     selector: 'app-alert',
     templateUrl: './alert.component.html',
-    styleUrls: ['./alert.component.scss'],
-    imports: [NgbAlert, SafeHtmlPipe]
+    imports: [NgbAlert]
 })
 export class AlertComponent {
     private readonly alertService = inject(AlertService)

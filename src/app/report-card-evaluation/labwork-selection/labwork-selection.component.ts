@@ -33,7 +33,6 @@ export class LabworkSelectionComponent {
     /** The labwork whose page is open. It is always selected. */
     readonly current = input.required<string>()
     readonly selected = model.required<ReadonlySet<string>>()
-    /** Whether new numbers are on their way. */
     readonly outdated = input(false)
 
     // The rules stay on the page while the dialog for an evaluation is open.

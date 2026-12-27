@@ -1,8 +1,8 @@
+import {HttpParams} from '@angular/common/http'
 import {Injectable, inject} from '@angular/core'
-import {HttpService, nonAtomicParams} from './http.service'
+import {HttpService} from './http.service'
 import {Role} from '../models/role.model'
 import {Observable} from 'rxjs'
-import {applyFilter} from './http.filter'
 import {makePath} from '../utils/component.utils'
 
 @Injectable({
@@ -14,8 +14,5 @@ export class RoleService {
     private readonly path = 'roles'
 
     courseRelatedRoles = (courseId: string): Observable<Role[]> =>
-        this.http.getAll<Role>(
-            makePath(this.path, courseId),
-            applyFilter([{attribute: 'select', value: 'courseRelated'}], nonAtomicParams)
-        )
+        this.http.getAll(makePath(this.path, courseId), new HttpParams().set('select', 'courseRelated'))
 }

@@ -23,14 +23,12 @@ import {germanPaginator} from '../utils/german-paginator'
 import {MatInput} from '@angular/material/input'
 import {MatFormField, MatLabel} from '@angular/material/form-field'
 
-// renders the model's attribute as is
 export const defaultTableContent = <Model>(model: Readonly<Model>, attr: string): string =>
     propertyOf(model as object, attr)
 
 @Component({
     selector: 'lwm-abstract-table',
     templateUrl: './abstract-table.component.html',
-    styleUrls: ['./abstract-table.component.scss'],
     providers: [germanPaginator],
     imports: [
         MatFormField,

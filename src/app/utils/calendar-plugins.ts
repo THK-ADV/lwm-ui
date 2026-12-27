@@ -6,8 +6,6 @@ import interactionPlugin from '@fullcalendar/interaction'
 import timeGridPlugin from '@fullcalendar/timegrid'
 import listPlugin from '@fullcalendar/list'
 
-// Since FullCalendar v6 plugins are passed per calendar via `CalendarOptions.plugins`
-// (the global `FullCalendarModule.registerPlugins` was removed).
 export const calendarPlugins = [dayGridPlugin, interactionPlugin, timeGridPlugin, listPlugin]
 
 // initialView only applies on mount. Keep the calendar's current date on subsequent view and width changes.

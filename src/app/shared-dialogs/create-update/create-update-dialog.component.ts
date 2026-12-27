@@ -1,19 +1,17 @@
 import {Component, inject} from '@angular/core'
 import {
     MAT_DIALOG_DATA,
-    MatDialog,
     MatDialogRef,
     MatDialogTitle,
     MatDialogContent,
-    MatDialogActions
+    MatDialogActions,
+    MatDialogClose
 } from '@angular/material/dialog'
 import {ReactiveFormsModule} from '@angular/forms'
-import {DIALOG_WIDTH} from '../dialog-constants'
 import {LWMDateAdapter} from '../../utils/lwmdate-adapter'
 import {FormPayload} from '../forms/form.input'
 import {AsyncPipe} from '@angular/common'
 import {MatButton} from '@angular/material/button'
-import {MatSelect} from '@angular/material/select'
 import {MatOption} from '@angular/material/core'
 import {MatAutocompleteTrigger, MatAutocomplete} from '@angular/material/autocomplete'
 import {MatDatepickerInput, MatDatepickerToggle, MatDatepicker} from '@angular/material/datepicker'
@@ -41,9 +39,9 @@ import {MatSlideToggle} from '@angular/material/slide-toggle'
         MatAutocompleteTrigger,
         MatAutocomplete,
         MatOption,
-        MatSelect,
         MatError,
         MatDialogActions,
+        MatDialogClose,
         MatButton,
         AsyncPipe
     ]
@@ -53,31 +51,7 @@ export class CreateUpdateDialogComponent<Protocol> {
     readonly payload = inject<FormPayload<Protocol>>(MAT_DIALOG_DATA)
 
     readonly formGroup = this.payload.formGroup
-    readonly fields = this.payload.fields.map(field => {
-        if (field.type !== 'options') return field
-        const option = field.option(field.attr)
-        field.control.setValidators(option.validator)
-        field.control.updateValueAndValidity()
-        option.onInit(this.formGroup)
-        return {...field, option}
-    })
-
-    static instance<Protocol>(
-        dialog: MatDialog,
-        payload: FormPayload<Protocol>
-    ): MatDialogRef<CreateUpdateDialogComponent<Protocol>, Protocol> {
-        return dialog.open<CreateUpdateDialogComponent<Protocol>, FormPayload<Protocol>, Protocol>(
-            CreateUpdateDialogComponent,
-            {
-                width: DIALOG_WIDTH,
-                data: payload
-            }
-        )
-    }
-
-    onCancel() {
-        this.dialogRef.close()
-    }
+    readonly fields = this.payload.fields
 
     onSubmit() {
         if (this.formGroup.valid) this.dialogRef.close(this.payload.makeProtocol())

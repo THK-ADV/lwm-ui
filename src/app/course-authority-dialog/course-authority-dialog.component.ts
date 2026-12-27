@@ -31,8 +31,6 @@ import {AlertService} from '../services/alert.service'
 import {AuthorityAtom} from '../models/authority.model'
 import {User} from '../models/user.model'
 import {Role, UserRole} from '../models/role.model'
-import {invalidChoiceKey} from '../utils/form.validator'
-import {count} from '../utils/functions'
 import {formatUser} from '../utils/component.utils'
 import {FormInputOption} from '../shared-dialogs/forms/form.input.option'
 import {isRole, isUser} from '../utils/type.check.utils'
@@ -48,7 +46,6 @@ import {MatCard, MatCardContent, MatCardActions} from '@angular/material/card'
 @Component({
     selector: 'lwm-course-authority-dialog',
     templateUrl: './course-authority-dialog.component.html',
-    styleUrls: ['./course-authority-dialog.component.scss'],
     imports: [
         MatDialogTitle,
         MatDialogContent,
@@ -91,21 +88,23 @@ export class CourseAuthorityUpdateDialogComponent {
     readonly displayedColumns = ['user', 'role', 'action']
     readonly display = (option: User | Role) => (isUser(option) ? formatUser(option) : option.label)
     readonly authorities = signal<AuthorityAtom[]>([])
-    readonly studentCount = computed(() =>
-        count(this.authorities(), auth => auth.role.label === UserRole.courseAssistant)
+    readonly studentCount = computed(
+        () => this.authorities().filter(auth => auth.role.label === UserRole.courseAssistant).length
     )
     readonly employeeCount = computed(() => this.authorities().length - this.studentCount())
 
+    readonly authGroup = new FormGroup({
+        user: new FormControl<User | string>('', {nonNullable: true}),
+        role: new FormControl<Role | string>('', {nonNullable: true})
+    })
     private readonly user = new FormInputOption<User | Role>(
-        'user',
-        invalidChoiceKey,
+        this.authGroup.controls.user,
         true,
         this.display,
         inject(UserService).getAllRestricted(this.course.id)
     )
     private readonly role = new FormInputOption<User | Role>(
-        'role',
-        invalidChoiceKey,
+        this.authGroup.controls.role,
         true,
         this.display,
         inject(RoleService).courseRelatedRoles(this.course.id)
@@ -114,18 +113,12 @@ export class CourseAuthorityUpdateDialogComponent {
         {label: 'Nutzer', data: this.user},
         {label: 'Rolle', data: this.role}
     ]
-    readonly authGroup = new FormGroup({
-        user: new FormControl<User | string>('', {nonNullable: true, validators: this.user.validator}),
-        role: new FormControl<Role | string>('', {nonNullable: true, validators: this.role.validator})
-    })
 
     static instance(dialog: MatDialog, course: CourseAtom): MatDialogRef<CourseAuthorityUpdateDialogComponent> {
         return dialog.open(CourseAuthorityUpdateDialogComponent, {data: course})
     }
 
     constructor() {
-        this.user.onInit(this.authGroup)
-        this.role.onInit(this.authGroup)
         this.authorityService
             .getAuthoritiesForCourse(this.course.id)
             .pipe(takeUntilDestroyed())

@@ -1,6 +1,6 @@
 <h1 mat-dialog-title>{{ title }}</h1>
 
-<div class="modalContainer">
+<div>
     <mat-dialog-content>
         @if (annotations.hasValue()) {
             @for (a of others(); track a.id) {
@@ -15,7 +15,7 @@
         } @else {
             <p role="status">Annotationen werden geladen …</p>
         }
-        <mat-form-field class="mat-form-field-modal" color="primary">
+        <mat-form-field>
             <mat-label>Eigene Annotation</mat-label>
             <textarea matInput cdkFocusInitial [formField]="field"></textarea>
         </mat-form-field>

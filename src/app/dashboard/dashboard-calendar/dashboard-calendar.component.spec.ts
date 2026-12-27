@@ -1,5 +1,5 @@
 import {BreakpointObserver} from '@angular/cdk/layout'
-import {TestBed} from '@angular/core/testing'
+import {ComponentFixture, TestBed} from '@angular/core/testing'
 import {By} from '@angular/platform-browser'
 import {ActivatedRoute, Router} from '@angular/router'
 import {FullCalendarComponent} from '@fullcalendar/angular'
@@ -47,6 +47,9 @@ async function create(media: Observable<{matches: boolean}> = of({matches: false
     return fixture
 }
 
+const calendarOf = (fixture: ComponentFixture<DashboardCalendarComponent>) =>
+    fixture.debugElement.query(By.directive(FullCalendarComponent)).injector.get(FullCalendarComponent).getApi()
+
 it('shows report cards and appointments with titles for the selected view', async () => {
     const fixture = await create()
     const component = fixture.componentInstance
@@ -68,16 +71,17 @@ it('shows report cards and appointments with titles for the selected view', asyn
     ])
 })
 
-it('changes only the events when entries of the same semester are reloaded', async () => {
+it('keeps the displayed date when entries of the same semester are reloaded', async () => {
     const fixture = await create()
-    const before = fixture.componentInstance.calendarOptions()
+    const calendar = calendarOf(fixture)
+    const date = new Date(2026, 10, 18)
+    calendar.gotoDate(date)
     fixture.componentRef.setInput('semester', {...semester})
     fixture.componentRef.setInput('schedules', [])
     await fixture.whenStable()
 
-    const after = fixture.componentInstance.calendarOptions()
-    const changed = (Object.keys(after) as (keyof typeof after)[]).filter(key => after[key] !== before[key])
-    expect(changed).toEqual(['events'])
+    expect(calendar.getDate()).toEqual(date)
+    expect(calendar.getEvents()).toHaveLength(2)
 })
 
 it('starts with the list on phones and names only the course in the month', async () => {
@@ -95,10 +99,7 @@ it('starts with the list on phones and names only the course in the month', asyn
 it('adapts the selected list to rotation while preserving the date and an explicit month choice', async () => {
     const media = new BehaviorSubject({matches: false})
     const fixture = await create(media)
-    const calendar = fixture.debugElement
-        .query(By.directive(FullCalendarComponent))
-        .injector.get(FullCalendarComponent)
-        .getApi()
+    const calendar = calendarOf(fixture)
     const rotate = async (matches: boolean) => {
         media.next({matches})
         await fixture.whenStable()

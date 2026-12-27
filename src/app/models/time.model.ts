@@ -19,7 +19,7 @@ export class Time {
 
     static fromTimeString(value: string): Time {
         const [hour = 0, minute = 0, seconds = 0] = value.split(':').map(Number).filter(Number.isFinite)
-        // Preserve the clock rollover previously provided by Date.setHours, independent of DST.
+        // Roll over like a clock, independent of DST.
         const total = Math.trunc(hour) * 3600 + Math.trunc(minute) * 60 + Math.trunc(seconds)
         const day = 24 * 3600
         const elapsed = ((total % day) + day) % day
@@ -51,6 +51,10 @@ export function calendarRange({date, start, end}: TimeRange) {
 }
 
 export function compareByEnd(a: TimeRange, b: TimeRange): number {
-    return a.date.getTime() - b.date.getTime() ||
-        a.end.hour - b.end.hour || a.end.minute - b.end.minute || a.end.seconds - b.end.seconds
+    return (
+        a.date.getTime() - b.date.getTime() ||
+        a.end.hour - b.end.hour ||
+        a.end.minute - b.end.minute ||
+        a.end.seconds - b.end.seconds
+    )
 }

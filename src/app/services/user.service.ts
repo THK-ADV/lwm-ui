@@ -11,7 +11,6 @@ interface UserFilter {
     degree?: string
 }
 
-/** A row of the user administration. */
 export interface UserOverview extends User {
     email: string
     enrollment: string | null

@@ -23,7 +23,6 @@ import {AbstractHeaderComponent} from '../../../abstract-header/abstract-header.
 @Component({
     selector: 'lwm-student-report-card',
     templateUrl: './student-report-card.component.html',
-    styleUrls: ['./student-report-card.component.scss'],
     imports: [
         AbstractHeaderComponent,
         ReportCardTableComponent,

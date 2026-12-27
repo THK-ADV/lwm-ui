@@ -1,9 +1,6 @@
-import {Component, DestroyRef, computed, inject, input, viewChild} from '@angular/core'
+import {Component, computed, inject, input, viewChild} from '@angular/core'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
-import {from} from 'rxjs'
 import {AuthorityAtom} from '../models/authority.model'
-import {Config} from '../models/config.model'
-import {User} from '../models/user.model'
 import Keycloak from 'keycloak-js'
 import {getInitials} from '../utils/component.utils'
 import {firstByKey} from '../utils/group-by'
@@ -16,8 +13,6 @@ import {
     RouterLink,
     RouterLinkActive
 } from '@angular/router'
-import {switchMap} from 'rxjs/operators'
-import {MiscLink, standardMiscLinks} from './misc-links'
 import {MatNavList, MatListItem} from '@angular/material/list'
 import {MatSidenavContainer, MatSidenav, MatSidenavContent} from '@angular/material/sidenav'
 import {SearchComponent} from '../search/search.component'
@@ -25,10 +20,6 @@ import {MatIcon} from '@angular/material/icon'
 import {MatIconButton} from '@angular/material/button'
 import {MatToolbar} from '@angular/material/toolbar'
 import {injectNarrow} from '../utils/breakpoints'
-
-type ModuleAuthority = AuthorityAtom & Required<Pick<AuthorityAtom, 'course'>>
-
-const isModuleAuthority = (a: AuthorityAtom): a is ModuleAuthority => a.course !== undefined
 
 @Component({
     selector: 'app-nav',
@@ -51,20 +42,28 @@ const isModuleAuthority = (a: AuthorityAtom): a is ModuleAuthority => a.course !
 export class NavComponent {
     private readonly router = inject(Router)
     private readonly keycloak = inject(Keycloak)
-    private readonly destroyRef = inject(DestroyRef)
 
     readonly authorities = input.required<AuthorityAtom[]>()
 
-    readonly configs: Config[] = Config.All()
-    readonly miscLinks: MiscLink[] = standardMiscLinks()
+    readonly configs = [
+        {label: 'Benutzer', path: 'users'},
+        {label: 'Module', path: 'modules'},
+        {label: 'Räume', path: 'rooms'},
+        {label: 'Studiengänge', path: 'degrees'},
+        {label: 'Semester', path: 'semesters'},
+        {label: 'Blacklist', path: 'blacklists'}
+    ]
 
-    readonly user = computed<User>(() => this.authorities()[0].user)
-    readonly moduleAuthorities = computed(() => {
-        const courses = firstByKey(this.authorities().filter(isModuleAuthority), grant => grant.course.id)
+    readonly user = computed(() => this.authorities()[0].user)
+    readonly modules = computed(() => {
+        const courses = firstByKey(
+            this.authorities().flatMap(grant => grant.course ?? []),
+            course => course.id
+        )
         return [...courses.values()].sort(
             (a, b) =>
-                a.course.abbreviation.localeCompare(b.course.abbreviation) ||
-                (a.course.lecturerLastname ?? '').localeCompare(b.course.lecturerLastname ?? '')
+                a.abbreviation.localeCompare(b.abbreviation) ||
+                (a.lecturerLastname ?? '').localeCompare(b.lecturerLastname ?? '')
         )
     })
     readonly isAdmin = computed(() => isAdmin(this.authorities()))
@@ -85,23 +84,8 @@ export class NavComponent {
         })
     }
 
-    logout = (): void => {
-        from(this.router.navigate(['/']))
-            .pipe(
-                switchMap(_ => from(this.keycloak.logout())),
-                takeUntilDestroyed(this.destroyRef)
-            )
-            .subscribe()
-    }
-
-    openLink = (link: MiscLink) => {
-        switch (link.url.kind) {
-            case 'internal':
-                void this.router.navigate([link.url.path])
-                break
-            case 'external':
-                window.open(link.url.path, '_blank')
-                break
-        }
+    async logout() {
+        await this.router.navigate(['/'])
+        await this.keycloak.logout()
     }
 }

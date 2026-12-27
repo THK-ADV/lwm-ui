@@ -14,8 +14,6 @@ export interface PartialResult<A> {
     failed: string[]
 }
 
-export const nonAtomicParams = new HttpParams().set('atomic', 'false')
-
 export const atomicParams = new HttpParams().set('atomic', 'true')
 
 @Injectable({providedIn: 'root'})
@@ -38,8 +36,8 @@ export class HttpService {
         return this.get<T[]>(url, params)
     }
 
-    getById<T>(url: string, id: string, params?: HttpParams): Observable<T> {
-        return this.get<T>(`${url}/${id}`, params)
+    getById<T>(url: string, id: string): Observable<T> {
+        return this.get<T>(`${url}/${id}`)
     }
 
     create<I, O>(url: string, body: I, params?: HttpParams): Observable<O> {

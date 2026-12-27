@@ -1,6 +1,5 @@
 import {effect, inject, signal} from '@angular/core'
 import {Observable} from 'rxjs'
-import {makeHtmlParagraphs} from '../html-builder/html-builder'
 import {UniqueEntity} from '../models/unique.entity.model'
 import {AlertService} from '../services/alert.service'
 
@@ -20,7 +19,7 @@ export function editableRows<T extends UniqueEntity>(source: () => Observable<T[
         },
         addMany: (items: T[]) => {
             rows.update(all => [...all, ...items])
-            alerts.reportAlert({type: 'success', body: makeHtmlParagraphs(items, x => JSON.stringify(x))})
+            alerts.reportAlert({type: 'success', lines: items.map(item => JSON.stringify(item))})
         },
         update: (item: T) => {
             rows.update(all => all.map(row => (row.id === item.id ? item : row)))

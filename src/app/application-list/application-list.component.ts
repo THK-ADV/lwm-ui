@@ -1,11 +1,10 @@
-import {noop} from 'rxjs'
 import {Component, DestroyRef, computed, inject, input, linkedSignal} from '@angular/core'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {ApplicationLabwork, OwnApplication} from '../models/dashboard.model'
 import {firstByKey} from '../utils/group-by'
 import {format} from '../utils/lwmdate-adapter'
 import {DeleteDialogComponent} from '../shared-dialogs/delete/delete-dialog.component'
-import {openDialog, subscribeDeleteDialog} from '../shared-dialogs/dialog-open-combinator'
+import {openDialog} from '../shared-dialogs/dialog-open-combinator'
 import {LabworkApplicationService} from '../services/labwork-application.service'
 import {MatDialog} from '@angular/material/dialog'
 import {ApplicationDialogComponent} from '../application-dialog/application-dialog.component'
@@ -61,12 +60,8 @@ export class ApplicationListComponent {
 
     revokeApplication(app: OwnApplication, label: string, timestamp: string) {
         const data = {label: `Praktikumsanmeldung für ${label} vom ${timestamp}`, id: app.id}
-        subscribeDeleteDialog(
-            DeleteDialogComponent.instance(this.dialog, data),
-            this.labworkApplicationService.deleteForSelf,
-            deleted => this.applications.update(rows => rows.filter(row => row.id !== deleted.id)),
-            noop,
-            this.destroyRef
-        )
+        openDialog(DeleteDialogComponent.instance(this.dialog, data), this.labworkApplicationService.deleteForSelf)
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(deleted => this.applications.update(rows => rows.filter(row => row.id !== deleted.id)))
     }
 }

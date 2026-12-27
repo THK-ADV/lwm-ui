@@ -1,4 +1,4 @@
-@if (labwork$ | async; as labwork) {
+@if (labwork(); as labwork) {
     <h1>{{ labwork.label }}</h1>
     <!-- Keeping the content of the tabs preserves rules that are not saved yet. -->
     <mat-tab-group #tabs mat-stretch-tabs="false" animationDuration="0ms" preserveContent [(selectedIndex)]="tab">

@@ -36,9 +36,8 @@ export class ScheduleEntryComponent {
     readonly view = toSignal(
         inject(ActivatedRoute).paramMap.pipe(
             switchMap(params => {
-                const course = params.get('cid')
-                const entry = params.get('sid')
-                if (!course || !entry) return of(null)
+                const course = params.get('cid')!
+                const entry = params.get('sid')!
                 return forkJoin({
                     schedule: this.schedule.get(course, entry),
                     participants: this.reportCards.fromScheduleEntry(course, entry)

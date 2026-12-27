@@ -42,7 +42,7 @@
                             }
                             @case ('name') {
                                 @if (removed) {
-                                    <del class="strikethroughText">{{ row.name }}</del>
+                                    <del>{{ row.name }}</del>
                                 } @else if (row.annotations) {
                                     <span class="text-with-icon">
                                         {{ row.name }}
@@ -50,9 +50,6 @@
                                             matTooltip="Annotationen für Studierende"
                                             color="primary"
                                             [matBadge]="row.annotations"
-                                            matBadgePosition="above after"
-                                            matBadgeSize="medium"
-                                            matBadgeColor="primary"
                                             fontSet="material-icons-outlined"
                                             >message</mat-icon
                                         >
@@ -63,7 +60,7 @@
                             }
                             @case ('campusId') {
                                 @if (removed) {
-                                    <del class="strikethroughText">{{ row.entry.student.campusId }}</del>
+                                    <del>{{ row.entry.student.campusId }}</del>
                                 } @else {
                                     {{ row.entry.student.campusId }}
                                 }

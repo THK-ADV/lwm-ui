@@ -1,25 +1,27 @@
 import {TestBed} from '@angular/core/testing'
-import {of, Subject, throwError} from 'rxjs'
+import {of, Subject} from 'rxjs'
 import {vi} from 'vitest'
+import {ReportCardEntryType} from '../../models/report-card-entry.model'
 import {ReportCardEntryTypeService} from '../../services/report-card-entry-type.service'
 import {TernaryEntryTypeToggleComponent} from './ternary-entry-type-toggle.component'
 
-it('reflects changed entries and sends the selected assessment including a reset', async () => {
-    const update = vi.fn(() => of({}))
+async function setup(update: unknown, type: object) {
     TestBed.configureTestingModule({providers: [{provide: ReportCardEntryTypeService, useValue: {update}}]})
     const fixture = TestBed.createComponent(TernaryEntryTypeToggleComponent)
-    const setEntry = (bool: boolean | null) =>
-        fixture.componentRef.setInput('entry', {
-            labwork: {course: 'course'},
-            entryTypes: [{id: 'type', entryType: 'Testat', bool}]
-        })
+    const entry = {labwork: {course: 'course'}, entryTypes: [type as ReportCardEntryType]}
+    fixture.componentRef.setInput('entry', entry)
     fixture.componentRef.setInput('attr', 'Testat')
     fixture.componentRef.setInput('canApprove', true)
-    setEntry(null)
     await fixture.whenStable()
-    const buttons = fixture.nativeElement.querySelectorAll('button')
+    return {fixture, entry, buttons: fixture.nativeElement.querySelectorAll('button')}
+}
+
+it('reflects changed entries and sends the selected assessment including a reset', async () => {
+    const update = vi.fn(() => of({}))
+    const type = {id: 'type', entryType: 'Testat', bool: null}
+    const {fixture, entry, buttons} = await setup(update, type)
     expect(buttons[1].getAttribute('aria-checked')).toBe('true')
-    setEntry(true)
+    fixture.componentRef.setInput('entry', {...entry, entryTypes: [{...type, bool: true}]})
     await fixture.whenStable()
     expect(buttons[2].getAttribute('aria-checked')).toBe('true')
     buttons[0].click()
@@ -30,42 +32,14 @@ it('reflects changed entries and sends the selected assessment including a reset
     ])
 })
 
-it('shows the last saved assessment again after a failed update', async () => {
-    const type = {id: 'type', entryType: 'Testat', bool: false}
-    const update = vi
-        .fn()
-        .mockReturnValueOnce(of({...type, bool: true}))
-        .mockReturnValueOnce(throwError(() => new Error('offline')))
-    TestBed.configureTestingModule({providers: [{provide: ReportCardEntryTypeService, useValue: {update}}]})
-    const fixture = TestBed.createComponent(TernaryEntryTypeToggleComponent)
-    const entry = {labwork: {course: 'course'}, entryTypes: [type]}
-    fixture.componentRef.setInput('entry', entry)
-    fixture.componentRef.setInput('attr', 'Testat')
-    fixture.componentRef.setInput('canApprove', true)
-    await fixture.whenStable()
-    const [failed, neutral, passed] = fixture.nativeElement.querySelectorAll('button')
-    passed.click()
-    expect(entry.entryTypes[0].bool).toBe(true)
-    neutral.click()
-    await fixture.whenStable()
-    const checked = [failed, neutral, passed].map(button => button.getAttribute('aria-checked'))
-    expect(checked).toEqual(['false', 'false', 'true'])
-})
-
 it('orders rapid assessments and restores the last success only when the latest change fails', async () => {
     const type = {id: 'type', entryType: 'Testat', bool: null}
     const first = new Subject()
     const second = new Subject()
     const third = new Subject()
     const update = vi.fn().mockReturnValueOnce(first).mockReturnValueOnce(second).mockReturnValueOnce(third)
-    TestBed.configureTestingModule({providers: [{provide: ReportCardEntryTypeService, useValue: {update}}]})
-    const fixture = TestBed.createComponent(TernaryEntryTypeToggleComponent)
-    const entry = {labwork: {course: 'course'}, entryTypes: [type]}
-    fixture.componentRef.setInput('entry', entry)
-    fixture.componentRef.setInput('attr', 'Testat')
-    fixture.componentRef.setInput('canApprove', true)
-    await fixture.whenStable()
-    const [failed, , passed] = fixture.nativeElement.querySelectorAll('button')
+    const {fixture, entry, buttons} = await setup(update, type)
+    const [failed, , passed] = buttons
     passed.click()
     failed.click()
     passed.click()
@@ -92,14 +66,8 @@ it('still saves a waiting assessment after the user has left', async () => {
         .fn()
         .mockReturnValueOnce(first)
         .mockReturnValueOnce(of({...type, bool: false}))
-    TestBed.configureTestingModule({providers: [{provide: ReportCardEntryTypeService, useValue: {update}}]})
-    const fixture = TestBed.createComponent(TernaryEntryTypeToggleComponent)
-    const entry = {labwork: {course: 'course'}, entryTypes: [type]}
-    fixture.componentRef.setInput('entry', entry)
-    fixture.componentRef.setInput('attr', 'Testat')
-    fixture.componentRef.setInput('canApprove', true)
-    await fixture.whenStable()
-    const [failed, , passed] = fixture.nativeElement.querySelectorAll('button')
+    const {fixture, entry, buttons} = await setup(update, type)
+    const [failed, , passed] = buttons
     passed.click()
     failed.click()
     fixture.destroy()

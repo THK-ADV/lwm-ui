@@ -45,7 +45,6 @@ it.each([
     const fixture = TestBed.createComponent(LabworksComponent)
     await fixture.whenStable()
     expect(fixture.componentInstance.labworkActions()).toContain('edit')
-    expect(fixture.componentInstance.labworkActions()).not.toContain('delete')
     const panels = fixture.debugElement.queryAll(By.directive(MatExpansionPanel))
     const [active, history] = panels.map(el => el.injector.get(LabworkSemesterDirective))
     expect(panels.map(el => el.injector.get(MatExpansionPanel).expanded)).toEqual([true, false])

@@ -12,6 +12,18 @@ import {UserRole} from '../models/role.model'
 import {HttpService} from '../services/http.service'
 import {StudentSearchComponent} from './student-search.component'
 
+const slot = {date: '2026-03-30', start: '08:00', end: '10:00'}
+const row = {
+    ...slot,
+    id: 'entry',
+    room: {label: 'R0'},
+    label: 'Praxis',
+    assignmentIndex: 0,
+    annotations: 0,
+    entryTypes: [],
+    reschedules: []
+}
+
 it('updates bonus and testat controls on a retained card when access changes', async () => {
     const grant = (id: string, course: string) => ({
         user: {id},
@@ -20,22 +32,11 @@ it('updates bonus and testat controls on a retained card when access changes', a
     })
     const authorities = signal([grant('student', 'course')])
     const update = vi.fn()
-    const row = {
-        date: '2026-03-30',
-        start: '08:00',
-        end: '10:00',
-        room: {label: 'R0'},
-        label: 'Praxis',
-        id: 'entry',
-        assignmentIndex: 0,
-        annotations: 0,
-        reschedules: [],
-        entryTypes: [
-            {id: 'b', entryType: 'Bonus', int: 1},
-            {id: 't', entryType: 'Testat'}
-        ]
-    }
-    const lab = {label: 'Lab', semester: {id: 'current'}, reportCardEntries: [row]}
+    const entryTypes = [
+        {id: 'b', entryType: 'Bonus', int: 1},
+        {id: 't', entryType: 'Testat'}
+    ]
+    const lab = {label: 'Lab', semester: {id: 'current'}, reportCardEntries: [{...row, entryTypes}]}
     const dashboard = {
         semester: 'current',
         user: {id: 'student', enrollment: 'Degree'},
@@ -71,24 +72,12 @@ it('updates bonus and testat controls on a retained card when access changes', a
 })
 
 it('lazily renders report cards and keeps local changes when a panel reopens', async () => {
-    const slot = {date: '2026-03-30', start: '08:00', end: '10:00'}
     const move = (day: number) => ({
         ...slot,
         lastModified: `2026-03-0${day}`,
         room: {label: 'R' + day}
     })
-    const rows = [
-        {
-            ...slot,
-            id: 'entry',
-            room: {label: 'R0'},
-            label: 'Praxis',
-            assignmentIndex: 0,
-            entryTypes: [],
-            annotations: 0,
-            reschedules: [move(1), move(2)]
-        }
-    ]
+    const rows = [{...row, reschedules: [move(1), move(2)]}]
     const labworks = ['current', 'past'].map(id => ({
         label: id,
         semester: {id, abbreviation: id},
@@ -168,21 +157,19 @@ it('removes the previous report cards while loading and recovers on the next stu
     })
     const fixture = TestBed.createComponent(StudentSearchComponent)
     const root = fixture.nativeElement
-    const navigate = async (sid: string) => {
+    const navigate = async (sid: string, text: string) => {
         paramMap.next(convertToParamMap({sid}))
-        await fixture.whenStable()
+        await vi.waitFor(() => expect(root.textContent).toContain(text))
     }
     await fixture.whenStable()
-    await navigate('a')
+    await navigate('a', 'Degree a')
     expect(root.querySelector('lwm-report-card-table')).toBeTruthy()
-    await navigate('b')
+    await navigate('b', 'Notenhefte werden geladen')
     expect(root.querySelector('lwm-report-card-table')).toBeNull()
     expect(root.textContent).not.toContain('Degree a')
-    expect(root.textContent).toContain('Notenhefte werden geladen')
     pending.error(new Error('offline'))
     await fixture.whenStable()
     expect(root.textContent).toContain('Notenhefte konnten nicht geladen werden')
-    await navigate('c')
-    expect(root.textContent).toContain('Degree c')
+    await navigate('c', 'Degree c')
     expect(getById).toHaveBeenCalledTimes(3)
 })

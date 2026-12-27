@@ -16,7 +16,7 @@ import {MatFormField, MatLabel} from '@angular/material/form-field'
 import {catchError, EMPTY, finalize, Observable} from 'rxjs'
 import {ManagedReportCardEntry} from '../models/report-card-entry.model'
 import {DIALOG_WIDTH} from '../shared-dialogs/dialog-constants'
-import {Annotation, AnnotationAtom} from '../models/annotation'
+import {AnnotationAtom} from '../models/annotation'
 import {fullUserName} from '../utils/component.utils'
 import {AnnotationService} from '../services/annotation.service'
 import {dateOrderingASC} from '../utils/functions'
@@ -97,7 +97,7 @@ export class AnnotationComponent {
         this.finish(this.service.delete(this.course, annotation.id), -1)
     }
 
-    private finish(request: Observable<Annotation>, change: AnnotationCountChange) {
+    private finish(request: Observable<unknown>, change: AnnotationCountChange) {
         this.saving.set(true)
         request
             .pipe(

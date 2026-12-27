@@ -1,5 +1,4 @@
-import {Component, DestroyRef, computed, inject, input, linkedSignal} from '@angular/core'
-import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
+import {Component, computed, inject, input, linkedSignal} from '@angular/core'
 import {MatDialog} from '@angular/material/dialog'
 import {
     MatTable,
@@ -55,9 +54,7 @@ import {TernaryEntryTypeToggleComponent} from './ternary-entry-type-toggle/terna
 export class ReportCardTableComponent {
     private readonly dialog = inject(MatDialog)
     private readonly alertService = inject(AlertService)
-    private readonly destroyRef = inject(DestroyRef)
 
-    // Permissions
     readonly auths = input.required<Readonly<AuthorityAtom[]>>()
     readonly courseId = input<string>()
     readonly studentId = input<string>()
@@ -78,27 +75,22 @@ export class ReportCardTableComponent {
         () => !!this.studentId() && this.canAnnotate() && this.studentId() !== this.auths()[0]?.user.id
     )
 
-    // Content
     readonly tableModel = input.required<ReportCardTableModel>()
     readonly rows = linkedSignal(() => this.tableModel().rows)
     readonly displayedColumns = computed(() => {
         const c = this.tableModel().columns.map(_ => _.attr)
 
-        if (this.canReschedule() || this.canAnnotate()) {
+        if (this.canAnnotate()) {
             c.push('action')
         }
 
         return c
     })
 
-    // reschedule dialog
-
     openRescheduleDialog(row: ReportCardTableEntry) {
         if (!('student' in row.entry)) return
-        const dialog = RescheduleComponent.instance(this.dialog, row.entry)
-        dialog
+        RescheduleComponent.instance(this.dialog, row.entry)
             .afterClosed()
-            .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe(reschedule => {
                 if (!reschedule) return
                 const updated = {...row, reschedules: [...row.reschedules, reschedule].sort(byModificationDate)}
@@ -109,10 +101,8 @@ export class ReportCardTableComponent {
 
     openAnnotationDialog(row: ReportCardTableEntry) {
         if (!('student' in row.entry)) return
-        const dialog = AnnotationComponent.instance(this.dialog, row.entry, this.auths()[0].user)
-        dialog
+        AnnotationComponent.instance(this.dialog, row.entry, this.auths()[0].user)
             .afterClosed()
-            .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe(change => {
                 if (!change) return
                 this.rows.update(rows =>

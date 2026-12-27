@@ -1,15 +1,16 @@
-@if (labwork(); as lab) {
+@if (labwork.hasValue()) {
+    @let lab = labwork.value();
     <lwm-abstract-header
         headerTitle="Gruppen für {{ lab.label }}"
         [actionTypes]="actionTypes()"
-        (performAction)="download()"
+        (performAction)="download(lab)"
     >
     </lwm-abstract-header>
     <lwm-card-list
-        [cards]="groups()"
+        [cards]="groups.hasValue() ? groups.value() : []"
         [cardTitle]="cardTitle"
-        [canEdit]="canEdit"
-        [onEdit]="onEdit"
+        [canEdit]="canEdit()"
+        (edit)="onEdit($event)"
         [leftEntryLabel]="displayUser"
         [rightEntryLabel]="displayCampusId"
     >

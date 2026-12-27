@@ -1,7 +1,7 @@
 @use '../../lwm.vars' as *;
 
 .annotations {
-    margin-bottom: $v-spacing;
+    margin-bottom: 16px;
 
     .annotationData::after {
         content: '\A';

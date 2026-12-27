@@ -2,7 +2,7 @@ import {provideHttpClient} from '@angular/common/http'
 import {HttpTestingController, provideHttpClientTesting} from '@angular/common/http/testing'
 import {TestBed} from '@angular/core/testing'
 import {MatDialog} from '@angular/material/dialog'
-import {ActivatedRoute} from '@angular/router'
+import {ActivatedRoute, convertToParamMap} from '@angular/router'
 import {of} from 'rxjs'
 import {vi} from 'vitest'
 import {UserContext} from '../security/user-context'
@@ -17,7 +17,7 @@ async function setup(manager: boolean) {
         providers: [
             provideHttpClient(),
             provideHttpClientTesting(),
-            {provide: ActivatedRoute, useValue: {snapshot: {data: {params: {course: 'c', labwork: 'l'}}}}},
+            {provide: ActivatedRoute, useValue: {snapshot: {paramMap: convertToParamMap({cid: 'c', lid: 'l'})}}},
             {
                 provide: LabworkService,
                 useValue: {get: () => of({id: 'l', label: 'AP', course: {id: 'c'}, semester: {id: 's'}})}

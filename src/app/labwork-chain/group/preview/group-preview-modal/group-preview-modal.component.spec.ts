@@ -5,10 +5,12 @@ import {GroupPreviewModalComponent} from './group-preview-modal.component'
 
 it('validates only the selected strategy and preserves a disabled semester preference', () => {
     const close = vi.fn()
-    TestBed.configureTestingModule({providers: [
-        {provide: MAT_DIALOG_DATA, useValue: 5},
-        {provide: MatDialogRef, useValue: {close}}
-    ]})
+    TestBed.configureTestingModule({
+        providers: [
+            {provide: MAT_DIALOG_DATA, useValue: 5},
+            {provide: MatDialogRef, useValue: {close}}
+        ]
+    })
     const dialog = TestBed.createComponent(GroupPreviewModalComponent).componentInstance
     const form = dialog.formGroup
     dialog.submit()
@@ -21,5 +23,5 @@ it('validates only the selected strategy and preserves a disabled semester prefe
     expect(form.invalid).toBe(true)
     form.patchValue({count: null, max: 3, considerSemesterIndex: false})
     dialog.submit()
-    expect(close).toHaveBeenCalledWith({strategy: {kind: 'min-max', min: 2, max: 3}, considerSemesterIndex: false})
+    expect(close).toHaveBeenCalledWith({strategy: {min: 2, max: 3}, considerSemesterIndex: false})
 })

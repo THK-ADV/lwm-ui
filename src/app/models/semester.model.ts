@@ -1,11 +1,6 @@
-export interface Semester {
-    label: string
-    abbreviation: string
-    start: Date
-    end: Date
-    examStart: Date
-    id: string
-}
+type SemesterDates = 'start' | 'end' | 'examStart'
+
+export type Semester = Omit<SemesterJSON, SemesterDates> & Record<SemesterDates, Date>
 
 export interface SemesterProtocol {
     label: string

@@ -35,7 +35,6 @@
               "src/bootstrap.scss",
               "src/styles.scss"
             ],
-            "scripts": [],
             "allowedCommonJsDependencies": [
               "js-sha256"
             ]
@@ -93,12 +92,6 @@
             }
           },
           "defaultConfiguration": "development"
-        },
-        "extract-i18n": {
-          "builder": "@angular/build:extract-i18n",
-          "options": {
-            "buildTarget": "lwm-ui:build"
-          }
         },
         "test": {
           "builder": "@angular/build:unit-test",

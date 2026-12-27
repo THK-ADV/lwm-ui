@@ -12,7 +12,6 @@ import {catchError, EMPTY} from 'rxjs'
 @Component({
     selector: 'app-student-dashboard',
     templateUrl: './student-dashboard.component.html',
-    styleUrls: ['./student-dashboard.component.scss'],
     imports: [ApplicationListComponent, DashboardCalLegendComponent, DashboardCalendarComponent]
 })
 export class StudentDashboardComponent {

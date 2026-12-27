@@ -3,6 +3,12 @@ import {CanActivateFn, Router} from '@angular/router'
 import {defaultIfEmpty, map} from 'rxjs'
 import {UserContext} from '../security/user-context'
 
+export const dashboardGuard: CanActivateFn = () =>
+    inject(Router).createUrlTree([inject(UserContext).employeeDashboard() ? '/e' : '/s'])
+
+export const studentStatusGuard: CanActivateFn = () =>
+    !inject(UserContext).employeeDashboard() || inject(Router).createUrlTree(['/e'])
+
 export const employeeStatusGuard: CanActivateFn = () =>
     inject(UserContext).employeeDashboard() || inject(Router).createUrlTree(['/s'])
 

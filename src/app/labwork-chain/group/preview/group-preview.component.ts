@@ -9,13 +9,13 @@ import {AbstractGroupViewComponent} from '../../abstract-group-view/abstract-gro
 import {previewEntries} from '../../schedule/preview/schedule-preview-view-model'
 import {format} from '../../../utils/lwmdate-adapter'
 import {LoadingService} from '../../../services/loading.service'
-import {ActionType, AbstractHeaderComponent} from '../../../abstract-header/abstract-header.component'
+import {AbstractHeaderComponent} from '../../../abstract-header/abstract-header.component'
+import {LWMActionType} from '../../../table-action-button/lwm-actions'
 import {JsonPipe} from '@angular/common'
 
 @Component({
     selector: 'lwm-group-preview',
     templateUrl: './group-preview.component.html',
-    styleUrls: ['./group-preview.component.scss'],
     imports: [AbstractHeaderComponent, AbstractGroupViewComponent, JsonPipe]
 })
 export class GroupPreviewComponent {
@@ -25,17 +25,15 @@ export class GroupPreviewComponent {
     private readonly destroyRef = inject(DestroyRef)
 
     readonly labwork = input.required<Readonly<LabworkAtom>>()
-    readonly applications = input.required<Readonly<number>>()
-    readonly hasPermission = input.required<Readonly<boolean>>()
+    readonly applications = input.required<number>()
+    readonly hasPermission = input.required<boolean>()
 
     readonly preview = input<Readonly<SchedulePreview>>()
 
     readonly schedulePreviewEmitter = output<SchedulePreview>()
 
     readonly headerTitle = computed(() => `Gruppen-Vorschau für ${this.labwork().label}`)
-    readonly actions = computed<ActionType[]>(() =>
-        this.hasPermission() ? [{type: 'preview', label: 'Vorschau'}] : []
-    )
+    readonly actions = computed<LWMActionType[]>(() => (this.hasPermission() ? ['preview'] : []))
     readonly scheduleEntries = computed(() => {
         const preview = this.preview()
         return preview ? previewEntries(preview.plan) : []

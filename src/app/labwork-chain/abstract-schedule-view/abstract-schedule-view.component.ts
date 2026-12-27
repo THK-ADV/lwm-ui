@@ -15,15 +15,13 @@ import {
     CalendarView,
     makeBlacklistEvents,
     ScheduleEntryEvent,
-    scheduleEntryEventTitleShort,
-    ScheduleEntryProps
+    scheduleEntryEventTitleShort
 } from '../schedule/view/schedule-view-model'
 
-// options which never change. their references stay the same, so FullCalendar won't reset them
+// Stable references, otherwise FullCalendar resets the options.
 const staticCalendarOptions: CalendarOptions = {
     plugins: calendarPlugins,
     locale: 'de',
-    nowIndicator: true,
     weekends: false,
     firstDay: 1,
     headerToolbar: {
@@ -31,27 +29,20 @@ const staticCalendarOptions: CalendarOptions = {
         center: 'title',
         right: 'prev,next'
     },
-    buttonText: {month: 'Monat', list: 'Liste'},
-    eventTimeFormat: {
-        hour: '2-digit',
-        minute: '2-digit',
-        omitZeroMinute: false,
-        meridiem: false
-    },
+    eventTimeFormat: {hour: '2-digit', minute: '2-digit'},
     noEventsText
 }
 
 @Component({
     selector: 'lwm-abstract-schedule-view',
     templateUrl: './abstract-schedule-view.component.html',
-    styleUrls: ['./abstract-schedule-view.component.scss'],
     imports: [FullCalendarModule]
 })
 export class AbstractScheduleViewComponent {
     readonly labwork = input.required<Readonly<LabworkAtom>>()
     readonly timetable = input.required<Readonly<TimetableAtom>>()
 
-    readonly dates = input.required<ScheduleEntryEvent<ScheduleEntryProps>[]>()
+    readonly dates = input.required<ScheduleEntryEvent[]>()
 
     readonly calendar = viewChild.required<FullCalendarComponent>('calendar')
 
@@ -60,11 +51,9 @@ export class AbstractScheduleViewComponent {
     private readonly titleView = signal<CalendarView | undefined>(this.phone() ? 'list' : undefined)
     private readonly initialView = this.phone() ? 'listMonth' : 'dayGridMonth'
 
-    readonly allDates = computed<ScheduleEntryEvent<ScheduleEntryProps>[]>(() => {
+    readonly allDates = computed<ScheduleEntryEvent[]>(() => {
         const view = this.titleView() ?? (this.phone() ? 'month' : undefined)
-        const dates: ScheduleEntryEvent<ScheduleEntryProps>[] = this.dates().concat(
-            makeBlacklistEvents(this.timetable().localBlacklist)
-        )
+        const dates: ScheduleEntryEvent[] = this.dates().concat(makeBlacklistEvents(this.timetable().localBlacklist))
 
         return view ? dates.map(d => this.withTitle(view, d)) : dates
     })
@@ -84,8 +73,6 @@ export class AbstractScheduleViewComponent {
         list: {text: 'Liste', click: () => this.titleView.set('list')}
     }
 
-    // FullCalendar diffs each option by reference in ngDoCheck. Thus, only the events
-    // should change if the dates or the title view change
     readonly calendarOptions = computed<CalendarOptions>(() => ({
         ...staticCalendarOptions,
         ...(this.phone() ? phoneCalendar : wideCalendar),
@@ -102,20 +89,11 @@ export class AbstractScheduleViewComponent {
 
     showLabworkStartDate = () => this.calendar().getApi().gotoDate(this.timetable().start)
 
-    private withTitle = (
-        view: CalendarView,
-        d: ScheduleEntryEvent<ScheduleEntryProps>
-    ): ScheduleEntryEvent<ScheduleEntryProps> => {
-        const copy = {...d}
-
-        if (copy.extendedProps) {
-            // A day of the month view is too narrow on phones for more than the group.
-            copy.title =
-                view === 'month' && this.phone()
-                    ? `Grp. ${copy.extendedProps.group.label}`
-                    : scheduleEntryEventTitleShort(view, copy.extendedProps)
-        }
-
-        return copy
+    private withTitle(view: CalendarView, event: ScheduleEntryEvent): ScheduleEntryEvent {
+        const props = event.extendedProps
+        if (!props) return event
+        // A day of the month view is too narrow on phones for more than the group.
+        const short = view === 'month' && this.phone()
+        return {...event, title: short ? `Grp. ${props.group.label}` : scheduleEntryEventTitleShort(view, props)}
     }
 }

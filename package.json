@@ -4,7 +4,6 @@
   "scripts": {
     "ng": "ng",
     "dev": "ng serve",
-    "build": "ng build",
     "prod": "ng build --configuration production",
     "test": "ng test",
     "format": "node scripts/format.mjs --write",

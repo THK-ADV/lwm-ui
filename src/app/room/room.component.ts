@@ -8,7 +8,6 @@ import {RoomService} from '../services/room.service'
 @Component({
     selector: 'lwm-room',
     templateUrl: './room.component.html',
-    styleUrls: ['./room.component.scss'],
     imports: [AbstractCrudComponent]
 })
 export class RoomComponent {

@@ -10,20 +10,17 @@ import {format} from '../utils/lwmdate-adapter'
 import {UserContext} from '../security/user-context'
 import {LWMActionType} from '../table-action-button/lwm-actions'
 import {MatDialog} from '@angular/material/dialog'
-import {openDialog, subscribeDeleteDialog} from '../shared-dialogs/dialog-open-combinator'
+import {openDialog} from '../shared-dialogs/dialog-open-combinator'
 import {ApplicationDialogComponent} from '../application-dialog/application-dialog.component'
-import {propertyOf} from '../utils/functions'
 import {editableRows} from '../abstract-table/editable-rows'
 import {DeleteDialogComponent} from '../shared-dialogs/delete/delete-dialog.component'
-import {AlertService} from '../services/alert.service'
 import {initiateDownloadWithDefaultFilenameSuffix} from '../xls-download/xls-download'
-import {ActionType, AbstractHeaderComponent} from '../abstract-header/abstract-header.component'
+import {AbstractHeaderComponent} from '../abstract-header/abstract-header.component'
 import {AbstractTableComponent} from '../abstract-table/abstract-table.component'
 
 @Component({
     selector: 'lwm-labwork-application',
     templateUrl: './labwork-application.component.html',
-    styleUrls: ['./labwork-application.component.scss'],
     imports: [AbstractHeaderComponent, AbstractTableComponent]
 })
 export class LabworkApplicationComponent {
@@ -32,7 +29,6 @@ export class LabworkApplicationComponent {
     private readonly user = inject(UserContext)
     private readonly route = inject(ActivatedRoute)
     private readonly dialog = inject(MatDialog)
-    private readonly alert = inject(AlertService)
     private readonly destroyRef = inject(DestroyRef)
 
     private readonly params = toSignal(this.route.paramMap, {requireSync: true})
@@ -49,45 +45,37 @@ export class LabworkApplicationComponent {
     )
     readonly canCreateOrUpdate = computed(() => this.canDownloadApplicants() && !this.labwork.value()?.published)
 
-    readonly columns: TableHeaderColumn[]
-    readonly tableContent: (model: Readonly<LabworkApplication>, attr: string) => string
-    readonly filterPredicate: (data: LabworkApplication, filter: string) => boolean
-
-    constructor() {
-        this.columns = [
-            {attr: 'applicant.lastname', title: 'Student'},
-            {attr: 'friends', title: 'Partnerwunsch'},
-            {attr: 'lastModified', title: 'Datum'}
-        ]
-        this.tableContent = (app, attr) => {
-            switch (attr) {
-                case 'applicant.lastname':
-                    return formatUser(app.applicant)
-                case 'friends':
-                    return app.friends.map(f => f.campusId).join(', ')
-                case 'lastModified':
-                    return format(app.lastModified, 'dd.MM.yyyy - HH:mm') + ' Uhr'
-                default:
-                    return propertyOf(app, attr)
-            }
+    readonly columns: TableHeaderColumn[] = [
+        {attr: 'applicant.lastname', title: 'Student'},
+        {attr: 'friends', title: 'Partnerwunsch'},
+        {attr: 'lastModified', title: 'Datum'}
+    ]
+    readonly tableContent = (app: LabworkApplication, attr: string): string => {
+        switch (attr) {
+            case 'applicant.lastname':
+                return formatUser(app.applicant)
+            case 'friends':
+                return app.friends.map(f => f.campusId).join(', ')
+            default:
+                return format(app.lastModified, 'dd.MM.yyyy - HH:mm') + ' Uhr'
         }
-        this.filterPredicate = (app, filter) =>
-            app.applicant.campusId.toLowerCase().includes(filter) ||
-            app.applicant.lastname.toLowerCase().includes(filter) ||
-            app.applicant.firstname.toLowerCase().includes(filter) ||
-            app.friends.some(f => f.campusId.toLowerCase().includes(filter)) ||
-            format(app.lastModified, 'dd.MM.yyyy - HH:mm').includes(filter)
     }
+    readonly filterPredicate = (app: LabworkApplication, filter: string): boolean =>
+        app.applicant.campusId.toLowerCase().includes(filter) ||
+        app.applicant.lastname.toLowerCase().includes(filter) ||
+        app.applicant.firstname.toLowerCase().includes(filter) ||
+        app.friends.some(f => f.campusId.toLowerCase().includes(filter)) ||
+        format(app.lastModified, 'dd.MM.yyyy - HH:mm').includes(filter)
 
     readonly actions = computed(() => {
-        const actions: ActionType[] = []
+        const actions: LWMActionType[] = []
 
         if (this.canCreateOrUpdate()) {
-            actions.push({type: 'create'})
+            actions.push('create')
         }
 
         if (this.canDownloadApplicants()) {
-            actions.push({type: 'download'})
+            actions.push('download')
         }
 
         return actions
@@ -132,12 +120,8 @@ export class LabworkApplicationComponent {
             id: app.id
         })
 
-        subscribeDeleteDialog(
-            dialogRef,
-            id => this.labworkApplicationService.deleteForOther(courseId, id),
-            this.rows.remove,
-            this.alert.reportError,
-            this.destroyRef
-        )
+        openDialog(dialogRef, id => this.labworkApplicationService.deleteForOther(courseId, id))
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(this.rows.remove)
     }
 }

@@ -12,22 +12,12 @@ import {
     syncCalendarView,
     wideCalendar
 } from '../../utils/calendar-plugins'
-import {whiteColor} from '../../utils/colors'
 import {colorForCourse} from '../../utils/course-colors'
 
 type CalendarView = 'month' | 'list'
 
 function calendarEvent(slot: TimeRange, courseId: string, title: string, path: string): EventInput {
-    const backgroundColor = colorForCourse(courseId)
-    return {
-        allDay: false,
-        ...calendarRange(slot),
-        title,
-        borderColor: backgroundColor,
-        backgroundColor,
-        textColor: whiteColor(),
-        extendedProps: {path}
-    }
+    return {...calendarRange(slot), title, color: colorForCourse(courseId), extendedProps: {path}}
 }
 
 function reportCardTitle(
@@ -104,7 +94,7 @@ export class DashboardCalendarComponent {
         firstDay: 1,
         noEventsText,
         headerToolbar: {left: 'month list today', center: 'title', right: 'prev next'},
-        eventTimeFormat: {hour: '2-digit', minute: '2-digit', omitZeroMinute: false, meridiem: false},
+        eventTimeFormat: {hour: '2-digit', minute: '2-digit'},
         customButtons: {
             today: {text: 'Heute', click: () => this.calendar().getApi().today()},
             month: {text: 'Monat', click: () => this.view.set('month')},
@@ -113,14 +103,10 @@ export class DashboardCalendarComponent {
         eventClick: ({event}) => void this.router.navigate([event.extendedProps.path], {relativeTo: this.route})
     }
 
-    // Reloading the entries of the same semester must not reset the calendar's date range.
-    private readonly validRange = computed(() => ({start: this.semester().start, end: this.semester().end}), {
-        equal: (a, b) => a.start === b.start && a.end === b.end
-    })
     readonly calendarOptions = computed<CalendarOptions>(() => ({
         ...this.options,
         ...(this.phone() ? phoneCalendar : wideCalendar),
-        validRange: this.validRange(),
+        validRange: {start: this.semester().start, end: this.semester().end},
         events: this.events()
     }))
 

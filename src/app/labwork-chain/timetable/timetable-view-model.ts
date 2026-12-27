@@ -1,95 +1,68 @@
 import {TimetableAtom, TimetableEntryAtom, TimetableEntryProtocol, TimetableProtocol} from '../../models/timetable'
 import {Time} from '../../models/time.model'
 import {User} from '../../models/user.model'
-import {Room} from '../../models/room.model'
 import {Observable} from 'rxjs'
 import {TimetableService} from '../../services/timetable.service'
 import {format, formatTime} from '../../utils/lwmdate-adapter'
+import {compareUsers} from '../../utils/sort'
 
 export const makeCalendarEvents = (t: TimetableAtom) => {
     const now = new Date()
-    return t.entries
-        // Edits use the original entry index, independent of the calendar's display order.
-        .map((e, i) => makeCalendarEvent(now, e, i))
-        .sort((a, b) => a.extendedProps.room.label.localeCompare(b.extendedProps.room.label))
+    return t.entries.map((e, i) => makeCalendarEvent(now, e, i))
 }
 
-const makeCalendarEvent = (
-    now: Date,
-    e: Readonly<TimetableEntryAtom>,
-    i: number,
-) => {
+const makeCalendarEvent = (now: Date, e: Readonly<TimetableEntryAtom>, i: number) => {
     const day = new Date(now)
     if (e.dayIndex >= 1 && e.dayIndex <= 5) day.setDate(now.getDate() + e.dayIndex - now.getDay())
 
     return {
-        title: `${e.room.label}\n\n${supervisorLabel(e.supervisor)}`,
+        title: `${e.room.label}\n\n${supervisorLabel(e.supervisor, '\n')}`,
         start: e.start.at(day),
         end: e.end.at(day),
-        extendedProps: {room: e.room},
-        id: i.toString(),
+        id: i.toString()
     }
 }
 
-const supervisorLabel = (supervisors: User[]): string => {
-    return [...supervisors]
-        .sort((lhs, rhs) => lhs.lastname.localeCompare(rhs.lastname))
-        .map(shortUserName)
-        .join('\n')
-}
+export const supervisorLabel = (supervisors: User[], separator = ', '): string =>
+    [...supervisors].sort(compareUsers).map(shortUserName).join(separator)
 
 export const shortUserName = (u: User): string => {
     return `${u.firstname.charAt(0)}. ${u.lastname}`
 }
 
-export const updateTimetableEntry$ = (
-    service: TimetableService,
-    existing: Readonly<TimetableAtom>,
-    id: number,
-    update: (e: Readonly<TimetableEntryAtom>) => Readonly<TimetableEntryAtom>
-): Observable<TimetableAtom> => {
-    const copy = {...existing, entries: [...existing.entries]}
-    copy.entries[id] = update(copy.entries[id])
-    return service.update(copy.labwork.course, copy.id, toTimetableProtocol(copy))
-}
-
-export const removeTimetableEntry$ = (
-    service: TimetableService,
-    existing: Readonly<TimetableAtom>,
-    id: number
-): Observable<TimetableAtom> => {
-    const copy = {...existing, entries: [...existing.entries]}
-    copy.entries.splice(id, 1)
-    return service.update(copy.labwork.course, copy.id, toTimetableProtocol(copy))
-}
-
-export const createTimetableEntry$ = (
-    service: TimetableService,
-    existing: Readonly<TimetableAtom>,
-    supervisor: Readonly<User[]>,
-    room: Readonly<Room>,
-    start: Date,
-    end: Date
-): Observable<TimetableAtom> => {
-    const copy = {...existing, entries: [...existing.entries]}
-    copy.entries.push({
-        dayIndex: start.getDay(),
-        room: room,
-        supervisor: [...supervisor],
-        start: Time.fromDate(start),
-        end: Time.fromDate(end)
-    })
-
-    return service.update(copy.labwork.course, copy.id, toTimetableProtocol(copy))
+export function calculateWorkload(entries: readonly TimetableEntryAtom[]) {
+    const totals = new Map<string, {user: User; minutes: number}>()
+    for (const {start, end, supervisor} of entries) {
+        const minutes = (end.hour - start.hour) * 60 + end.minute - start.minute
+        for (const user of supervisor) {
+            totals.set(user.id, {user, minutes: minutes + (totals.get(user.id)?.minutes ?? 0)})
+        }
+    }
+    return Array.from(totals.values(), ({user, minutes}) => ({user, workload: minutes / 60}))
 }
 
 export const updateTimetable$ = (
     service: TimetableService,
-    existing: Readonly<TimetableAtom>,
-    update: (t: Readonly<TimetableAtom>) => Readonly<TimetableAtom>
-): Observable<TimetableAtom> => {
-    return service.update(existing.labwork.course, existing.id, toTimetableProtocol(update(existing)))
-}
+    timetable: Readonly<TimetableAtom>,
+    changes: Partial<Pick<TimetableAtom, 'start' | 'entries'>>
+): Observable<TimetableAtom> =>
+    service.update(timetable.labwork.course, timetable.id, toTimetableProtocol({...timetable, ...changes}))
+
+export const updateTimetableEntry$ = (
+    service: TimetableService,
+    timetable: Readonly<TimetableAtom>,
+    index: number,
+    changes: Partial<TimetableEntryAtom>
+): Observable<TimetableAtom> =>
+    updateTimetable$(service, timetable, {
+        entries: timetable.entries.map((entry, i) => (i === index ? {...entry, ...changes} : entry))
+    })
+
+export const slotTimes = (start: Date, end: Date) => ({
+    dayIndex: start.getDay(),
+    start: Time.fromDate(start),
+    end: Time.fromDate(end)
+})
 
 const toTimetableProtocol = (t: TimetableAtom): TimetableProtocol => {
     return {
@@ -108,22 +81,6 @@ const toTimetableEntry = (e: TimetableEntryAtom): TimetableEntryProtocol => {
         start: formatTime(e.start),
         end: formatTime(e.end)
     }
-}
-
-export const updateTime = (start: Date, end: Date): (entry: Readonly<TimetableEntryAtom>) => Readonly<TimetableEntryAtom> => {
-    return entry => {
-        return {...entry, start: Time.fromDate(start), end: Time.fromDate(end), dayIndex: start.getDay()}
-    }
-}
-
-export const updateSupervisorAndRoom = (
-    room: Room, supervisors: User[]
-): (entry: Readonly<TimetableEntryAtom>) => Readonly<TimetableEntryAtom> => {
-    return entry => ({...entry, supervisor: supervisors, room: room})
-}
-
-export const updateStartDate = (date: Date): (t: Readonly<TimetableAtom>) => Readonly<TimetableAtom> => {
-    return t => ({...t, start: date})
 }
 
 export const isValidTimetableEntry = (start: Date, end: Date): boolean => {

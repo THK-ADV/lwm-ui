@@ -1,5 +1,3 @@
-import {LWMColor} from '../utils/colors'
-
 export const actions = {
     chain: {color: 'primary', iconName: 'schedule', tooltipName: 'Staffelplan'},
     applications: {color: 'accent', iconName: 'assignment_ind', tooltipName: 'Anmeldungen'},
@@ -16,6 +14,6 @@ export const actions = {
     reportCardEntryType: {color: 'accent', iconName: 'assignment_turned_in', tooltipName: 'Abnahmen vergeben'},
     fire: {color: 'warn', iconName: 'local_fire_department', tooltipName: 'Sofort durchgefallen'},
     honor: {color: 'accent', iconName: 'emoji_events', tooltipName: 'Sofort bestanden'}
-} as const satisfies Record<string, {color: LWMColor; iconName: string; tooltipName: string}>
+} as const satisfies Record<string, {color: 'primary' | 'accent' | 'warn'; iconName: string; tooltipName: string}>
 
 export type LWMActionType = keyof typeof actions

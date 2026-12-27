@@ -59,18 +59,7 @@ it('keeps the sidebar open after navigating where it stands next to the page', a
     expect(drawer.opened).toBe(true)
 })
 
-it('shows each course once when two permissions refer to the same module', () => {
-    TestBed.configureTestingModule({providers: [provideRouter([]), {provide: Keycloak, useValue: {}}]})
-    const fixture = TestBed.createComponent(NavComponent)
-    const course = {id: 'same', abbreviation: 'AP1'}
-    fixture.componentRef.setInput('authorities', [
-        {id: 'a', course, role: {label: 'Hilfskraft'}},
-        {id: 'b', course, role: {label: 'Modulmitarbeiter'}}
-    ])
-    expect(fixture.componentInstance.moduleAuthorities()).toHaveLength(1)
-})
-
-it('tells modules with the same abbreviation apart by their lecturer', () => {
+it('lists each module once and tells modules with the same abbreviation apart by their lecturer', () => {
     TestBed.configureTestingModule({providers: [provideRouter([]), {provide: Keycloak, useValue: {}}]})
     const fixture = TestBed.createComponent(NavComponent)
     const user = {id: 'u', campusId: 'cid', firstname: 'Grace', lastname: 'Hopper'}
@@ -80,10 +69,14 @@ it('tells modules with the same abbreviation apart by their lecturer', () => {
         role: {label: 'Modulmitarbeiter'},
         course: {id, abbreviation: 'MA1', lecturerLastname}
     })
-    fixture.componentRef.setInput('authorities', [module('b', 'Turing'), module('a', 'Lovelace')])
+    fixture.componentRef.setInput('authorities', [
+        module('b', 'Turing'),
+        module('a', 'Lovelace'),
+        module('a', 'Lovelace')
+    ])
     fixture.detectChanges()
 
-    const links = fixture.debugElement.queryAll(By.css('a[mat-list-item]'))
+    const links = fixture.debugElement.queryAll(By.css('a[href^="/e/courses"]'))
     expect(links.map(link => link.nativeElement.textContent.trim().replace(/\s+/g, ' '))).toEqual([
         'MA1 Lovelace',
         'MA1 Turing'

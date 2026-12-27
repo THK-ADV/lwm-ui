@@ -4,7 +4,6 @@ import {AbstractHeaderComponent} from '../../abstract-header/abstract-header.com
 @Component({
     selector: 'lwm-privacy',
     templateUrl: './privacy.component.html',
-    styleUrls: ['./privacy.component.scss'],
     imports: [AbstractHeaderComponent]
 })
 export class PrivacyComponent {}

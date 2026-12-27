@@ -28,9 +28,8 @@ import {MatExpansionModule} from '@angular/material/expansion'
 import {CourseDetailComponent} from '../course-detail/course-detail.component'
 
 @Component({
-    selector: 'app-course.detail',
+    selector: 'lwm-labworks',
     templateUrl: './labworks.component.html',
-    styleUrls: ['./labworks.component.scss'],
     imports: [
         CourseDetailComponent,
         AbstractHeaderComponent,
@@ -99,21 +98,9 @@ export class LabworksComponent {
         void this.router.navigate(['/'])
     }
 
-    onAction = (action: LWMActionType, labwork: LabworkWithApplications) => {
-        switch (action) {
-            case 'edit':
-                this.openUpdateDialog(labwork)
-                break
-            case 'chain':
-            case 'groups':
-            case 'graduates':
-            case 'applications':
-            case 'reportCardEntryType':
-                void this.router.navigate(['labworks', labwork.id, action], {relativeTo: this.route})
-                break
-            default:
-                break
-        }
+    onAction(action: LWMActionType, labwork: LabworkWithApplications) {
+        if (action === 'edit') this.openUpdateDialog(labwork)
+        else void this.router.navigate(['labworks', labwork.id, action], {relativeTo: this.route})
     }
 
     openUpdateDialog(existing?: LabworkWithApplications) {

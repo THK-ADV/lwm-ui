@@ -3,6 +3,7 @@ import {UserContext} from '../security/user-context'
 import {TestBed} from '@angular/core/testing'
 import {ActivatedRoute, convertToParamMap} from '@angular/router'
 import {By} from '@angular/platform-browser'
+import {MatDatepicker} from '@angular/material/datepicker'
 import {MatDialog} from '@angular/material/dialog'
 import {vi} from 'vitest'
 import {Time} from '../models/time.model'
@@ -119,7 +120,7 @@ it('locks both timetable editors during a deletion and restores the saved calend
     const blockedDays = fixture.debugElement
         .query(By.directive(TimetableBlacklistsComponent))
         .injector.get(TimetableBlacklistsComponent)
-    const view = editor.timetableComponent()
+    const datepicker = fixture.debugElement.query(By.directive(MatDatepicker)).componentInstance as MatDatepicker<Date>
     const deletion = new Subject<TimetableAtom>()
     const move = new Subject<TimetableAtom>()
     const date = new Subject<TimetableAtom>()
@@ -129,8 +130,8 @@ it('locks both timetable editors during a deletion and restores the saved calend
     moveEntry()
     expect(update).toHaveBeenCalledTimes(1)
     await fixture.whenStable()
-    expect(view.startDate.disabled).toBe(true)
-    expect(view.calendarOptions().editable).toBe(false)
+    expect(editor.startDate.disabled).toBe(true)
+    expect(editor.calendarOptions().editable).toBe(false)
     expect(blockedDays.headerActions()).toEqual([])
     editor.onDateSelection(start, start)
     blockedDays.onCreate()
@@ -138,19 +139,19 @@ it('locks both timetable editors during a deletion and restores the saved calend
     deletion.next({...timetable, entries: [entries[1]]})
     deletion.complete()
     await fixture.whenStable()
-    const events = view.calendarOptions().events
+    const events = editor.calendarOptions().events
     moveEntry()
     expect(update.mock.calls[1][2].entries).toMatchObject([{room: 'b', start: '11:00:00'}])
     move.error(new Error('offline'))
     await fixture.whenStable()
-    expect(view.calendarOptions().events).not.toBe(events)
-    expect(view.calendarOptions().events).toEqual(events)
-    view.startDate.setValue(new Date(2026, 1, 9))
+    expect(editor.calendarOptions().events).not.toBe(events)
+    expect(editor.calendarOptions().events).toEqual(events)
+    datepicker.select(new Date(2026, 1, 9))
     expect(update.mock.calls[2][2].entries).toMatchObject([{room: 'b', start: '09:00:00'}])
     date.error(new Error('offline'))
     await fixture.whenStable()
-    expect(view.startDate.value).toEqual(start)
-    expect(view.startDate.enabled).toBe(true)
+    expect(editor.startDate.value).toEqual(start)
+    expect(editor.startDate.enabled).toBe(true)
     expect(blockedDays.headerActions()).toHaveLength(1)
 
     const removal = new Subject<TimetableAtom>()
