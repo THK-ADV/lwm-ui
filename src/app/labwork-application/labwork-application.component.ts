@@ -104,13 +104,11 @@ export class LabworkApplicationComponent {
             existing
                 ? this.labworkApplicationService.updateForOther(labwork.course.id, body, existing.id)
                 : this.labworkApplicationService.createForOther(labwork.course.id, body)
-        )
-            .pipe(takeUntilDestroyed(this.destroyRef))
-            .subscribe(saved => {
-                if (this.labwork.value()?.id !== labwork.id) return
-                if (existing) this.rows.update(saved)
-                else this.rows.add(saved)
-            })
+        ).subscribe(saved => {
+            if (this.labwork.value()?.id !== labwork.id) return
+            if (existing) this.rows.update(saved)
+            else this.rows.add(saved)
+        })
     }
 
     onDelete = (app: LabworkApplication) => {
@@ -120,8 +118,8 @@ export class LabworkApplicationComponent {
             id: app.id
         })
 
-        openDialog(dialogRef, id => this.labworkApplicationService.deleteForOther(courseId, id))
-            .pipe(takeUntilDestroyed(this.destroyRef))
-            .subscribe(this.rows.remove)
+        openDialog(dialogRef, id => this.labworkApplicationService.deleteForOther(courseId, id)).subscribe(
+            this.rows.remove
+        )
     }
 }

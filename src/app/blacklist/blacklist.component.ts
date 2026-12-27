@@ -43,6 +43,8 @@ export class BlacklistComponent {
     download = () => {
         const year = new Date().getFullYear()
         const $ = this.service.preview(year).pipe(
+            // Do not ask on another page. A confirmed import still finishes.
+            takeUntilDestroyed(this.destroyRef),
             switchMap(xs => {
                 const dialogRef = ConfirmDialogComponent.instance(this.dialog, {
                     title: `Globale Feiertage für ${year} übernehmen?`,
@@ -63,7 +65,7 @@ export class BlacklistComponent {
             }
         }
 
-        $.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(updateUI)
+        $.subscribe(updateUI)
     }
 
     onCreate = () => {
@@ -79,7 +81,7 @@ export class BlacklistComponent {
             'Zeitraum erstellen'
         )
 
-        openDialog(dialogRef, decide).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(this.rows.addMany)
+        openDialog(dialogRef, decide).subscribe(this.rows.addMany)
     }
 
     onDelete = (blacklist: Blacklist) => {
@@ -88,14 +90,12 @@ export class BlacklistComponent {
             id: blacklist.id
         })
 
-        openDialog(dialogRef, this.service.delete).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(this.rows.remove)
+        openDialog(dialogRef, this.service.delete).subscribe(this.rows.remove)
     }
 
     onEdit(blacklist: Blacklist) {
         openDialogFromPayload(this.dialog, blacklistForm(true, blacklist), body =>
             this.service.update(body, blacklist.id)
-        )
-            .pipe(takeUntilDestroyed(this.destroyRef))
-            .subscribe(this.rows.update)
+        ).subscribe(this.rows.update)
     }
 }

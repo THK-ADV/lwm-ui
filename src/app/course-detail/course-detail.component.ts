@@ -1,5 +1,4 @@
 import {Component, DestroyRef, inject, input, output} from '@angular/core'
-import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {CourseAtom} from '../models/course.model'
 import {MatDialog} from '@angular/material/dialog'
 import {UserService} from '../services/user.service'
@@ -32,6 +31,8 @@ export class CourseDetailComponent {
 
     onEdit() {
         const save = openCrudDialog(this.dialog, this.form, this.course())
-        save.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(course => this.courseUpdateEmitter.emit(course))
+        save.subscribe(course => {
+            if (!this.destroyRef.destroyed) this.courseUpdateEmitter.emit(course)
+        })
     }
 }

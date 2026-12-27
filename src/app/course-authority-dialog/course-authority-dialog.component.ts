@@ -1,5 +1,5 @@
 import {UserContext} from '../security/user-context'
-import {Component, DestroyRef, computed, inject, signal} from '@angular/core'
+import {Component, computed, inject, signal} from '@angular/core'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
 import {FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms'
 import {
@@ -82,7 +82,6 @@ export class CourseAuthorityUpdateDialogComponent {
     private readonly context = inject(UserContext)
     private readonly authorityService = inject(AuthorityService)
     private readonly alertService = inject(AlertService)
-    private readonly destroyRef = inject(DestroyRef)
 
     readonly title = this.course.abbreviation
     readonly displayedColumns = ['user', 'role', 'action']
@@ -132,25 +131,19 @@ export class CourseAuthorityUpdateDialogComponent {
         if (!isUser(user) || !isRole(role)) return
 
         const body = {user: user.id, role: role.id}
-        this.authorityService
-            .create(this.course.id, body)
-            .pipe(takeUntilDestroyed(this.destroyRef))
-            .subscribe(auth => {
-                this.context.updateRole(auth)
-                this.authorities.update(auths => [...auths, auth])
-                this.alertService.reportSuccess('created: ' + JSON.stringify(auth))
-                this.authGroup.reset()
-            })
+        this.authorityService.create(this.course.id, body).subscribe(auth => {
+            this.context.updateRole(auth)
+            this.authorities.update(auths => [...auths, auth])
+            this.alertService.reportSuccess(`${formatUser(auth.user)} ist jetzt ${auth.role.label}.`)
+            this.authGroup.reset()
+        })
     }
 
     onDelete(auth: AuthorityAtom) {
-        this.authorityService
-            .delete(this.course.id, auth.id)
-            .pipe(takeUntilDestroyed(this.destroyRef))
-            .subscribe(() => {
-                this.context.updateRole(auth, true)
-                this.authorities.update(auths => auths.filter(a => a.id !== auth.id))
-                this.alertService.reportSuccess('deleted: ' + JSON.stringify(auth))
-            })
+        this.authorityService.delete(this.course.id, auth.id).subscribe(() => {
+            this.context.updateRole(auth, true)
+            this.authorities.update(auths => auths.filter(a => a.id !== auth.id))
+            this.alertService.reportSuccess(`${formatUser(auth.user)} ist nicht mehr ${auth.role.label}.`)
+        })
     }
 }

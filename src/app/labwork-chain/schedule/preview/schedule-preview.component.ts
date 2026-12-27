@@ -68,8 +68,8 @@ export class SchedulePreviewComponent {
 
         openDialog(dialogRef, () =>
             this.service.create(this.labwork().course.id, this.plan()).pipe(this.loadingService.withSpinning())
-        )
-            .pipe(takeUntilDestroyed(this.destroyRef))
-            .subscribe(entries => this.createScheduleEmitter.emit(entries))
+        ).subscribe(entries => {
+            if (!this.destroyRef.destroyed) this.createScheduleEmitter.emit(entries)
+        })
     }
 }

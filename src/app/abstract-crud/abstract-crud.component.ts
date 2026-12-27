@@ -1,6 +1,5 @@
 import {DialogMode} from '../shared-dialogs/dialog.mode'
-import {Component, DestroyRef, computed, inject, input} from '@angular/core'
-import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
+import {Component, computed, inject, input} from '@angular/core'
 import {MatDialog} from '@angular/material/dialog'
 import {Sort} from '@angular/material/sort'
 import {Observable} from 'rxjs'
@@ -23,7 +22,6 @@ export interface TableHeaderColumn {
 })
 export class AbstractCrudComponent<Protocol, Model extends UniqueEntity> {
     private readonly dialog = inject(MatDialog)
-    private readonly destroyRef = inject(DestroyRef)
 
     readonly headerTitle = input.required<string>()
     readonly tableContent = input<(model: Readonly<Model>, attr: string) => string>(defaultTableContent)
@@ -41,6 +39,6 @@ export class AbstractCrudComponent<Protocol, Model extends UniqueEntity> {
 
     openForm(existing?: Model) {
         const save = openCrudDialog(this.dialog, this.form(), existing)
-        save.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(existing ? this.rows.update : this.rows.add)
+        save.subscribe(existing ? this.rows.update : this.rows.add)
     }
 }

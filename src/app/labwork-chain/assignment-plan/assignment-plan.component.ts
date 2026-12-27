@@ -130,8 +130,9 @@ export class AssignmentPlanComponent {
     }
 
     private applyChanges(changes: Observable<AssignmentEntry[]>) {
-        changes
-            .pipe(takeUntilDestroyed(this.destroyRef))
-            .subscribe(entries => this.assignmentEntriesUpdate.emit(entries))
+        // Let writes finish after navigation.
+        changes.subscribe(entries => {
+            if (!this.destroyRef.destroyed) this.assignmentEntriesUpdate.emit(entries)
+        })
     }
 }

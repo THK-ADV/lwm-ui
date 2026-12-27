@@ -1,6 +1,6 @@
 import {UserContext} from '../security/user-context'
-import {Component, DestroyRef, inject} from '@angular/core'
-import {rxResource, takeUntilDestroyed} from '@angular/core/rxjs-interop'
+import {Component, inject} from '@angular/core'
+import {rxResource} from '@angular/core/rxjs-interop'
 import {ReportCardEntryTypeService} from '../services/report-card-entry-type.service'
 import {ActivatedRoute} from '@angular/router'
 import {AssignmentEntriesService} from '../services/assignment-entries.service'
@@ -58,7 +58,6 @@ export class ReportCardEntryTypeBatchUpdateComponent {
     private readonly labworkId = this.params.get('lid')!
     private readonly dialog = inject(MatDialog)
     private readonly alertService = inject(AlertService)
-    private readonly destroyRef = inject(DestroyRef)
 
     readonly data = rxResource({
         stream: () =>
@@ -130,9 +129,7 @@ export class ReportCardEntryTypeBatchUpdateComponent {
     }
 
     private go = ($: Observable<number>) =>
-        $.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(number =>
-            this.alertService.reportSuccess(`${number} Einträge aktualisiert`)
-        )
+        $.subscribe(number => this.alertService.reportSuccess(`${number} Einträge aktualisiert`))
 
     private update = (students: Participant[]): Observable<number> =>
         this.entryTypeService.updateMany(
