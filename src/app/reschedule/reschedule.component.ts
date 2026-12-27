@@ -31,7 +31,7 @@ import {MatSelect} from '@angular/material/select'
 import {MatInput} from '@angular/material/input'
 import {MatError, MatFormField, MatLabel, MatSuffix} from '@angular/material/form-field'
 import {AsyncPipe} from '@angular/common'
-import {catchError, of} from 'rxjs'
+import {catchError, EMPTY, finalize, of} from 'rxjs'
 import {RoomService} from '../services/room.service'
 
 const timeControl = () =>
@@ -101,6 +101,7 @@ export class RescheduleComponent {
         room: new FormControl<Room | null>(null, Validators.required)
     })
     readonly slot = new FormControl<RescheduleCandidate | null>(null, Validators.required)
+    readonly saving = signal(false)
     readonly mode = signal<'pick' | 'custom' | undefined>(undefined)
     private readonly date = toSignal(this.form.controls.date.valueChanges)
     readonly slots = computed(() => {
@@ -134,13 +135,14 @@ export class RescheduleComponent {
 
     onSubmit() {
         const {date, reason} = this.form.getRawValue()
-        if (!date || !reason) return
+        if (!date || !reason || this.saving()) return
 
         const selected = this.slots().length ? this.mode() : 'custom'
         if (!selected) return
         const slot = selected === 'pick' ? this.slot.value : this.customSlot()
         if (!slot) return
 
+        this.saving.set(true)
         // Complete the write even if the dialog is dismissed in the meantime.
         this.service
             .create(this.labwork.course, {
@@ -151,6 +153,10 @@ export class RescheduleComponent {
                 start: formatTime(slot.start),
                 end: formatTime(slot.end)
             })
+            .pipe(
+                catchError(() => EMPTY),
+                finalize(() => this.saving.set(false))
+            )
             .subscribe(result => this.dialogRef.close(result))
     }
 

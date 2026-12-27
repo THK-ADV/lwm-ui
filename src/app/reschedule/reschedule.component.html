@@ -47,6 +47,7 @@
                             <mat-option [value]="candidate">{{ slotLabel(candidate) }}</mat-option>
                         }
                     </mat-select>
+                    <mat-error>Termin muss ausgewählt werden</mat-error>
                 </mat-form-field>
             }
         }
@@ -76,7 +77,12 @@
 
     <mat-dialog-actions>
         <button mat-flat-button type="button" (click)="onCancel()">Abbrechen</button>
-        <button mat-flat-button color="primary" type="submit" [disabled]="form.invalid || (slots().length && !mode())">
+        <button
+            mat-flat-button
+            color="primary"
+            type="submit"
+            [disabled]="form.invalid || saving() || (slots().length && !mode())"
+        >
             Termin verschieben
         </button>
     </mat-dialog-actions>

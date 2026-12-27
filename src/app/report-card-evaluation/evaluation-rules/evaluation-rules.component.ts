@@ -165,7 +165,7 @@ export class EvaluationRulesComponent {
     readonly total = computed(() => {
         if (!this.suitable()) return undefined
         const previews = this.latestPreview()?.labworks.filter(({labwork}) => this.selected().has(labwork))
-        return previews?.length ? inTotal(previews) : undefined
+        return previews?.length && previews.length === this.selected().size ? inTotal(previews) : undefined
     })
 
     readonly options = computed(() =>

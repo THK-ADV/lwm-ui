@@ -360,6 +360,9 @@ it('does not save rules that nobody can meet in one of the selected labworks', a
     // A sum without one of the selected labworks would look complete.
     expect(text()).toContain('Die Vorschau erscheint, sobald die Regeln zu allen ausgewählten Praktika passen.')
     expect(text()).not.toMatch(/6 von 10 (erfüllen|Studierenden)/)
+    await enter(0, '1')
+    expect(text()).not.toMatch(/6 von 10 (erfüllen|Studierenden)/)
+    await enter(0, '2')
     await select('m')
     expect(text()).toContain('6 von 10 Studierenden mit Notenheft bestehen.')
     expect(saveable()).toBe(true)
