@@ -28,15 +28,13 @@ import {formatUser} from '../../../utils/component.utils'
 import {Room} from '../../../models/room.model'
 import {DialogMode, dialogSubmitTitle, dialogTitle} from '../../../shared-dialogs/dialog.mode'
 import {isRoom, isUser} from '../../../utils/type.check.utils'
-import {actions} from '../../../table-action-button/lwm-actions'
 import {AsyncPipe} from '@angular/common'
 import {TableActionButtonComponent} from '../../../table-action-button/table-action-button.component'
-import {MatIcon} from '@angular/material/icon'
-import {MatButton, MatIconButton} from '@angular/material/button'
+import {MatButton} from '@angular/material/button'
 import {MatOption} from '@angular/material/core'
 import {MatAutocompleteTrigger, MatAutocomplete} from '@angular/material/autocomplete'
 import {MatInput} from '@angular/material/input'
-import {MatFormField, MatLabel, MatSuffix, MatError} from '@angular/material/form-field'
+import {MatFormField, MatLabel, MatError} from '@angular/material/form-field'
 
 export type TimetableEntryDialogResult = {kind: 'delete'} | {kind: 'update'; supervisors: User[]; room: Room}
 
@@ -62,9 +60,6 @@ interface TimetableEntryDialogData {
         MatAutocomplete,
         MatOption,
         MatButton,
-        MatIconButton,
-        MatSuffix,
-        MatIcon,
         MatError,
         MatTable,
         MatColumnDef,
@@ -82,7 +77,6 @@ interface TimetableEntryDialogData {
     ]
 })
 export class TimetableEntryComponent {
-    readonly actions = actions
     private readonly dialogRef = inject<MatDialogRef<TimetableEntryComponent, TimetableEntryDialogResult>>(MatDialogRef)
     private readonly payload = inject<TimetableEntryDialogData>(MAT_DIALOG_DATA)
 
@@ -128,14 +122,10 @@ export class TimetableEntryComponent {
         })
     }
 
-    canAdd(value: unknown): value is User {
-        return isUser(value) && !this.supervisors().some(user => user.id === value.id)
-    }
-
     add() {
         const control = this.formGroup.controls.supervisor
         const user = control.value
-        if (!this.canAdd(user)) return
+        if (!isUser(user) || this.supervisors().some(({id}) => id === user.id)) return
 
         this.supervisors.update(users => [...users, user])
         control.reset('')

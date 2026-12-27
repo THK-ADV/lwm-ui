@@ -5,7 +5,7 @@
     "ng": "ng",
     "dev": "ng serve",
     "prod": "ng build --configuration production",
-    "test": "ng test",
+    "test": "TZ=Europe/Berlin ng test",
     "format": "node scripts/format.mjs --write",
     "format:check": "node scripts/format.mjs",
     "lint": "eslint src --max-warnings=0",

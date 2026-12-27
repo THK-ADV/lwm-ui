@@ -26,7 +26,6 @@ export class ApplicationListComponent {
     readonly applicantId = input.required<string>()
 
     private readonly applications = linkedSignal(() => this.apps())
-    readonly hasSubscribableLabworks = computed(() => this.labworks().some(l => l.subscribable))
     readonly cards = computed(() => {
         const applications = firstByKey(this.applications(), app => app.labwork.id)
         return this.labworks()

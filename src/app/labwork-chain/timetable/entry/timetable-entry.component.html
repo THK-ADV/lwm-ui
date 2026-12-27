@@ -5,25 +5,13 @@
         <mat-form-field>
             <mat-label>Mitarbeiter</mat-label>
             <input type="text" matInput formControlName="supervisor" [matAutocomplete]="auto" />
-            <mat-autocomplete #auto="matAutocomplete" [displayWith]="supervisor.displayFn">
+            <mat-autocomplete #auto="matAutocomplete" [displayWith]="supervisor.displayFn" (optionSelected)="add()">
                 @for (option of supervisor.filteredOptions | async; track option) {
                     <mat-option [value]="option">
                         {{ supervisor.displayFn(option) }}
                     </mat-option>
                 }
             </mat-autocomplete>
-            @if (canAdd(formGroup.controls.supervisor.value)) {
-                <button
-                    matSuffix
-                    mat-icon-button
-                    aria-label="add"
-                    style="margin-left: 8px; margin-right: 8px"
-                    (click)="add()"
-                    [color]="actions.create.color"
-                >
-                    <mat-icon>add</mat-icon>
-                </button>
-            }
             @if (supervisor.hasError()) {
                 <mat-error>{{ supervisor.getErrorMessage() }}</mat-error>
             }

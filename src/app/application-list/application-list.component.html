@@ -1,38 +1,36 @@
 <h2>Praktikumsanmeldungen</h2>
 
-@if (!hasSubscribableLabworks()) {
-    <p>Es stehen aktuell keine Praktika zur Anmeldung bereit!</p>
-} @else {
-    <div class="cards">
-        @for (card of cards(); track card.labwork.id) {
-            @let labwork = card.labwork;
-            <section class="lwm-surface">
-                <h3>{{ labwork.label }}</h3>
-                @if (card.app) {
-                    <p class="applied">Angemeldet seit: {{ card.timestamp }}</p>
-                }
-                <p class="description">{{ labwork.description }}</p>
-                <div class="actions">
-                    @if (labwork.subscribable) {
-                        @if (card.app) {
-                            <button
-                                mat-stroked-button
-                                color="warn"
-                                (click)="revokeApplication(card.app, labwork.label, card.timestamp)"
-                            >
-                                Abmelden
-                            </button>
-                            <button mat-flat-button color="accent" (click)="openApplication(labwork, card.app)">
-                                Bearbeiten
-                            </button>
-                        } @else {
-                            <button mat-flat-button color="primary" (click)="openApplication(labwork)">Anmelden</button>
-                        }
+<div class="cards">
+    @for (card of cards(); track card.labwork.id) {
+        @let labwork = card.labwork;
+        <section class="lwm-surface">
+            <h3>{{ labwork.label }}</h3>
+            @if (card.app) {
+                <p class="applied">Angemeldet seit: {{ card.timestamp }}</p>
+            }
+            <p class="description">{{ labwork.description }}</p>
+            <div class="actions">
+                @if (labwork.subscribable) {
+                    @if (card.app) {
+                        <button
+                            mat-stroked-button
+                            color="warn"
+                            (click)="revokeApplication(card.app, labwork.label, card.timestamp)"
+                        >
+                            Abmelden
+                        </button>
+                        <button mat-flat-button color="accent" (click)="openApplication(labwork, card.app)">
+                            Bearbeiten
+                        </button>
                     } @else {
-                        <button mat-flat-button disabled>Warten auf Notenhefte...</button>
+                        <button mat-flat-button color="primary" (click)="openApplication(labwork)">Anmelden</button>
                     }
-                </div>
-            </section>
-        }
-    </div>
-}
+                } @else {
+                    <button mat-flat-button disabled>Warten auf Notenhefte...</button>
+                }
+            </div>
+        </section>
+    } @empty {
+        <p>Es stehen aktuell keine Praktika zur Anmeldung bereit!</p>
+    }
+</div>

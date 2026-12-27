@@ -1,5 +1,6 @@
+import {ValidatorFn} from '@angular/forms'
 import {DialogMode} from '../shared-dialogs/dialog.mode'
-import {dateField, dialogForm, textField} from '../shared-dialogs/forms/form.input'
+import {dateField, dialogForm, textField, timeField} from '../shared-dialogs/forms/form.input'
 import {Blacklist, BlacklistProtocol} from '../models/blacklist.model'
 import {format, formatTime} from '../utils/lwmdate-adapter'
 import {isFullDay, Time} from '../models/time.model'
@@ -39,24 +40,32 @@ export const fullBlacklistLabel = (blacklist: Blacklist): string => {
     return str
 }
 
+const parseTime = (value: string) => formatTime(Time.fromTimeString(value))
+
+const endsAfterStart: ValidatorFn = ({value: {start, end}}) =>
+    start && end && parseTime(end) <= parseTime(start) ? {end: 'Das Ende muss nach dem Start liegen.'} : null
+
 export function blacklistForm(global: boolean, existing?: Blacklist, label = '') {
-    const start = formatTime(existing?.start ?? Time.startOfDay)
-    const end = formatTime(existing?.end ?? Time.endOfDay)
+    // A global entry always blocks the whole day.
+    const range = existing && !global ? existing : {start: Time.startOfDay, end: Time.endOfDay}
+    const start = formatTime(range.start)
+    const end = formatTime(range.end)
     return dialogForm(
         existing ? DialogMode.edit : DialogMode.create,
         global ? 'Globale Blacklist' : 'Lokale Blacklist',
         {
             label: textField('Bezeichnung', existing?.label ?? label),
             date: dateField('Datum', existing?.date, !!existing),
-            ...(global ? {} : {start: textField('Start', start), end: textField('Ende', end)})
+            ...(global ? {} : {start: timeField('Start', start), end: timeField('Ende', end)})
         },
         (values): BlacklistProtocol => ({
             label: values.label,
             date: format(values.date, 'yyyy-MM-dd'),
             global,
-            start: formatTime(global ? Time.startOfDay : Time.fromTimeString(values.start ?? start)),
-            end: formatTime(global ? Time.endOfDay : Time.fromTimeString(values.end ?? end))
-        })
+            start: parseTime(values.start ?? start),
+            end: parseTime(values.end ?? end)
+        }),
+        endsAfterStart
     )
 }
 

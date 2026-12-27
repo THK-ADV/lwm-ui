@@ -39,6 +39,9 @@
                         @case ('textArea') {
                             <textarea matInput [formControlName]="field.attr"></textarea>
                         }
+                        @case ('time') {
+                            <input matInput type="time" step="1" [formControlName]="field.attr" />
+                        }
                         @case ('number') {
                             <input matInput type="number" [formControlName]="field.attr" />
                         }

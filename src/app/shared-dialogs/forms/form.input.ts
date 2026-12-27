@@ -10,6 +10,8 @@ function required<T>(value: T, disabled = false) {
 export const textField = (title: string, value = '', disabled = false) =>
     ({title, type: 'text', control: required(value, disabled)}) as const
 
+export const timeField = (title: string, value = '') => ({title, type: 'time', control: required(value)}) as const
+
 export const textArea = (title: string, value = '') => ({title, type: 'textArea', control: required(value)}) as const
 
 export const dateField = (title: string, value?: Date, disabled = false) =>
@@ -44,6 +46,7 @@ export function autocomplete<T>(
 
 type Field = ReturnType<
     | typeof textField
+    | typeof timeField
     | typeof textArea
     | typeof dateField
     | typeof toggle
