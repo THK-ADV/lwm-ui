@@ -1,3 +1,9 @@
+@if (request.error()) {
+    <p role="alert">
+        Die Übersicht konnte nicht geladen werden.
+        <button mat-stroked-button (click)="request.reload()">Erneut laden</button>
+    </p>
+}
 @if (dashboard(); as dashboard) {
     <h1>{{ dashboard.semester.label }}</h1>
     <lwm-application-list
@@ -37,6 +43,6 @@
     @for (result of dashboard.evaluationResults; track result) {
         <p>{{ result.course }} - {{ result.semester }}: {{ result.passed ? 'bestanden' : 'nicht bestanden' }}</p>
     } @empty {
-        <p>Es gibt noch keine ausgewertete Praktika.</p>
+        <p>Es gibt noch keine ausgewerteten Praktika.</p>
     }
 }

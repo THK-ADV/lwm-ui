@@ -1,46 +1,45 @@
 import {Component, computed, inject} from '@angular/core'
-import {toSignal} from '@angular/core/rxjs-interop'
+import {rxResource} from '@angular/core/rxjs-interop'
 import {DashboardService} from '../../services/dashboard.service'
 import {firstByKey} from '../../utils/group-by'
 import {CourseRef} from '../../models/course.model'
+import {MatButton} from '@angular/material/button'
 import {ActivatedRoute, Router} from '@angular/router'
 import {DashboardCalendarComponent} from '../dashboard-calendar/dashboard-calendar.component'
 import {DashboardCalLegendComponent} from '../dashboard-cal-legend/dashboard-cal-legend.component'
 import {ApplicationListComponent} from '../../application-list/application-list.component'
-import {catchError, EMPTY} from 'rxjs'
 
 @Component({
     selector: 'app-student-dashboard',
     templateUrl: './student-dashboard.component.html',
-    imports: [ApplicationListComponent, DashboardCalLegendComponent, DashboardCalendarComponent]
+    imports: [MatButton, ApplicationListComponent, DashboardCalLegendComponent, DashboardCalendarComponent]
 })
 export class StudentDashboardComponent {
     private readonly service = inject(DashboardService)
     private readonly router = inject(Router)
     private readonly route = inject(ActivatedRoute)
 
-    readonly dashboard = toSignal(this.service.getStudentDashboard().pipe(catchError(() => EMPTY)))
-    private readonly applications = computed(() =>
-        firstByKey(this.dashboard()?.labworkApplications ?? [], app => app.labwork.course)
+    readonly request = rxResource({stream: () => this.service.getStudentDashboard()})
+    readonly dashboard = computed(() => (this.request.hasValue() ? this.request.value() : undefined))
+    private readonly reportCards = computed(() =>
+        firstByKey(this.dashboard()?.reportCards ?? [], card => card.course.id)
     )
     readonly courses = computed(() => {
         const dashboard = this.dashboard()
         if (!dashboard) return []
 
-        const distinctCourses = (labworks: readonly {course: CourseRef}[]) =>
-            Array.from(firstByKey(labworks, labwork => labwork.course.id).values(), labwork => labwork.course)
         return [
-            ...distinctCourses(dashboard.schedules),
-            ...distinctCourses(dashboard.reportCards).filter(course => this.applications().has(course.id))
+            ...Array.from(firstByKey(dashboard.schedules, s => s.course.id).values(), s => s.course),
+            ...Array.from(this.reportCards().values(), card => card.course)
         ]
     })
 
     routeToReportCards = (course: CourseRef) => {
-        const app = this.applications().get(course.id)
+        const card = this.reportCards().get(course.id)
         const student = this.dashboard()?.user
-        if (!app || !student) return
+        if (!card || !student) return
 
-        void this.router.navigate([`reportCards/labworks/${app.labwork.id}/students/${student.id}`], {
+        void this.router.navigate([`reportCards/labworks/${card.id}/students/${student.id}`], {
             relativeTo: this.route
         })
     }

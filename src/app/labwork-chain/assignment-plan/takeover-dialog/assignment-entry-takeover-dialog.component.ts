@@ -11,8 +11,7 @@ import {
 import {AssignmentEntriesService} from '../../../services/assignment-entries.service'
 import {LabworkService} from '../../../services/labwork.service'
 import {LabworkAtom} from '../../../models/labwork.model'
-import {catchError, map, of} from 'rxjs'
-import {AsyncPipe} from '@angular/common'
+import {map} from 'rxjs'
 import {MatButton} from '@angular/material/button'
 import {MatOption} from '@angular/material/core'
 import {MatSelect} from '@angular/material/select'
@@ -32,8 +31,7 @@ import {MatCard, MatCardContent} from '@angular/material/card'
         MatSelect,
         MatOption,
         MatDialogActions,
-        MatButton,
-        AsyncPipe
+        MatButton
     ]
 })
 export class AssignmentEntryTakeoverDialogComponent {
@@ -42,18 +40,21 @@ export class AssignmentEntryTakeoverDialogComponent {
     private readonly assignmentEntryService = inject(AssignmentEntriesService)
     private readonly labworkService = inject(LabworkService)
 
-    readonly labworks$ = this.labworkService
-        .getAll(this.current.course.id, this.current.semester.id)
-        .pipe(map(xs => xs.filter(x => x.id !== this.current.id).sort((a, b) => a.label.localeCompare(b.label))))
+    readonly labworks = rxResource({
+        stream: () =>
+            this.labworkService
+                .getAll(this.current.course.id, this.current.semester.id)
+                .pipe(
+                    map(xs => xs.filter(x => x.id !== this.current.id).sort((a, b) => a.label.localeCompare(b.label)))
+                )
+    })
     readonly selected = signal<LabworkAtom | undefined>(undefined)
     readonly entries = rxResource({
         params: this.selected,
-        defaultValue: [],
         stream: ({params}) =>
-            this.assignmentEntryService.getAll(params.course.id, params.id).pipe(
-                map(entries => entries.sort((a, b) => a.index - b.index)),
-                catchError(() => of([]))
-            )
+            this.assignmentEntryService
+                .getAll(params.course.id, params.id)
+                .pipe(map(entries => entries.sort((a, b) => a.index - b.index)))
     })
 
     static instance(

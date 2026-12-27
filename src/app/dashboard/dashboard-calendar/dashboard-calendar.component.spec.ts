@@ -69,6 +69,10 @@ it('shows report cards and appointments with titles for the selected view', asyn
         '#2 AP in R1: Sorting',
         'BS in R2 (Grp. C): A. Alpha, B. Beta'
     ])
+
+    const entries = schedule.entries.map(entry => ({...entry, supervisors: null}))
+    fixture.componentRef.setInput('schedules', [{...schedule, entries}])
+    expect(events()[2].title).toBe('BS in R2 (Grp. C)')
 })
 
 it('keeps the displayed date when entries of the same semester are reloaded', async () => {

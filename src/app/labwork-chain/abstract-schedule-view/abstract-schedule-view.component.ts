@@ -1,6 +1,7 @@
 import {Component, computed, input, signal, viewChild} from '@angular/core'
 import {FullCalendarComponent, FullCalendarModule} from '@fullcalendar/angular'
 import {CalendarOptions, CustomButtonInput} from '@fullcalendar/core'
+import deLocale from '@fullcalendar/core/locales/de'
 import {injectPhone} from '../../utils/breakpoints'
 import {
     calendarPlugins,
@@ -21,9 +22,8 @@ import {
 // Stable references, otherwise FullCalendar resets the options.
 const staticCalendarOptions: CalendarOptions = {
     plugins: calendarPlugins,
-    locale: 'de',
+    locale: deLocale,
     weekends: false,
-    firstDay: 1,
     headerToolbar: {
         left: 'month list labworkStart',
         center: 'title',
@@ -47,15 +47,13 @@ export class AbstractScheduleViewComponent {
     readonly calendar = viewChild.required<FullCalendarComponent>('calendar')
 
     private readonly phone = injectPhone()
-    // the view chosen via the custom month/list buttons. undefined keeps the titles provided by the caller
-    private readonly titleView = signal<CalendarView | undefined>(this.phone() ? 'list' : undefined)
+    private readonly view = signal<CalendarView>(this.phone() ? 'list' : 'month')
     private readonly initialView = this.phone() ? 'listMonth' : 'dayGridMonth'
 
     readonly allDates = computed<ScheduleEntryEvent[]>(() => {
-        const view = this.titleView() ?? (this.phone() ? 'month' : undefined)
-        const dates: ScheduleEntryEvent[] = this.dates().concat(makeBlacklistEvents(this.timetable().localBlacklist))
-
-        return view ? dates.map(d => this.withTitle(view, d)) : dates
+        const dates = this.dates().concat(makeBlacklistEvents(this.timetable().localBlacklist))
+        // The month view on wide screens keeps the titles provided by the caller.
+        return this.view() === 'list' || this.phone() ? dates.map(this.withTitle) : dates
     })
 
     // kept in its own computed, so that the reference only changes if the labwork changes
@@ -69,8 +67,8 @@ export class AbstractScheduleViewComponent {
             text: 'Praktikumsbeginn',
             click: () => this.showLabworkStartDate()
         },
-        month: {text: 'Monat', click: () => this.titleView.set('month')},
-        list: {text: 'Liste', click: () => this.titleView.set('list')}
+        month: {text: 'Monat', click: () => this.view.set('month')},
+        list: {text: 'Liste', click: () => this.view.set('list')}
     }
 
     readonly calendarOptions = computed<CalendarOptions>(() => ({
@@ -84,16 +82,16 @@ export class AbstractScheduleViewComponent {
     }))
 
     constructor() {
-        syncCalendarView(this.calendar, this.titleView, this.phone)
+        syncCalendarView(this.calendar, this.view, this.phone)
     }
 
     showLabworkStartDate = () => this.calendar().getApi().gotoDate(this.timetable().start)
 
-    private withTitle(view: CalendarView, event: ScheduleEntryEvent): ScheduleEntryEvent {
+    private readonly withTitle = (event: ScheduleEntryEvent): ScheduleEntryEvent => {
         const props = event.extendedProps
         if (!props) return event
         // A day of the month view is too narrow on phones for more than the group.
-        const short = view === 'month' && this.phone()
-        return {...event, title: short ? `Grp. ${props.group.label}` : scheduleEntryEventTitleShort(view, props)}
+        const title = this.view() === 'list' ? scheduleEntryEventTitleShort('list', props) : `Grp. ${props.group.label}`
+        return {...event, title}
     }
 }

@@ -11,7 +11,7 @@ export const calendarPlugins = [dayGridPlugin, interactionPlugin, timeGridPlugin
 // initialView only applies on mount. Keep the calendar's current date on subsequent view and width changes.
 export function syncCalendarView(
     calendar: Signal<FullCalendarComponent>,
-    view: Signal<'list' | 'month' | undefined>,
+    view: Signal<'list' | 'month'>,
     phone: Signal<boolean>
 ) {
     afterRenderEffect(() => {

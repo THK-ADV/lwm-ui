@@ -1,3 +1,9 @@
+@if (request.error()) {
+    <p role="alert">
+        Die Übersicht konnte nicht geladen werden.
+        <button mat-stroked-button (click)="request.reload()">Erneut laden</button>
+    </p>
+}
 @if (dashboard(); as dashboard) {
     <div class="header">
         <h1>{{ dashboard.semester.label }}</h1>

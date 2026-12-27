@@ -33,4 +33,7 @@ it('keeps the schedule date and adapts titles and list ranges across breakpoints
     expect(api.view.type).toBe('listWeek')
     expect(api.getDate()).toEqual(start)
     expect(schedule.allDates()[0].title).toBe('Grp. A - R1: A. Alpha')
+    fixture.nativeElement.querySelector('.fc-month-button').click()
+    await fixture.whenStable()
+    expect(schedule.allDates()[0].title).toBe('AP in R1 (Grp. A)')
 })

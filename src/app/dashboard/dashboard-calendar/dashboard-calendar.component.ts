@@ -2,6 +2,7 @@ import {Component, computed, inject, input, signal, viewChild} from '@angular/co
 import {ActivatedRoute, Router} from '@angular/router'
 import {FullCalendarComponent, FullCalendarModule} from '@fullcalendar/angular'
 import {CalendarOptions, EventInput} from '@fullcalendar/core'
+import deLocale from '@fullcalendar/core/locales/de'
 import {DashboardReportCard, DashboardSchedule, DashboardSemester} from '../../models/dashboard.model'
 import {calendarRange, TimeRange} from '../../models/time.model'
 import {injectPhone} from '../../utils/breakpoints'
@@ -37,7 +38,7 @@ function scheduleTitle(
     entry: DashboardSchedule['entries'][number]
 ): string {
     const title = `${label} in ${entry.room} (Grp. ${entry.group})`
-    return view === 'month' ? title : `${title}: ${entry.supervisors ?? ''}`
+    return view === 'list' && entry.supervisors ? `${title}: ${entry.supervisors}` : title
 }
 
 @Component({
@@ -89,14 +90,12 @@ export class DashboardCalendarComponent {
     private readonly options: CalendarOptions = {
         plugins: calendarPlugins,
         initialView: this.phone() ? 'listMonth' : 'dayGridMonth',
-        locale: 'de',
+        locale: deLocale,
         weekends: false,
-        firstDay: 1,
         noEventsText,
         headerToolbar: {left: 'month list today', center: 'title', right: 'prev next'},
         eventTimeFormat: {hour: '2-digit', minute: '2-digit'},
         customButtons: {
-            today: {text: 'Heute', click: () => this.calendar().getApi().today()},
             month: {text: 'Monat', click: () => this.view.set('month')},
             list: {text: 'Liste', click: () => this.view.set('list')}
         },

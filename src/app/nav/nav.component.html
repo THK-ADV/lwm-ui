@@ -10,7 +10,7 @@
     </mat-toolbar>
     <mat-sidenav-container>
         <mat-sidenav #snav [mode]="narrow() ? 'over' : 'side'">
-            <a class="profile" routerLink="/" aria-label="Zum Dashboard">
+            <a class="profile" routerLink="/">
                 <span class="profile-initials" aria-hidden="true">{{ initials() }}</span>
                 <span class="profile-name">{{ user().firstname }} {{ user().lastname }}</span>
                 <span class="profile-id">&#64;{{ user().campusId }}</span>

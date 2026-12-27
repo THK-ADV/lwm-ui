@@ -4,23 +4,31 @@
     <mat-dialog-content>
         <mat-card>
             <mat-card-content>
-                <mat-form-field>
-                    <mat-label>Ablaufplan</mat-label>
-                    <mat-select [(value)]="selected">
-                        @for (labwork of labworks$ | async; track labwork) {
-                            <mat-option [value]="labwork">
-                                {{ labwork.label }}
-                            </mat-option>
-                        }
-                    </mat-select>
-                </mat-form-field>
+                @if (labworks.hasValue()) {
+                    <mat-form-field>
+                        <mat-label>Ablaufplan</mat-label>
+                        <mat-select [(value)]="selected">
+                            @for (labwork of labworks.value(); track labwork) {
+                                <mat-option [value]="labwork">
+                                    {{ labwork.label }}
+                                </mat-option>
+                            }
+                        </mat-select>
+                    </mat-form-field>
+                } @else if (labworks.error()) {
+                    <button mat-stroked-button (click)="labworks.reload()">Praktika erneut laden</button>
+                } @else {
+                    <p role="status">Praktika werden geladen …</p>
+                }
             </mat-card-content>
 
             @if (selected()) {
                 <div>
                     @if (entries.isLoading()) {
                         <p>Einträge werden geladen...</p>
-                    } @else if (entries.value().length) {
+                    } @else if (entries.error()) {
+                        <button mat-stroked-button (click)="entries.reload()">Einträge erneut laden</button>
+                    } @else if (entries.value()?.length) {
                         <p>Einträge</p>
                         <ol>
                             @for (e of entries.value(); track e) {
@@ -40,7 +48,7 @@
         <button
             mat-flat-button
             color="primary"
-            [disabled]="!selected() || !entries.value().length"
+            [disabled]="!entries.hasValue() || !entries.value().length"
             (click)="takeOver()"
         >
             Übernehmen
