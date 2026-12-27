@@ -1,10 +1,10 @@
 import {UserContext} from '../security/user-context'
-import {Component, inject, signal} from '@angular/core'
-import {rxResource} from '@angular/core/rxjs-interop'
+import {Component, computed, inject, signal} from '@angular/core'
+import {rxResource, takeUntilDestroyed, toSignal} from '@angular/core/rxjs-interop'
 import {ReportCardEntryTypeService} from '../services/report-card-entry-type.service'
 import {ActivatedRoute} from '@angular/router'
 import {AssignmentEntriesService} from '../services/assignment-entries.service'
-import {finalize, forkJoin, Observable} from 'rxjs'
+import {finalize, forkJoin, Observable, skip} from 'rxjs'
 import {AssignmentEntry, AssignmentEntryType, EntryType} from '../models/assignment-plan.model'
 import {FormControl, FormGroup, Validators, ReactiveFormsModule} from '@angular/forms'
 import {hasCampusId, User} from '../models/user.model'
@@ -53,18 +53,19 @@ export class ReportCardEntryTypeBatchUpdateComponent {
     private readonly labworkService = inject(LabworkService)
     private readonly assignmentEntryService = inject(AssignmentEntriesService)
     private readonly reportCardEntryService = inject(ReportCardEntryService)
-    private readonly params = inject(ActivatedRoute).snapshot.paramMap
-    private readonly courseId = this.params.get('cid')!
-    private readonly labworkId = this.params.get('lid')!
+    private readonly route = inject(ActivatedRoute)
+    private readonly params = toSignal(this.route.paramMap, {requireSync: true})
+    private readonly labwork = computed(() => ({course: this.params().get('cid')!, id: this.params().get('lid')!}))
     private readonly dialog = inject(MatDialog)
     private readonly alertService = inject(AlertService)
 
     readonly data = rxResource({
-        stream: () =>
+        params: this.labwork,
+        stream: ({params: {course, id}}) =>
             forkJoin({
-                labwork: this.labworkService.get(this.courseId, this.labworkId),
-                assignmentEntries: this.assignmentEntryService.getAll(this.courseId, this.labworkId),
-                students: this.reportCardEntryService.students(this.courseId, this.labworkId)
+                labwork: this.labworkService.get(course, id),
+                assignmentEntries: this.assignmentEntryService.getAll(course, id),
+                students: this.reportCardEntryService.students(course, id)
             })
     })
 
@@ -80,6 +81,11 @@ export class ReportCardEntryTypeBatchUpdateComponent {
     })
     readonly passLabels = passLabels
     readonly saving = signal(false)
+
+    constructor() {
+        // The browser history can lead straight to another labwork.
+        this.route.paramMap.pipe(skip(1), takeUntilDestroyed()).subscribe(() => this.formGroup.reset())
+    }
 
     onSubmit = (students: Participant[]) => {
         if (this.saving()) return
@@ -140,8 +146,8 @@ export class ReportCardEntryTypeBatchUpdateComponent {
 
     private update = (students: Participant[]): Observable<number> =>
         this.entryTypeService.updateMany(
-            this.courseId,
-            this.labworkId,
+            this.labwork().course,
+            this.labwork().id,
             students.map(_ => _.id),
             this.assignmentEntryFc.value!.id,
             this.entryTypeFc.value!.entryType,

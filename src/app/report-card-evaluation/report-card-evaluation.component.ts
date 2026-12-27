@@ -1,8 +1,7 @@
 import {Component, computed, inject, signal} from '@angular/core'
 import {ActivatedRoute} from '@angular/router'
 import {UserContext} from '../security/user-context'
-import {toSignal} from '@angular/core/rxjs-interop'
-import {catchError, EMPTY} from 'rxjs'
+import {rxResource, toSignal} from '@angular/core/rxjs-interop'
 import {LabworkService} from '../services/labwork.service'
 import {EvaluationRulesComponent} from './evaluation-rules/evaluation-rules.component'
 import {EvaluationListComponent} from './evaluation-list/evaluation-list.component'
@@ -15,16 +14,15 @@ import {MatTabGroup, MatTab, MatTabContent} from '@angular/material/tabs'
 })
 export class ReportCardEvaluationComponent {
     private readonly user = inject(UserContext)
-    private readonly params = inject(ActivatedRoute).snapshot.paramMap
-    private readonly course = this.params.get('cid')!
+    private readonly labworks = inject(LabworkService)
+    private readonly params = toSignal(inject(ActivatedRoute).paramMap, {requireSync: true})
 
-    readonly hasPermission = computed(() => this.user.canManageCourse(this.course))
+    readonly hasPermission = computed(() => this.user.canManageCourse(this.params().get('cid')!))
     readonly tab = signal(0)
 
-    // toSignal would throw the error again on every read. HttpService has already reported it.
-    readonly labwork = toSignal(
-        inject(LabworkService)
-            .get(this.course, this.params.get('lid')!)
-            .pipe(catchError(() => EMPTY))
-    )
+    // Without a value while loading, nothing of the previous labwork is kept.
+    readonly labwork = rxResource({
+        params: this.params,
+        stream: ({params}) => this.labworks.get(params.get('cid')!, params.get('lid')!)
+    })
 }

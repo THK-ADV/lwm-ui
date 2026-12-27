@@ -1,12 +1,12 @@
-@if (labwork(); as labwork) {
-    <h1>{{ labwork.label }}</h1>
+@if (labwork.hasValue()) {
+    <h1>{{ labwork.value().label }}</h1>
     <!-- Keeping the content of the tabs preserves rules that are not saved yet. -->
     <mat-tab-group #tabs mat-stretch-tabs="false" animationDuration="0ms" preserveContent [(selectedIndex)]="tab">
         <mat-tab label="Ergebnisse">
             <ng-template matTabContent>
                 <lwm-evaluation-list
                     [hasPermission]="hasPermission()"
-                    [labwork]="labwork"
+                    [labwork]="labwork.value()"
                     (editRules)="tab.set(1); tabs.focusTab(1)"
                 />
             </ng-template>
@@ -14,7 +14,7 @@
         @if (hasPermission()) {
             <mat-tab label="Bestehensregeln">
                 <ng-template matTabContent>
-                    <lwm-evaluation-rules [labwork]="labwork" />
+                    <lwm-evaluation-rules [labwork]="labwork.value()" />
                 </ng-template>
             </mat-tab>
         }
