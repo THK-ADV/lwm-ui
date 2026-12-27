@@ -1,7 +1,8 @@
 @for (alert of alerts(); track alert) {
-    <ngb-alert [type]="alert.type" (closed)="close(alert)">
+    <div role="alert" class="alert alert-dismissible alert-{{ alert.type }}">
         @for (line of alert.lines; track $index) {
             <p>{{ line }}</p>
         }
-    </ngb-alert>
+        <button type="button" class="btn-close" aria-label="Schließen" (click)="close(alert)"></button>
+    </div>
 }

@@ -2,11 +2,9 @@ import {afterRenderEffect, Signal} from '@angular/core'
 import {FullCalendarComponent} from '@fullcalendar/angular'
 import {CalendarOptions} from '@fullcalendar/core'
 import dayGridPlugin from '@fullcalendar/daygrid'
-import interactionPlugin from '@fullcalendar/interaction'
-import timeGridPlugin from '@fullcalendar/timegrid'
 import listPlugin from '@fullcalendar/list'
 
-export const calendarPlugins = [dayGridPlugin, interactionPlugin, timeGridPlugin, listPlugin]
+export const calendarPlugins = [dayGridPlugin, listPlugin]
 
 // initialView only applies on mount. Keep the calendar's current date on subsequent view and width changes.
 export function syncCalendarView(

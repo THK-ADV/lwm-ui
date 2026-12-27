@@ -23,8 +23,8 @@ import {LWMDateAdapter} from '../../../utils/lwmdate-adapter'
 import {FormControl, Validators, ReactiveFormsModule} from '@angular/forms'
 import {colors} from '../../../utils/colors'
 import {CalendarOptions, DateSelectArg, EventClickArg, EventDropArg} from '@fullcalendar/core'
-import {EventResizeDoneArg} from '@fullcalendar/interaction'
-import {calendarPlugins} from '../../../utils/calendar-plugins'
+import interactionPlugin, {EventResizeDoneArg} from '@fullcalendar/interaction'
+import timeGridPlugin from '@fullcalendar/timegrid'
 import {FullCalendarComponent, FullCalendarModule} from '@fullcalendar/angular'
 import {MatButtonToggle, MatButtonToggleGroup} from '@angular/material/button-toggle'
 import {injectPhone} from '../../../utils/breakpoints'
@@ -35,7 +35,7 @@ import {AbstractHeaderComponent} from '../../../abstract-header/abstract-header.
 
 // Stable references, otherwise FullCalendar resets the options.
 const staticCalendarOptions: CalendarOptions = {
-    plugins: calendarPlugins,
+    plugins: [timeGridPlugin, interactionPlugin],
     initialView: 'timeGridWeek',
     locale: 'de',
     weekends: false,

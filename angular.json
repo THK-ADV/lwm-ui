@@ -23,14 +23,16 @@
             },
             "index": "src/index.html",
             "browser": "src/main.ts",
-            "polyfills": [
-              "@angular/localize/init"
-            ],
             "tsConfig": "tsconfig.app.json",
             "styles": [
               "src/bootstrap.scss",
               "src/styles.scss"
             ],
+            "stylePreprocessorOptions": {
+              "sass": {
+                "silenceDeprecations": ["import"]
+              }
+            },
             "allowedCommonJsDependencies": [
               "js-sha256"
             ]
