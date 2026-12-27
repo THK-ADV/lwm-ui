@@ -5,19 +5,7 @@ import {makePath} from '../utils/component.utils'
 import {ReportCardEntryType} from '../models/report-card-entry.model'
 import {EntryType} from '../models/assignment-plan.model'
 
-export interface ReportCardEntryTypeProtocol {
-    entryType: string
-    bool?: boolean | null
-    int: number
-}
-
-interface BatchUpdateProtocol {
-    users: string[]
-    assignmentEntry: string
-    entryType: EntryType
-    bool?: boolean
-    int?: number
-}
+type ReportCardEntryTypeProtocol = Omit<ReportCardEntryType, 'id'>
 
 @Injectable({
     providedIn: 'root'
@@ -37,14 +25,11 @@ export class ReportCardEntryTypeService {
         assignmentEntry: string,
         entryType: EntryType,
         value: boolean | number
-    ): Observable<number> => {
-        const body: BatchUpdateProtocol = {
-            users: users,
-            assignmentEntry: assignmentEntry,
-            entryType: entryType,
-            int: typeof value === 'number' ? value : undefined,
-            bool: typeof value === 'boolean' ? value : undefined
-        }
-        return this.http.put(makePath(this.path, courseId, labworkId), body)
-    }
+    ): Observable<number> =>
+        this.http.put(makePath(this.path, courseId, labworkId), {
+            users,
+            assignmentEntry,
+            entryType,
+            ...(typeof value === 'number' ? {int: value} : {bool: value})
+        })
 }

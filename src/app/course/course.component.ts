@@ -11,7 +11,6 @@ import {UserContext} from '../security/user-context'
 @Component({
     selector: 'lwm-course',
     templateUrl: './course.component.html',
-    styleUrls: ['./course.component.scss'],
     imports: [AbstractCrudComponent]
 })
 export class CourseComponent {

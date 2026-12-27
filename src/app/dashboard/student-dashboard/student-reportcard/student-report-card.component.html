@@ -8,7 +8,7 @@
     Das Notenheft konnte nicht geladen werden.
     <button type="button" (click)="card.reload()">Erneut versuchen</button>
 } @else if (rows().length) {
-    <lwm-report-card-table [tableModel]="table()" [auths]="[]" />
+    <lwm-report-card-table [tableModel]="table()" />
 
     <h2>Annotationen</h2>
     @if (annotations().length) {

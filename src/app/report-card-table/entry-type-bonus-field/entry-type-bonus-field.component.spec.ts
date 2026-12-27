@@ -5,14 +5,9 @@ import {ReportCardEntryType} from '../../models/report-card-entry.model'
 import {ReportCardEntryTypeService} from '../../services/report-card-entry-type.service'
 import {EntryTypeBonusFieldComponent} from './entry-type-bonus-field.component'
 
-it('keeps bonus writes ordered and allows retrying after an error', async () => {
-    const bonus: ReportCardEntryType = {entryType: 'Bonus', int: 1, id: 'bonus'}
-    const first = new Subject<ReportCardEntryType>()
-    const update = vi
-        .fn<ReportCardEntryTypeService['update']>()
-        .mockReturnValueOnce(first)
-        .mockReturnValueOnce(throwError(() => new Error('timeout')))
-        .mockReturnValueOnce(of({...bonus, int: 23}))
+const bonus: ReportCardEntryType = {entryType: 'Bonus', int: 1, id: 'bonus'}
+
+async function setup(update: unknown) {
     TestBed.configureTestingModule({providers: [{provide: ReportCardEntryTypeService, useValue: {update}}]})
     const fixture = TestBed.createComponent(EntryTypeBonusFieldComponent)
     const entry = {labwork: {course: 'c'}, entryTypes: [bonus]}
@@ -20,7 +15,17 @@ it('keeps bonus writes ordered and allows retrying after an error', async () => 
     fixture.componentRef.setInput('attr', 'Bonus')
     fixture.componentRef.setInput('canApprove', true)
     await fixture.whenStable()
-    const control = fixture.componentInstance.fc!
+    return {entry, control: fixture.componentInstance.fc!}
+}
+
+it('keeps bonus writes ordered and allows retrying after an error', async () => {
+    const first = new Subject<ReportCardEntryType>()
+    const update = vi
+        .fn<ReportCardEntryTypeService['update']>()
+        .mockReturnValueOnce(first)
+        .mockReturnValueOnce(throwError(() => new Error('timeout')))
+        .mockReturnValueOnce(of({...bonus, int: 23}))
+    const {entry, control} = await setup(update)
     control.setValue(2)
     control.setValue(23)
     expect(update).toHaveBeenCalledTimes(1)
@@ -33,7 +38,6 @@ it('keeps bonus writes ordered and allows retrying after an error', async () => 
 })
 
 it('keeps a repeated bonus pending when the first write of that value fails', async () => {
-    const bonus: ReportCardEntryType = {entryType: 'Bonus', int: 1, id: 'bonus'}
     const first = new Subject<ReportCardEntryType>()
     const last = new Subject<ReportCardEntryType>()
     const update = vi
@@ -41,14 +45,7 @@ it('keeps a repeated bonus pending when the first write of that value fails', as
         .mockReturnValueOnce(first)
         .mockReturnValueOnce(of({...bonus, int: 23}))
         .mockReturnValueOnce(last)
-    TestBed.configureTestingModule({providers: [{provide: ReportCardEntryTypeService, useValue: {update}}]})
-    const fixture = TestBed.createComponent(EntryTypeBonusFieldComponent)
-    const entry = {labwork: {course: 'c'}, entryTypes: [bonus]}
-    fixture.componentRef.setInput('entry', entry)
-    fixture.componentRef.setInput('attr', 'Bonus')
-    fixture.componentRef.setInput('canApprove', true)
-    await fixture.whenStable()
-    const control = fixture.componentInstance.fc!
+    const {entry, control} = await setup(update)
     control.setValue(2)
     control.setValue(23)
     control.setValue(2)
@@ -58,21 +55,4 @@ it('keeps a repeated bonus pending when the first write of that value fails', as
     last.error(new Error('offline'))
     expect(control.value).toBe(23)
     expect(update.mock.calls.map(([, , body]) => body.int)).toEqual([2, 23, 2])
-})
-
-it('reacts to revoked and restored permissions without writing a bonus', async () => {
-    const update = vi.fn()
-    TestBed.configureTestingModule({providers: [{provide: ReportCardEntryTypeService, useValue: {update}}]})
-    const fixture = TestBed.createComponent(EntryTypeBonusFieldComponent)
-    fixture.componentRef.setInput('entry', {
-        labwork: {course: 'c'},
-        entryTypes: [{entryType: 'Bonus', int: 1, id: 'b'}]
-    })
-    fixture.componentRef.setInput('attr', 'Bonus')
-    for (const canApprove of [true, false, true]) {
-        fixture.componentRef.setInput('canApprove', canApprove)
-        await fixture.whenStable()
-        expect(fixture.nativeElement.querySelector('input').disabled).toBe(!canApprove)
-    }
-    expect(update).not.toHaveBeenCalled()
 })

@@ -1,10 +1,9 @@
 import {Injectable, inject} from '@angular/core'
-import {HttpService, nonAtomicParams} from './http.service'
+import {HttpService} from './http.service'
 import {Observable} from 'rxjs'
-import {Annotation, AnnotationAtom} from '../models/annotation'
+import {AnnotationAtom} from '../models/annotation'
 import {makePath} from '../utils/component.utils'
 import {map} from 'rxjs/operators'
-import {User} from '../models/user.model'
 import {mapLastModified} from '../utils/http-utils'
 
 interface AnnotationProtocol {
@@ -13,14 +12,7 @@ interface AnnotationProtocol {
     message: string
 }
 
-interface AnnotationJSON extends AnnotationProtocol {
-    lastModified: string
-    id: string
-}
-
-export interface AnnotationAtomJSON extends Pick<AnnotationJSON, 'id' | 'message' | 'lastModified'> {
-    author: User
-}
+export type AnnotationAtomJSON = Omit<AnnotationAtom, 'lastModified'> & {lastModified: string}
 
 @Injectable({
     providedIn: 'root'
@@ -30,23 +22,14 @@ export class AnnotationService {
 
     private readonly resource = 'annotations'
 
-    create = (courseId: string, protocol: AnnotationProtocol): Observable<Annotation> =>
-        this.http
-            .create<AnnotationProtocol, AnnotationJSON>(makePath(this.resource, courseId), protocol, nonAtomicParams)
-            .pipe(map(mapLastModified))
+    create = (courseId: string, protocol: AnnotationProtocol): Observable<unknown> =>
+        this.http.create(makePath(this.resource, courseId), protocol)
 
-    update = (courseId: string, protocol: AnnotationProtocol, id: string): Observable<Annotation> =>
-        this.http
-            .putById<AnnotationProtocol, AnnotationJSON>(
-                makePath(this.resource, courseId),
-                id,
-                protocol,
-                nonAtomicParams
-            )
-            .pipe(map(mapLastModified))
+    update = (courseId: string, protocol: AnnotationProtocol, id: string): Observable<unknown> =>
+        this.http.putById(makePath(this.resource, courseId), id, protocol)
 
-    delete = (courseId: string, id: string): Observable<Annotation> =>
-        this.http.deleteById<AnnotationJSON>(makePath(this.resource, courseId), id).pipe(map(mapLastModified))
+    delete = (courseId: string, id: string): Observable<unknown> =>
+        this.http.deleteById(makePath(this.resource, courseId), id)
 
     fromReportCardEntry = (courseId: string, reportCardEntry: string): Observable<AnnotationAtom[]> =>
         this.http

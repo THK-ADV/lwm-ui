@@ -16,14 +16,14 @@
         }
         @default {
             <p>
-                <del class="strikethroughText">{{ content() }}</del>
+                <del>{{ content() }}</del>
             </p>
             @for (move of reschedules(); track move) {
                 @if ($last) {
                     <p>{{ slotContent(move) }}</p>
                 } @else {
                     <p>
-                        <del class="strikethroughText">{{ slotContent(move) }}</del>
+                        <del>{{ slotContent(move) }}</del>
                     </p>
                 }
             }

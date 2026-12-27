@@ -1,10 +1,11 @@
-<lwm-abstract-header [headerTitle]="'Benutzer'"></lwm-abstract-header>
+<lwm-abstract-header headerTitle="Benutzer" />
 
 <lwm-abstract-table
-        [sort]="{active: 'lastname', direction: 'asc'}"
-        [rows]="users()"
-        [tableContent]="tableContent"
-        [columns]="columns"
-        [canEdit]="true"
-        (editEmitter)="onEdit($event)">
+    [sort]="{active: 'lastname', direction: 'asc'}"
+    [rows]="users()"
+    [tableContent]="tableContent"
+    [columns]="columns"
+    [actions]="['sync']"
+    (performAction)="onSync($event.row)"
+>
 </lwm-abstract-table>

@@ -8,7 +8,6 @@ import {DegreeService} from '../services/degree.service'
 @Component({
     selector: 'lwm-degree',
     templateUrl: './degree.component.html',
-    styleUrls: ['./degree.component.scss'],
     imports: [AbstractCrudComponent]
 })
 export class DegreeComponent {
@@ -16,10 +15,16 @@ export class DegreeComponent {
 
     readonly degrees$ = this.service.getAll()
     readonly form: CrudForm<DegreeProtocol, Degree> = {
-        dialog: (mode, degree) => dialogForm(mode, 'Studiengang', {
-            label: textField('Bezeichnung', degree?.label),
-            abbreviation: textField('Abkürzung', degree?.abbreviation, !!degree)
-        }, values => values),
+        dialog: (mode, degree) =>
+            dialogForm(
+                mode,
+                'Studiengang',
+                {
+                    label: textField('Bezeichnung', degree?.label),
+                    abbreviation: textField('Abkürzung', degree?.abbreviation, !!degree)
+                },
+                values => values
+            ),
         update: this.service.update
     }
 }

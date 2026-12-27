@@ -63,7 +63,7 @@
                 }
 
                 @case (Step.groups) {
-                    @if (lw && tt && schedule && count !== undefined) {
+                    @if (lw && schedule) {
                         @let registered = applications();
                         @if (schedule.length) {
                             <lwm-abstract-header headerTitle="Gruppen für {{ lw.label }}" />
@@ -107,7 +107,7 @@
                 }
 
                 @case (Step.closing) {
-                    @if (lw && tt && schedule && count !== undefined) {
+                    @if (lw && schedule && count !== undefined) {
                         <lwm-report-cards
                             [labwork]="lw"
                             [reportCards]="count"

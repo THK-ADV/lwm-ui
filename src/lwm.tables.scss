@@ -37,6 +37,9 @@ table.mat-mdc-table {
 
     .mat-mdc-row:hover {
         background-color: $hover-color;
+    }
+
+    .lwm-clickable {
         cursor: pointer;
     }
 

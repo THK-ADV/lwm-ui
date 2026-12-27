@@ -16,18 +16,17 @@ import {
 } from '@angular/material/table'
 import {Blacklist} from '../../models/blacklist.model'
 import {LWMActionType} from '../../table-action-button/lwm-actions'
-import {blacklistForm, formatBlacklistTableEntry, localBlacklistsColumns} from '../../blacklist/blacklist-view-model'
+import {
+    blacklistForm,
+    formatBlacklistTableEntry,
+    fullBlacklistLabel,
+    localBlacklistsColumns
+} from '../../blacklist/blacklist-view-model'
 import {TableActionButtonComponent} from '../../table-action-button/table-action-button.component'
-import {ActionType, AbstractHeaderComponent} from '../../abstract-header/abstract-header.component'
+import {AbstractHeaderComponent} from '../../abstract-header/abstract-header.component'
 import {Observable} from 'rxjs'
 import {MatDialog} from '@angular/material/dialog'
 import {DeleteDialogComponent} from '../../shared-dialogs/delete/delete-dialog.component'
-import {
-    addBlacklistToTimetable$,
-    fullBlacklistLabel,
-    removeBlacklistFromTimetable$,
-    updateBlacklistInTimetable$
-} from './timetable-blacklists-view-model'
 import {TimetableService} from '../../services/timetable.service'
 import {openDialog, openDialogFromPayload} from '../../shared-dialogs/dialog-open-combinator'
 
@@ -61,40 +60,46 @@ export class TimetableBlacklistsComponent {
     readonly headerTitle = computed(
         () => `${this.canEdit() ? 'Bearbeitung geblockter' : 'Geblockte'} Tage für ${this.labwork().label}`
     )
-    readonly headerActions = computed<ActionType[]>(() => (this.canEdit() ? [{type: 'create'}] : []))
+    readonly headerActions = computed<LWMActionType[]>(() => (this.canEdit() ? ['create'] : []))
     readonly actions = computed<LWMActionType[]>(() => (this.canEdit() ? ['edit', 'delete'] : []))
-    readonly columns = localBlacklistsColumns()
+    readonly columns = localBlacklistsColumns
     readonly displayedColumns = [...this.columns.map(c => c.attr), 'action']
     readonly rows = computed(() => [...this.timetable().localBlacklist].sort(compareByEnd))
     readonly prepareTableContent = formatBlacklistTableEntry
 
     onCreate() {
-        this.timetableChange.emit(() =>
-            openDialogFromPayload(
-                this.dialog,
-                blacklistForm(false, undefined, `${this.labwork().label}, ${this.labwork().semester.abbreviation}`),
-                addBlacklistToTimetable$(this.timetableService, this.timetable())
+        this.timetableChange.emit(() => {
+            const {id, labwork} = this.timetable()
+            const form = blacklistForm(
+                false,
+                undefined,
+                `${this.labwork().label}, ${this.labwork().semester.abbreviation}`
             )
-        )
+            return openDialogFromPayload(this.dialog, form, body =>
+                this.timetableService.addBlacklist(labwork.course, id, body)
+            )
+        })
     }
 
     onEdit(blacklist: Blacklist) {
-        this.timetableChange.emit(() =>
-            openDialogFromPayload(
-                this.dialog,
-                blacklistForm(false, blacklist),
-                updateBlacklistInTimetable$(this.timetableService, this.timetable(), blacklist.id)
+        this.timetableChange.emit(() => {
+            const {id, labwork} = this.timetable()
+            return openDialogFromPayload(this.dialog, blacklistForm(false, blacklist), body =>
+                this.timetableService.updateBlacklist(labwork.course, id, blacklist.id, body)
             )
-        )
+        })
     }
 
     onDelete = (blacklist: Blacklist) => {
         this.timetableChange.emit(() => {
+            const {id, labwork} = this.timetable()
             const deleteRef = DeleteDialogComponent.instance(this.dialog, {
                 label: fullBlacklistLabel(blacklist),
                 id: blacklist.id
             })
-            return openDialog(deleteRef, removeBlacklistFromTimetable$(this.timetableService, this.timetable()))
+            return openDialog(deleteRef, blacklistId =>
+                this.timetableService.removeBlacklist(labwork.course, id, blacklistId)
+            )
         })
     }
 }

@@ -8,7 +8,7 @@ it('keeps the schedule date and adapts titles and list ranges across breakpoints
     TestBed.configureTestingModule({providers: [{provide: BreakpointObserver, useValue: {observe: () => media}}]})
     const fixture = TestBed.createComponent(AbstractScheduleViewComponent)
     const start = new Date(2026, 10, 18)
-    fixture.componentRef.setInput('labwork', {semester: {start: '2026-09-01', end: '2027-02-28'}})
+    fixture.componentRef.setInput('labwork', {semester: {start: new Date(2026, 8, 1), end: new Date(2027, 1, 26)}})
     fixture.componentRef.setInput('timetable', {start, localBlacklist: []})
     fixture.componentRef.setInput('dates', [
         {
@@ -33,4 +33,13 @@ it('keeps the schedule date and adapts titles and list ranges across breakpoints
     expect(api.view.type).toBe('listWeek')
     expect(api.getDate()).toEqual(start)
     expect(schedule.allDates()[0].title).toBe('Grp. A - R1: A. Alpha')
+    fixture.nativeElement.querySelector('.fc-month-button').click()
+    await fixture.whenStable()
+    expect(schedule.allDates()[0].title).toBe('AP in R1 (Grp. A)')
+
+    const lastDay = {start: new Date(2027, 1, 26, 9), title: 'Letzter Termin'}
+    fixture.componentRef.setInput('dates', [lastDay])
+    api.gotoDate(lastDay.start)
+    await fixture.whenStable()
+    expect(fixture.nativeElement.textContent).toContain('Letzter Termin')
 })

@@ -11,7 +11,7 @@ const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
 // The bearer token is only attached to requests against the backend. All requests are routed there by the
 // routeInterceptor, which therefore has to run before the includeBearerTokenInterceptor.
-const backendCondition = createInterceptorCondition<IncludeBearerTokenCondition>({
+export const backendCondition = createInterceptorCondition<IncludeBearerTokenCondition>({
     urlPattern: new RegExp(`^${escapeRegExp(environment.backend_url_prefix)}(/.*)?$`, 'i')
 })
 

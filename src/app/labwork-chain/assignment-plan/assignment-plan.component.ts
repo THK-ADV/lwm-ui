@@ -13,8 +13,8 @@ import {
     MatRowDef,
     MatRow
 } from '@angular/material/table'
-import {TableHeaderColumn} from '../../abstract-crud/abstract-crud.component'
-import {ActionType, AbstractHeaderComponent} from '../../abstract-header/abstract-header.component'
+import {AbstractHeaderComponent} from '../../abstract-header/abstract-header.component'
+import {LWMActionType} from '../../table-action-button/lwm-actions'
 import {TableActionButtonComponent} from '../../table-action-button/table-action-button.component'
 import {MatChipSet, MatChip} from '@angular/material/chips'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
@@ -61,14 +61,8 @@ export class AssignmentPlanComponent {
     readonly headerTitle = computed(
         () => `${this.canEdit() ? 'Ablaufplanbearbeitung' : 'Ablaufplan'} für ${this.labwork().label}`
     )
-    readonly actions = computed<ActionType[]>(() => (this.canEdit() ? [{type: 'create'}] : []))
-    readonly columns: TableHeaderColumn[] = [
-        {title: 'Termin', attr: 'index'},
-        {title: 'Bezeichnung', attr: 'label'},
-        {title: 'Abnahmearten', attr: 'entryTypes'},
-        {title: 'Folgetermin', attr: 'duration'}
-    ]
-    readonly displayedColumns = [...this.columns.map(c => c.attr), 'action']
+    readonly actions = computed<LWMActionType[]>(() => (this.canEdit() ? ['create'] : []))
+    readonly displayedColumns = ['index', 'label', 'entryTypes', 'duration', 'action']
     readonly rows = computed(() =>
         this.assignmentEntries()
             .map(sortedByEntryTypes)
@@ -87,8 +81,8 @@ export class AssignmentPlanComponent {
             .afterClosed()
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe(decision => {
-                if (decision?.kind === 'first') this.addEntry()
-                if (decision?.kind === 'second') this.copyEntries()
+                if (decision === 'first') this.addEntry()
+                if (decision === 'second') this.copyEntries()
             })
     }
 
@@ -136,8 +130,9 @@ export class AssignmentPlanComponent {
     }
 
     private applyChanges(changes: Observable<AssignmentEntry[]>) {
-        changes
-            .pipe(takeUntilDestroyed(this.destroyRef))
-            .subscribe(entries => this.assignmentEntriesUpdate.emit(entries))
+        // Let writes finish after navigation.
+        changes.subscribe(entries => {
+            if (!this.destroyRef.destroyed) this.assignmentEntriesUpdate.emit(entries)
+        })
     }
 }

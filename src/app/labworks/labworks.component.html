@@ -9,7 +9,7 @@
     @if (labworks.hasValue()) {
         <lwm-abstract-header
             headerTitle="Praktika"
-            [actionTypes]="hasPermission() ? [{type: 'create'}] : []"
+            [actionTypes]="hasPermission() ? ['create'] : []"
             (performAction)="openUpdateDialog()"
         >
         </lwm-abstract-header>
@@ -67,6 +67,7 @@
                             <tr
                                 mat-row
                                 *matRowDef="let row; columns: semester.columns"
+                                [class.lwm-clickable]="canViewLabwork()"
                                 (click)="canViewLabwork() && onAction('chain', row)"
                             ></tr>
                         </table>

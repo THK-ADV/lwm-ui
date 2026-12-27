@@ -8,10 +8,4 @@ export const formatUser = (user: User): string =>
 
 export const fullUserName = (user: User): string => `${user.lastname}, ${user.firstname}`
 
-export const getInitials = (user?: User): string => {
-    if (user) {
-        return user.firstname.substring(0, 1).toUpperCase() + user.lastname.substring(0, 1).toUpperCase()
-    } else {
-        return 'n.a'
-    }
-}
+export const getInitials = (user: User): string => (user.firstname.charAt(0) + user.lastname.charAt(0)).toUpperCase()

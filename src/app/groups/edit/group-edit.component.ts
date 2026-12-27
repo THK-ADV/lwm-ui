@@ -16,20 +16,19 @@ import {
     MatRow
 } from '@angular/material/table'
 import {GroupAtom} from '../../models/group.model'
-import {combineLatest, distinctUntilChanged, EMPTY, map, switchMap} from 'rxjs'
+import {combineLatest, distinctUntilChanged, map, switchMap} from 'rxjs'
 import {User} from '../../models/user.model'
 import {FormInputOption} from '../../shared-dialogs/forms/form.input.option'
 import {actions} from '../../table-action-button/lwm-actions'
 import {ActivatedRoute} from '@angular/router'
 import {GroupService} from '../../services/group.service'
 import {UserService} from '../../services/user.service'
-import {invalidChoiceKey} from '../../utils/form.validator'
 import {isUser} from '../../utils/type.check.utils'
 import {formatUser} from '../../utils/component.utils'
+import {compareUsers} from '../../utils/sort'
 import {ExplicitEvaluationKind, LwmService} from '../../services/lwm.service'
-import {resetControl} from '../../utils/form-control-utils'
 import {AlertService} from '../../services/alert.service'
-import {ConfirmationResult, ConfirmDialogComponent} from '../../shared-dialogs/confirm-dialog/confirm-dialog.component'
+import {ConfirmDialogComponent} from '../../shared-dialogs/confirm-dialog/confirm-dialog.component'
 import {openDialog} from '../../shared-dialogs/dialog-open-combinator'
 import {AsyncPipe} from '@angular/common'
 import {MatOption} from '@angular/material/core'
@@ -39,12 +38,11 @@ import {MatFormField, MatLabel, MatError} from '@angular/material/form-field'
 import {MatCard, MatCardContent, MatCardActions} from '@angular/material/card'
 import {MatIcon} from '@angular/material/icon'
 import {MatMenuTrigger, MatMenu, MatMenuContent, MatMenuItem} from '@angular/material/menu'
-import {MatTooltip} from '@angular/material/tooltip'
 import {MatButton} from '@angular/material/button'
 import {AbstractHeaderComponent} from '../../abstract-header/abstract-header.component'
 
 const cardsMessage = (change: string, entries: number): string =>
-    entries ? ` and ${change} ${entries} report card entries` : ''
+    entries ? ` ${entries} Einträge im Notenheft ${change}.` : ''
 
 @Component({
     selector: 'lwm-group-edit',
@@ -59,7 +57,6 @@ const cardsMessage = (change: string, entries: number): string =>
         MatCellDef,
         MatCell,
         MatButton,
-        MatTooltip,
         MatMenuTrigger,
         MatIcon,
         MatMenu,
@@ -114,25 +111,25 @@ export class GroupEditComponent {
         toObservable(this.assigned)
     ]).pipe(map(([students, assigned]) => students.filter(s => !assigned.has(s.id))))
 
-    readonly studentOption = new FormInputOption<User>('member', invalidChoiceKey, true, formatUser, this.available$)
     readonly addStudentFormGroup = new FormGroup({
-        member: new FormControl<User | string>('', this.studentOption.validator)
+        member: new FormControl<User | string>('')
     })
+    readonly studentOption = new FormInputOption<User>(
+        this.addStudentFormGroup.controls.member,
+        true,
+        formatUser,
+        this.available$
+    )
 
     constructor() {
-        this.studentOption.onInit(this.addStudentFormGroup)
         this.route.paramMap
             .pipe(
                 switchMap(params => {
-                    const course = params.get('cid')
-                    const labwork = params.get('lid')
                     this.group.set(undefined)
-                    resetControl(this.addStudentFormGroup.controls.member)
-                    return course && labwork
-                        ? this.groupService
-                              .getAll(course, labwork)
-                              .pipe(map(groups => ({groups, id: params.get('gid')})))
-                        : EMPTY
+                    this.addStudentFormGroup.controls.member.reset('')
+                    return this.groupService
+                        .getAll(params.get('cid')!, params.get('lid')!)
+                        .pipe(map(groups => ({groups, id: params.get('gid')})))
                 }),
                 takeUntilDestroyed()
             )
@@ -142,7 +139,7 @@ export class GroupEditComponent {
 
                 this.group.set({
                     ...group,
-                    members: [...group.members].sort((a, b) => a.lastname.localeCompare(b.lastname))
+                    members: [...group.members].sort(compareUsers)
                 })
                 this.otherGroups.set(groups.filter(g => g.id !== id).sort((a, b) => a.label.localeCompare(b.label)))
                 this.assigned.set(new Set(groups.flatMap(g => g.members.map(m => m.id))))
@@ -167,31 +164,25 @@ export class GroupEditComponent {
             this.removeMember(member)
             this.otherGroups.update(gs => gs.map(g => (g.id === dest.id ? {...g, members: [...g.members, member]} : g)))
             this.alertService.reportSuccess(
-                `moved into group ${dest.label}${cardsMessage('updated', result.reportCardEntries)}`
+                `${formatUser(member)} in Gruppe ${dest.label} verschoben.${cardsMessage('aktualisiert', result.reportCardEntries)}`
             )
         })
     }
 
     delete = (group: GroupAtom, member: User) => {
-        const delete$ = () =>
+        const dialog = ConfirmDialogComponent.instance(this.dialog, {
+            title: `${formatUser(member)} aus der Gruppe entfernen?`,
+            body: [
+                'Die Anmeldung und das Notenheft für dieses Praktikum werden mit allen Bewertungen, Kommentaren und Verschiebungen dauerhaft gelöscht.'
+            ]
+        })
+        openDialog(dialog, () =>
             this.lwmService.removeStudentFromGroup(this.course(), {
                 labwork: this.labwork(),
                 group: group.id,
                 student: member.id
             })
-
-        const result$ = openDialog(
-            ConfirmDialogComponent.instance(this.dialog, {
-                title: `${formatUser(member)} aus der Gruppe entfernen?`,
-                body: {
-                    kind: 'text',
-                    value: 'Die Anmeldung und das Notenheft für dieses Praktikum werden mit allen Bewertungen, Kommentaren und Verschiebungen dauerhaft gelöscht.'
-                }
-            }),
-            res => (res === ConfirmationResult.ok ? delete$() : EMPTY)
-        )
-
-        result$.subscribe(result => {
+        ).subscribe(result => {
             if (this.group()?.id !== group.id) return
             this.removeMember(member)
             this.assigned.update(ids => {
@@ -200,14 +191,14 @@ export class GroupEditComponent {
                 return updated
             })
             this.alertService.reportSuccess(
-                `removed group membership and application${cardsMessage('deleted', result.reportCardEntries)}`
+                `${formatUser(member)} aus der Gruppe entfernt und abgemeldet.${cardsMessage('gelöscht', result.reportCardEntries)}`
             )
         })
     }
 
     add = (group: GroupAtom) => {
         const member = this.addStudentFormGroup.controls.member.value
-        if (!isUser(member) || this.assigned().has(member.id)) return
+        if (!isUser(member)) return
 
         const result$ = this.lwmService.insertStudentIntoGroup(this.course(), {
             labwork: this.labwork(),
@@ -219,32 +210,27 @@ export class GroupEditComponent {
             if (this.group()?.id !== group.id) return
             this.group.update(g => g && {...g, members: [...g.members, member]})
             this.assigned.update(ids => new Set(ids).add(member.id))
-            resetControl(this.addStudentFormGroup.controls.member)
+            this.addStudentFormGroup.controls.member.reset('')
             this.alertService.reportSuccess(
-                `created group membership${cardsMessage('created', result.reportCardEntries)}`
+                `${formatUser(member)} zur Gruppe hinzugefügt.${cardsMessage('angelegt', result.reportCardEntries)}`
             )
         })
     }
 
     evalExplicit = (group: GroupAtom, member: User, kind: ExplicitEvaluationKind) => {
-        const go = () =>
+        const name = formatUser(member)
+        const title =
+            kind === 'fastForward'
+                ? `${name} das Praktikum vorzeitig anerkennen?`
+                : `${name} endgültig aus dem Praktikum werfen?`
+        openDialog(ConfirmDialogComponent.instance(this.dialog, {title}), () =>
             this.lwmService.evaluateExplicit(this.course(), {
                 student: member.id,
                 labwork: this.labwork(),
                 group: group.id,
                 kind
             })
-
-        const name = formatUser(member)
-        const title =
-            kind === 'fastForward'
-                ? `${name} das Praktikum vorzeitig anerkennen?`
-                : `${name} endgültig aus dem Praktikum werfen?`
-        const result$ = openDialog(ConfirmDialogComponent.instance(this.dialog, {title}), res =>
-            res === ConfirmationResult.ok ? go() : EMPTY
-        )
-
-        result$.subscribe(() => {
+        ).subscribe(() => {
             if (this.group()?.id !== group.id) return
             this.removeMember(member)
             this.alertService.reportSuccess(

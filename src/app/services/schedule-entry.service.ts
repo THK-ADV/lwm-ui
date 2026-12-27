@@ -1,3 +1,4 @@
+import {HttpParams} from '@angular/common/http'
 import {Injectable, inject} from '@angular/core'
 import {HttpService} from './http.service'
 import {Observable} from 'rxjs'
@@ -7,10 +8,8 @@ import {makePath} from '../utils/component.utils'
 import {TimeRange, TimeRangeJSON} from '../models/time.model'
 import {Room} from '../models/room.model'
 import {User} from '../models/user.model'
-import {applyFilter, ParamFilter} from './http.filter'
 import {GroupStrategy} from '../models/group-strategy.model'
 
-/** A group without its members. */
 export interface GroupSummary {
     id: string
     label: string
@@ -86,12 +85,7 @@ export class ScheduleEntryService {
     ): Observable<SchedulePreview> =>
         this.http.get(
             makePath('scheduleEntries/preview', courseId, labworkId),
-            applyFilter(
-                this.groupStrategy(strategy).concat({
-                    attribute: 'considerSemesterIndex',
-                    value: String(considerSemesterIndex)
-                })
-            )
+            new HttpParams({fromObject: {...strategy, considerSemesterIndex}})
         )
 
     create = (courseId: string, plan: SchedulePlan): Observable<LabworkScheduleEntry[]> =>
@@ -101,16 +95,4 @@ export class ScheduleEntryService {
 
     delete = (courseId: string, labworkId: string, includeReportCards: boolean): Observable<{deleted: number}> =>
         this.http.delete(`${this.path(courseId, labworkId)}?includeReportCards=${includeReportCards}`)
-
-    private groupStrategy = (strategy: GroupStrategy): ParamFilter[] => {
-        switch (strategy.kind) {
-            case 'min-max':
-                return [
-                    {attribute: 'min', value: strategy.min.toString()},
-                    {attribute: 'max', value: strategy.max.toString()}
-                ]
-            case 'count':
-                return [{attribute: 'count', value: strategy.count.toString()}]
-        }
-    }
 }

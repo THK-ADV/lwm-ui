@@ -30,10 +30,7 @@ import {LabworkSelectionComponent} from '../labwork-selection/labwork-selection.
 /** The rules are those that were shown, in case someone changes them in the meantime. */
 export type EvaluationDecision = 'editRules' | {labworks: string[]; rules: EvaluationRule[]; overwrite: boolean}
 
-/**
- * Shows what an evaluation with the saved rules changes, before it is carried out. Labworks with the same rules belong
- * together, so all of them are evaluated unless deselected.
- */
+/** Shows what an evaluation with the saved rules changes before it is carried out. */
 @Component({
     selector: 'lwm-evaluate-dialog',
     templateUrl: './evaluate-dialog.component.html',
@@ -65,7 +62,6 @@ export class EvaluateDialogComponent {
     readonly selected = linkedSignal<ReadonlySet<string>>(
         () => new Set(this.labworks().flatMap(({id, preview}) => (preview ? [id] : [])))
     )
-    /** What changes in each of the selected labworks. */
     readonly previews = computed(() =>
         this.labworks().flatMap(({id, label, preview}) =>
             preview && this.selected().has(id) ? [{...preview, label}] : []
@@ -84,7 +80,6 @@ export class EvaluateDialogComponent {
         }
     })
     readonly overwrite = signal(false)
-    /** How many have passed once the evaluation is carried out. */
     readonly passedAfterwards = computed(() => {
         const {alreadyPassed, added, improved, revoked} = this.total()
         return alreadyPassed + added.passed + improved - (this.overwrite() ? revoked : 0)

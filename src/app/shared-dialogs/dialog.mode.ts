@@ -1,22 +1,10 @@
 export enum DialogMode {
-    edit, create
+    edit,
+    create
 }
 
-export const dialogTitle = (mode: DialogMode, modelName: string): string => {
-    switch (mode) {
-        case DialogMode.create:
-            return `${modelName} erstellen`
-        case DialogMode.edit:
-            return `${modelName} bearbeiten`
-    }
-}
+export const dialogTitle = (mode: DialogMode, modelName: string): string =>
+    `${modelName} ${mode === DialogMode.create ? 'erstellen' : 'bearbeiten'}`
 
-export const dialogSubmitTitle = (mode: DialogMode): string => {
-    switch (mode) {
-        case DialogMode.create:
-            return 'Erstellen'
-        case DialogMode.edit:
-            return 'Aktualisieren'
-    }
-}
-
+export const dialogSubmitTitle = (mode: DialogMode): string =>
+    mode === DialogMode.create ? 'Erstellen' : 'Aktualisieren'

@@ -1,6 +1,5 @@
 import {FormControl, FormGroup, ValidatorFn, Validators} from '@angular/forms'
 import {defer, Observable, of} from 'rxjs'
-import {invalidChoiceKey} from '../../utils/form.validator'
 import {DialogMode, dialogSubmitTitle, dialogTitle} from '../dialog.mode'
 import {FormInputOption} from './form.input.option'
 
@@ -10,6 +9,8 @@ function required<T>(value: T, disabled = false) {
 
 export const textField = (title: string, value = '', disabled = false) =>
     ({title, type: 'text', control: required(value, disabled)}) as const
+
+export const timeField = (title: string, value = '') => ({title, type: 'time', control: required(value)}) as const
 
 export const textArea = (title: string, value = '') => ({title, type: 'textArea', control: required(value)}) as const
 
@@ -24,9 +25,6 @@ export const numberField = (title: string, value = 0) => ({
     control: new FormControl(value, {nonNullable: true, validators: [Validators.required, Validators.min(0)]})
 })
 
-export const selectField = <T extends string>(title: string, value: T, choices: readonly T[], disabled = false) =>
-    ({title, type: 'select', choices, control: required(value, disabled)}) as const
-
 // An existing value is fixed unless the field stays editable.
 export function autocomplete<T>(
     title: string,
@@ -36,22 +34,23 @@ export function autocomplete<T>(
     editable = false
 ) {
     const fixed = !!existing && !editable
+    const control = required(existing ?? null, fixed)
     const options = fixed ? of<T[]>([]) : defer(load)
     return {
         title,
         type: 'options' as const,
-        control: required(existing ?? null, fixed),
-        option: (name: string) => new FormInputOption(name, invalidChoiceKey, true, display, options)
+        control,
+        option: new FormInputOption(control, true, display, options)
     }
 }
 
 type Field = ReturnType<
     | typeof textField
+    | typeof timeField
     | typeof textArea
     | typeof dateField
     | typeof toggle
     | typeof numberField
-    | typeof selectField
     | typeof autocomplete<any>
 >
 // The dialog only submits valid, required controls. Fixed fields keep their raw model values.

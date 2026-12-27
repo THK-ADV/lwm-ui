@@ -1,6 +1,4 @@
-export type GroupStrategy =
-    | {kind: 'min-max', min: number, max: number}
-    | {kind: 'count', count: number}
+export type GroupStrategy = {min: number; max: number} | {count: number}
 
 export interface SchedulePreviewConfig {
     strategy: GroupStrategy

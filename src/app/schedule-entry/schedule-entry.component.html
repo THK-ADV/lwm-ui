@@ -1,4 +1,5 @@
-@if (view(); as model) {
+@if (view.hasValue()) {
+    @let model = view.value();
     <div class="appointment">
         <h1>{{ model.title }}</h1>
         <dl>
@@ -42,7 +43,7 @@
                             }
                             @case ('name') {
                                 @if (removed) {
-                                    <del class="strikethroughText">{{ row.name }}</del>
+                                    <del>{{ row.name }}</del>
                                 } @else if (row.annotations) {
                                     <span class="text-with-icon">
                                         {{ row.name }}
@@ -50,9 +51,6 @@
                                             matTooltip="Annotationen für Studierende"
                                             color="primary"
                                             [matBadge]="row.annotations"
-                                            matBadgePosition="above after"
-                                            matBadgeSize="medium"
-                                            matBadgeColor="primary"
                                             fontSet="material-icons-outlined"
                                             >message</mat-icon
                                         >
@@ -63,7 +61,7 @@
                             }
                             @case ('campusId') {
                                 @if (removed) {
-                                    <del class="strikethroughText">{{ row.entry.student.campusId }}</del>
+                                    <del>{{ row.entry.student.campusId }}</del>
                                 } @else {
                                     {{ row.entry.student.campusId }}
                                 }
@@ -93,13 +91,16 @@
                 </ng-container>
             }
             <tr mat-header-row *matHeaderRowDef="model.displayedColumns"></tr>
-            <tr mat-row *matRowDef="let row; columns: model.displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: model.displayedColumns" class="lwm-clickable"></tr>
         </table>
     } @else {
         <p>Keine Studierenden in diesem Termin</p>
     }
-} @else if (view() === null) {
-    <p>Termin konnte nicht geladen werden.</p>
+} @else if (view.error()) {
+    <p role="alert">
+        Termin konnte nicht geladen werden.
+        <button mat-stroked-button (click)="view.reload()">Erneut laden</button>
+    </p>
 } @else {
     <p>Einträge werden geladen...</p>
 }

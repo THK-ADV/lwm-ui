@@ -1,12 +1,11 @@
-@if (headerTitle(); as title) {
-    <h1>{{ title }}</h1>
-}
+<h1>{{ headerTitle() }}</h1>
 @if (actionTypes().length) {
     <div class="actions">
-        @for (action of actionTypes(); track $index) {
-            <button mat-flat-button [color]="actions[action.type].color" (click)="performAction.emit(action)">
-                <mat-icon>{{ actions[action.type].iconName }}</mat-icon>
-                {{ action.label ?? actions[action.type].tooltipName }}
+        @for (type of actionTypes(); track type) {
+            @let action = actions[type];
+            <button mat-flat-button [color]="action.color" (click)="performAction.emit(type)">
+                <mat-icon>{{ action.iconName }}</mat-icon>
+                {{ action.tooltipName }}
             </button>
         }
     </div>

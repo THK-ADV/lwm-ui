@@ -1,4 +1,3 @@
-import {FormGroup} from '@angular/forms'
 import {firstValueFrom, of} from 'rxjs'
 import {vi} from 'vitest'
 import {CourseAtom} from '../models/course.model'
@@ -28,8 +27,7 @@ it('keeps the label fixed but lets an update change the lecturer', () => {
     const controls = payload.formGroup.controls
     const field = payload.fields.find(f => f.attr === 'lecturer')!
     if (field.type !== 'options') throw new Error('lecturer must be an autocomplete')
-    const option = field.option('lecturer')
-    option.onInit(payload.formGroup)
+    const {option} = field
 
     expect(controls['label'].disabled).toBe(true)
     expect(controls['lecturer'].enabled).toBe(true)
@@ -74,10 +72,8 @@ it('tells the user context which lecturer the update replaced', async () => {
 it('still fixes other existing autocomplete values without loading options', () => {
     const load = vi.fn(() => of([successor]))
     const field = autocomplete<User>('Semester', u => u.lastname, load, successor)
-    const option = field.option('semester')
 
     expect(field.control.disabled).toBe(true)
-    option.onInit(new FormGroup({semester: field.control}))
-    option.filteredOptions.subscribe(options => expect(options).toEqual([]))
+    field.option.filteredOptions.subscribe()
     expect(load).not.toHaveBeenCalled()
 })

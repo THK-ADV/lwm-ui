@@ -1,7 +1,7 @@
 import {autocomplete, dialogForm, textArea, textField, toggle} from '../shared-dialogs/forms/form.input'
 import {DialogMode} from '../shared-dialogs/dialog.mode'
-import {Component, DestroyRef, computed, inject} from '@angular/core'
-import {rxResource, takeUntilDestroyed, toSignal} from '@angular/core/rxjs-interop'
+import {Component, computed, inject} from '@angular/core'
+import {rxResource, toSignal} from '@angular/core/rxjs-interop'
 import {ActivatedRoute, Router} from '@angular/router'
 import {groupBy} from '../utils/group-by'
 import {CourseService} from '../services/course.service'
@@ -28,9 +28,8 @@ import {MatExpansionModule} from '@angular/material/expansion'
 import {CourseDetailComponent} from '../course-detail/course-detail.component'
 
 @Component({
-    selector: 'app-course.detail',
+    selector: 'lwm-labworks',
     templateUrl: './labworks.component.html',
-    styleUrls: ['./labworks.component.scss'],
     imports: [
         CourseDetailComponent,
         AbstractHeaderComponent,
@@ -53,7 +52,6 @@ export class LabworksComponent {
     private readonly labworkService = inject(LabworkService)
     private readonly degreeService = inject(DegreeService)
     private readonly router = inject(Router)
-    private readonly destroyRef = inject(DestroyRef)
 
     private readonly params = toSignal(this.route.paramMap, {requireSync: true})
     private readonly courseId = computed(() => this.params().get('cid')!)
@@ -99,21 +97,9 @@ export class LabworksComponent {
         void this.router.navigate(['/'])
     }
 
-    onAction = (action: LWMActionType, labwork: LabworkWithApplications) => {
-        switch (action) {
-            case 'edit':
-                this.openUpdateDialog(labwork)
-                break
-            case 'chain':
-            case 'groups':
-            case 'graduates':
-            case 'applications':
-            case 'reportCardEntryType':
-                void this.router.navigate(['labworks', labwork.id, action], {relativeTo: this.route})
-                break
-            default:
-                break
-        }
+    onAction(action: LWMActionType, labwork: LabworkWithApplications) {
+        if (action === 'edit') this.openUpdateDialog(labwork)
+        else void this.router.navigate(['labworks', labwork.id, action], {relativeTo: this.route})
     }
 
     openUpdateDialog(existing?: LabworkWithApplications) {
@@ -146,15 +132,13 @@ export class LabworksComponent {
             })
         )
 
-        openDialogFromPayload(this.dialog, payload, save)
-            .pipe(takeUntilDestroyed(this.destroyRef))
-            .subscribe(saved => {
-                if (this.courseId() !== courseId) return
-                const row = {...saved, applications: existing ? existing.applications : 0}
-                this.labworks.update(rows =>
-                    existing ? rows?.map(l => (l.id === row.id ? row : l)) : [...(rows ?? []), row]
-                )
-                this.alertService.reportSuccess(`Praktikum „${saved.label}“ gespeichert.`)
-            })
+        openDialogFromPayload(this.dialog, payload, save).subscribe(saved => {
+            if (this.courseId() !== courseId) return
+            const row = {...saved, applications: existing ? existing.applications : 0}
+            this.labworks.update(rows =>
+                existing ? rows?.map(l => (l.id === row.id ? row : l)) : [...(rows ?? []), row]
+            )
+            this.alertService.reportSuccess(`Praktikum „${saved.label}“ gespeichert.`)
+        })
     }
 }

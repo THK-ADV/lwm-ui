@@ -26,12 +26,12 @@ import {Time} from '../models/time.model'
 import {Room} from '../models/room.model'
 import {MatButton} from '@angular/material/button'
 import {MatRadioGroup, MatRadioButton} from '@angular/material/radio'
-import {MatOption} from '@angular/material/core'
+import {DateAdapter, MatOption} from '@angular/material/core'
 import {MatSelect} from '@angular/material/select'
 import {MatInput} from '@angular/material/input'
 import {MatError, MatFormField, MatLabel, MatSuffix} from '@angular/material/form-field'
 import {AsyncPipe} from '@angular/common'
-import {catchError, of} from 'rxjs'
+import {catchError, EMPTY, finalize, of} from 'rxjs'
 import {RoomService} from '../services/room.service'
 
 const timeControl = () =>
@@ -39,10 +39,6 @@ const timeControl = () =>
         nonNullable: true,
         validators: [Validators.required, Validators.pattern(/^([01]\d|2[0-3]):[0-5]\d$/)]
     })
-
-function sameDay(a: Date, b: Date) {
-    return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate()
-}
 
 @Component({
     selector: 'lwm-reschedule',
@@ -74,6 +70,7 @@ function sameDay(a: Date, b: Date) {
 export class RescheduleComponent {
     private readonly dialogRef = inject<MatDialogRef<RescheduleComponent, ReportCardRescheduledAtom>>(MatDialogRef)
     private readonly service = inject(RescheduleService)
+    private readonly dates = inject<DateAdapter<Date>>(DateAdapter)
     private readonly entry = inject<ManagedReportCardEntry>(MAT_DIALOG_DATA)
     private readonly labwork = this.entry.labwork
     private readonly candidates = toSignal(
@@ -98,17 +95,21 @@ export class RescheduleComponent {
         date: new FormControl<Date | null>(null, Validators.required),
         reason: new FormControl<RescheduleReason | null>(null, Validators.required)
     })
-    readonly custom = new FormGroup({
-        start: timeControl(),
-        end: timeControl(),
-        room: new FormControl<Room | null>(null, Validators.required)
-    })
+    readonly custom = new FormGroup(
+        {
+            start: timeControl(),
+            end: timeControl(),
+            room: new FormControl<Room | null>(null, Validators.required)
+        },
+        ({value: {start, end}}) => (start && end && end <= start ? {endsBeforeStart: true} : null)
+    )
     readonly slot = new FormControl<RescheduleCandidate | null>(null, Validators.required)
+    readonly saving = signal(false)
     readonly mode = signal<'pick' | 'custom' | undefined>(undefined)
     private readonly date = toSignal(this.form.controls.date.valueChanges)
     readonly slots = computed(() => {
         const date = this.date()
-        return date ? this.available().filter(slot => sameDay(slot.date, date)) : []
+        return date ? this.available().filter(slot => this.dates.sameDate(slot.date, date)) : []
     })
     private readonly available = computed(() => {
         const now = new Date()
@@ -123,7 +124,7 @@ export class RescheduleComponent {
     }
 
     dateCSSClass = (date: Date): MatCalendarCellCssClasses =>
-        this.available().some(slot => sameDay(slot.date, date)) ? 'reschedule-available' : ''
+        this.available().some(slot => this.dates.sameDate(slot.date, date)) ? 'reschedule-available' : ''
 
     selectMode(mode?: 'pick' | 'custom') {
         this.mode.set(mode)
@@ -137,14 +138,16 @@ export class RescheduleComponent {
 
     onSubmit() {
         const {date, reason} = this.form.getRawValue()
-        if (!date || !reason) return
+        if (!date || !reason || this.saving()) return
 
         const selected = this.slots().length ? this.mode() : 'custom'
         if (!selected) return
         const slot = selected === 'pick' ? this.slot.value : this.customSlot()
         if (!slot) return
 
-        // Complete the write even if the dialog is dismissed in the meantime.
+        this.saving.set(true)
+        // Closing would hide the result.
+        this.dialogRef.disableClose = true
         this.service
             .create(this.labwork.course, {
                 reportCardEntry: this.entry.id,
@@ -154,6 +157,13 @@ export class RescheduleComponent {
                 start: formatTime(slot.start),
                 end: formatTime(slot.end)
             })
+            .pipe(
+                catchError(() => EMPTY),
+                finalize(() => {
+                    this.saving.set(false)
+                    this.dialogRef.disableClose = false
+                })
+            )
             .subscribe(result => this.dialogRef.close(result))
     }
 
@@ -167,7 +177,6 @@ export class RescheduleComponent {
     slotLabel = (slot: RescheduleCandidate): string => {
         const start = formatTime(slot.start, 'HH:mm')
         const end = formatTime(slot.end, 'HH:mm')
-        // TODO remove those who rescheduled out and add those who rescheduled in
         return `${start} - ${end} Uhr in ${slot.room.label} (max: ${slot.members} Teilnehmer)`
     }
 }

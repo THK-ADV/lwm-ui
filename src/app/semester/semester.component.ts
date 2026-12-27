@@ -10,7 +10,6 @@ import {propertyOf} from '../utils/functions'
 @Component({
     selector: 'lwm-semester',
     templateUrl: './semester.component.html',
-    styleUrls: ['./semester.component.scss'],
     imports: [AbstractCrudComponent]
 })
 export class SemesterComponent {

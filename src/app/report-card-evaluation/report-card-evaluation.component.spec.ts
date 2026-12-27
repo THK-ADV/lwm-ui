@@ -2,8 +2,8 @@ import {provideHttpClient} from '@angular/common/http'
 import {HttpTestingController, provideHttpClientTesting} from '@angular/common/http/testing'
 import {TestBed} from '@angular/core/testing'
 import {MatDialog} from '@angular/material/dialog'
-import {ActivatedRoute} from '@angular/router'
-import {of} from 'rxjs'
+import {ActivatedRoute, convertToParamMap} from '@angular/router'
+import {BehaviorSubject, delay, of} from 'rxjs'
 import {vi} from 'vitest'
 import {UserContext} from '../security/user-context'
 import {LabworkService} from '../services/labwork.service'
@@ -12,15 +12,21 @@ import {ReportCardEvaluationComponent} from './report-card-evaluation.component'
 beforeEach(() => vi.useFakeTimers())
 afterEach(() => vi.useRealTimers())
 
+const params = (lid: string) => convertToParamMap({cid: 'c', lid})
+
 async function setup(manager: boolean) {
+    const paramMap = new BehaviorSubject(params('l'))
     TestBed.configureTestingModule({
         providers: [
             provideHttpClient(),
             provideHttpClientTesting(),
-            {provide: ActivatedRoute, useValue: {snapshot: {data: {params: {course: 'c', labwork: 'l'}}}}},
+            {provide: ActivatedRoute, useValue: {paramMap}},
             {
                 provide: LabworkService,
-                useValue: {get: () => of({id: 'l', label: 'AP', course: {id: 'c'}, semester: {id: 's'}})}
+                useValue: {
+                    get: (_: string, id: string) =>
+                        of({id, label: `AP ${id}`, course: {id: 'c'}, semester: {id: 's'}}).pipe(delay(0))
+                }
             },
             {
                 provide: UserContext,
@@ -31,13 +37,15 @@ async function setup(manager: boolean) {
     })
     const http = TestBed.inject(HttpTestingController)
     const host: HTMLElement = TestBed.createComponent(ReportCardEvaluationComponent).nativeElement
-    const stable = () => vi.advanceTimersByTimeAsync(0)
+    const stable = () => vi.advanceTimersByTimeAsync(20)
     await stable()
     http.expectOne('courses/c/labworks/l/reportCardEvaluations').flush([])
     await stable()
     const tabs = () => [...host.querySelectorAll<HTMLElement>('[role=tab]')]
     return {
         http,
+        host,
+        paramMap,
         stable,
         tabs: () => tabs().map(tab => tab.textContent.trim()),
         click: async (name: string) => {
@@ -70,5 +78,19 @@ it('leads managers to the rules and keeps unsaved ones while the results are sho
     expect(panel()).toContain('0 Studierende')
     await click('Bestehensregeln')
     expect(panel()).toContain('Ungespeicherte Änderungen')
+    http.verify()
+})
+
+it('starts over when the browser history leads to another labwork', async () => {
+    const {http, host, paramMap, stable} = await setup(true)
+    const search = () => host.querySelector('input')!
+    search().value = 'alt'
+    search().dispatchEvent(new Event('input'))
+    paramMap.next(params('m'))
+    await stable()
+    expect(host.querySelector('h1')!.textContent).toBe('AP m')
+    http.expectOne('courses/c/labworks/m/reportCardEvaluations').flush([])
+    await stable()
+    expect(search().value).toBe('')
     http.verify()
 })

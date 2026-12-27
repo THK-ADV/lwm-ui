@@ -4,6 +4,6 @@
 </mat-dialog-content>
 
 <mat-dialog-actions>
-    <button mat-flat-button (click)="onNoClick()">Abbrechen</button>
+    <button mat-flat-button [mat-dialog-close]="undefined">Abbrechen</button>
     <button mat-flat-button color="warn" [mat-dialog-close]="data.id">Löschen</button>
 </mat-dialog-actions>

@@ -1,5 +1,5 @@
 import {Component, input} from '@angular/core'
-import {SearchedStudent} from '../students-view-model'
+import {UserOverview} from '../../services/user.service'
 import {formatUser} from '../../utils/component.utils'
 import {MatIcon} from '@angular/material/icon'
 
@@ -10,13 +10,6 @@ import {MatIcon} from '@angular/material/icon'
     imports: [MatIcon]
 })
 export class StudentMetadataComponent {
-    readonly student = input.required<SearchedStudent>()
-
-    title = () => formatUser(this.student())
-
-    mailtoUrl = () => `mailto:${this.student().email}`
-
-    mailAddress = () => this.student().email
-
-    enrollmentLabel = () => this.student().enrollment
+    readonly student = input.required<UserOverview>()
+    readonly formatUser = formatUser
 }

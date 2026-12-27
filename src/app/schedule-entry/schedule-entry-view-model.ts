@@ -3,7 +3,6 @@ import {distinctEntryTypeColumns} from '../report-card-table/report-card-table-u
 import {AppointmentParticipant} from '../services/report-card-entry.service'
 import {Appointment} from '../services/schedule-entry.service'
 import {fullUserName} from '../utils/component.utils'
-import {count} from '../utils/functions'
 import {format, formatTime} from '../utils/lwmdate-adapter'
 import {compareUsers} from '../utils/sort'
 
@@ -11,8 +10,8 @@ export function scheduleView(schedule: Appointment, participants: AppointmentPar
     const rows = participants
         .map(participant => ({...participant, name: fullUserName(participant.entry.student)}))
         .sort((a, b) => compareUsers(a.entry.student, b.entry.student))
-    const added = count(rows, row => row.moved === 'in')
-    const removed = count(rows, row => row.moved === 'out')
+    const added = rows.filter(row => row.moved === 'in').length
+    const removed = rows.filter(row => row.moved === 'out').length
 
     const changes = []
     if (added) changes.push(`${added} hinzugefügt`)

@@ -2,7 +2,7 @@ import {Semester, SemesterJSON} from './semester.model'
 import {CourseRef} from './course.model'
 import {Degree} from './degree.model'
 
-export interface Labwork {
+export interface LabworkProtocol {
     label: string
     description: string
     semester: string
@@ -10,7 +10,6 @@ export interface Labwork {
     degree: string
     subscribable: boolean
     published: boolean
-    id: string
 }
 
 export interface LabworkAtom {
@@ -27,5 +26,3 @@ export interface LabworkAtom {
 export interface LabworkAtomJSON extends Omit<LabworkAtom, 'semester'> {
     semester: SemesterJSON
 }
-
-export type LabworkProtocol = Omit<Labwork, 'id'>

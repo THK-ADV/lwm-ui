@@ -1,10 +1,8 @@
 import {LabworkScheduleEntry} from '../../../services/schedule-entry.service'
 import {calendarRange} from '../../../models/time.model'
 import {Blacklist} from '../../../models/blacklist.model'
-import {color, whiteColor} from '../../../utils/colors'
-import {User} from '../../../models/user.model'
-import {shortUserName} from '../../timetable/timetable-view-model'
-import {Room} from '../../../models/room.model'
+import {colors} from '../../../utils/colors'
+import {supervisorLabel} from '../../timetable/timetable-view-model'
 
 export type CalendarView = 'month' | 'list'
 
@@ -14,45 +12,25 @@ export interface ScheduleEntryProps {
     group: {label: string}
 }
 
-export interface ScheduleEntryEvent<Props> {
+export interface ScheduleEntryEvent {
     title: string
     start: Date
     end: Date
-    allDay: boolean
-    borderColor: string
-    backgroundColor: string
-    textColor: string
-    extendedProps?: Props
+    allDay?: boolean
+    color: string
+    extendedProps?: ScheduleEntryProps
 }
-
-export const scheduleEntryProps = (supervisors: User[], room: Pick<Room, 'label'>, group: {label: string}) => ({
-    supervisorLabel: supervisorLabel(supervisors),
-    roomLabel: room.label,
-    group: group
-})
 
 export const makeScheduleEntryEvents = (
     labwork: string,
     entries: Readonly<LabworkScheduleEntry[]>
-): ScheduleEntryEvent<ScheduleEntryProps>[] => {
-    const go = (e: LabworkScheduleEntry): ScheduleEntryEvent<ScheduleEntryProps> => {
-        const backgroundColor = color('primary')
-        const foregroundColor = whiteColor()
-        const props = scheduleEntryProps(e.supervisor, e.room, e.group)
-
-        return {
-            allDay: false,
-            ...calendarRange(e),
-            title: `${labwork} in ${e.room.label} (Grp. ${e.group.label})`,
-            borderColor: backgroundColor,
-            backgroundColor: backgroundColor,
-            textColor: foregroundColor,
-            extendedProps: props
-        }
-    }
-
-    return entries.map(go)
-}
+): ScheduleEntryEvent[] =>
+    entries.map(e => ({
+        ...calendarRange(e),
+        title: `${labwork} in ${e.room.label} (Grp. ${e.group.label})`,
+        color: colors.primary,
+        extendedProps: {supervisorLabel: supervisorLabel(e.supervisor), roomLabel: e.room.label, group: e.group}
+    }))
 
 export const scheduleEntryEventTitleShort = (view: CalendarView, props: ScheduleEntryProps) => {
     switch (view) {
@@ -63,27 +41,10 @@ export const scheduleEntryEventTitleShort = (view: CalendarView, props: Schedule
     }
 }
 
-export const makeBlacklistEvents = (blacklists: Blacklist[]): ScheduleEntryEvent<never>[] => {
-    const go = (b: Blacklist): ScheduleEntryEvent<never> => {
-        const backgroundColor = color('warn')
-        const foregroundColor = whiteColor()
-
-        return {
-            allDay: true,
-            ...calendarRange(b),
-            title: b.label,
-            borderColor: backgroundColor,
-            backgroundColor: backgroundColor,
-            textColor: foregroundColor
-        }
-    }
-
-    return blacklists.map(go)
-}
-
-const supervisorLabel = (supervisors: User[]): string => {
-    return [...supervisors]
-        .sort((lhs, rhs) => lhs.lastname.localeCompare(rhs.lastname))
-        .map(shortUserName)
-        .join(', ')
-}
+export const makeBlacklistEvents = (blacklists: Blacklist[]): ScheduleEntryEvent[] =>
+    blacklists.map(b => ({
+        allDay: true,
+        ...calendarRange(b),
+        title: b.label,
+        color: colors.warn
+    }))

@@ -1,5 +1,4 @@
-import {Component, DestroyRef, computed, inject, input, linkedSignal} from '@angular/core'
-import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
+import {Component, computed, inject, input, linkedSignal} from '@angular/core'
 import {MatDialog} from '@angular/material/dialog'
 import {
     MatTable,
@@ -13,9 +12,7 @@ import {
     MatRowDef,
     MatRow
 } from '@angular/material/table'
-import {AuthorityAtom} from '../models/authority.model'
-import {hasCourseRole, isAdmin} from '../utils/role-checker'
-import {UserRole} from '../models/role.model'
+import {UserContext} from '../security/user-context'
 import {RescheduleComponent} from '../reschedule/reschedule.component'
 import {ReportCardTableModel, ReportCardTableEntry, byModificationDate} from './report-card-table-utils'
 import {AlertService} from '../services/alert.service'
@@ -55,64 +52,52 @@ import {TernaryEntryTypeToggleComponent} from './ternary-entry-type-toggle/terna
 export class ReportCardTableComponent {
     private readonly dialog = inject(MatDialog)
     private readonly alertService = inject(AlertService)
-    private readonly destroyRef = inject(DestroyRef)
 
-    // Permissions
-    readonly auths = input.required<Readonly<AuthorityAtom[]>>()
+    private readonly user = inject(UserContext)
+
     readonly courseId = input<string>()
     readonly studentId = input<string>()
     readonly canReschedule = computed(() => {
         const course = this.courseId()
-        return (
-            !!course &&
-            (isAdmin(this.auths()) ||
-                hasCourseRole(this.auths(), course, UserRole.courseEmployee, UserRole.courseManager))
-        )
+        return !!course && this.user.canViewLabwork(course)
     })
 
     readonly canAnnotate = computed(() => {
         const course = this.courseId()
-        return !!course && (this.canReschedule() || hasCourseRole(this.auths(), course, UserRole.courseAssistant))
+        return !!course && this.user.canAccessCourse(course)
     })
     readonly canApprove = computed(
-        () => !!this.studentId() && this.canAnnotate() && this.studentId() !== this.auths()[0]?.user.id
+        () => !!this.studentId() && this.canAnnotate() && this.studentId() !== this.user.currentUser()?.id
     )
 
-    // Content
     readonly tableModel = input.required<ReportCardTableModel>()
     readonly rows = linkedSignal(() => this.tableModel().rows)
     readonly displayedColumns = computed(() => {
         const c = this.tableModel().columns.map(_ => _.attr)
 
-        if (this.canReschedule() || this.canAnnotate()) {
+        if (this.canAnnotate()) {
             c.push('action')
         }
 
         return c
     })
 
-    // reschedule dialog
-
     openRescheduleDialog(row: ReportCardTableEntry) {
         if (!('student' in row.entry)) return
-        const dialog = RescheduleComponent.instance(this.dialog, row.entry)
-        dialog
+        RescheduleComponent.instance(this.dialog, row.entry)
             .afterClosed()
-            .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe(reschedule => {
                 if (!reschedule) return
                 const updated = {...row, reschedules: [...row.reschedules, reschedule].sort(byModificationDate)}
                 this.rows.update(rows => rows.map(item => (item === row ? updated : item)))
-                this.alertService.reportSuccess('updated: ' + JSON.stringify(updated))
+                this.alertService.reportSuccess(`Termin „${row.entry.label}“ verschoben.`)
             })
     }
 
     openAnnotationDialog(row: ReportCardTableEntry) {
         if (!('student' in row.entry)) return
-        const dialog = AnnotationComponent.instance(this.dialog, row.entry, this.auths()[0].user)
-        dialog
+        AnnotationComponent.instance(this.dialog, row.entry, this.user.currentUser())
             .afterClosed()
-            .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe(change => {
                 if (!change) return
                 this.rows.update(rows =>

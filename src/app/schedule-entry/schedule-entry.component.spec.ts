@@ -56,10 +56,12 @@ it('counts moved participants and sorts the roster, ignoring old route responses
     })
     const fixture = TestBed.createComponent(ScheduleEntryComponent)
     const component = fixture.componentInstance
+    fixture.detectChanges()
+    await Promise.resolve()
+    expect(delayed.observed).toBe(true)
     paramMap.next(params('second'))
-    delayed.next([])
-    delayed.complete()
     await fixture.whenStable()
+    expect(delayed.observed).toBe(false)
     const rows = fixture.nativeElement.querySelectorAll('tr[mat-row]')
     expect(rows[0].querySelector('input')).toBeNull()
     for (const [row, own] of [
@@ -76,6 +78,9 @@ it('counts moved participants and sorts the roster, ignoring old route responses
         for (const button of buttons) expect(button.disabled).toBe(own)
     }
     expect(update).not.toHaveBeenCalled()
-    expect(component.view()?.rows.map(row => row.moved)).toEqual(['out', null, 'in'])
-    expect(component.view()?.details).toContainEqual(['Teilnehmer', '2 Teilnehmer (1 hinzugefügt und 1 entfernt)'])
+    expect(component.view.value()?.rows.map(row => row.moved)).toEqual(['out', null, 'in'])
+    expect(component.view.value()?.details).toContainEqual([
+        'Teilnehmer',
+        '2 Teilnehmer (1 hinzugefügt und 1 entfernt)'
+    ])
 })

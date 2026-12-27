@@ -24,16 +24,8 @@ export const byModificationDate = (a: ReportCardRescheduledAtom, b: ReportCardRe
     a.lastModified.getTime() - b.lastModified.getTime()
 
 export function reportCardTable(rows: ReportCardTableEntry[]): ReportCardTableModel {
-    const data = rows.map(row =>
-        row.reschedules.length < 2
-            ? row
-            : {
-                  ...row,
-                  reschedules: [...row.reschedules].sort(byModificationDate)
-              }
-    )
     return {
-        rows: data,
+        rows: rows.map(row => ({...row, reschedules: [...row.reschedules].sort(byModificationDate)})),
         columns: [
             {attr: 'assignmentIndex', title: '#'},
             {attr: 'date', title: 'Datum'},

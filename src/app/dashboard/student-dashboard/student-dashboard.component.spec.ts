@@ -1,6 +1,6 @@
 import {TestBed} from '@angular/core/testing'
 import {ActivatedRoute, Router} from '@angular/router'
-import {of} from 'rxjs'
+import {of, throwError} from 'rxjs'
 import {vi} from 'vitest'
 import {DashboardService} from '../../services/dashboard.service'
 import {LabworkApplicationService} from '../../services/labwork-application.service'
@@ -10,7 +10,7 @@ const course = (id: string) => ({id, abbreviation: id.toUpperCase()})
 const labwork = (id: string) => ({id: `lab-${id}`, label: id, course: course(id), entries: []})
 const semester = {label: 'WS', start: '2026-09-01', end: '2027-02-28'}
 
-async function create(dashboard: object) {
+async function create(...responses: (object | Error)[]) {
     const navigate = vi.fn()
     TestBed.configureTestingModule({
         providers: [
@@ -19,7 +19,13 @@ async function create(dashboard: object) {
             {provide: LabworkApplicationService, useValue: {}},
             {
                 provide: DashboardService,
-                useValue: {getStudentDashboard: () => of({user: {id: 'student'}, semester, labworks: [], ...dashboard})}
+                useValue: {
+                    getStudentDashboard: () => {
+                        const response = responses.shift()!
+                        if (response instanceof Error) return throwError(() => response)
+                        return of({user: {id: 'student'}, semester, labworks: [], ...response})
+                    }
+                }
             }
         ]
     })
@@ -29,11 +35,12 @@ async function create(dashboard: object) {
     return {root: fixture.nativeElement as HTMLElement, navigate}
 }
 
-it('shows the calendar, and supervised and applied courses that link to the own report card', async () => {
+it('shows the calendar, and supervised and own courses that link to the own report card', async () => {
     const {root, navigate} = await create({
         schedules: [labwork('a'), labwork('a')],
-        reportCards: [labwork('b'), labwork('b'), labwork('without-application')],
-        labworkApplications: [{labwork: {id: 'lab-b', course: 'b'}}],
+        reportCards: [labwork('b'), labwork('b')],
+        // An application for another labwork of the course has no report card.
+        labworkApplications: [{labwork: {id: 'other', course: 'b'}}],
         evaluationResults: [{course: 'C', semester: 'SS', passed: false}]
     })
 
@@ -52,4 +59,14 @@ it('tells students without appointments so instead of showing an empty calendar'
 
     await vi.waitFor(() => expect(root.textContent).toContain('Es gibt aktuell keine Termine!'))
     expect(root.querySelector('full-calendar')).toBeNull()
+})
+
+it('offers to load the page again after a failure', async () => {
+    const empty = {schedules: [], reportCards: [], labworkApplications: [], evaluationResults: []}
+    const {root} = await create(new Error('offline'), empty)
+    const alert = root.querySelector('[role=alert]')!
+    expect(alert.textContent).toContain('konnte nicht geladen werden')
+    alert.querySelector('button')!.click()
+    await vi.waitFor(() => expect(root.querySelector('h1')?.textContent).toBe('WS'))
+    expect(root.querySelector('[role=alert]')).toBeNull()
 })

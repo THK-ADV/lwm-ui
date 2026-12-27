@@ -68,6 +68,7 @@ it('does not render a dashboard if the backend rejects the profile', async () =>
     const {router, context, login, getOwn} = setup(UserRole.admin)
     login.mockReturnValueOnce(throwError(() => ({status: 403})))
     expect(await router.navigateByUrl('/')).toBe(false)
+    expect(login).toHaveBeenCalledOnce()
     expect(getOwn).not.toHaveBeenCalled()
     expect(context.accessDenied()).toBe(true)
 })
@@ -129,7 +130,7 @@ it('keeps both course and labwork parameters available to a manager', async () =
     expect(router.url).toBe('/e/courses/ap1/labworks/lab/graduates')
     let route = router.routerState.snapshot.root
     while (route.firstChild) route = route.firstChild
-    expect(route.data['params']).toEqual({course: 'ap1', labwork: 'lab'})
+    expect(route.params).toEqual({cid: 'ap1', lid: 'lab'})
     await router.navigateByUrl('/e/courses/ap1/labworks/lab/groups/1')
     expect(router.url).toBe('/e/courses/ap1/labworks/lab/groups/1')
 })

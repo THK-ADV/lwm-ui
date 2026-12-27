@@ -2,7 +2,7 @@
     <lwm-abstract-header
         headerTitle="Anmeldungen für {{ labwork.value().label }}"
         [actionTypes]="actions()"
-        (performAction)="onAction($event.type)"
+        (performAction)="onAction($event)"
     >
     </lwm-abstract-header>
     <lwm-abstract-table
@@ -11,10 +11,8 @@
         [tableContent]="tableContent"
         [columns]="columns"
         [filterPredicate]="filterPredicate"
-        [canEdit]="canCreateOrUpdate()"
-        [canDelete]="canCreateOrUpdate()"
-        (editEmitter)="onEdit($event)"
-        (deleteEmitter)="onDelete($event)"
+        [actions]="canCreateOrUpdate() ? ['edit', 'delete'] : []"
+        (performAction)="$event.action === 'edit' ? onEdit($event.row) : onDelete($event.row)"
     >
     </lwm-abstract-table>
 }

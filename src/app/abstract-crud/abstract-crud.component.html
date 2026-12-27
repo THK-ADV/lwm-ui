@@ -1,14 +1,12 @@
-<lwm-abstract-header [headerTitle]="headerTitle()"
-                     [actionTypes]="actions()"
-                     (performAction)="openForm()">
+<lwm-abstract-header [headerTitle]="headerTitle()" [actionTypes]="actions()" (performAction)="openForm()">
 </lwm-abstract-header>
 
-<lwm-abstract-table [sort]="sort()"
-                    [rows]="rows.values()"
-                    [tableContent]="tableContent()"
-                    [columns]="columns()"
-                    [canEdit]="true"
-                    [canDelete]="!!deletable()"
-                    (deleteEmitter)="onDelete($event)"
-                    (editEmitter)="openForm($event)">
+<lwm-abstract-table
+    [sort]="sort()"
+    [rows]="rows.values()"
+    [tableContent]="tableContent()"
+    [columns]="columns()"
+    [actions]="['edit']"
+    (performAction)="openForm($event.row)"
+>
 </lwm-abstract-table>

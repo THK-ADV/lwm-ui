@@ -1,14 +1,16 @@
-<lwm-abstract-header [headerTitle]="'Globale Blacklists'"
-                     [actionTypes]="actions()"
-                     (performAction)="onAction($event.type)">
+<lwm-abstract-header
+    headerTitle="Globale Blacklists"
+    [actionTypes]="actions"
+    (performAction)="$event === 'create' ? onCreate() : download()"
+>
 </lwm-abstract-header>
 
-<lwm-abstract-table [columns]="columns"
-                    [tableContent]="tableContent"
-                    [rows]="rows.values()"
-                    [sort]="{active: 'date', direction: 'asc'}"
-                    [canEdit]="true"
-                    [canDelete]="true"
-                    (deleteEmitter)="onDelete($event)"
-                    (editEmitter)="onEdit($event)">
+<lwm-abstract-table
+    [columns]="columns"
+    [tableContent]="tableContent"
+    [rows]="rows.values()"
+    [sort]="{active: 'date', direction: 'asc'}"
+    [actions]="['edit', 'delete']"
+    (performAction)="$event.action === 'edit' ? onEdit($event.row) : onDelete($event.row)"
+>
 </lwm-abstract-table>

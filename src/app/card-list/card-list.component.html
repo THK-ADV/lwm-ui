@@ -2,12 +2,12 @@
     <section class="lwm-surface">
         <header>
             <h2>{{ cardTitle()(card.value) }}</h2>
-            @if (canEdit()()) {
+            @if (canEdit()) {
                 <button
                     mat-icon-button
                     color="primary"
                     aria-label="Bearbeiten"
-                    (click)="onEdit()(card.value)"
+                    (click)="edit.emit(card.value)"
                     matTooltip="Bearbeiten"
                     matTooltipPosition="left"
                 >

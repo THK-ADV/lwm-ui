@@ -27,7 +27,6 @@ const ascending = (a: number, b: number) => a - b
 
 const withoutAttendances = (entries: number[]) => entries.filter(entry => entry >= 0)
 
-/** The appointments whose attendance is selected. */
 const attended = (entries: number[]) => entries.filter(entry => entry < 0).map(attendanceAt)
 
 export const toDraft = ({entryType, min, entries, attendanceEntries = []}: EvaluationRule): RuleDraft => ({
@@ -65,7 +64,7 @@ const list = new Intl.ListFormat('de')
 
 export const unitText = (type: EntryType, count: number | null) => wording[type][count === 1 ? 'one' : 'many']
 
-export function entryText(index: number, appointments: EvaluationEntry[]) {
+function entryText(index: number, appointments: EvaluationEntry[]) {
     const label = appointments.find(a => a.index === index)?.label
     return `Termin ${index + 1}${label ? ` (${label})` : ''}`
 }
@@ -78,7 +77,6 @@ export function entriesText(entries: number[], appointments: EvaluationEntry[]) 
     return `den Terminen ${list.format(single.map(index => `${index + 1}`))}`
 }
 
-/** Which attendances are selected. */
 export function attendanceText(entries: number[], appointments: EvaluationEntry[]) {
     const indices = attended(entries)
     return indices.length ? `die Anwesenheit an ${entriesText(indices, appointments)}` : undefined
@@ -112,7 +110,6 @@ const options = (suitable: number[], selected: number[], appointments: Evaluatio
         .sort(ascending)
         .map(index => ({index, text: entryText(index, appointments), unsuitable: !suitable.includes(index)}))
 
-/** The appointments to choose from. */
 export const entryOptions = ({entryType, entries}: RuleDraft, appointments: EvaluationEntry[]) =>
     options(
         available(entryType, appointments),
@@ -120,14 +117,10 @@ export const entryOptions = ({entryType, entries}: RuleDraft, appointments: Eval
         appointments
     )
 
-/** The appointments whose attendance can count as `Testat`. */
 export const attendanceOptions = ({entryType, entries}: RuleDraft, appointments: EvaluationEntry[]) =>
     entryType === 'Testat' ? options(attendanceOnly(appointments), attended(entries), appointments) : []
 
-/**
- * Single appointments replace "Alle Termine" and the other way round. Without any, all of them count again. Attendances
- * go with both.
- */
+/** Single appointments and "Alle Termine" replace each other. Attendances go with both. */
 export function changeEntries(previous: number[], selected: number[]) {
     const single = withoutAttendances(selected).filter(index => index !== allEntries)
     const chosenAll = selected.includes(allEntries) && !previous.includes(allEntries)

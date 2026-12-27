@@ -1,24 +1,17 @@
-import {Labwork} from './labwork.model'
 import {Blacklist, BlacklistJSON} from './blacklist.model'
 import {User} from './user.model'
 import {Room} from './room.model'
 import {Time} from './time.model'
 
 export interface TimetableAtom {
-    labwork: Pick<Labwork, 'id' | 'course'>
+    labwork: {id: string; course: string}
     entries: TimetableEntryAtom[]
     start: Date
     localBlacklist: Blacklist[]
     id: string
 }
 
-export interface TimetableEntryAtom {
-    supervisor: User[]
-    room: Pick<Room, 'id' | 'label'>
-    dayIndex: number
-    start: Time
-    end: Time
-}
+export type TimetableEntryAtom = Omit<TimetableEntryAtomJSON, 'start' | 'end'> & {start: Time; end: Time}
 
 export interface TimetableProtocol {
     labwork: string
@@ -36,7 +29,7 @@ export interface TimetableEntryProtocol {
 }
 
 export interface TimetableAtomJSON {
-    labwork: Pick<Labwork, 'id' | 'course'>
+    labwork: {id: string; course: string}
     entries: TimetableEntryAtomJSON[]
     start: string
     localBlacklist: BlacklistJSON[]

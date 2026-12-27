@@ -1,6 +1,6 @@
 import {Component, DestroyRef, inject} from '@angular/core'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
-import {identity, Observable} from 'rxjs'
+import {EMPTY, Observable} from 'rxjs'
 import {Blacklist} from '../models/blacklist.model'
 import {BlacklistService} from '../services/blacklist.service'
 import {
@@ -12,12 +12,7 @@ import {
 import {LWMActionType} from '../table-action-button/lwm-actions'
 import {MatDialog} from '@angular/material/dialog'
 import {Decision, DecisionDialogComponent} from '../shared-dialogs/decision-dialog/decision-dialog.component'
-import {
-    openConfirmationDialog,
-    openDialog,
-    openDialogFromPayload,
-    subscribeDeleteDialog
-} from '../shared-dialogs/dialog-open-combinator'
+import {openDialog, openDialogFromPayload} from '../shared-dialogs/dialog-open-combinator'
 import {editableRows} from '../abstract-table/editable-rows'
 import {AlertService} from '../services/alert.service'
 import {DeleteDialogComponent} from '../shared-dialogs/delete/delete-dialog.component'
@@ -25,14 +20,12 @@ import {format} from '../utils/lwmdate-adapter'
 import {ConfirmDialogComponent} from '../shared-dialogs/confirm-dialog/confirm-dialog.component'
 import {map, switchMap} from 'rxjs/operators'
 import {PartialResult} from '../services/http.service'
-import {makeHtmlParagraphs} from '../html-builder/html-builder'
-import {ActionType, AbstractHeaderComponent} from '../abstract-header/abstract-header.component'
+import {AbstractHeaderComponent} from '../abstract-header/abstract-header.component'
 import {AbstractTableComponent} from '../abstract-table/abstract-table.component'
 
 @Component({
     selector: 'lwm-blacklist',
     templateUrl: './blacklist.component.html',
-    styleUrls: ['./blacklist.component.scss'],
     imports: [AbstractHeaderComponent, AbstractTableComponent]
 })
 export class BlacklistComponent {
@@ -41,42 +34,30 @@ export class BlacklistComponent {
     private readonly alert = inject(AlertService)
     private readonly destroyRef = inject(DestroyRef)
 
-    readonly columns = globalBlacklistColumns()
+    readonly columns = globalBlacklistColumns
     readonly tableContent = formatBlacklistTableEntry
-    readonly rows = editableRows(() => this.service.getAllWithFilter({attribute: 'global', value: 'true'}))
+    readonly rows = editableRows(() => this.service.getAllWithFilter({global: true}))
 
-    actions = (): ActionType[] => [{type: 'download'}, {type: 'create'}]
+    readonly actions: LWMActionType[] = ['download', 'create']
 
-    onAction = (a: LWMActionType) => {
-        switch (a) {
-            case 'create':
-                this.onCreate()
-                break
-            case 'download':
-                this.download()
-                break
-            default:
-                this.alert.reportError(new Error(`action ${a} is currently not supported`))
-                break
-        }
-    }
-
-    private download = () => {
+    download = () => {
         const year = new Date().getFullYear()
         const $ = this.service.preview(year).pipe(
+            // Do not ask on another page. A confirmed import still finishes.
+            takeUntilDestroyed(this.destroyRef),
             switchMap(xs => {
                 const dialogRef = ConfirmDialogComponent.instance(this.dialog, {
                     title: `Globale Feiertage für ${year} übernehmen?`,
-                    body: makeHtmlParagraphs(xs, x => `${format(x.date, 'dd.MM.yyyy')} - ${x.label}`)
+                    body: xs.map(x => `${format(x.date, 'dd.MM.yyyy')} - ${x.label}`)
                 })
 
-                return openConfirmationDialog(dialogRef, () => this.service.download(year))
+                return openDialog(dialogRef, () => this.service.download(year))
             })
         )
 
         const updateUI = (r: PartialResult<Blacklist>) => {
             if (r.failed.length) {
-                this.alert.reportAlert({type: 'danger', body: makeHtmlParagraphs(r.failed, identity)})
+                this.alert.reportAlert({type: 'danger', lines: r.failed})
             }
 
             if (r.created.length) {
@@ -84,12 +65,14 @@ export class BlacklistComponent {
             }
         }
 
-        $.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(updateUI)
+        $.subscribe(updateUI)
     }
 
-    private onCreate = () => {
+    onCreate = () => {
         const decide = (d: Decision): Observable<Blacklist[]> => {
-            return d.kind === 'first'
+            // Do not ask on another page.
+            if (this.destroyRef.destroyed) return EMPTY
+            return d === 'first'
                 ? openDialogFromPayload(this.dialog, blacklistForm(true), this.service.create).pipe(map(b => [b]))
                 : openDialogFromPayload(this.dialog, blacklistRangeForm(), this.service.createFromRange)
         }
@@ -100,7 +83,7 @@ export class BlacklistComponent {
             'Zeitraum erstellen'
         )
 
-        openDialog(dialogRef, decide).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(this.rows.addMany)
+        openDialog(dialogRef, decide).subscribe(this.rows.addMany)
     }
 
     onDelete = (blacklist: Blacklist) => {
@@ -109,14 +92,12 @@ export class BlacklistComponent {
             id: blacklist.id
         })
 
-        subscribeDeleteDialog(dialogRef, this.service.delete, this.rows.remove, this.alert.reportError, this.destroyRef)
+        openDialog(dialogRef, this.service.delete).subscribe(this.rows.remove)
     }
 
     onEdit(blacklist: Blacklist) {
         openDialogFromPayload(this.dialog, blacklistForm(true, blacklist), body =>
             this.service.update(body, blacklist.id)
-        )
-            .pipe(takeUntilDestroyed(this.destroyRef))
-            .subscribe(this.rows.update)
+        ).subscribe(this.rows.update)
     }
 }

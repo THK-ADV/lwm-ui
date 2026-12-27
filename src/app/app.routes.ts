@@ -1,9 +1,13 @@
 import {Routes} from '@angular/router'
-import {dashboardGuard} from './guards/dashboard.guard'
-import {courseGuard, employeeStatusGuard, labworkGuard, manageCourseGuard} from './guards/employee-status.guard'
-import {studentStatusGuard} from './guards/student-status.guard'
+import {
+    courseGuard,
+    dashboardGuard,
+    employeeStatusGuard,
+    labworkGuard,
+    manageCourseGuard,
+    studentStatusGuard
+} from './guards/guards'
 import {loadUser, resolveUser} from './security/user-context'
-import {courseLabworkParamResolver} from './resolver/course-labwork-param-resolver'
 
 const pages: Routes = [
     {
@@ -108,7 +112,6 @@ const pages: Routes = [
                             },
                             {
                                 path: 'graduates',
-                                resolve: {params: courseLabworkParamResolver},
                                 loadComponent: () =>
                                     import('./report-card-evaluation/report-card-evaluation.component').then(
                                         m => m.ReportCardEvaluationComponent
@@ -116,7 +119,6 @@ const pages: Routes = [
                             },
                             {
                                 path: 'reportCardEntryType',
-                                resolve: {params: courseLabworkParamResolver},
                                 loadComponent: () =>
                                     import('./report-card-entry-type-batch-update/report-card-entry-type-batch-update.component').then(
                                         m => m.ReportCardEntryTypeBatchUpdateComponent

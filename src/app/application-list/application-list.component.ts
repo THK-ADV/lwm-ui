@@ -1,11 +1,9 @@
-import {noop} from 'rxjs'
-import {Component, DestroyRef, computed, inject, input, linkedSignal} from '@angular/core'
-import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
+import {Component, computed, inject, input, linkedSignal} from '@angular/core'
 import {ApplicationLabwork, OwnApplication} from '../models/dashboard.model'
 import {firstByKey} from '../utils/group-by'
 import {format} from '../utils/lwmdate-adapter'
 import {DeleteDialogComponent} from '../shared-dialogs/delete/delete-dialog.component'
-import {openDialog, subscribeDeleteDialog} from '../shared-dialogs/dialog-open-combinator'
+import {openDialog} from '../shared-dialogs/dialog-open-combinator'
 import {LabworkApplicationService} from '../services/labwork-application.service'
 import {MatDialog} from '@angular/material/dialog'
 import {ApplicationDialogComponent} from '../application-dialog/application-dialog.component'
@@ -20,14 +18,12 @@ import {MatButton} from '@angular/material/button'
 export class ApplicationListComponent {
     private readonly labworkApplicationService = inject(LabworkApplicationService)
     private readonly dialog = inject(MatDialog)
-    private readonly destroyRef = inject(DestroyRef)
 
     readonly labworks = input.required<ApplicationLabwork[]>()
     readonly apps = input.required<OwnApplication[]>()
     readonly applicantId = input.required<string>()
 
     private readonly applications = linkedSignal(() => this.apps())
-    readonly hasSubscribableLabworks = computed(() => this.labworks().some(l => l.subscribable))
     readonly cards = computed(() => {
         const applications = firstByKey(this.applications(), app => app.labwork.id)
         return this.labworks()
@@ -52,7 +48,7 @@ export class ApplicationListComponent {
                 : this.labworkApplicationService.createForSelf(protocol)
         )
 
-        save.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(saved => {
+        save.subscribe(saved => {
             this.applications.update(rows =>
                 app ? rows.map(row => (row.id === saved.id ? saved : row)) : [...rows, saved]
             )
@@ -61,12 +57,9 @@ export class ApplicationListComponent {
 
     revokeApplication(app: OwnApplication, label: string, timestamp: string) {
         const data = {label: `Praktikumsanmeldung für ${label} vom ${timestamp}`, id: app.id}
-        subscribeDeleteDialog(
+        openDialog(
             DeleteDialogComponent.instance(this.dialog, data),
-            this.labworkApplicationService.deleteForSelf,
-            deleted => this.applications.update(rows => rows.filter(row => row.id !== deleted.id)),
-            noop,
-            this.destroyRef
-        )
+            this.labworkApplicationService.deleteForSelf
+        ).subscribe(deleted => this.applications.update(rows => rows.filter(row => row.id !== deleted.id)))
     }
 }

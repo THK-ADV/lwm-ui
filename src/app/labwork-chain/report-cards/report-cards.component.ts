@@ -1,7 +1,6 @@
 import {Component, DestroyRef, inject, input, output} from '@angular/core'
 import {MatButton} from '@angular/material/button'
 import {AbstractHeaderComponent} from '../../abstract-header/abstract-header.component'
-import {updateLabwork$} from '../../labworks/labwork-view-model'
 import {LabworkAtom} from '../../models/labwork.model'
 import {LabworkService} from '../../services/labwork.service'
 import {LoadingService} from '../../services/loading.service'
@@ -35,10 +34,18 @@ export class ReportCardsComponent {
     }
 
     publish() {
-        updateLabwork$(this.labworkService, this.labwork(), labwork => ({...labwork, published: true})).subscribe(
-            labwork => {
-                if (!this.destroyRef.destroyed) this.labworkUpdate.emit(labwork)
-            }
-        )
+        const {course, degree, semester, id, label, description, subscribable} = this.labwork()
+        const body = {
+            label,
+            description,
+            subscribable,
+            published: true,
+            course: course.id,
+            degree: degree.id,
+            semester: semester.id
+        }
+        this.labworkService.update(course.id, body, id).subscribe(labwork => {
+            if (!this.destroyRef.destroyed) this.labworkUpdate.emit(labwork)
+        })
     }
 }

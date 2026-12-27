@@ -3,11 +3,6 @@ import {actions, LWMActionType} from '../table-action-button/lwm-actions'
 import {MatIcon} from '@angular/material/icon'
 import {MatButton} from '@angular/material/button'
 
-export interface ActionType {
-    type: LWMActionType
-    label?: string
-}
-
 @Component({
     selector: 'lwm-abstract-header',
     templateUrl: './abstract-header.component.html',
@@ -16,9 +11,9 @@ export interface ActionType {
 })
 export class AbstractHeaderComponent {
     readonly headerTitle = input.required<string>()
-    readonly actionTypes = input<ActionType[]>([])
+    readonly actionTypes = input<readonly LWMActionType[]>([])
 
-    readonly performAction = output<ActionType>()
+    readonly performAction = output<LWMActionType>()
 
     readonly actions = actions
 }

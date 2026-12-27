@@ -9,14 +9,13 @@ import {AbstractGroupViewComponent} from '../../abstract-group-view/abstract-gro
 import {previewEntries} from '../../schedule/preview/schedule-preview-view-model'
 import {format} from '../../../utils/lwmdate-adapter'
 import {LoadingService} from '../../../services/loading.service'
-import {ActionType, AbstractHeaderComponent} from '../../../abstract-header/abstract-header.component'
-import {JsonPipe} from '@angular/common'
+import {AbstractHeaderComponent} from '../../../abstract-header/abstract-header.component'
+import {LWMActionType} from '../../../table-action-button/lwm-actions'
 
 @Component({
     selector: 'lwm-group-preview',
     templateUrl: './group-preview.component.html',
-    styleUrls: ['./group-preview.component.scss'],
-    imports: [AbstractHeaderComponent, AbstractGroupViewComponent, JsonPipe]
+    imports: [AbstractHeaderComponent, AbstractGroupViewComponent]
 })
 export class GroupPreviewComponent {
     private readonly dialog = inject(MatDialog)
@@ -25,17 +24,15 @@ export class GroupPreviewComponent {
     private readonly destroyRef = inject(DestroyRef)
 
     readonly labwork = input.required<Readonly<LabworkAtom>>()
-    readonly applications = input.required<Readonly<number>>()
-    readonly hasPermission = input.required<Readonly<boolean>>()
+    readonly applications = input.required<number>()
+    readonly hasPermission = input.required<boolean>()
 
     readonly preview = input<Readonly<SchedulePreview>>()
 
     readonly schedulePreviewEmitter = output<SchedulePreview>()
 
     readonly headerTitle = computed(() => `Gruppen-Vorschau für ${this.labwork().label}`)
-    readonly actions = computed<ActionType[]>(() =>
-        this.hasPermission() ? [{type: 'preview', label: 'Vorschau'}] : []
-    )
+    readonly actions = computed<LWMActionType[]>(() => (this.hasPermission() ? ['preview'] : []))
     readonly scheduleEntries = computed(() => {
         const preview = this.preview()
         return preview ? previewEntries(preview.plan) : []
@@ -52,6 +49,12 @@ export class GroupPreviewComponent {
         }
         return {first: format(first, 'dd.MM.yyyy'), last: format(last, 'dd.MM.yyyy')}
     })
+
+    protected describe({date, start, end, group, members}: SchedulePreview['conflicts'][number]) {
+        const day = format(new Date(`${date}T00:00`), 'dd.MM.yyyy')
+        const people = members.length === 1 ? '1 Person hat' : `${members.length} Personen haben`
+        return `Grp. ${group}, ${day}, ${start.slice(0, 5)} - ${end.slice(0, 5)} Uhr: ${people} zur selben Zeit einen anderen Termin.`
+    }
 
     onPreview() {
         const {course, id} = this.labwork()

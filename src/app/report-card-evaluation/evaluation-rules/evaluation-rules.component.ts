@@ -91,7 +91,6 @@ export class EvaluationRulesComponent {
 
     readonly labwork = input.required<LabworkAtom>()
 
-    /** The rules of all labworks in the semester. */
     readonly evaluationRules = rxResource({
         params: this.labwork,
         stream: ({params: {course, semester}}) => this.service.getAll(course.id, semester.id)
@@ -130,7 +129,6 @@ export class EvaluationRulesComponent {
         return new Map(this.labworks().map(({id, entries}) => [id, labworkProblem(rules, entries)] as const))
     })
 
-    /** Whether all selected labworks can have the rules. */
     readonly suitable = computed(() => [...this.selected()].every(id => !this.problems().get(id)))
 
     // The draft does not contain what a number field cannot read.
@@ -167,7 +165,7 @@ export class EvaluationRulesComponent {
     readonly total = computed(() => {
         if (!this.suitable()) return undefined
         const previews = this.latestPreview()?.labworks.filter(({labwork}) => this.selected().has(labwork))
-        return previews?.length ? inTotal(previews) : undefined
+        return previews?.length && previews.length === this.selected().size ? inTotal(previews) : undefined
     })
 
     readonly options = computed(() =>
@@ -177,7 +175,7 @@ export class EvaluationRulesComponent {
             const problem = this.problems().get(id)
             return problem
                 ? {id, label, fixed, problem}
-                : {id, label, fixed, preview: this.result(id), hints: this.hints(labwork)}
+                : {id, label, fixed, preview: this.previewOf(id), hints: this.hints(labwork)}
         })
     )
 
@@ -199,8 +197,7 @@ export class EvaluationRulesComponent {
         return this.total()?.met[this.latestPreview()!.rules.indexOf(rule)]
     }
 
-    /** How many students of a labwork meet all rules. */
-    private result(labwork: string) {
+    private previewOf(labwork: string) {
         const shown = this.draft().length && this.rules().valid() && !this.preview.error()
         return shown ? this.latestPreview()?.labworks.find(preview => preview.labwork === labwork) : undefined
     }

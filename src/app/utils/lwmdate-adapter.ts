@@ -1,13 +1,22 @@
-import {DateAdapter, MAT_DATE_FORMATS, NativeDateAdapter} from '@angular/material/core'
+import {
+    DateAdapter,
+    MAT_DATE_FORMATS,
+    MAT_DATE_LOCALE,
+    MAT_NATIVE_DATE_FORMATS,
+    MatDateFormats,
+    NativeDateAdapter
+} from '@angular/material/core'
 import localDE from '@angular/common/locales/de'
 import {formatDate, registerLocaleData} from '@angular/common'
 import {Time} from '../models/time.model'
+import {germanDatepicker} from './german-datepicker'
 import {Injectable} from '@angular/core'
 
-export const LWM_DATE_FORMATS = {
+const dateFormats: MatDateFormats = {
+    ...MAT_NATIVE_DATE_FORMATS,
     display: {
-        dateInput: 'localDate',
-        monthYearLabel: 'monthYearLabel'
+        ...MAT_NATIVE_DATE_FORMATS.display,
+        dateInput: {day: '2-digit', month: '2-digit', year: 'numeric'}
     }
 }
 
@@ -29,20 +38,12 @@ export function formatTime(time: Time, pattern: TimePattern = 'HH:mm:ss'): strin
 @Injectable()
 export class LWMDateAdapter extends NativeDateAdapter {
     static defaultProviders = () => [
+        {provide: MAT_DATE_LOCALE, useValue: 'de-DE'},
         {provide: DateAdapter, useClass: LWMDateAdapter},
-        {provide: MAT_DATE_FORMATS, useValue: LWM_DATE_FORMATS}
+        {provide: MAT_DATE_FORMATS, useValue: dateFormats},
+        germanDatepicker
     ]
 
+    // Not every browser knows the first day of the week of a locale.
     getFirstDayOfWeek = (): number => 1
-
-    format = (date: Date, displayFormat: Object): string => {
-        switch (displayFormat) {
-            case LWM_DATE_FORMATS.display.dateInput:
-                return format(date, 'dd.MM.yyyy')
-            case LWM_DATE_FORMATS.display.monthYearLabel:
-                return date.toLocaleDateString('de-DE', {month: 'short', year: 'numeric'})
-            default:
-                return super.format(date, displayFormat)
-        }
-    }
 }

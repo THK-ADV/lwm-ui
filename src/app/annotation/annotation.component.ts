@@ -1,5 +1,5 @@
-import {Component, DestroyRef, computed, inject, linkedSignal, signal} from '@angular/core'
-import {rxResource, takeUntilDestroyed} from '@angular/core/rxjs-interop'
+import {Component, computed, inject, linkedSignal, signal} from '@angular/core'
+import {rxResource} from '@angular/core/rxjs-interop'
 import {form, FormField, readonly as readOnly, required} from '@angular/forms/signals'
 import {
     MAT_DIALOG_DATA,
@@ -16,7 +16,7 @@ import {MatFormField, MatLabel} from '@angular/material/form-field'
 import {catchError, EMPTY, finalize, Observable} from 'rxjs'
 import {ManagedReportCardEntry} from '../models/report-card-entry.model'
 import {DIALOG_WIDTH} from '../shared-dialogs/dialog-constants'
-import {Annotation, AnnotationAtom} from '../models/annotation'
+import {AnnotationAtom} from '../models/annotation'
 import {fullUserName} from '../utils/component.utils'
 import {AnnotationService} from '../services/annotation.service'
 import {dateOrderingASC} from '../utils/functions'
@@ -45,7 +45,6 @@ type AnnotationData = [ManagedReportCardEntry, User]
 export class AnnotationComponent {
     private readonly dialogRef = inject<MatDialogRef<AnnotationComponent, AnnotationCountChange>>(MatDialogRef)
     private readonly service = inject(AnnotationService)
-    private readonly destroyRef = inject(DestroyRef)
     private readonly data = inject<AnnotationData>(MAT_DIALOG_DATA)
     private readonly entry = this.data[0]
     private readonly author = this.data[1].id
@@ -97,13 +96,17 @@ export class AnnotationComponent {
         this.finish(this.service.delete(this.course, annotation.id), -1)
     }
 
-    private finish(request: Observable<Annotation>, change: AnnotationCountChange) {
+    private finish(request: Observable<unknown>, change: AnnotationCountChange) {
         this.saving.set(true)
+        // Closing would hide the result.
+        this.dialogRef.disableClose = true
         request
             .pipe(
-                takeUntilDestroyed(this.destroyRef),
                 catchError(() => EMPTY),
-                finalize(() => this.saving.set(false))
+                finalize(() => {
+                    this.saving.set(false)
+                    this.dialogRef.disableClose = false
+                })
             )
             .subscribe(() => this.dialogRef.close(change))
     }

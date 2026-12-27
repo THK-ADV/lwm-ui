@@ -11,7 +11,6 @@ import {AlertService} from '../../services/alert.service'
 import {GroupService} from '../../services/group.service'
 import {LwmService} from '../../services/lwm.service'
 import {UserService} from '../../services/user.service'
-import {ConfirmationResult} from '../../shared-dialogs/confirm-dialog/confirm-dialog.component'
 import {GroupEditComponent} from './group-edit.component'
 
 it('keeps moved students assigned and makes removed students available without reloading', async () => {
@@ -23,7 +22,7 @@ it('keeps moved students assigned and makes removed students available without r
     ]
     const move = vi.fn(() => of({reportCardEntries: 3}))
     const reportSuccess = vi.fn()
-    const open = vi.fn(() => ({afterClosed: () => of(ConfirmationResult.ok)}))
+    const open = vi.fn(() => ({afterClosed: () => of(true)}))
     const canManage = signal(false)
     const load = vi.fn(() => of([alice, bob]))
     const paramMap = of(convertToParamMap({cid: 'course', lid: 'lab', gid: 'one'}))
@@ -71,7 +70,9 @@ it('keeps moved students assigned and makes removed students available without r
     expect(options()).toEqual([bob])
     editor.move(editor.group()!, alice, editor.otherGroups()[0])
     expect(move).toHaveBeenCalledWith('course', {labwork: 'lab', student: 'a', srcGroup: 'one', destGroup: 'two'})
-    expect(reportSuccess).toHaveBeenCalledWith('moved into group B and updated 3 report card entries')
+    expect(reportSuccess).toHaveBeenCalledWith(
+        expect.stringContaining('in Gruppe B verschoben. 3 Einträge im Notenheft aktualisiert.')
+    )
     editor.addStudentFormGroup.controls.member.setValue(bob)
     editor.add(editor.group()!)
     await fixture.whenStable()
@@ -81,7 +82,7 @@ it('keeps moved students assigned and makes removed students available without r
     expect(editor.group()?.members).toEqual([bob])
     editor.delete(editor.group()!, bob)
     expect(open).toHaveBeenLastCalledWith(expect.anything(), {
-        data: expect.objectContaining({body: {kind: 'text', value: expect.stringContaining('Notenheft')}})
+        data: expect.objectContaining({body: [expect.stringContaining('Notenheft')]})
     })
     await fixture.whenStable()
     expect(options()).toEqual([bob])

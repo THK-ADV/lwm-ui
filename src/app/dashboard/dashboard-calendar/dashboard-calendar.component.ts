@@ -2,6 +2,7 @@ import {Component, computed, inject, input, signal, viewChild} from '@angular/co
 import {ActivatedRoute, Router} from '@angular/router'
 import {FullCalendarComponent, FullCalendarModule} from '@fullcalendar/angular'
 import {CalendarOptions, EventInput} from '@fullcalendar/core'
+import deLocale from '@fullcalendar/core/locales/de'
 import {DashboardReportCard, DashboardSchedule, DashboardSemester} from '../../models/dashboard.model'
 import {calendarRange, TimeRange} from '../../models/time.model'
 import {injectPhone} from '../../utils/breakpoints'
@@ -9,25 +10,17 @@ import {
     calendarPlugins,
     noEventsText,
     phoneCalendar,
+    semesterRange,
     syncCalendarView,
     wideCalendar
 } from '../../utils/calendar-plugins'
-import {whiteColor} from '../../utils/colors'
 import {colorForCourse} from '../../utils/course-colors'
+import {calendarDay} from '../../utils/http-utils'
 
 type CalendarView = 'month' | 'list'
 
 function calendarEvent(slot: TimeRange, courseId: string, title: string, path: string): EventInput {
-    const backgroundColor = colorForCourse(courseId)
-    return {
-        allDay: false,
-        ...calendarRange(slot),
-        title,
-        borderColor: backgroundColor,
-        backgroundColor,
-        textColor: whiteColor(),
-        extendedProps: {path}
-    }
+    return {...calendarRange(slot), title, color: colorForCourse(courseId), extendedProps: {path}}
 }
 
 function reportCardTitle(
@@ -47,7 +40,7 @@ function scheduleTitle(
     entry: DashboardSchedule['entries'][number]
 ): string {
     const title = `${label} in ${entry.room} (Grp. ${entry.group})`
-    return view === 'month' ? title : `${title}: ${entry.supervisors ?? ''}`
+    return view === 'list' && entry.supervisors ? `${title}: ${entry.supervisors}` : title
 }
 
 @Component({
@@ -99,28 +92,22 @@ export class DashboardCalendarComponent {
     private readonly options: CalendarOptions = {
         plugins: calendarPlugins,
         initialView: this.phone() ? 'listMonth' : 'dayGridMonth',
-        locale: 'de',
+        locale: deLocale,
         weekends: false,
-        firstDay: 1,
         noEventsText,
         headerToolbar: {left: 'month list today', center: 'title', right: 'prev next'},
-        eventTimeFormat: {hour: '2-digit', minute: '2-digit', omitZeroMinute: false, meridiem: false},
+        eventTimeFormat: {hour: '2-digit', minute: '2-digit'},
         customButtons: {
-            today: {text: 'Heute', click: () => this.calendar().getApi().today()},
             month: {text: 'Monat', click: () => this.view.set('month')},
             list: {text: 'Liste', click: () => this.view.set('list')}
         },
         eventClick: ({event}) => void this.router.navigate([event.extendedProps.path], {relativeTo: this.route})
     }
 
-    // Reloading the entries of the same semester must not reset the calendar's date range.
-    private readonly validRange = computed(() => ({start: this.semester().start, end: this.semester().end}), {
-        equal: (a, b) => a.start === b.start && a.end === b.end
-    })
     readonly calendarOptions = computed<CalendarOptions>(() => ({
         ...this.options,
         ...(this.phone() ? phoneCalendar : wideCalendar),
-        validRange: this.validRange(),
+        validRange: semesterRange(calendarDay(this.semester().start), calendarDay(this.semester().end)),
         events: this.events()
     }))
 

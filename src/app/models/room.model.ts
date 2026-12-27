@@ -5,8 +5,4 @@ export interface Room {
     readonly id: string
 }
 
-export interface RoomProtocol {
-    label: string
-    description: string
-    capacity: number
-}
+export type RoomProtocol = Omit<Room, 'id'>

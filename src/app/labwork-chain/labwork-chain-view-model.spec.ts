@@ -25,7 +25,7 @@ function setup(existing: object | null) {
             labwork
         )
     )
-    return {create, labwork, timetable}
+    return {create, getBlacklists, labwork, timetable}
 }
 
 it('shows an existing timetable without waiting for the labwork', async () => {
@@ -35,7 +35,7 @@ it('shows an existing timetable without waiting for the labwork', async () => {
 })
 
 it('creates a missing timetable with the global blacklists of the semester', async () => {
-    const {create, labwork, timetable} = setup(null)
+    const {create, getBlacklists, labwork, timetable} = setup(null)
     expect(create).not.toHaveBeenCalled()
     labwork.next({
         id: 'lab',
@@ -43,6 +43,7 @@ it('creates a missing timetable with the global blacklists of the semester', asy
         semester: {start: new Date(2026, 2, 1), end: new Date(2026, 7, 31)}
     } as LabworkAtom)
     expect(await timetable).toEqual({id: 'created'})
+    expect(getBlacklists).toHaveBeenCalledExactlyOnceWith({global: true, since: '2026-03-01', until: '2026-08-31'})
     expect(create).toHaveBeenCalledExactlyOnceWith('course', {
         labwork: 'lab',
         start: '2026-03-01',
