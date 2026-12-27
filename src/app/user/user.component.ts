@@ -1,7 +1,6 @@
-import {toSignal} from '@angular/core/rxjs-interop'
+import {rxResource} from '@angular/core/rxjs-interop'
 import {Component, inject} from '@angular/core'
 import {TableHeaderColumn} from '../abstract-crud/abstract-crud.component'
-import {catchError, EMPTY, startWith, Subject, switchMap} from 'rxjs'
 import {UserOverview, UserService} from '../services/user.service'
 import {UserSyncResult, UserSyncService} from '../services/user-sync.service'
 import {AlertService} from '../services/alert.service'
@@ -20,14 +19,7 @@ export class UserComponent {
     private readonly userSyncService = inject(UserSyncService)
     private readonly alertService = inject(AlertService)
 
-    private readonly refresh = new Subject<void>()
-    readonly users = toSignal(
-        this.refresh.pipe(
-            startWith(undefined),
-            switchMap(() => this.service.getOverview().pipe(catchError(() => EMPTY)))
-        ),
-        {initialValue: []}
-    )
+    readonly users = rxResource({stream: () => this.service.getOverview()})
     readonly columns: TableHeaderColumn[] = [
         {attr: 'lastname', title: 'Nachname'},
         {attr: 'firstname', title: 'Vorname'},
@@ -42,8 +34,7 @@ export class UserComponent {
     readonly tableContent = (user: UserOverview, attr: string): string => propertyOf(user, attr) ?? ''
 
     onUpdateSuccess = (res: UserSyncResult) => {
-        this.refresh.next()
-
+        this.users.reload()
         this.alertService.reportSuccess(`Daten von ${formatUser(res.updated)} abgeglichen.`)
     }
 }

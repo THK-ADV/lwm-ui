@@ -1,4 +1,5 @@
-@if (view(); as model) {
+@if (view.hasValue()) {
+    @let model = view.value();
     <div class="appointment">
         <h1>{{ model.title }}</h1>
         <dl>
@@ -90,13 +91,16 @@
                 </ng-container>
             }
             <tr mat-header-row *matHeaderRowDef="model.displayedColumns"></tr>
-            <tr mat-row *matRowDef="let row; columns: model.displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: model.displayedColumns" class="lwm-clickable"></tr>
         </table>
     } @else {
         <p>Keine Studierenden in diesem Termin</p>
     }
-} @else if (view() === null) {
-    <p>Termin konnte nicht geladen werden.</p>
+} @else if (view.error()) {
+    <p role="alert">
+        Termin konnte nicht geladen werden.
+        <button mat-stroked-button (click)="view.reload()">Erneut laden</button>
+    </p>
 } @else {
     <p>Einträge werden geladen...</p>
 }

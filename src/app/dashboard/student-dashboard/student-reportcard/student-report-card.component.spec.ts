@@ -3,6 +3,7 @@ import {ActivatedRoute, convertToParamMap} from '@angular/router'
 import {BehaviorSubject, of, Subject, throwError} from 'rxjs'
 import {vi} from 'vitest'
 import {Time} from '../../../models/time.model'
+import {UserContext} from '../../../security/user-context'
 import {ReportCardEntryService} from '../../../services/report-card-entry.service'
 import {StudentReportCardComponent} from './student-report-card.component'
 
@@ -25,6 +26,7 @@ function setup() {
     const own = vi.fn()
     TestBed.configureTestingModule({
         providers: [
+            {provide: UserContext, useValue: {}},
             {provide: ActivatedRoute, useValue: {paramMap}},
             {provide: ReportCardEntryService, useValue: {own}}
         ]

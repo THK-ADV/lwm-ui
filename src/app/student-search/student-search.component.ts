@@ -12,7 +12,6 @@ import {ReportCardEntryContent, StudentSearchDashboard} from './students-view-mo
 import {StudentMetadataComponent} from './student-metadata/student-metadata.component'
 import {HttpService} from '../services/http.service'
 import {User} from '../models/user.model'
-import {UserContext} from '../security/user-context'
 import {mapReportCardRescheduledAtomJSON, mapTimeRange} from '../utils/http-utils'
 import {ReportCardTableComponent} from '../report-card-table/report-card-table.component'
 import {reportCardTable} from '../report-card-table/report-card-table-utils'
@@ -51,7 +50,6 @@ export class StudentSearchComponent {
     private readonly http = inject(HttpService)
     private readonly params = toSignal(inject(ActivatedRoute).paramMap)
 
-    readonly auths = inject(UserContext).authorities
     readonly dashboard = rxResource({
         params: () => this.params()?.get('sid') ?? undefined,
         stream: ({params: sid}) => this.http.getById<StudentSearchDashboard>('studentSearch', sid)

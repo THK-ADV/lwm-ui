@@ -6,7 +6,13 @@ import {provideRouter, Router} from '@angular/router'
 import Keycloak from 'keycloak-js'
 import {of} from 'rxjs'
 import {vi} from 'vitest'
+import {UserContext} from '../security/user-context'
 import {NavComponent} from './nav.component'
+
+const signedIn = (authorities: {user: object}[]) => ({
+    provide: UserContext,
+    useValue: {authorities: () => authorities, currentUser: () => authorities[0].user, isAdmin: () => false}
+})
 
 // jsdom does not implement scrolling.
 const scrollTo = vi.fn()
@@ -19,12 +25,11 @@ async function openDrawer(narrow: boolean) {
         providers: [
             provideRouter([{path: '**', children: []}]),
             {provide: Keycloak, useValue: {}},
+            signedIn([{user: {id: 'u', campusId: 'ada', firstname: 'Ada', lastname: 'Alpha'}}]),
             {provide: BreakpointObserver, useValue: {observe: () => of({matches: narrow, breakpoints: {}})}}
         ]
     })
     const fixture = TestBed.createComponent(NavComponent)
-    const user = {id: 'u', campusId: 'ada', firstname: 'Ada', lastname: 'Alpha', email: ''}
-    fixture.componentRef.setInput('authorities', [{id: 'a', user, role: {id: 'r', label: 'Mitarbeiter'}}])
     await fixture.whenStable()
     fixture.nativeElement.querySelector('[aria-label="Menü"]').click()
     await fixture.whenStable()
@@ -60,8 +65,6 @@ it('keeps the sidebar open after navigating where it stands next to the page', a
 })
 
 it('lists each module once and tells modules with the same abbreviation apart by their lecturer', () => {
-    TestBed.configureTestingModule({providers: [provideRouter([]), {provide: Keycloak, useValue: {}}]})
-    const fixture = TestBed.createComponent(NavComponent)
     const user = {id: 'u', campusId: 'cid', firstname: 'Grace', lastname: 'Hopper'}
     const module = (id: string, lecturerLastname: string) => ({
         id,
@@ -69,11 +72,11 @@ it('lists each module once and tells modules with the same abbreviation apart by
         role: {label: 'Modulmitarbeiter'},
         course: {id, abbreviation: 'MA1', lecturerLastname}
     })
-    fixture.componentRef.setInput('authorities', [
-        module('b', 'Turing'),
-        module('a', 'Lovelace'),
-        module('a', 'Lovelace')
-    ])
+    const authorities = [module('b', 'Turing'), module('a', 'Lovelace'), module('a', 'Lovelace')]
+    TestBed.configureTestingModule({
+        providers: [provideRouter([]), {provide: Keycloak, useValue: {}}, signedIn(authorities)]
+    })
+    const fixture = TestBed.createComponent(NavComponent)
     fixture.detectChanges()
 
     const links = fixture.debugElement.queryAll(By.css('a[href^="/e/courses"]'))

@@ -12,9 +12,7 @@ import {
     MatRowDef,
     MatRow
 } from '@angular/material/table'
-import {AuthorityAtom} from '../models/authority.model'
-import {hasCourseRole, isAdmin} from '../utils/role-checker'
-import {UserRole} from '../models/role.model'
+import {UserContext} from '../security/user-context'
 import {RescheduleComponent} from '../reschedule/reschedule.component'
 import {ReportCardTableModel, ReportCardTableEntry, byModificationDate} from './report-card-table-utils'
 import {AlertService} from '../services/alert.service'
@@ -55,24 +53,21 @@ export class ReportCardTableComponent {
     private readonly dialog = inject(MatDialog)
     private readonly alertService = inject(AlertService)
 
-    readonly auths = input.required<Readonly<AuthorityAtom[]>>()
+    private readonly user = inject(UserContext)
+
     readonly courseId = input<string>()
     readonly studentId = input<string>()
     readonly canReschedule = computed(() => {
         const course = this.courseId()
-        return (
-            !!course &&
-            (isAdmin(this.auths()) ||
-                hasCourseRole(this.auths(), course, UserRole.courseEmployee, UserRole.courseManager))
-        )
+        return !!course && this.user.canViewLabwork(course)
     })
 
     readonly canAnnotate = computed(() => {
         const course = this.courseId()
-        return !!course && (this.canReschedule() || hasCourseRole(this.auths(), course, UserRole.courseAssistant))
+        return !!course && this.user.canAccessCourse(course)
     })
     readonly canApprove = computed(
-        () => !!this.studentId() && this.canAnnotate() && this.studentId() !== this.auths()[0]?.user.id
+        () => !!this.studentId() && this.canAnnotate() && this.studentId() !== this.user.currentUser()?.id
     )
 
     readonly tableModel = input.required<ReportCardTableModel>()
@@ -101,7 +96,7 @@ export class ReportCardTableComponent {
 
     openAnnotationDialog(row: ReportCardTableEntry) {
         if (!('student' in row.entry)) return
-        AnnotationComponent.instance(this.dialog, row.entry, this.auths()[0].user)
+        AnnotationComponent.instance(this.dialog, row.entry, this.user.currentUser())
             .afterClosed()
             .subscribe(change => {
                 if (!change) return

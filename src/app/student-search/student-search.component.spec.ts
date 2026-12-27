@@ -1,4 +1,4 @@
-import {signal} from '@angular/core'
+import Keycloak from 'keycloak-js'
 import {ReportCardEntryTypeService} from '../services/report-card-entry-type.service'
 import {UserContext} from '../security/user-context'
 import {By} from '@angular/platform-browser'
@@ -9,8 +9,23 @@ import {ActivatedRoute, convertToParamMap} from '@angular/router'
 import {of, Subject} from 'rxjs'
 import {vi} from 'vitest'
 import {UserRole} from '../models/role.model'
+import {AuthorityService} from '../services/authority.service'
 import {HttpService} from '../services/http.service'
+import {UserService} from '../services/user.service'
 import {StudentSearchComponent} from './student-search.component'
+
+interface Grant {
+    user: {id: string}
+    course: {id: string}
+    role: {label: UserRole}
+}
+
+/** Signs in with the real permission rules. */
+const signIn = (grants: () => Grant[]) => [
+    {provide: Keycloak, useValue: {tokenParsed: {preferred_username: 'user'}}},
+    {provide: UserService, useValue: {login: () => of(grants())}},
+    {provide: AuthorityService, useValue: {getOwn: () => of(grants())}}
+]
 
 const slot = {date: '2026-03-30', start: '08:00', end: '10:00'}
 const row = {
@@ -30,7 +45,7 @@ it('updates bonus and testat controls on a retained card when access changes', a
         course: {id: course},
         role: {label: UserRole.courseAssistant}
     })
-    const authorities = signal([grant('student', 'course')])
+    let authorities = [grant('student', 'course')]
     const update = vi.fn()
     const entryTypes = [
         {id: 'b', entryType: 'Bonus', int: 1},
@@ -45,12 +60,15 @@ it('updates bonus and testat controls on a retained card when access changes', a
     const getById = vi.fn(() => of(dashboard))
     TestBed.configureTestingModule({
         providers: [
-            {provide: UserContext, useValue: {authorities}},
+            signIn(() => authorities),
             {provide: ActivatedRoute, useValue: {paramMap: of(convertToParamMap({sid: 'student'}))}},
             {provide: HttpService, useValue: {getById}},
             {provide: ReportCardEntryTypeService, useValue: {update}}
         ]
     })
+    const context = TestBed.inject(UserContext)
+    let navigation = 0
+    context.load(navigation).subscribe()
     const fixture = TestBed.createComponent(StudentSearchComponent)
     await fixture.whenStable()
     const table = fixture.nativeElement.querySelector('lwm-report-card-table')
@@ -59,7 +77,8 @@ it('updates bonus and testat controls on a retained card when access changes', a
         ['grader', 'course', false],
         ['grader', 'other', true]
     ] as const) {
-        authorities.set([grant(id, course)])
+        authorities = [grant(id, course)]
+        context.load(++navigation).subscribe()
         await fixture.whenStable()
         expect(fixture.nativeElement.querySelector('lwm-report-card-table')).toBe(table)
         expect(table.querySelector('input').disabled).toBe(disabled)
@@ -91,20 +110,16 @@ it('lazily renders report cards and keeps local changes when a panel reopens', a
     }
     TestBed.configureTestingModule({
         providers: [
-            {
-                provide: UserContext,
-                useValue: {
-                    authorities: () => [
-                        {role: {label: UserRole.courseAssistant}, course: {id: 'course'}, user: {id: 'grader'}},
-                        {role: {label: UserRole.courseManager}, course: {id: 'other'}, user: {id: 'grader'}}
-                    ]
-                }
-            },
+            signIn(() => [
+                {role: {label: UserRole.courseAssistant}, course: {id: 'course'}, user: {id: 'grader'}},
+                {role: {label: UserRole.courseManager}, course: {id: 'other'}, user: {id: 'grader'}}
+            ]),
             {provide: ActivatedRoute, useValue: route},
             {provide: HttpService, useValue: {getById: () => of(dashboard)}},
             {provide: MatDialog, useValue: {open}}
         ]
     })
+    TestBed.inject(UserContext).load(0).subscribe()
     const fixture = TestBed.createComponent(StudentSearchComponent)
     await fixture.whenStable()
     const root = fixture.nativeElement
@@ -150,7 +165,7 @@ it('removes the previous report cards while loading and recovers on the next stu
     )
     TestBed.configureTestingModule({
         providers: [
-            {provide: UserContext, useValue: {authorities: () => []}},
+            {provide: UserContext, useValue: {canViewLabwork: () => false, canAccessCourse: () => false}},
             {provide: ActivatedRoute, useValue: {paramMap}},
             {provide: HttpService, useValue: {getById}}
         ]

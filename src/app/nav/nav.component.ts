@@ -1,10 +1,9 @@
-import {Component, computed, inject, input, viewChild} from '@angular/core'
+import {Component, computed, inject, viewChild} from '@angular/core'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
-import {AuthorityAtom} from '../models/authority.model'
+import {UserContext} from '../security/user-context'
 import Keycloak from 'keycloak-js'
 import {getInitials} from '../utils/component.utils'
 import {firstByKey} from '../utils/group-by'
-import {isAdmin} from '../utils/role-checker'
 import {
     NavigationEnd,
     NavigationSkipped,
@@ -43,7 +42,10 @@ export class NavComponent {
     private readonly router = inject(Router)
     private readonly keycloak = inject(Keycloak)
 
-    readonly authorities = input.required<AuthorityAtom[]>()
+    private readonly context = inject(UserContext)
+    readonly authorities = this.context.authorities
+    readonly user = this.context.currentUser
+    readonly isAdmin = this.context.isAdmin
 
     readonly configs = [
         {label: 'Benutzer', path: 'users'},
@@ -54,7 +56,6 @@ export class NavComponent {
         {label: 'Blacklist', path: 'blacklists'}
     ]
 
-    readonly user = computed(() => this.authorities()[0].user)
     readonly modules = computed(() => {
         const courses = firstByKey(
             this.authorities().flatMap(grant => grant.course ?? []),
@@ -66,7 +67,6 @@ export class NavComponent {
                 (a.lecturerLastname ?? '').localeCompare(b.lecturerLastname ?? '')
         )
     })
-    readonly isAdmin = computed(() => isAdmin(this.authorities()))
     readonly initials = computed(() => getInitials(this.user()))
 
     protected readonly narrow = injectNarrow()

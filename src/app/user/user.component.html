@@ -2,7 +2,7 @@
 
 <lwm-abstract-table
     [sort]="{active: 'lastname', direction: 'asc'}"
-    [rows]="users()"
+    [rows]="users.hasValue() ? users.value() : []"
     [tableContent]="tableContent"
     [columns]="columns"
     [actions]="['sync']"

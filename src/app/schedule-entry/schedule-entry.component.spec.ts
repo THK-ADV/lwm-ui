@@ -76,6 +76,9 @@ it('counts moved participants and sorts the roster, ignoring old route responses
         for (const button of buttons) expect(button.disabled).toBe(own)
     }
     expect(update).not.toHaveBeenCalled()
-    expect(component.view()?.rows.map(row => row.moved)).toEqual(['out', null, 'in'])
-    expect(component.view()?.details).toContainEqual(['Teilnehmer', '2 Teilnehmer (1 hinzugefügt und 1 entfernt)'])
+    expect(component.view.value()?.rows.map(row => row.moved)).toEqual(['out', null, 'in'])
+    expect(component.view.value()?.details).toContainEqual([
+        'Teilnehmer',
+        '2 Teilnehmer (1 hinzugefügt und 1 entfernt)'
+    ])
 })
