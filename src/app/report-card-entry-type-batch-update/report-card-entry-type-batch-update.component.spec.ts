@@ -1,7 +1,7 @@
 import {MatDialog} from '@angular/material/dialog'
 import {TestBed} from '@angular/core/testing'
 import {ActivatedRoute, convertToParamMap} from '@angular/router'
-import {of} from 'rxjs'
+import {of, Subject} from 'rxjs'
 import {vi} from 'vitest'
 import {UserContext} from '../security/user-context'
 import {AlertService} from '../services/alert.service'
@@ -140,4 +140,28 @@ it('requires the type and the value again after the assignment or the type chang
         ['c', 'l', ['other'], 'a', 'Testat', false],
         ['c', 'l', ['other'], 'a', 'Testat', true]
     ])
+})
+
+it('saves one batch at a time and allows another afterwards, even if a question was cancelled', () => {
+    const {editor, students, open, updateMany} = setup()
+    const request = new Subject<number>()
+    updateMany.mockReturnValueOnce(request)
+    editor.studentsFc.setValue('bb')
+    editor.onSubmit(students)
+    editor.onSubmit(students)
+    expect(updateMany).toHaveBeenCalledOnce()
+    expect(editor.saving()).toBe(true)
+
+    request.complete()
+    const answer = new Subject<undefined>()
+    open.mockReturnValue({afterClosed: () => answer})
+    editor.studentsFc.setValue('bb, unknown')
+    editor.onSubmit(students)
+    answer.next(undefined)
+    answer.complete()
+    expect(updateMany).toHaveBeenCalledOnce()
+
+    editor.studentsFc.setValue('bb')
+    editor.onSubmit(students)
+    expect(updateMany).toHaveBeenCalledTimes(2)
 })

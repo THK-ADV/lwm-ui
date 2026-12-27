@@ -21,6 +21,12 @@ export function syncCalendarView(
     })
 }
 
+// FullCalendar excludes the end, but the last day belongs to the semester.
+export const semesterRange = (start: Date, end: Date) => ({
+    start,
+    end: new Date(end.getFullYear(), end.getMonth(), end.getDate() + 1)
+})
+
 // Phones scroll the page instead of a calendar inside of it.
 export const phoneCalendar: CalendarOptions = {
     height: 'auto',

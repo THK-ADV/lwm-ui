@@ -7,6 +7,7 @@ import {
     calendarPlugins,
     noEventsText,
     phoneCalendar,
+    semesterRange,
     syncCalendarView,
     wideCalendar
 } from '../../utils/calendar-plugins'
@@ -57,10 +58,10 @@ export class AbstractScheduleViewComponent {
     })
 
     // kept in its own computed, so that the reference only changes if the labwork changes
-    private readonly validRange = computed(() => ({
-        start: this.labwork().semester.start,
-        end: this.labwork().semester.end
-    }))
+    private readonly validRange = computed(() => {
+        const {start, end} = this.labwork().semester
+        return semesterRange(start, end)
+    })
 
     private readonly customButtons: Record<string, CustomButtonInput> = {
         labworkStart: {

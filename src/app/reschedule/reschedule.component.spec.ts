@@ -14,10 +14,11 @@ const candidate = {date, room, members: 3, start: Time.fromTimeString('08:15'), 
 
 function setup() {
     const create = vi.fn<() => Observable<object>>(() => of({}))
+    const dialogRef = {close: vi.fn(), disableClose: false}
     TestBed.configureTestingModule({
         providers: [
             {provide: MAT_DIALOG_DATA, useValue: {id: 'entry', student: {}, labwork: {course: 'c', semester: 's'}}},
-            {provide: MatDialogRef, useValue: {close: vi.fn()}},
+            {provide: MatDialogRef, useValue: dialogRef},
             {provide: RescheduleService, useValue: {create}},
             {
                 provide: ReportCardEntryService,
@@ -36,7 +37,7 @@ function setup() {
     const fixture = TestBed.createComponent(RescheduleComponent)
     const dialog = fixture.componentInstance
     dialog.form.setValue({date, reason: 'Krankheit'})
-    return {fixture, dialog, create}
+    return {fixture, dialog, dialogRef, create}
 }
 
 it('offers only future slots on the same calendar day and requires a selection', () => {
@@ -72,8 +73,36 @@ it('discards the previous selection and rejects incomplete custom slots', () => 
     expect(create).toHaveBeenCalledWith('c', expect.objectContaining({start: '11:00:00', end: '12:00:00'}))
 })
 
-it('names a missing slot and sends a reschedule only once', async () => {
+it.each(['11:00', '10:00'])('rejects a custom slot from 11:00 to %s', async end => {
     const {fixture, dialog, create} = setup()
+    const message = 'Das Ende muss nach dem Start liegen.'
+    dialog.selectMode('custom')
+    dialog.custom.setValue({room, start: '11:00', end})
+    await fixture.whenStable()
+    expect(fixture.nativeElement.textContent).toContain(message)
+    dialog.onSubmit()
+    expect(create).not.toHaveBeenCalled()
+    dialog.custom.patchValue({end: '11:01'})
+    fixture.changeDetectorRef.markForCheck()
+    await fixture.whenStable()
+    expect(fixture.nativeElement.textContent).not.toContain(message)
+})
+
+it('allows a new appointment on a day without available slots', async () => {
+    const {fixture, dialog, create} = setup()
+    const submit = fixture.nativeElement.querySelector('button[type=submit]')
+    await fixture.whenStable()
+    expect(submit.disabled).toBe(true)
+    dialog.form.controls.date.setValue(new Date(2099, 1, 16))
+    dialog.custom.setValue({room, start: '11:00', end: '12:00'})
+    await fixture.whenStable()
+    expect(submit.disabled).toBe(false)
+    submit.click()
+    expect(create).toHaveBeenCalledWith('c', expect.objectContaining({date: '2099-02-16', start: '11:00:00'}))
+})
+
+it('names a missing slot and sends a reschedule only once', async () => {
+    const {fixture, dialog, dialogRef, create} = setup()
     const root: HTMLElement = fixture.nativeElement
     const submit = async () => {
         root.querySelector('form')!.dispatchEvent(new Event('submit', {cancelable: true}))
@@ -91,8 +120,13 @@ it('names a missing slot and sends a reschedule only once', async () => {
     await submit()
     await submit()
     expect(create).toHaveBeenCalledOnce()
-    expect(root.querySelector<HTMLButtonElement>('button[type=submit]')!.disabled).toBe(true)
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('mat-dialog-actions button')]
+    expect(buttons.map(button => button.disabled)).toEqual([true, true])
+    expect(dialogRef.disableClose).toBe(true)
     failed.error(new Error('offline'))
+    await fixture.whenStable()
+    expect(buttons.map(button => button.disabled)).toEqual([false, false])
+    expect(dialogRef.disableClose).toBe(false)
     await submit()
     expect(create).toHaveBeenCalledTimes(2)
 })

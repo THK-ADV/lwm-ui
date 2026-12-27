@@ -75,6 +75,13 @@ it('shows report cards and appointments with titles for the selected view', asyn
     expect(events()[2].title).toBe('BS in R2 (Grp. C)')
 })
 
+it('shows appointments on the last day of the semester', async () => {
+    const fixture = await create()
+    fixture.componentRef.setInput('semester', {...semester, end: '2026-10-01'})
+    await fixture.whenStable()
+    expect(fixture.nativeElement.querySelectorAll('.fc-event')).toHaveLength(3)
+})
+
 it('keeps the displayed date when entries of the same semester are reloaded', async () => {
     const fixture = await create()
     const calendar = calendarOf(fixture)

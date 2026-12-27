@@ -44,6 +44,6 @@
             <textarea matInput [formControl]="studentsFc" placeholder="amuster, bbeispie"></textarea>
             <mat-hint>CampusIDs durch Komma trennen</mat-hint>
         </mat-form-field>
-        <button mat-flat-button color="primary" [disabled]="!formGroup.valid">Abnahmen vergeben</button>
+        <button mat-flat-button color="primary" [disabled]="!formGroup.valid || saving()">Abnahmen vergeben</button>
     </form>
 }

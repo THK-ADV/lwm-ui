@@ -1,10 +1,10 @@
 import {UserContext} from '../security/user-context'
-import {Component, inject} from '@angular/core'
+import {Component, inject, signal} from '@angular/core'
 import {rxResource} from '@angular/core/rxjs-interop'
 import {ReportCardEntryTypeService} from '../services/report-card-entry-type.service'
 import {ActivatedRoute} from '@angular/router'
 import {AssignmentEntriesService} from '../services/assignment-entries.service'
-import {forkJoin, Observable} from 'rxjs'
+import {finalize, forkJoin, Observable} from 'rxjs'
 import {AssignmentEntry, AssignmentEntryType, EntryType} from '../models/assignment-plan.model'
 import {FormControl, FormGroup, Validators, ReactiveFormsModule} from '@angular/forms'
 import {hasCampusId, User} from '../models/user.model'
@@ -79,8 +79,10 @@ export class ReportCardEntryTypeBatchUpdateComponent {
         students: this.studentsFc
     })
     readonly passLabels = passLabels
+    readonly saving = signal(false)
 
     onSubmit = (students: Participant[]) => {
+        if (this.saving()) return
         const normalize = (id: string) => id.trim().toLowerCase()
         const campusIds = [...new Set(this.studentsFc.value.split(',').map(normalize))]
         const byCampusId = groupBy(
@@ -128,8 +130,13 @@ export class ReportCardEntryTypeBatchUpdateComponent {
         }
     }
 
-    private go = ($: Observable<number>) =>
-        $.subscribe(number => this.alertService.reportSuccess(`${number} Einträge aktualisiert`))
+    // Of two overlapping requests, the older one could be saved last.
+    private go = ($: Observable<number>) => {
+        this.saving.set(true)
+        $.pipe(finalize(() => this.saving.set(false))).subscribe(number =>
+            this.alertService.reportSuccess(`${number} Einträge aktualisiert`)
+        )
+    }
 
     private update = (students: Participant[]): Observable<number> =>
         this.entryTypeService.updateMany(

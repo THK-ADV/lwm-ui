@@ -72,16 +72,19 @@
                 </mat-select>
                 <mat-error>Raum muss ausgewählt werden</mat-error>
             </mat-form-field>
+            @if (custom.hasError('endsBeforeStart')) {
+                <mat-error role="alert">Das Ende muss nach dem Start liegen.</mat-error>
+            }
         }
     </mat-dialog-content>
 
     <mat-dialog-actions>
-        <button mat-flat-button type="button" (click)="onCancel()">Abbrechen</button>
+        <button mat-flat-button type="button" [disabled]="saving()" (click)="onCancel()">Abbrechen</button>
         <button
             mat-flat-button
             color="primary"
             type="submit"
-            [disabled]="form.invalid || saving() || (slots().length && !mode())"
+            [disabled]="form.invalid || saving() || (slots().length > 0 && !mode())"
         >
             Termin verschieben
         </button>

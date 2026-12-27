@@ -10,10 +10,12 @@ import {
     calendarPlugins,
     noEventsText,
     phoneCalendar,
+    semesterRange,
     syncCalendarView,
     wideCalendar
 } from '../../utils/calendar-plugins'
 import {colorForCourse} from '../../utils/course-colors'
+import {calendarDay} from '../../utils/http-utils'
 
 type CalendarView = 'month' | 'list'
 
@@ -105,7 +107,7 @@ export class DashboardCalendarComponent {
     readonly calendarOptions = computed<CalendarOptions>(() => ({
         ...this.options,
         ...(this.phone() ? phoneCalendar : wideCalendar),
-        validRange: {start: this.semester().start, end: this.semester().end},
+        validRange: semesterRange(calendarDay(this.semester().start), calendarDay(this.semester().end)),
         events: this.events()
     }))
 

@@ -95,11 +95,14 @@ export class RescheduleComponent {
         date: new FormControl<Date | null>(null, Validators.required),
         reason: new FormControl<RescheduleReason | null>(null, Validators.required)
     })
-    readonly custom = new FormGroup({
-        start: timeControl(),
-        end: timeControl(),
-        room: new FormControl<Room | null>(null, Validators.required)
-    })
+    readonly custom = new FormGroup(
+        {
+            start: timeControl(),
+            end: timeControl(),
+            room: new FormControl<Room | null>(null, Validators.required)
+        },
+        ({value: {start, end}}) => (start && end && end <= start ? {endsBeforeStart: true} : null)
+    )
     readonly slot = new FormControl<RescheduleCandidate | null>(null, Validators.required)
     readonly saving = signal(false)
     readonly mode = signal<'pick' | 'custom' | undefined>(undefined)
@@ -143,7 +146,8 @@ export class RescheduleComponent {
         if (!slot) return
 
         this.saving.set(true)
-        // Complete the write even if the dialog is dismissed in the meantime.
+        // Closing would hide the result.
+        this.dialogRef.disableClose = true
         this.service
             .create(this.labwork.course, {
                 reportCardEntry: this.entry.id,
@@ -155,7 +159,10 @@ export class RescheduleComponent {
             })
             .pipe(
                 catchError(() => EMPTY),
-                finalize(() => this.saving.set(false))
+                finalize(() => {
+                    this.saving.set(false)
+                    this.dialogRef.disableClose = false
+                })
             )
             .subscribe(result => this.dialogRef.close(result))
     }
