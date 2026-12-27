@@ -1,6 +1,7 @@
 @if (currentType(); as type) {
     <mat-button-toggle-group
         class="toggle-group"
+        hideSingleSelectionIndicator
         [attr.aria-label]="attr()"
         [disabled]="!canApprove()"
         [value]="type.bool ?? null"

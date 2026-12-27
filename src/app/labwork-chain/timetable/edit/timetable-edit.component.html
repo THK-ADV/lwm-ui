@@ -16,6 +16,7 @@
 
 @if (phone()) {
     <mat-button-toggle-group
+        hideSingleSelectionIndicator
         class="days"
         aria-label="Angezeigte Tage"
         [value]="shown()"
