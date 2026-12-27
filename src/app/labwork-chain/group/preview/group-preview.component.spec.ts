@@ -5,7 +5,7 @@ import {GroupPreviewComponent} from './group-preview.component'
 it('describes conflicts by group, time and number of people', () => {
     TestBed.configureTestingModule({providers: [provideHttpClient()]})
     const fixture = TestBed.createComponent(GroupPreviewComponent)
-    const conflict = {group: 'g', date: '2026-04-01', start: '09:00:00', end: '10:30:00'}
+    const conflict = {group: 'A', date: '2026-04-01', start: '09:00:00', end: '10:30:00'}
     fixture.componentRef.setInput('labwork', {label: 'AP'})
     fixture.componentRef.setInput('applications', 1)
     fixture.componentRef.setInput('hasPermission', true)

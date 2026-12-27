@@ -51,10 +51,9 @@ export class GroupPreviewComponent {
     })
 
     protected describe({date, start, end, group, members}: SchedulePreview['conflicts'][number]) {
-        const label = this.preview()?.plan.groups.find(({id}) => id === group)?.label
         const day = format(new Date(`${date}T00:00`), 'dd.MM.yyyy')
         const people = members.length === 1 ? '1 Person hat' : `${members.length} Personen haben`
-        return `Grp. ${label}, ${day}, ${start.slice(0, 5)} - ${end.slice(0, 5)} Uhr: ${people} zur selben Zeit einen anderen Termin.`
+        return `Grp. ${group}, ${day}, ${start.slice(0, 5)} - ${end.slice(0, 5)} Uhr: ${people} zur selben Zeit einen anderen Termin.`
     }
 
     onPreview() {

@@ -56,10 +56,12 @@ it('counts moved participants and sorts the roster, ignoring old route responses
     })
     const fixture = TestBed.createComponent(ScheduleEntryComponent)
     const component = fixture.componentInstance
+    fixture.detectChanges()
+    await Promise.resolve()
+    expect(delayed.observed).toBe(true)
     paramMap.next(params('second'))
-    delayed.next([])
-    delayed.complete()
     await fixture.whenStable()
+    expect(delayed.observed).toBe(false)
     const rows = fixture.nativeElement.querySelectorAll('tr[mat-row]')
     expect(rows[0].querySelector('input')).toBeNull()
     for (const [row, own] of [

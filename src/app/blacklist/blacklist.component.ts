@@ -1,6 +1,6 @@
 import {Component, DestroyRef, inject} from '@angular/core'
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop'
-import {Observable} from 'rxjs'
+import {EMPTY, Observable} from 'rxjs'
 import {Blacklist} from '../models/blacklist.model'
 import {BlacklistService} from '../services/blacklist.service'
 import {
@@ -70,6 +70,8 @@ export class BlacklistComponent {
 
     onCreate = () => {
         const decide = (d: Decision): Observable<Blacklist[]> => {
+            // Do not ask on another page.
+            if (this.destroyRef.destroyed) return EMPTY
             return d === 'first'
                 ? openDialogFromPayload(this.dialog, blacklistForm(true), this.service.create).pipe(map(b => [b]))
                 : openDialogFromPayload(this.dialog, blacklistRangeForm(), this.service.createFromRange)

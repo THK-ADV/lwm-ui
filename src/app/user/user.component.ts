@@ -1,5 +1,6 @@
-import {rxResource} from '@angular/core/rxjs-interop'
+import {toSignal} from '@angular/core/rxjs-interop'
 import {Component, inject} from '@angular/core'
+import {catchError, EMPTY, startWith, Subject, switchMap} from 'rxjs'
 import {TableHeaderColumn} from '../abstract-crud/abstract-crud.component'
 import {UserOverview, UserService} from '../services/user.service'
 import {UserSyncResult, UserSyncService} from '../services/user-sync.service'
@@ -19,7 +20,15 @@ export class UserComponent {
     private readonly userSyncService = inject(UserSyncService)
     private readonly alertService = inject(AlertService)
 
-    readonly users = rxResource({stream: () => this.service.getOverview()})
+    // A resource ignores reload() while it is loading, so a second sync could leave old data in the list.
+    private readonly refresh = new Subject<void>()
+    readonly users = toSignal(
+        this.refresh.pipe(
+            startWith(undefined),
+            switchMap(() => this.service.getOverview().pipe(catchError(() => EMPTY)))
+        ),
+        {initialValue: []}
+    )
     readonly columns: TableHeaderColumn[] = [
         {attr: 'lastname', title: 'Nachname'},
         {attr: 'firstname', title: 'Vorname'},
@@ -34,7 +43,7 @@ export class UserComponent {
     readonly tableContent = (user: UserOverview, attr: string): string => propertyOf(user, attr) ?? ''
 
     onUpdateSuccess = (res: UserSyncResult) => {
-        this.users.reload()
+        this.refresh.next()
         this.alertService.reportSuccess(`Daten von ${formatUser(res.updated)} abgeglichen.`)
     }
 }

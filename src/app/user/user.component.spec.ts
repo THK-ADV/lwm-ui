@@ -38,3 +38,29 @@ it('syncs a user only through the button and reloads the list afterwards', async
     expect(reportSuccess).toHaveBeenCalledExactlyOnceWith('Daten von Neu, Ada (aalt) abgeglichen.')
     expect(root.querySelector('td')!.textContent).toBe('Neu')
 })
+
+it('shows the list as it is after the latest sync, even if reading it fails', () => {
+    const user = {id: 'u', firstname: 'Ada', lastname: 'Alt', campusId: 'aalt', email: 'a@example.org'}
+    const reads = [1, 2, 3, 4].map(() => new Subject<unknown[]>())
+    const getOverview = vi.fn()
+    for (const read of reads) getOverview.mockReturnValueOnce(read)
+    TestBed.configureTestingModule({
+        providers: [
+            {provide: UserService, useValue: {getOverview}},
+            {provide: UserSyncService, useValue: {sync: () => of({previous: user, updated: user})}},
+            {provide: AlertService, useValue: {reportSuccess: vi.fn()}}
+        ]
+    })
+    const component = TestBed.createComponent(UserComponent).componentInstance
+    reads[0].next([user])
+    component.onSync({...user, enrollment: null})
+    component.onSync({...user, enrollment: null})
+    expect(getOverview).toHaveBeenCalledTimes(3)
+    reads[2].next([{...user, lastname: 'Neu'}])
+    reads[1].next([user])
+    expect(component.users()).toEqual([{...user, lastname: 'Neu'}])
+
+    component.onSync({...user, enrollment: null})
+    reads[3].error(new Error('offline'))
+    expect(component.users()).toEqual([{...user, lastname: 'Neu'}])
+})

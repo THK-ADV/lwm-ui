@@ -60,11 +60,13 @@ it.each([
 
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true)
     const row = panels[0].nativeElement.querySelector('tr.mat-mdc-row')
+    expect(row.classList).toContain('lwm-clickable')
     row.click()
     expect(navigate).toHaveBeenCalledExactlyOnceWith(['labworks', 'b', 'chain'], expect.anything())
     manager.set(false)
     await fixture.whenStable()
     expect(row.querySelector('button')).toBeNull()
+    expect(row.classList).not.toContain('lwm-clickable')
     row.click()
     expect(navigate).toHaveBeenCalledOnce()
 })
