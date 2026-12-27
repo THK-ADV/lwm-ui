@@ -5,6 +5,7 @@ import {firstValueFrom} from 'rxjs'
 import {vi} from 'vitest'
 import {ScheduleEntryService} from './schedule-entry.service'
 import {AlertService} from './alert.service'
+import {ReportCardEntryTypeService} from './report-card-entry-type.service'
 import {atomicParams, HttpService} from './http.service'
 
 beforeEach(() => {
@@ -68,4 +69,13 @@ it.each([true, false])('sends one reset request with confirmation set to %s', in
             url: `courses/c/labworks/l/scheduleEntries?includeReportCards=${includeReportCards}`
         })
         .flush({deleted: 3})
+})
+
+it.each([
+    [false, {bool: false}],
+    [0, {int: 0}]
+])('sends the value %s of a batch as its own type', (value, body) => {
+    TestBed.inject(ReportCardEntryTypeService).updateMany('c', 'l', ['s'], 'a', 'Testat', value).subscribe()
+    const {request} = TestBed.inject(HttpTestingController).expectOne({method: 'PUT'})
+    expect(request.body).toEqual({users: ['s'], assignmentEntry: 'a', entryType: 'Testat', ...body})
 })

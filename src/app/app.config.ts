@@ -15,12 +15,15 @@ const buttonToggleDefaults: MatButtonToggleDefaultOptions = {
     hideSingleSelectionIndicator: true
 }
 
+// The bearer token is matched against the rewritten URL.
+export const interceptors = [routeInterceptor, includeBearerTokenInterceptor]
+
 export const appConfig: ApplicationConfig = {
     providers: [
         provideBrowserGlobalErrorListeners(),
         provideRouter(routes),
         provideLwmKeycloak(),
-        provideHttpClient(withInterceptors([routeInterceptor, includeBearerTokenInterceptor])),
+        provideHttpClient(withInterceptors(interceptors)),
         {provide: MAT_FORM_FIELD_DEFAULT_OPTIONS, useValue: formFieldDefaults},
         {provide: MAT_BUTTON_TOGGLE_DEFAULT_OPTIONS, useValue: buttonToggleDefaults}
     ]

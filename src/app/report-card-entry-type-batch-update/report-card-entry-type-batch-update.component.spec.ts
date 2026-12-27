@@ -128,4 +128,16 @@ it('requires the type and the value again after the assignment or the type chang
     await enter(root.querySelector('input')!, '3')
     button.click()
     expect(updateMany).toHaveBeenCalledExactlyOnceWith('c', 'l', ['other'], 'b', 'Bonus', 3)
+
+    updateMany.mockClear()
+    await pick(0, 'A')
+    await pick(1, 'Testat')
+    await pick(2, 'nicht bestanden')
+    button.click()
+    await pick(2, 'Bestanden')
+    button.click()
+    expect(updateMany.mock.calls).toEqual([
+        ['c', 'l', ['other'], 'a', 'Testat', false],
+        ['c', 'l', ['other'], 'a', 'Testat', true]
+    ])
 })
