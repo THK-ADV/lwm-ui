@@ -11,12 +11,11 @@ import {format} from '../../../utils/lwmdate-adapter'
 import {LoadingService} from '../../../services/loading.service'
 import {AbstractHeaderComponent} from '../../../abstract-header/abstract-header.component'
 import {LWMActionType} from '../../../table-action-button/lwm-actions'
-import {JsonPipe} from '@angular/common'
 
 @Component({
     selector: 'lwm-group-preview',
     templateUrl: './group-preview.component.html',
-    imports: [AbstractHeaderComponent, AbstractGroupViewComponent, JsonPipe]
+    imports: [AbstractHeaderComponent, AbstractGroupViewComponent]
 })
 export class GroupPreviewComponent {
     private readonly dialog = inject(MatDialog)
@@ -50,6 +49,13 @@ export class GroupPreviewComponent {
         }
         return {first: format(first, 'dd.MM.yyyy'), last: format(last, 'dd.MM.yyyy')}
     })
+
+    protected describe({date, start, end, group, members}: SchedulePreview['conflicts'][number]) {
+        const label = this.preview()?.plan.groups.find(({id}) => id === group)?.label
+        const day = format(new Date(`${date}T00:00`), 'dd.MM.yyyy')
+        const people = members.length === 1 ? '1 Person hat' : `${members.length} Personen haben`
+        return `Grp. ${label}, ${day}, ${start.slice(0, 5)} - ${end.slice(0, 5)} Uhr: ${people} zur selben Zeit einen anderen Termin.`
+    }
 
     onPreview() {
         const {course, id} = this.labwork()

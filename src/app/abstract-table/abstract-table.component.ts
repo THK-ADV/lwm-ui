@@ -54,8 +54,7 @@ export class AbstractTableComponent<Model> {
     readonly columns = input.required<TableHeaderColumn[]>()
     readonly tableContent = input<(model: Readonly<Model>, attr: string) => string>(defaultTableContent)
     readonly sort = input.required<Sort>()
-    readonly canEdit = input.required<boolean>()
-    readonly canDelete = input<boolean>()
+    readonly actions = input.required<LWMActionType[]>()
     readonly filterPredicate = input<(data: Model, filter: string) => boolean>()
     readonly rows = input.required<Model[]>()
 
@@ -64,16 +63,8 @@ export class AbstractTableComponent<Model> {
     readonly matSort = viewChild.required(MatSort)
     readonly paginator = viewChild.required(MatPaginator)
 
-    readonly editEmitter = output<Readonly<Model>>()
-    readonly deleteEmitter = output<Readonly<Model>>()
+    readonly performAction = output<{action: LWMActionType; row: Readonly<Model>}>()
     protected readonly dataSource = new MatTableDataSource<Model>()
-
-    readonly actions = computed(() => {
-        const actions: LWMActionType[] = []
-        if (this.canEdit()) actions.push('edit')
-        if (this.canDelete()) actions.push('delete')
-        return actions
-    })
 
     readonly displayedColumns = computed(() => {
         const columns = this.columns().map(_ => _.attr)
@@ -85,10 +76,15 @@ export class AbstractTableComponent<Model> {
         effect(() => {
             this.dataSource.paginator = this.paginator()
             this.dataSource.sort = this.matSort()
-            this.dataSource.sortingDataAccessor = nestedObjectSortingDataAccessor
+            this.dataSource.sortingDataAccessor = (row, attr) => {
+                const value: unknown = nestedObjectSortingDataAccessor(row, attr)
+                // Objects without an order of their own, such as people, sort as they are shown.
+                return typeof value === 'object' && !(value instanceof Date)
+                    ? this.tableContent()(row, attr)
+                    : (value as string | number)
+            }
         })
-        const defaultFilter = this.dataSource.filterPredicate
-        effect(() => (this.dataSource.filterPredicate = this.filterPredicate() ?? defaultFilter))
+        effect(() => (this.dataSource.filterPredicate = this.filterPredicate() ?? this.showsText))
     }
 
     applyFilter(value: string) {
@@ -96,7 +92,10 @@ export class AbstractTableComponent<Model> {
         this.paginator().firstPage()
     }
 
-    onSelect(model: Model) {
-        if (this.canEdit()) this.editEmitter.emit(model)
+    onSelect(row: Model) {
+        if (this.actions().includes('edit')) this.performAction.emit({action: 'edit', row})
     }
+
+    private readonly showsText = (row: Model, text: string) =>
+        this.columns().some(({attr}) => `${this.tableContent()(row, attr)}`.toLowerCase().includes(text))
 }

@@ -6,7 +6,7 @@
     [rows]="rows.values()"
     [tableContent]="tableContent()"
     [columns]="columns()"
-    [canEdit]="true"
-    (editEmitter)="openForm($event)"
+    [actions]="['edit']"
+    (performAction)="openForm($event.row)"
 >
 </lwm-abstract-table>

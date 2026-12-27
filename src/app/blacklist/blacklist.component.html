@@ -10,9 +10,7 @@
     [tableContent]="tableContent"
     [rows]="rows.values()"
     [sort]="{active: 'date', direction: 'asc'}"
-    [canEdit]="true"
-    [canDelete]="true"
-    (deleteEmitter)="onDelete($event)"
-    (editEmitter)="onEdit($event)"
+    [actions]="['edit', 'delete']"
+    (performAction)="$event.action === 'edit' ? onEdit($event.row) : onDelete($event.row)"
 >
 </lwm-abstract-table>

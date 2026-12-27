@@ -91,7 +91,12 @@
         </ng-container>
 
         <tr mat-header-row *matHeaderRowDef="displayedColumns(); sticky: true"></tr>
-        <tr mat-row *matRowDef="let row; columns: displayedColumns()" (click)="openReportCard(row)"></tr>
+        <tr
+            mat-row
+            *matRowDef="let row; columns: displayedColumns()"
+            class="lwm-clickable"
+            (click)="openReportCard(row)"
+        ></tr>
         <tr *matNoDataRow>
             <td [colSpan]="displayedColumns().length">Keine Studierenden gefunden</td>
         </tr>

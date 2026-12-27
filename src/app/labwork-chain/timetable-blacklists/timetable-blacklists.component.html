@@ -23,5 +23,10 @@
     </ng-container>
 
     <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
-    <tr mat-row *matRowDef="let row; columns: displayedColumns" (click)="canEdit() && onEdit(row)"></tr>
+    <tr
+        mat-row
+        *matRowDef="let row; columns: displayedColumns"
+        [class.lwm-clickable]="canEdit()"
+        (click)="canEdit() && onEdit(row)"
+    ></tr>
 </table>

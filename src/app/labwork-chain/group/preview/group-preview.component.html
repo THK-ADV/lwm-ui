@@ -7,7 +7,7 @@
         {{ previewResult.conflicts.length }} Konflikten generiert.
     </p>
     @for (conflict of previewResult.conflicts; track conflict) {
-        <p>{{ conflict | json }}</p>
+        <p>{{ describe(conflict) }}</p>
     }
 }
 

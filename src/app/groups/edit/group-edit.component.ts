@@ -42,7 +42,7 @@ import {MatButton} from '@angular/material/button'
 import {AbstractHeaderComponent} from '../../abstract-header/abstract-header.component'
 
 const cardsMessage = (change: string, entries: number): string =>
-    entries ? ` and ${change} ${entries} report card entries` : ''
+    entries ? ` ${entries} Einträge im Notenheft ${change}.` : ''
 
 @Component({
     selector: 'lwm-group-edit',
@@ -164,7 +164,7 @@ export class GroupEditComponent {
             this.removeMember(member)
             this.otherGroups.update(gs => gs.map(g => (g.id === dest.id ? {...g, members: [...g.members, member]} : g)))
             this.alertService.reportSuccess(
-                `moved into group ${dest.label}${cardsMessage('updated', result.reportCardEntries)}`
+                `${formatUser(member)} in Gruppe ${dest.label} verschoben.${cardsMessage('aktualisiert', result.reportCardEntries)}`
             )
         })
     }
@@ -191,7 +191,7 @@ export class GroupEditComponent {
                 return updated
             })
             this.alertService.reportSuccess(
-                `removed group membership and application${cardsMessage('deleted', result.reportCardEntries)}`
+                `${formatUser(member)} aus der Gruppe entfernt und abgemeldet.${cardsMessage('gelöscht', result.reportCardEntries)}`
             )
         })
     }
@@ -212,7 +212,7 @@ export class GroupEditComponent {
             this.assigned.update(ids => new Set(ids).add(member.id))
             this.addStudentFormGroup.controls.member.reset('')
             this.alertService.reportSuccess(
-                `created group membership${cardsMessage('created', result.reportCardEntries)}`
+                `${formatUser(member)} zur Gruppe hinzugefügt.${cardsMessage('angelegt', result.reportCardEntries)}`
             )
         })
     }

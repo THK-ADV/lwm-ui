@@ -7,6 +7,7 @@ import {UserSyncResult, UserSyncService} from '../services/user-sync.service'
 import {AlertService} from '../services/alert.service'
 import {AbstractTableComponent} from '../abstract-table/abstract-table.component'
 import {AbstractHeaderComponent} from '../abstract-header/abstract-header.component'
+import {formatUser} from '../utils/component.utils'
 import {propertyOf} from '../utils/functions'
 
 @Component({
@@ -36,20 +37,13 @@ export class UserComponent {
     ]
 
     // Must finish even if the view is closed.
-    onEdit = (user: UserOverview) => this.userSyncService.sync(user.id).subscribe(this.onUpdateSuccess)
+    onSync = (user: UserOverview) => this.userSyncService.sync(user.id).subscribe(this.onUpdateSuccess)
 
     readonly tableContent = (user: UserOverview, attr: string): string => propertyOf(user, attr) ?? ''
 
     onUpdateSuccess = (res: UserSyncResult) => {
         this.refresh.next()
 
-        this.alertService.reportAlert({
-            type: 'success',
-            lines: [
-                'sync successful',
-                `previous: ${JSON.stringify(res.previous)}`,
-                `updated: ${JSON.stringify(res.updated)}`
-            ]
-        })
+        this.alertService.reportSuccess(`Daten von ${formatUser(res.updated)} abgeglichen.`)
     }
 }
